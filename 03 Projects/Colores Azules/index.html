@@ -53,7 +53,7 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
 <header>
   <div>
     <h1>Colores Azules</h1>
-    <div class="meta">Shades of blue, labelled by your choice. <span id="ver">build 21</span></div>
+    <div class="meta">Shades of blue, labelled by your choice. <span id="ver">build 22</span></div>
   </div>
   <div class="meta">Kept: <span id="count">0</span> · Synced: <span id="synced">0</span>/<span id="events">0</span></div>
 </header>
@@ -150,8 +150,8 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
   <div class="swatches" id="fmts"></div>
   <p class="hint" style="margin:8px 0 0">HSL: hue, saturation, lightness. HSB: hue, saturation, brightness.</p>
   <h2 style="margin-top:12px">Other colours</h2>
-  <label class="meta" style="display:flex;gap:8px;align-items:center"><input id="oth-pure" type="checkbox" style="min-height:auto;flex:none;width:20px;height:20px;padding:0"> Pure colours (12 hues)</label>
-  <label class="meta" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input id="oth-mixed" type="checkbox" style="min-height:auto;flex:none;width:20px;height:20px;padding:0"> Mixed colours (blends)</label>
+  <label class="meta" style="display:flex;gap:8px;align-items:center"><input id="oth-pure" type="checkbox" style="min-height:auto;flex:none;width:20px;height:20px;padding:0"> Pure colours (ROYGBIV families)</label>
+  <label class="meta" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input id="oth-mixed" type="checkbox" style="min-height:auto;flex:none;width:20px;height:20px;padding:0"> Blends (every pair, same saturation or value)</label>
   <label class="meta" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input id="oth-palettes" type="checkbox" style="min-height:auto;flex:none;width:20px;height:20px;padding:0"> Palettes of five (recommended first)</label>
   <p class="hint" style="margin:6px 0 0">Shown in the Other colours tab. Tracked the same way as blues. Built by a script, not an AI.</p>
   <h2 style="margin-top:12px">Blues I have judged</h2>
@@ -1020,49 +1020,63 @@ function hslOf(hex) {
   return { h: Math.round(h) % 360, s: Math.round(s * 100), l: Math.round(l * 100) };
 }
 
-// ---------- other colours: pure, mixed and palettes of five (made by tools/colour_modes.py) ----------
+// ---------- other colours: ROYGBIV pure families, blends, palettes of five (tools/colour_modes.py) ----------
 const OTHERS_KEY = "colores-azules-others-v1", KEPT_OTH_KEY = "colores-azules-kept-other-v1";
 let others = load(OTHERS_KEY, { pure: false, mixed: false, palettes: false });
 let keptOther = load(KEPT_OTH_KEY, []);
-const FAM_NAME = { pure: "Pure colours", mixed: "Mixed colours", palettes: "Palettes of five" };
-const FAM_PAGE = { pure: 12, mixed: 12, palettes: 8 };
+const OTH_PAGE = { pure: 12, mixed: 12, palettes: 8 };
 let othFam = null, othPage = 0, othSel = new Set();
-function famItems(f) {
-  const D = window.COLOUR_MODES || { pure: [], mixed: [], palettes: [] };
-  if (f === "palettes") {
-    return D.palettes.slice().sort((a, b) => (b.recommended - a.recommended) || (b.score - a.score))
-      .map(p => ({ id: p.id, family: "palette", hexes: p.hexes, hex: p.hexes[0], rec: p.recommended }));
-  }
-  return D[f].map(c => ({ id: c.id, family: f, hex: c.hex }));
+
+// every tab: one per ROYGBIV hue, one per blend form, and the palettes (only the turned-on groups)
+function othSets() {
+  const D = window.COLOUR_MODES || { pure: {}, mixed: {}, palettes: [] };
+  const sets = [];
+  if (others.pure) Object.keys(D.pure).forEach(n => sets.push({
+    key: "pure-" + n, group: "pure", name: n.charAt(0).toUpperCase() + n.slice(1),
+    items: D.pure[n].map(c => ({ id: c.id, family: "pure", sub: n, hex: c.hex }))
+  }));
+  if (others.mixed) [["sat", "Blends: same saturation"], ["val", "Blends: same value"]].forEach(([m, name]) => sets.push({
+    key: "mixed-" + m, group: "mixed", name,
+    items: (D.mixed[m] || []).map(c => ({ id: c.id, family: "mixed", sub: m, hex: c.hex }))
+  }));
+  if (others.palettes) sets.push({
+    key: "palettes", group: "palettes", name: "Palettes of five",
+    items: D.palettes.slice().sort((x, y) => (y.recommended - x.recommended) || (y.score - x.score))
+      .map(p => ({ id: p.id, family: "palette", sub: p.template, hexes: p.hexes, hex: p.hexes[0], rec: p.recommended }))
+  });
+  return sets;
 }
-const famPages = f => Math.max(1, Math.ceil(famItems(f).length / FAM_PAGE[f]));
-const onFams = () => Object.keys(FAM_NAME).filter(f => others[f]);
+const curSet = () => othSets().find(s => s.key === othFam) || null;
 function syncOthersNav() {
-  $("modeOthers").classList.toggle("hidden", onFams().length === 0);
-  Object.keys(FAM_NAME).forEach(f => { $("oth-" + f).checked = !!others[f]; });
-  if (!othFam || !others[othFam]) othFam = onFams()[0] || null;
+  const sets = othSets();
+  $("modeOthers").classList.toggle("hidden", sets.length === 0);
+  Object.keys(OTH_PAGE).forEach(g => { $("oth-" + g).checked = !!others[g]; });
+  if (!sets.some(s => s.key === othFam)) othFam = sets.length ? sets[0].key : null;
 }
 function renderOthers() {
   syncOthersNav();
   const sub = $("othSub"); sub.innerHTML = "";
-  onFams().forEach(f => {
+  othSets().forEach(s => {
     const b = document.createElement("button");
-    b.textContent = FAM_NAME[f]; b.setAttribute("aria-pressed", String(f === othFam));
-    b.onclick = () => { othFam = f; othPage = 0; othSel = new Set(); renderOthers(); };
+    b.textContent = s.name; b.setAttribute("aria-pressed", String(s.key === othFam));
+    b.onclick = () => { othFam = s.key; othPage = 0; othSel = new Set(); renderOthers(); };
     sub.appendChild(b);
   });
   const grid = $("othGrid"); grid.innerHTML = "";
-  if (!othFam) { $("othInfo").textContent = "Turn a colour set on in settings (the gear) to explore it here."; $("othKept").innerHTML = ""; return; }
-  const per = FAM_PAGE[othFam], slice = famItems(othFam).slice(othPage * per, othPage * per + per);
-  $("othInfo").textContent = FAM_NAME[othFam] + " · page " + (othPage + 1) + " of " + famPages(othFam) + " · " + othSel.size + " selected";
-  grid.style.gridTemplateColumns = othFam === "palettes" ? "repeat(2,1fr)" : "repeat(3,1fr)";
-  grid.style.maxWidth = othFam === "palettes" ? "520px" : "420px";
-  slice.forEach(it => {
+  const set = curSet();
+  if (!set) { $("othInfo").textContent = "Turn a colour set on in settings (the gear) to explore it here."; $("othKept").innerHTML = ""; $("othKeepBtn").disabled = true; return; }
+  $("othKeepBtn").disabled = false;
+  const per = OTH_PAGE[set.group], pages = Math.max(1, Math.ceil(set.items.length / per));
+  if (othPage >= pages) othPage = 0;
+  $("othInfo").textContent = set.name + " · page " + (othPage + 1) + " of " + pages + " · " + othSel.size + " selected";
+  grid.style.gridTemplateColumns = set.group === "palettes" ? "repeat(2,1fr)" : "repeat(3,1fr)";
+  grid.style.maxWidth = set.group === "palettes" ? "520px" : "420px";
+  set.items.slice(othPage * per, othPage * per + per).forEach(it => {
     const el = document.createElement("div");
     el.className = "sw";
     if (it.family === "palette") {
-      el.style.cssText = "height:110px;padding:0;flex-direction:row;overflow:hidden";
-      it.hexes.forEach(h => { const s = document.createElement("div"); s.style.cssText = "flex:1 1 0;background:" + h; el.appendChild(s); });
+      el.style.cssText = "height:110px;padding:0;flex-direction:row;align-items:stretch;overflow:hidden;position:relative";
+      it.hexes.forEach(h => { const s = document.createElement("div"); s.style.cssText = "flex:1 1 0;height:auto;align-self:stretch;background:" + h; el.appendChild(s); });
       if (it.rec) { const tag = document.createElement("span"); tag.textContent = "recommended"; tag.style.cssText = "position:absolute;left:6px;bottom:4px;font-size:0.65rem;color:#fff;text-shadow:0 0 2px rgba(0,0,0,0.6)"; el.appendChild(tag); }
     } else {
       const hs = hslOf(it.hex);
@@ -1073,7 +1087,7 @@ function renderOthers() {
     grid.appendChild(el);
   });
   const k = $("othKept"); k.innerHTML = "";
-  keptOther.filter(x => x.family === othFam).forEach(x => {
+  keptOther.filter(x => x.set === set.key).forEach(x => {
     const d = document.createElement("div");
     d.style.cssText = "width:22px;height:22px;border-radius:2px;display:flex;overflow:hidden";
     (x.hexes || [x.hex]).forEach(h => { const s = document.createElement("div"); s.style.cssText = "flex:1 1 0;background:" + h; d.appendChild(s); });
@@ -1081,24 +1095,26 @@ function renderOthers() {
   });
 }
 function keepOth() {
-  const per = FAM_PAGE[othFam];
-  famItems(othFam).slice(othPage * per, othPage * per + per).forEach(it => {
-    const yes = othSel.has(it.id), detail = { family: it.family, pid: it.id };
+  const set = curSet(); if (!set) return;
+  const per = OTH_PAGE[set.group];
+  set.items.slice(othPage * per, othPage * per + per).forEach(it => {
+    const yes = othSel.has(it.id), detail = { family: it.family, pid: it.id, set: set.key, sub: it.sub };
     if (it.family === "palette") detail.palette = it.hexes;
     logEvent(yes ? "keep" : "pass", it.hex, detail);
-    if (yes) keptOther.push(Object.assign({ id: it.id, family: it.family, hex: it.hex }, it.family === "palette" ? { hexes: it.hexes } : {}));
+    if (yes) keptOther.push(Object.assign({ id: it.id, family: it.family, set: set.key, hex: it.hex }, it.family === "palette" ? { hexes: it.hexes } : {}));
   });
   save(KEPT_OTH_KEY, keptOther);
   othSel = new Set();
-  othPage = othPage + 1 < famPages(othFam) ? othPage + 1 : 0;
+  const pages = Math.ceil(set.items.length / per);
+  othPage = othPage + 1 < pages ? othPage + 1 : 0;
   updateCounts(); renderOthers();
 }
 $("othKeepBtn").onclick = keepOth;
 $("modeOthers").onclick = () => setMode("others");
-Object.keys(FAM_NAME).forEach(f => {
-  $("oth-" + f).onchange = () => {
-    others[f] = $("oth-" + f).checked; save(OTHERS_KEY, others);
-    if (!others[f] && othFam === f) othFam = null;
+Object.keys(OTH_PAGE).forEach(g => {
+  $("oth-" + g).onchange = () => {
+    others[g] = $("oth-" + g).checked; save(OTHERS_KEY, others);
+    if (!others[g] && curSet() && curSet().group === g) othFam = null;
     renderOthers();
   };
 });
