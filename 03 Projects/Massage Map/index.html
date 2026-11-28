@@ -33,7 +33,7 @@
     <div class="card markBar">
       <div class="seg" data-key="person"><button type="button" data-v="Ying">Ying</button><button type="button" data-v="Jimmy">Jimmy</button></div>
       <div class="seg" data-key="verdict"><button type="button" data-v="like">♥ Like</button><button type="button" data-v="dislike">✕ Dislike</button></div>
-      <p class="note">Tap the plate to add a dot for the person and choice above. The spot is named from the muscle or pressure point under it.</p>
+      <p class="note">Tap the plate to add a dot for the person and choice above. The spot is named from the database.</p>
     </div>
 
     <div class="infoCard" id="dotCard" aria-live="polite"></div>
@@ -60,13 +60,15 @@
     <p class="note">Video and reference links open a search you can check. Nothing is pre-filled.</p>
     <p class="note"><a href="v1/index.html">Open the first version (V1)</a>: the foot films, technique sets, body layers and the log.</p>
     <div class="row"><button type="button" class="btn small" id="clearDots">Remove all dots on this device</button></div>
+    <p class="note" id="namesStatus">Names: loading.</p>
     <p class="note">Family database: this device only, until family sign-in is built.</p>
   </div>
 </aside>
 
 <section class="errors" id="errors" hidden><strong>Errors</strong><ul id="errorList"></ul></section>
 
-<script src="js/data.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/config.js"></script>
 <script src="js/traced_378.js"></script>
 <script src="js/traced_444.js"></script>
 <script src="js/refs.js"></script>

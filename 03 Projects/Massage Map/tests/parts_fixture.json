@@ -1,0 +1,434 @@
+[
+ {
+  "id": "sole",
+  "plate": "sole",
+  "kind": "plate",
+  "name_en": "Sole of foot",
+  "name_cn": "足底",
+  "video_query": "Sole of foot",
+  "sort": 1
+ },
+ {
+  "id": "top",
+  "plate": "top",
+  "kind": "plate",
+  "name_en": "Top of foot",
+  "name_cn": "足背",
+  "video_query": "Top of foot",
+  "sort": 2
+ },
+ {
+  "id": "side",
+  "plate": "side",
+  "kind": "plate",
+  "name_en": "Outer side of foot",
+  "name_cn": "足外侧",
+  "video_query": "Outer side of foot",
+  "sort": 3
+ },
+ {
+  "id": "ankle",
+  "plate": "ankle",
+  "kind": "plate",
+  "name_en": "Ankle and shin",
+  "name_cn": "踝与小腿",
+  "video_query": "Ankle and shin",
+  "sort": 4
+ },
+ {
+  "id": "head",
+  "plate": "head",
+  "kind": "plate",
+  "name_en": "Head and neck (side)",
+  "name_cn": "头颈（侧）",
+  "video_query": "Head and neck (side)",
+  "sort": 5
+ },
+ {
+  "id": "back",
+  "plate": "back",
+  "kind": "plate",
+  "name_en": "Back",
+  "name_cn": "背部",
+  "video_query": "Back",
+  "sort": 6
+ },
+ {
+  "id": "hand",
+  "plate": "hand",
+  "kind": "plate",
+  "name_en": "Hand (palm side)",
+  "name_cn": "手掌",
+  "video_query": "Hand (palm side)",
+  "sort": 7
+ },
+ {
+  "id": "leg",
+  "plate": "leg",
+  "kind": "plate",
+  "name_en": "Leg (front)",
+  "name_cn": "小腿（前）",
+  "video_query": "Leg (front)",
+  "sort": 8
+ },
+ {
+  "id": "head.occipitofrontalis",
+  "plate": "head",
+  "kind": "muscle",
+  "name_en": "Occipitofrontalis (scalp muscle)",
+  "name_cn": "枕额肌",
+  "video_query": "Occipitofrontalis (scalp muscle)",
+  "sort": 20
+ },
+ {
+  "id": "head.orbicularis_oculi",
+  "plate": "head",
+  "kind": "muscle",
+  "name_en": "Orbicularis oculi",
+  "name_cn": "眼轮匝肌",
+  "video_query": "Orbicularis oculi",
+  "sort": 21
+ },
+ {
+  "id": "head.nasal",
+  "plate": "head",
+  "kind": "muscle",
+  "name_en": "Nasal muscles",
+  "name_cn": "鼻肌",
+  "video_query": "Nasal muscles",
+  "sort": 22
+ },
+ {
+  "id": "head.temporal_fascia_muscle",
+  "plate": "head",
+  "kind": "muscle",
+  "name_en": "Temporalis",
+  "name_cn": "颞肌",
+  "video_query": "Temporalis",
+  "sort": 23
+ },
+ {
+  "id": "head.masseter",
+  "plate": "head",
+  "kind": "muscle",
+  "name_en": "Masseter",
+  "name_cn": "咬肌",
+  "video_query": "Masseter",
+  "sort": 24
+ },
+ {
+  "id": "head.orbicularis_oris",
+  "plate": "head",
+  "kind": "muscle",
+  "name_en": "Orbicularis oris",
+  "name_cn": "口轮匝肌",
+  "video_query": "Orbicularis oris",
+  "sort": 25
+ },
+ {
+  "id": "head.mentalis",
+  "plate": "head",
+  "kind": "muscle",
+  "name_en": "Mentalis",
+  "name_cn": "颏肌",
+  "video_query": "Mentalis",
+  "sort": 26
+ },
+ {
+  "id": "head.zygomaticus",
+  "plate": "head",
+  "kind": "muscle",
+  "name_en": "Zygomaticus",
+  "name_cn": "颧肌",
+  "video_query": "Zygomaticus",
+  "sort": 27
+ },
+ {
+  "id": "head.buccinator",
+  "plate": "head",
+  "kind": "muscle",
+  "name_en": "Buccinator",
+  "name_cn": "颊肌",
+  "video_query": "Buccinator",
+  "sort": 28
+ },
+ {
+  "id": "head.sternocleidomastoid",
+  "plate": "head",
+  "kind": "muscle",
+  "name_en": "Neck muscles: platysma and sternocleidomastoid",
+  "name_cn": "颈部肌（颈阔肌、胸锁乳突肌）",
+  "video_query": "Neck muscles: platysma and sternocleidomastoid",
+  "sort": 29
+ },
+ {
+  "id": "head.splenius",
+  "plate": "head",
+  "kind": "muscle",
+  "name_en": "Splenius and trapezius (back of neck)",
+  "name_cn": "夹肌与斜方肌（颈背）",
+  "video_query": "Splenius and trapezius (back of neck)",
+  "sort": 30
+ },
+ {
+  "id": "sole.plantar_muscles",
+  "plate": "sole",
+  "kind": "muscle",
+  "name_en": "Plantar muscles (quadratus plantae, flexor digitorum brevis, abductor hallucis, abductor digiti minimi)",
+  "name_cn": "足底肌群",
+  "video_query": "Plantar muscles (quadratus plantae, flexor digitorum brevis, abductor hallucis, abductor digiti minimi)",
+  "sort": 31
+ },
+ {
+  "id": "sole.ball",
+  "plate": "sole",
+  "kind": "area",
+  "name_en": "Ball of foot",
+  "name_cn": "足掌",
+  "video_query": "Ball of foot",
+  "sort": 40
+ },
+ {
+  "id": "sole.arch",
+  "plate": "sole",
+  "kind": "area",
+  "name_en": "Arch",
+  "name_cn": "足弓",
+  "video_query": "Arch",
+  "sort": 41
+ },
+ {
+  "id": "sole.heel",
+  "plate": "sole",
+  "kind": "area",
+  "name_en": "Heel",
+  "name_cn": "足跟",
+  "video_query": "Heel",
+  "sort": 42
+ },
+ {
+  "id": "sole.toes",
+  "plate": "sole",
+  "kind": "area",
+  "name_en": "Toes",
+  "name_cn": "趾",
+  "video_query": "Toes",
+  "sort": 43
+ },
+ {
+  "id": "sole.KI1",
+  "plate": "sole",
+  "kind": "point",
+  "name_en": "KI1 Yongquan",
+  "name_cn": "涌泉",
+  "video_query": "KI1 Yongquan",
+  "sort": 50
+ },
+ {
+  "id": "top.toes_top",
+  "plate": "top",
+  "kind": "area",
+  "name_en": "Toes (top)",
+  "name_cn": "趾背",
+  "video_query": "Toes (top)",
+  "sort": 51
+ },
+ {
+  "id": "top.midfoot",
+  "plate": "top",
+  "kind": "area",
+  "name_en": "Top of foot",
+  "name_cn": "足背中部",
+  "video_query": "Top of foot",
+  "sort": 52
+ },
+ {
+  "id": "top.ankle_top",
+  "plate": "top",
+  "kind": "area",
+  "name_en": "Front of ankle",
+  "name_cn": "踝前",
+  "video_query": "Front of ankle",
+  "sort": 53
+ },
+ {
+  "id": "top.LR1",
+  "plate": "top",
+  "kind": "point",
+  "name_en": "LR1 Dadun",
+  "name_cn": "大敦",
+  "video_query": "LR1 Dadun",
+  "sort": 54
+ },
+ {
+  "id": "top.SP1",
+  "plate": "top",
+  "kind": "point",
+  "name_en": "SP1 Yinbai",
+  "name_cn": "隐白",
+  "video_query": "SP1 Yinbai",
+  "sort": 55
+ },
+ {
+  "id": "top.LR2",
+  "plate": "top",
+  "kind": "point",
+  "name_en": "LR2 Xingjian",
+  "name_cn": "行间",
+  "video_query": "LR2 Xingjian",
+  "sort": 56
+ },
+ {
+  "id": "top.ST44",
+  "plate": "top",
+  "kind": "point",
+  "name_en": "ST44 Neiting",
+  "name_cn": "内庭",
+  "video_query": "ST44 Neiting",
+  "sort": 57
+ },
+ {
+  "id": "top.ST42",
+  "plate": "top",
+  "kind": "point",
+  "name_en": "ST42 Chongyang",
+  "name_cn": "冲阳",
+  "video_query": "ST42 Chongyang",
+  "sort": 58
+ },
+ {
+  "id": "top.LR3",
+  "plate": "top",
+  "kind": "point",
+  "name_en": "LR3 Taichong",
+  "name_cn": "太冲",
+  "video_query": "LR3 Taichong",
+  "sort": 59
+ },
+ {
+  "id": "top.GB41",
+  "plate": "top",
+  "kind": "point",
+  "name_en": "GB41 Zulinqi",
+  "name_cn": "足临泣",
+  "video_query": "GB41 Zulinqi",
+  "sort": 60
+ },
+ {
+  "id": "side.outer",
+  "plate": "side",
+  "kind": "area",
+  "name_en": "Outer edge",
+  "name_cn": "足外缘",
+  "video_query": "Outer edge",
+  "sort": 61
+ },
+ {
+  "id": "side.toe_side",
+  "plate": "side",
+  "kind": "area",
+  "name_en": "Little toe",
+  "name_cn": "小趾",
+  "video_query": "Little toe",
+  "sort": 62
+ },
+ {
+  "id": "side.BL65",
+  "plate": "side",
+  "kind": "point",
+  "name_en": "BL65 Shugu",
+  "name_cn": "束骨",
+  "video_query": "BL65 Shugu",
+  "sort": 63
+ },
+ {
+  "id": "side.BL66",
+  "plate": "side",
+  "kind": "point",
+  "name_en": "BL66 Zutonggu",
+  "name_cn": "足通谷",
+  "video_query": "BL66 Zutonggu",
+  "sort": 64
+ },
+ {
+  "id": "ankle.ankle_front",
+  "plate": "ankle",
+  "kind": "area",
+  "name_en": "Front of ankle",
+  "name_cn": "踝前",
+  "video_query": "Front of ankle",
+  "sort": 65
+ },
+ {
+  "id": "ankle.ankle_side",
+  "plate": "ankle",
+  "kind": "area",
+  "name_en": "Outer ankle",
+  "name_cn": "外踝",
+  "video_query": "Outer ankle",
+  "sort": 66
+ },
+ {
+  "id": "ankle.SP6",
+  "plate": "ankle",
+  "kind": "point",
+  "name_en": "SP6 Sanyinjiao",
+  "name_cn": "三阴交",
+  "video_query": "SP6 Sanyinjiao",
+  "sort": 67
+ },
+ {
+  "id": "ankle.KI3",
+  "plate": "ankle",
+  "kind": "point",
+  "name_en": "KI3 Taixi",
+  "name_cn": "太溪",
+  "video_query": "KI3 Taixi",
+  "sort": 68
+ },
+ {
+  "id": "ankle.KI6",
+  "plate": "ankle",
+  "kind": "point",
+  "name_en": "KI6 Zhaohai",
+  "name_cn": "照海",
+  "video_query": "KI6 Zhaohai",
+  "sort": 69
+ },
+ {
+  "id": "ankle.BL60",
+  "plate": "ankle",
+  "kind": "point",
+  "name_en": "BL60 Kunlun",
+  "name_cn": "昆仑",
+  "video_query": "BL60 Kunlun",
+  "sort": 70
+ },
+ {
+  "id": "ankle.BL62",
+  "plate": "ankle",
+  "kind": "point",
+  "name_en": "BL62 Shenmai",
+  "name_cn": "申脉",
+  "video_query": "BL62 Shenmai",
+  "sort": 71
+ },
+ {
+  "id": "ankle.GB40",
+  "plate": "ankle",
+  "kind": "point",
+  "name_en": "GB40 Qiuxu",
+  "name_cn": "丘墟",
+  "video_query": "GB40 Qiuxu",
+  "sort": 72
+ },
+ {
+  "id": "ankle.ST41",
+  "plate": "ankle",
+  "kind": "point",
+  "name_en": "ST41 Jiexi",
+  "name_cn": "解溪",
+  "video_query": "ST41 Jiexi",
+  "sort": 73
+ }
+]

@@ -89,7 +89,13 @@ jobs:
           $PSQL -d familytest -f "03 Projects/Massage Map/supabase/001_mm_family.sql"
           $PSQL -d familytest -f "03 Projects/Massage Map/supabase/verify_001_mm_family.sql" | tee verify.log
           $PSQL -d familytest -f "03 Projects/Massage Map/supabase/001_mm_family.sql"
+      - name: "Names table: rolled-back test, migration, verify, re-run"
+        run: |
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/test_002_mm_parts.sql" | tee test002.log
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/002_mm_parts.sql"
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/verify_002_mm_parts.sql" | tee verify002.log
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/002_mm_parts.sql"
       - name: Nothing from the test is left behind
         run: |
-          left=$($PSQL -d familytest -tAc "select count(*) from pg_tables where schemaname = 'public' and tablename like 'mm\_%' and tablename <> all (array['mm_members','mm_flags','mm_ratings'])")
+          left=$($PSQL -d familytest -tAc "select count(*) from pg_tables where schemaname = 'public' and tablename like 'mm\_%' and tablename <> all (array['mm_members','mm_flags','mm_ratings','mm_parts'])")
           test "$left" = "0"

@@ -1,15 +1,15 @@
-/* References and videos for a named body part. Only search links are built here, so nothing is made up:
-   each link opens a search the reader can check. Gray's plates are the anatomy references. */
+/* Reference and video search links for a named part. The names come from the database; only the search
+   addresses are built here. Each link opens a search the reader can check. */
 (function () {
   'use strict';
-  var GRAY = 'https://commons.wikimedia.org/wiki/Category:Gray%27s_Anatomy';
   window.MM_REFS = {
-    links: function (name) {
-      var q = encodeURIComponent(name);
+    links: function (name, videoQuery) {
+      var q = encodeURIComponent(name || '');
+      var v = encodeURIComponent(videoQuery || name || '');
       return {
         wiki: 'https://en.wikipedia.org/w/index.php?search=' + q + '+muscle+OR+anatomy',
-        video: 'https://www.youtube.com/results?search_query=' + q + '+anatomy+massage',
-        gray: GRAY
+        video: 'https://www.youtube.com/results?search_query=' + v,
+        gray: 'https://commons.wikimedia.org/wiki/Category:Gray%27s_Anatomy'
       };
     }
   };

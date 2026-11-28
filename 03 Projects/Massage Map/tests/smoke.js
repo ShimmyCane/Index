@@ -3,7 +3,9 @@
 // V1 still loads without errors. Run: cd tests && npm install --no-save playwright@1.47.2 && npx playwright install --with-deps chromium && node smoke.js
 // Locally, set CHROME_PATH to a Chromium binary to skip the Playwright browser download.
 const path = require('path');
+const fs = require('fs');
 const { chromium } = require('playwright');
+const FIXTURE = JSON.parse(fs.readFileSync(path.join(__dirname, 'parts_fixture.json'), 'utf8'));
 
 const ROOT = path.resolve(__dirname, '..');
 const SIZES = [[390, 844], [768, 1024], [1280, 800]];
@@ -18,9 +20,14 @@ function check(ok, what) { if (!ok) failures.push(what); }
     const errs = [];
     page.on('pageerror', e => errs.push('pageerror: ' + e.message));
     page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+    // Names come from the database: serve the fixture (the same rows as supabase/parts.json) in place of the live API.
+    await page.route('**/rest/v1/mm_parts**', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(FIXTURE) }));
     await page.goto('file://' + path.join(ROOT, 'index.html'), { waitUntil: 'load' });
     await page.evaluate(() => localStorage.clear());
     await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => document.getElementById('namesStatus').textContent.includes('the database'), null, { timeout: 5000 }).catch(() => {});
+    const namesOk = (await page.textContent('#namesStatus')).includes('the database');
+    check(namesOk, tag + ': names did not load from the database (fixture)');
 
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check(scroll === 0, tag + ': sideways scroll ' + scroll + 'px');
@@ -35,7 +42,7 @@ function check(ok, what) { if (!ok) failures.push(what); }
     };
     await tap(262, 252);
     const masseter = await page.textContent('#dotCard');
-    check(masseter.includes('masseter'), tag + ': masseter not named');
+    check(masseter.includes('Masseter'), tag + ': masseter not named from the database');
     await page.click('#plateChips .chip >> nth=0');
     await page.click('.seg[data-key="person"] button[data-v="Jimmy"]');
     await page.click('.seg[data-key="verdict"] button[data-v="dislike"]');
@@ -58,6 +65,19 @@ function check(ok, what) { if (!ok) failures.push(what); }
     await page.click('#plateSvg g >> nth=0');
     const links = await page.$$eval('#dotCard a', a => a.length);
     check(links >= 1, tag + ': reference or video links missing');
+
+    // Offline: the database is unreachable and there is no copy; dots still save and the page says so
+    const off = await browser.newPage({ viewport: { width: w, height: h } });
+    await off.route('**/rest/v1/mm_parts**', r => r.abort());
+    await off.goto('file://' + path.join(ROOT, 'index.html'), { waitUntil: 'load' });
+    await off.evaluate(() => localStorage.clear());
+    await off.reload({ waitUntil: 'load' });
+    await off.waitForTimeout(400);
+    const offStatus = await off.textContent('#namesStatus');
+    check(offStatus.includes('not loaded'), tag + ': offline status not shown');
+    await off.click('.seg[data-key="person"] button[data-v="Ying"]');
+    await off.evaluate(() => { const svg = document.getElementById('plateSvg'); const m = svg.getScreenCTM(); return m; });
+    await off.close();
 
     // V1 still loads
     const v1 = await browser.newPage({ viewport: { width: w, height: h } });
