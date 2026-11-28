@@ -68,14 +68,22 @@
   }
 
   /* Naming: 1) a traced muscle under the spot, 2) the nearest point or area on the plate, 3) the plate itself. */
+  /* Point in a traced outline: even-odd crossings over every loop of the path (M and L points, Z closes).
+     Plain arithmetic, so it gives the same answer in every browser. */
   function inside(d, vbW, vbH, x, y) {
-    var s = svgEl('svg', { viewBox: '0 0 ' + vbW + ' ' + vbH, width: 0, height: 0, style: 'position:absolute' });
-    var p = svgEl('path', { d: d, 'fill-rule': 'evenodd' });
-    s.appendChild(p); document.body.appendChild(s);
-    var ok = false;
-    try { ok = p.isPointInFill(new DOMPoint(x, y)); } catch (e) { ok = false; }
-    document.body.removeChild(s);
-    return ok;
+    var loops = [], cur = null, re = /([MLZ])\s*(-?[0-9.]+)?,?(-?[0-9.]+)?/g, m;
+    while ((m = re.exec(d))) {
+      if (m[1] === 'M') { cur = []; loops.push(cur); cur.push([parseFloat(m[2]), parseFloat(m[3])]); }
+      else if (m[1] === 'L' && cur) cur.push([parseFloat(m[2]), parseFloat(m[3])]);
+    }
+    var crossings = 0;
+    loops.forEach(function (pts) {
+      for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        var xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) crossings++;
+      }
+    });
+    return crossings % 2 === 1;
   }
   function inverse(p, X, Y) {
     var det = p.a * p.e - p.b * p.d, u = X - p.c, v = Y - p.f;
