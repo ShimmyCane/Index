@@ -127,7 +127,11 @@
     out.forEach(function (s) { var a = adjOf(s.id); s.x += a.dx; s.y += a.dy; s.s = a.s; });
     return out;
   }
-  function adjOf(id) { var a = adjust[id] || {}; return { dx: a.dx || 0, dy: a.dy || 0, s: a.s || 1 }; }
+  function adjOf(id) {
+    var shared = window.MM_FAMILY && window.MM_FAMILY.adjustOf ? window.MM_FAMILY.adjustOf(S.person, id) : null;
+    var a = shared || adjust[id] || {};
+    return { dx: a.dx || 0, dy: a.dy || 0, s: a.s || 1 };
+  }
   function geometry(plate) { return MM.plates[plate] || MM.pictures[plate]; }
 
   /* Plate and dots */
@@ -295,6 +299,10 @@
           adjust[S.part] = n;
         }
         writeJSON(ADJ_KEY, adjust);
+        var fam = window.MM_FAMILY && window.MM_FAMILY.saveAdjust
+          ? window.MM_FAMILY.saveAdjust(S.person, S.part, adjust[S.part] ? { dx: adjust[S.part].dx || 0, dy: adjust[S.part].dy || 0, s: adjust[S.part].s || 1 } : null)
+          : Promise.resolve();
+        fam.then(renderAll);
         renderAll();
       });
     });

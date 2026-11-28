@@ -140,3 +140,9 @@ Not built yet:
 
 - In the notes panel, each spot can be nudged (◀ ▲ ▼ ▶, 1% of the plate width per tap) and resized (+ / −, 0.4 to 3 times). Reset returns it to the built position.
 - Stored per device in `mm2.adjust`. Shared family storage for these would need a table column; not built yet.
+
+## Spot adjustments saved to the family database (2026-11-28)
+
+- Table `mm_adjust` (migration 004, applied): each person's nudge and dot size per spot. Members write their own rows; the family reads everyone's.
+- The app saves to it when a person is signed in and linked in `mm_members`. Until then, the device keeps its own copy (`mm2.adjust`).
+- Linking is still needed: `mm_members` has no rows yet.

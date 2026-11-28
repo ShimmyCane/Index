@@ -14,7 +14,12 @@
       "status": "applied",
       "applied": "2026-11-28",
       "rows": 84,
-      "files": ["supabase/002_mm_parts.sql", "supabase/test_002_mm_parts.sql", "supabase/verify_002_mm_parts.sql", "supabase/parts.json"]
+      "files": [
+        "supabase/002_mm_parts.sql",
+        "supabase/test_002_mm_parts.sql",
+        "supabase/verify_002_mm_parts.sql",
+        "supabase/parts.json"
+      ]
     },
     {
       "name": "mm_techniques",
@@ -23,7 +28,12 @@
       "status": "applied",
       "applied": "2026-11-28",
       "rows": 16,
-      "files": ["supabase/003_mm_techniques.sql", "supabase/test_003_mm_techniques.sql", "supabase/verify_003_mm_techniques.sql", "supabase/techniques.json"]
+      "files": [
+        "supabase/003_mm_techniques.sql",
+        "supabase/test_003_mm_techniques.sql",
+        "supabase/verify_003_mm_techniques.sql",
+        "supabase/techniques.json"
+      ]
     },
     {
       "name": "mm_members",
@@ -32,7 +42,11 @@
       "status": "applied",
       "applied": "2026-11-28",
       "rows": 0,
-      "files": ["supabase/001_mm_family.sql", "supabase/test_001_mm_family.sql", "supabase/verify_001_mm_family.sql"]
+      "files": [
+        "supabase/001_mm_family.sql",
+        "supabase/test_001_mm_family.sql",
+        "supabase/verify_001_mm_family.sql"
+      ]
     },
     {
       "name": "mm_choices",
@@ -41,7 +55,11 @@
       "status": "applied",
       "applied": "2026-11-28",
       "rows": 0,
-      "files": ["supabase/001_mm_family.sql", "supabase/test_001_mm_family.sql", "supabase/verify_001_mm_family.sql"]
+      "files": [
+        "supabase/001_mm_family.sql",
+        "supabase/test_001_mm_family.sql",
+        "supabase/verify_001_mm_family.sql"
+      ]
     },
     {
       "name": "mm_feedback",
@@ -50,7 +68,25 @@
       "status": "applied",
       "applied": "2026-11-28",
       "rows": 0,
-      "files": ["supabase/001_mm_family.sql", "supabase/test_001_mm_family.sql", "supabase/verify_001_mm_family.sql"]
+      "files": [
+        "supabase/001_mm_family.sql",
+        "supabase/test_001_mm_family.sql",
+        "supabase/verify_001_mm_family.sql"
+      ]
+    },
+    {
+      "name": "mm_adjust",
+      "intent": "Each person's nudged position and dot size for a spot, so the dots match what they observe. Each person writes only their own rows; the family reads everyone's.",
+      "access": "own rows only (write); family read",
+      "status": "applied",
+      "applied": "2026-11-28",
+      "rows": 0,
+      "files": [
+        "supabase/004_mm_adjust.sql",
+        "supabase/test_004_mm_adjust.sql",
+        "supabase/verify_004_mm_adjust.sql",
+        "supabase/make_adjust.py"
+      ]
     }
   ],
   "functions": [
@@ -59,5 +95,5 @@
       "intent": "Returns the person (Ying or Jimmy) for the signed-in user, from mm_members. Used by the row policies."
     }
   ],
-  "notes": "Not yet built: the per-spot position and size adjustments (kept on each device in mm2.adjust). Storing them for the family needs a column or table, which is not planned in SQL yet."
+  "notes": "Members save position and size to mm_adjust once linked in mm_members. Until then, each device keeps its own copy in mm2.adjust, used as a fallback."
 }

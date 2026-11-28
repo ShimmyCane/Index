@@ -6,7 +6,8 @@
 (function () {
   'use strict';
   var SESSION_KEY = 'mm2.session', CHOICES_LOCAL = 'mm2.ratings', FEEDBACK_LOCAL = 'mm2.feedback';
-  var state = { session: null, person: null, status: 'guest', error: '', choices: null, feedback: null };
+  var state = { session: null, person: null, status: 'guest', error: '', choices: null, feedback: null, adjust: null };
+  var ADJ_LOCAL = 'mm2.adjust';
 
   function report(msg) { if (window.MM_logError) window.MM_logError(msg); }
   function readJSON(key, fb) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fb : v; } catch (e) { report('read ' + key + ': ' + e.message); return fb; } }
@@ -60,11 +61,12 @@
     });
   }
   function loadShared() {
-    if (state.status !== 'member') { state.choices = null; state.feedback = null; return Promise.resolve(); }
+    if (state.status !== 'member') { state.choices = null; state.feedback = null; state.adjust = null; return Promise.resolve(); }
     return Promise.all([
       api('/rest/v1/mm_choices?select=person,part_id,verdict,notes,updated_at'),
-      api('/rest/v1/mm_feedback?select=id,person,text,page,part,version,status,noted_at&order=noted_at.desc')
-    ]).then(function (r) { state.choices = r[0] || []; state.feedback = r[1] || []; });
+      api('/rest/v1/mm_feedback?select=id,person,text,page,part,version,status,noted_at&order=noted_at.desc'),
+      api('/rest/v1/mm_adjust?select=person,part_id,dx,dy,s')
+    ]).then(function (r) { state.choices = r[0] || []; state.feedback = r[1] || []; state.adjust = r[2] || []; });
   }
   function signIn(email, password) {
     state.error = '';
@@ -107,6 +109,25 @@
     return Promise.resolve();
   }
 
+  /* Spot adjustments: nudge (dx, dy) and dot size (s) per person and spot. Members save to mm_adjust. */
+  function adjustOf(person, part) {
+    if (state.status !== 'member' || !state.adjust) return null;
+    var hit = state.adjust.filter(function (r) { return r.person === person && r.part_id === part; })[0];
+    return hit ? { dx: +hit.dx, dy: +hit.dy, s: +hit.s } : null;
+  }
+  function saveAdjust(person, part, value) {
+    if (state.status === 'member' && person === state.person) {
+      if (!value) {
+        return api('/rest/v1/mm_adjust?part_id=eq.' + encodeURIComponent(part), { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
+          .then(loadShared).catch(function (e) { report('reset adjustment: ' + e.message); state.error = e.message; });
+      }
+      var row = { user_id: state.session.user_id, person: person, part_id: part, dx: value.dx, dy: value.dy, s: value.s, updated_at: new Date().toISOString() };
+      return api('/rest/v1/mm_adjust?on_conflict=user_id,part_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [row] })
+        .then(loadShared).catch(function (e) { report('save adjustment: ' + e.message); state.error = e.message; });
+    }
+    return Promise.resolve();
+  }
+
   /* Feedback notes */
   function feedbackList() {
     if (state.status === 'member' && state.feedback) return state.feedback;
@@ -126,7 +147,7 @@
 
   function dbCheck() {
     if (!state.session) return Promise.resolve([{ table: '—', ok: false, message: 'Not signed in: this device only.' }]);
-    return Promise.all(['mm_members', 'mm_choices', 'mm_feedback'].map(function (t) {
+    return Promise.all(['mm_members', 'mm_choices', 'mm_feedback', 'mm_adjust'].map(function (t) {
       return api('/rest/v1/' + t + '?select=*&limit=1').then(function () { return { table: t, ok: true, message: 'reachable' }; })
         .catch(function (e) { return { table: t, ok: false, message: e.message }; });
     }));
@@ -136,6 +157,7 @@
     init: init, signIn: signIn, signOut: signOut, dbCheck: dbCheck,
     status: function () { return state.status; }, person: function () { return state.person; }, error: function () { return state.error; },
     choiceOf: choiceOf, saveChoice: saveChoice, choicesAll: choicesAll,
+    adjustOf: adjustOf, saveAdjust: saveAdjust, ADJ_LOCAL: ADJ_LOCAL,
     feedbackList: feedbackList, addFeedback: addFeedback
   };
 })();
