@@ -53,7 +53,7 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
 <header>
   <div>
     <h1>Colores Azules</h1>
-    <div class="meta">Shades of blue, labelled by your choice. <span id="ver">build 22</span></div>
+    <div class="meta">Shades of blue, labelled by your choice. <span id="ver">build 23</span></div>
   </div>
   <div class="meta">Kept: <span id="count">0</span> · Synced: <span id="synced">0</span>/<span id="events">0</span></div>
 </header>
@@ -152,7 +152,7 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
   <h2 style="margin-top:12px">Other colours</h2>
   <label class="meta" style="display:flex;gap:8px;align-items:center"><input id="oth-pure" type="checkbox" style="min-height:auto;flex:none;width:20px;height:20px;padding:0"> Pure colours (ROYGBIV families)</label>
   <label class="meta" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input id="oth-mixed" type="checkbox" style="min-height:auto;flex:none;width:20px;height:20px;padding:0"> Blends (every pair, same saturation or value)</label>
-  <label class="meta" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input id="oth-palettes" type="checkbox" style="min-height:auto;flex:none;width:20px;height:20px;padding:0"> Palettes of five (recommended first)</label>
+  <label class="meta" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input id="oth-palettes" type="checkbox" style="min-height:auto;flex:none;width:20px;height:20px;padding:0"> Palettes of five (calibration and explore)</label>
   <p class="hint" style="margin:6px 0 0">Shown in the Other colours tab. Tracked the same way as blues. Built by a script, not an AI.</p>
   <h2 style="margin-top:12px">Blues I have judged</h2>
   <div class="swatches" id="hideModes" style="grid-template-columns:1fr 1fr 1fr"></div>
@@ -174,7 +174,8 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
 
 <div id="toast"></div>
 
-<script src="data/colour_modes.js?v=2"></script>
+<script src="data/colour_modes.js?v=3"></script>
+<script src="data/palette_calibration.js?v=1"></script>
 <script>
 // ---------- the colour range: hue 170 to 270, six saturations, fourteen lightnesses ----------
 const BLUES = (() => {
@@ -594,7 +595,8 @@ async function syncNow(auto) {
       return { kind: e.type, hex, hue: hs.h, sat: hs.s, light: hs.l, client_time: e.t,
                batch_key: e.batch_key || null, set_no: e.set_no ?? null, position: pos,
                is_repeat: !!e.is_repeat, local_date: e.date, local_time: e.time, band: e.band,
-               family: e.family || "blue", palette_id: pid || null };
+               family: e.family || "blue", palette_id: pid || null,
+               harmony: e.harmony ?? null, style: e.style ?? null, anchor_hue: e.anchor ?? null, anchor_source: e.source ?? null };
     };
     const choices = [];
     rows.filter(e => e.type === "keep" || e.type === "pass").forEach(e => {
@@ -1020,6 +1022,92 @@ function hslOf(hex) {
   return { h: Math.round(h) % 360, s: Math.round(s * 100), l: Math.round(l * 100) };
 }
 
+// ---------- palette rules (port of tools/palette_rules.py: same numbers, same rounding) ----------
+const PAL_HARMONY = {
+  "complementary": [0, 180, 0, 180, 0], "analogous": [-60, -30, 0, 30, 60],
+  "split-complementary": [0, 150, 210, -30, 30], "triadic": [0, 120, 240, 0, 120],
+  "tetradic": [0, 60, 180, 240, 120], "square": [0, 90, 180, 270, 45], "monochrome": [0, 0, 0, 0, 0]
+};
+const PAL_STYLE = {
+  pastel: { s: 0.45, lo: 0.72, hi: 0.88 }, muted: { s: 0.30, lo: 0.40, hi: 0.66 },
+  vivid: { s: 0.90, lo: 0.42, hi: 0.60 }, deep: { s: 0.70, lo: 0.18, hi: 0.50 }
+};
+const PAL_LIGHT_ORDER = [0, 2, 4, 1, 3];
+const PAL_HARMONIES = Object.keys(PAL_HARMONY), PAL_STYLES = Object.keys(PAL_STYLE);
+function roundHalfEven(x) { const f = Math.floor(x), d = x - f; if (d === 0.5) return f % 2 === 0 ? f : f + 1; return Math.round(x); }
+function hlsChannel(m1, m2, hue) {
+  hue = hue % 1; if (hue < 0) hue += 1;
+  if (hue < 1 / 6) return m1 + (m2 - m1) * hue * 6;
+  if (hue < 0.5) return m2;
+  if (hue < 2 / 3) return m1 + (m2 - m1) * (2 / 3 - hue) * 6;
+  return m1;
+}
+function hslHexExact(h, s, l) {          // same maths as Python's colorsys.hls_to_rgb
+  const hh = ((h % 360) + 360) % 360 / 360;
+  let r, g, b;
+  if (s === 0) { r = g = b = l; }
+  else {
+    const m2 = l <= 0.5 ? l * (1 + s) : l + s - l * s, m1 = 2 * l - m2;
+    r = hlsChannel(m1, m2, hh + 1 / 3); g = hlsChannel(m1, m2, hh); b = hlsChannel(m1, m2, hh - 1 / 3);
+  }
+  return "#" + [r, g, b].map(v => roundHalfEven(v * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+// five colours from an anchor hue; extra anchors (the 'all' case) alternate with it
+function makePalette(anchorHue, harmony, style, extra) {
+  const offs = PAL_HARMONY[harmony], st = PAL_STYLE[style];
+  const steps = [0, 1, 2, 3, 4].map(i => st.lo + (st.hi - st.lo) * i / 4);
+  const bases = [anchorHue].concat(extra || []);
+  return offs.map((off, i) => hslHexExact(bases[i % bases.length] + off, st.s, steps[PAL_LIGHT_ORDER[i]]));
+}
+// the anchor policy: 10% revisit a kept blue; 90% explore a blue not yet judged;
+// once every blue is judged, the palette uses two kept blues as anchors
+function judgedBlueHexes() {
+  const s = new Set();
+  events.forEach(e => {
+    if (e.family && e.family !== "blue") return;
+    if (e.hex) s.add(e.hex);
+    if (e.other) s.add(e.other);
+    if (e.loser) s.add(e.loser);
+  });
+  return s;
+}
+function pickAnchor() {
+  const judged = judgedBlueHexes();
+  const unexplored = BLUES.filter(b => !judged.has(b.hex));
+  const keptBlues = kept.filter(h => BY_HEX.has(h));
+  if (keptBlues.length && Math.random() < 0.10) {
+    const h = keptBlues[Math.floor(Math.random() * keptBlues.length)];
+    return { hue: hslOf(h).h, extra: null, source: "revisit" };
+  }
+  if (unexplored.length) {
+    const b = unexplored[Math.floor(Math.random() * unexplored.length)];
+    return { hue: b.h, extra: null, source: "explore" };
+  }
+  if (keptBlues.length) {
+    const a = keptBlues[Math.floor(Math.random() * keptBlues.length)], b = keptBlues[Math.floor(Math.random() * keptBlues.length)];
+    return { hue: hslOf(a).h, extra: [hslOf(b).h], source: "all" };
+  }
+  return { hue: BLUES[Math.floor(Math.random() * BLUES.length)].h, extra: null, source: "explore" };
+}
+const EXPLORE_KEY = "colores-azules-explore-v1";
+// the exploring set: 20 palettes, equal weight; a new 20 once the last 20 are all judged
+function exploreBatch() {
+  const batch = load(EXPLORE_KEY, null);
+  const done = batch && batch.every(p => events.some(e => e.family === "palette" && e.pid === p.id));
+  if (batch && !done) return batch;
+  const fresh = [];
+  for (let i = 0; i < 20; i++) {
+    const a = pickAnchor(), harmony = PAL_HARMONIES[Math.floor(Math.random() * PAL_HARMONIES.length)];
+    const style = PAL_STYLES[Math.floor(Math.random() * PAL_STYLES.length)];
+    fresh.push({ id: "exp-" + Date.now().toString(36) + "-" + i, anchor: a.hue, extra: a.extra, source: a.source,
+                 harmony, style, hexes: makePalette(a.hue, harmony, style, a.extra) });
+  }
+  save(EXPLORE_KEY, fresh);
+  return fresh;
+}
+const palItem = (p, set) => ({ id: p.id, family: "palette", set, hexes: p.hexes, hex: p.hexes[0],
+  harmony: p.harmony, style: p.style, anchor: p.anchor, source: p.source || "calibration" });
+
 // ---------- other colours: ROYGBIV pure families, blends, palettes of five (tools/colour_modes.py) ----------
 const OTHERS_KEY = "colores-azules-others-v1", KEPT_OTH_KEY = "colores-azules-kept-other-v1";
 let others = load(OTHERS_KEY, { pure: false, mixed: false, palettes: false });
@@ -1039,11 +1127,11 @@ function othSets() {
     key: "mixed-" + m, group: "mixed", name,
     items: (D.mixed[m] || []).map(c => ({ id: c.id, family: "mixed", sub: m, hex: c.hex }))
   }));
-  if (others.palettes) sets.push({
-    key: "palettes", group: "palettes", name: "Palettes of five",
-    items: D.palettes.slice().sort((x, y) => (y.recommended - x.recommended) || (y.score - x.score))
-      .map(p => ({ id: p.id, family: "palette", sub: p.template, hexes: p.hexes, hex: p.hexes[0], rec: p.recommended }))
-  });
+  if (others.palettes) {
+    const cal = window.PALETTE_CALIBRATION || [];
+    sets.push({ key: "calibration", group: "palettes", name: "Calibration (20)", items: cal.map(p => palItem(p, "calibration")) });
+    sets.push({ key: "explore", group: "palettes", name: "Explore (20)", items: exploreBatch().map(p => palItem(p, "explore")) });
+  }
   return sets;
 }
 const curSet = () => othSets().find(s => s.key === othFam) || null;
@@ -1099,7 +1187,7 @@ function keepOth() {
   const per = OTH_PAGE[set.group];
   set.items.slice(othPage * per, othPage * per + per).forEach(it => {
     const yes = othSel.has(it.id), detail = { family: it.family, pid: it.id, set: set.key, sub: it.sub };
-    if (it.family === "palette") detail.palette = it.hexes;
+    if (it.family === "palette") Object.assign(detail, { palette: it.hexes, harmony: it.harmony, style: it.style, anchor: it.anchor, source: it.source });
     logEvent(yes ? "keep" : "pass", it.hex, detail);
     if (yes) keptOther.push(Object.assign({ id: it.id, family: it.family, set: set.key, hex: it.hex }, it.family === "palette" ? { hexes: it.hexes } : {}));
   });
