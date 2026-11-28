@@ -6,16 +6,12 @@
 (function () {
   'use strict';
   var SESSION_KEY = 'mm2.session', CHOICES_LOCAL = 'mm2.ratings', FEEDBACK_LOCAL = 'mm2.feedback';
+  var report = MM.store.report, readJSON = MM.store.local.get, writeJSON = MM.store.local.set;
   var state = { session: null, people: [], person: null, status: 'guest', error: '', choices: null, feedback: null, adjust: null };
   /* One family sign-in can be linked to Ying, Jimmy or both (mm_members). A write is for one person, and only if that person is linked. */
   function canWrite(person) { return state.status === 'member' && state.people.indexOf(person) >= 0; }
-  var ADJ_LOCAL = 'mm2.adjust';
-
-  function report(msg) { if (window.MM_logError) window.MM_logError(msg); }
-  function readJSON(key, fb) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fb : v; } catch (e) { report('read ' + key + ': ' + e.message); return fb; } }
-  function writeJSON(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { report('write ' + key + ': ' + e.message); } }
-  function readSession() { try { var s = JSON.parse(sessionStorage.getItem(SESSION_KEY)); return s && s.access_token ? s : null; } catch (e) { return null; } }
-  function writeSession(s) { try { if (s) sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); else sessionStorage.removeItem(SESSION_KEY); } catch (e) { report('session: ' + e.message); } }
+  function readSession() { var s = MM.store.session.get(SESSION_KEY, null); return s && s.access_token ? s : null; }
+  function writeSession(s) { MM.store.session.set(SESSION_KEY, s); }
   function cfg() { return window.MM_CONFIG; }
 
   function authPost(path, body) {
@@ -54,6 +50,13 @@
           });
         });
     });
+  }
+
+  /* One write to a family table. With a conflict key, an existing row (one per person and spot) is updated. */
+  function upsert(table, row, conflict) {
+    var q = conflict ? '?on_conflict=' + conflict : '';
+    var prefer = conflict ? 'resolution=merge-duplicates,return=minimal' : 'return=minimal';
+    return api('/rest/v1/' + table + q, { method: 'POST', headers: { Prefer: prefer }, body: [row] });
   }
 
   function loadMember() {
@@ -106,7 +109,7 @@
     writeJSON(CHOICES_LOCAL, local);
     if (canWrite(person)) {
       var row = { user_id: state.session.user_id, person: person, part_id: part, verdict: local[person][part].verdict, notes: local[person][part].notes, updated_at: new Date().toISOString() };
-      return api('/rest/v1/mm_choices?on_conflict=person,part_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [row] })
+      return upsert('mm_choices', row, 'person,part_id')
         .then(loadShared).catch(function (e) { report('save choice: ' + e.message); state.error = e.message; });
     }
     return Promise.resolve();
@@ -126,7 +129,7 @@
           .then(loadShared).catch(function (e) { report('reset adjustment: ' + e.message); state.error = e.message; });
       }
       var row = { user_id: state.session.user_id, person: person, part_id: part, dx: value.dx, dy: value.dy, s: value.s, updated_at: new Date().toISOString() };
-      return api('/rest/v1/mm_adjust?on_conflict=person,part_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [row] })
+      return upsert('mm_adjust', row, 'person,part_id')
         .then(loadShared).catch(function (e) { report('save adjustment: ' + e.message); state.error = e.message; });
     }
     return Promise.resolve();
@@ -143,7 +146,7 @@
     local.unshift(row); writeJSON(FEEDBACK_LOCAL, local);
     if (canWrite(person)) {
       var dbrow = Object.assign({}, row, { user_id: state.session.user_id }); delete dbrow.id;
-      return api('/rest/v1/mm_feedback', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: [dbrow] })
+      return upsert('mm_feedback', dbrow)
         .then(loadShared).catch(function (e) { report('feedback: ' + e.message); state.error = e.message; });
     }
     return Promise.resolve();
@@ -161,7 +164,7 @@
     init: init, signIn: signIn, signOut: signOut, dbCheck: dbCheck,
     status: function () { return state.status; }, person: function () { return state.person; }, error: function () { return state.error; },
     choiceOf: choiceOf, saveChoice: saveChoice, choicesAll: choicesAll,
-    adjustOf: adjustOf, saveAdjust: saveAdjust, ADJ_LOCAL: ADJ_LOCAL,
+    adjustOf: adjustOf, saveAdjust: saveAdjust,
     feedbackList: feedbackList, addFeedback: addFeedback
   };
 })();

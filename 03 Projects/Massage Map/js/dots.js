@@ -32,8 +32,7 @@
     return n;
   }
   function report(msg) { var l = $('errorList'); if (!l) return; l.appendChild(el('li', null, msg)); $('errors').hidden = false; }
-  function readJSON(key, fb) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fb : v; } catch (e) { report('read ' + key + ': ' + e.message); return fb; } }
-  function writeJSON(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { report('write ' + key + ': ' + e.message); } }
+  var readJSON = MM.store.local.get, writeJSON = MM.store.local.set;
 
   function loadSettings() {
     var s = readJSON(SET_KEY, {}) || {};

@@ -10,7 +10,7 @@
     side:  { href: 'plates/gray442_ankle_side.png',  w: 700, h: 436,  a: 0,    b: 2.154, c: -112.3, d: 2, e: 0,     f: 0 },
     ankle: { href: 'plates/gray437_leg_front.png',   w: 260, h: 1000, a: 0.8,  b: 0,     c: 46,    d: 0, e: 0.8,   f: 544 }
   };
-  MM.plates.leg = { href: 'plates/gray437_leg_front.png', w: 260, h: 1000, a: 0.8, b: 0, c: 46, d: 0, e: 0.8, f: 544 };
+  MM.plates.leg = MM.plates.ankle;   /* the same drawing and map as the ankle plate */
   MM.pictures = {
     head:  { href: 'plates/gray378_head_neck_side.png', w: 620, h: 700 },
     back:  { href: 'plates/gray409_back.png',           w: 733, h: 1156 },
