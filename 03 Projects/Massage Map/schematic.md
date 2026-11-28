@@ -120,3 +120,13 @@ Not built yet:
 ## Plates (2026-11-26)
 
 - Gray's Anatomy 1918 plates in `plates/` (public domain; credits in `plates/CREDITS.md`, rows in `THIRD-PARTY.md`): 444 (sole, used under the sole film), 409 (back) and 437 (front of the leg), added for the back and leg regions. Not yet overlaid: points and motion on the back and leg need their calibration first.
+
+## Redesign: dot map (2026-11-28)
+
+- Purpose: track which areas each person enjoys most and least for massages and touch-ups. Ying and Jimmy mark their own dots on the plates, each as like or dislike.
+- Main page: plate picker, the plate (underlay), a bar to choose who and like or dislike, and the selected dot. Two tabs: Body map and Who likes what.
+- Naming: a dot is named from the traced muscle under it (head plate; sole muscle group), else the nearest pressure point (foot plates), else the plate's area.
+- Settings (gear): language, pressure-point hints, references and video links (search links, nothing pre-filled), a link to V1, clear this device's dots.
+- V1 (`v1/`): the first version (foot films, technique sets, body layers, log), kept for reference and linked from settings.
+- Storage: this device only (`mm2.dots`) until family sign-in is built; the family table comes after.
+- Not yet: more traced muscles (so more dots get a muscle name), family sign-in and sync.

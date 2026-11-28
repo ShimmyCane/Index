@@ -168,3 +168,10 @@ table.fav th, table.fav td { padding: 8px 10px; border-bottom: 2px solid #eee; t
 @media print {
   .gear, .drawer, .errors, .tabs, .zoomRow { display: none !important; }
 }
+
+/* Dot map */
+.markBar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+.markBar .note { flex-basis: 100%; margin: 4px 0 0; }
+#plateSvg { cursor: crosshair; }
+.drawer .setRow input[type="checkbox"] { width: 26px; height: 26px; }
+.hidden-lang { display: none; }
