@@ -58,3 +58,4 @@ Lessons, in the order to use them:
 9. Check YAML after editing a CI workflow (`yaml.safe_load`); a colon in a step name broke it once.
 10. Local cluster: check `pg_ctl status` before a rehearsal. The sandbox restarted the server between steps and the first run failed for that reason alone.
 11. Record applied state in `04 AI/Supabase/brief.md` at the same time (table, rows, date, how it was applied), so nobody has to re-check.
+22. **Keep the CI table list in step with the schema.** The leftover check in CI listed the table names of an earlier draft, so it failed on tables that were meant to exist. When a table is added or renamed, update that list in the same change, or generate it from the migration.
