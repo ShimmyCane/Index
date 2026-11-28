@@ -153,3 +153,9 @@ Not built yet:
 - Export and import in ⚙️ (Positions). Import checks each entry and reports what was applied and what was refused. Export gives a JSON file for review and a pull request into `data/positions.json`.
 - Checks at four places: the browser (`js/validate.js`), the import, the build (`make_positions.py` refuses an unknown or out-of-range spot), and the database (migration 005: nudges within ±200, foreign keys from `mm_adjust` and `mm_choices` to `mm_parts`).
 - `tests/validate.js` runs in CI with the other script checks.
+
+## One family sign-in, active person toggle (2026-11-28)
+
+- One family sign-in, linked to Ying, Jimmy or both in `mm_members`. Migration 006 (applied after a rolled-back test, 6 checks passed) allows a write only for a person the login is linked to. Choices and adjustments are unique per person and spot.
+- The Ying / Jimmy toggle is at the top of the page, above the tabs. Choices, notes, positions and feedback are saved for the active person.
+- Still needed: link the family login to Ying and Jimmy in `mm_members`.

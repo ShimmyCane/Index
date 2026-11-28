@@ -6,7 +6,9 @@
 (function () {
   'use strict';
   var SESSION_KEY = 'mm2.session', CHOICES_LOCAL = 'mm2.ratings', FEEDBACK_LOCAL = 'mm2.feedback';
-  var state = { session: null, person: null, status: 'guest', error: '', choices: null, feedback: null, adjust: null };
+  var state = { session: null, people: [], person: null, status: 'guest', error: '', choices: null, feedback: null, adjust: null };
+  /* One family sign-in can be linked to Ying, Jimmy or both (mm_members). A write is for one person, and only if that person is linked. */
+  function canWrite(person) { return state.status === 'member' && state.people.indexOf(person) >= 0; }
   var ADJ_LOCAL = 'mm2.adjust';
 
   function report(msg) { if (window.MM_logError) window.MM_logError(msg); }
@@ -56,8 +58,9 @@
 
   function loadMember() {
     return api('/rest/v1/mm_members?select=person&user_id=eq.' + encodeURIComponent(state.session.user_id)).then(function (rows) {
-      state.person = rows && rows[0] ? rows[0].person : null;
-      state.status = state.person ? 'member' : 'not-member';
+      state.people = (rows || []).map(function (r) { return r.person; });
+      state.person = state.people.length ? state.people.join(' & ') : null;
+      state.status = state.people.length ? 'member' : 'not-member';
     });
   }
   function loadShared() {
@@ -76,7 +79,7 @@
       .catch(function (e) { state.error = e.message; state.status = state.session ? 'error' : 'guest'; report('sign-in: ' + e.message); throw e; });
   }
   function signOut() {
-    state.session = null; state.person = null; state.status = 'guest'; state.error = ''; state.choices = null; state.feedback = null;
+    state.session = null; state.people = []; state.person = null; state.status = 'guest'; state.error = ''; state.choices = null; state.feedback = null;
     writeSession(null);
   }
   function init() {
@@ -101,9 +104,9 @@
     local[person] = local[person] || {};
     local[person][part] = Object.assign({ verdict: null, notes: '' }, local[person][part] || {}, patch);
     writeJSON(CHOICES_LOCAL, local);
-    if (state.status === 'member' && person === state.person) {
+    if (canWrite(person)) {
       var row = { user_id: state.session.user_id, person: person, part_id: part, verdict: local[person][part].verdict, notes: local[person][part].notes, updated_at: new Date().toISOString() };
-      return api('/rest/v1/mm_choices?on_conflict=user_id,part_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [row] })
+      return api('/rest/v1/mm_choices?on_conflict=person,part_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [row] })
         .then(loadShared).catch(function (e) { report('save choice: ' + e.message); state.error = e.message; });
     }
     return Promise.resolve();
@@ -117,13 +120,13 @@
   }
   function saveAdjust(person, part, value) {
     if (value && !MM.cleanAdjust(value)) return Promise.resolve();
-    if (state.status === 'member' && person === state.person) {
+    if (canWrite(person)) {
       if (!value) {
-        return api('/rest/v1/mm_adjust?part_id=eq.' + encodeURIComponent(part), { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
+        return api('/rest/v1/mm_adjust?person=eq.' + encodeURIComponent(person) + '&part_id=eq.' + encodeURIComponent(part), { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
           .then(loadShared).catch(function (e) { report('reset adjustment: ' + e.message); state.error = e.message; });
       }
       var row = { user_id: state.session.user_id, person: person, part_id: part, dx: value.dx, dy: value.dy, s: value.s, updated_at: new Date().toISOString() };
-      return api('/rest/v1/mm_adjust?on_conflict=user_id,part_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [row] })
+      return api('/rest/v1/mm_adjust?on_conflict=person,part_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: [row] })
         .then(loadShared).catch(function (e) { report('save adjustment: ' + e.message); state.error = e.message; });
     }
     return Promise.resolve();
@@ -138,7 +141,7 @@
     var local = readJSON(FEEDBACK_LOCAL, []) || [];
     var row = { id: 'f-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), person: person, text: text, page: page, part: part, version: version, status: 'open', noted_at: new Date().toISOString() };
     local.unshift(row); writeJSON(FEEDBACK_LOCAL, local);
-    if (state.status === 'member' && person === state.person) {
+    if (canWrite(person)) {
       var dbrow = Object.assign({}, row, { user_id: state.session.user_id }); delete dbrow.id;
       return api('/rest/v1/mm_feedback', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: [dbrow] })
         .then(loadShared).catch(function (e) { report('feedback: ' + e.message); state.error = e.message; });

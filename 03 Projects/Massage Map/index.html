@@ -17,6 +17,10 @@
   </div>
 </header>
 
+<div class="card activeBar">
+  <span class="note" id="activeNote">Active person: choices, notes and positions are saved for them.</span>
+  <div class="seg" data-key="person" role="group" aria-label="Active person"><button type="button" data-v="Ying">Ying</button><button type="button" data-v="Jimmy">Jimmy</button></div>
+</div>
 <nav class="tabs" role="tablist">
   <button type="button" class="tab" data-tab="map" role="tab" id="tabMap" aria-selected="true">Body map</button>
   <button type="button" class="tab" data-tab="sum" role="tab" id="tabSum" aria-selected="false">Who likes what</button>
@@ -25,10 +29,6 @@
 
 <main>
   <section id="pageMap" class="page">
-    <div class="card markBar">
-      <span class="note">For</span>
-      <div class="seg" data-key="person"><button type="button" data-v="Ying">Ying</button><button type="button" data-v="Jimmy">Jimmy</button></div>
-    </div>
     <div class="chips" id="plateChips" aria-label="Plate"></div>
 
     <div id="stage" class="stage stacked">

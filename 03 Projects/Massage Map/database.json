@@ -37,21 +37,25 @@
     },
     {
       "name": "mm_members",
-      "intent": "Links a family sign-in to Ying or Jimmy. Set by hand in the SQL editor. Empty until sign-in is linked.",
-      "access": "signed-in read, owner write",
+      "intent": "Links the one family sign-in to Ying, Jimmy or both (one row per login and person). Set by hand in the SQL editor.",
+      "access": "signed-in read (own rows), owner write",
       "status": "applied",
       "applied": "2026-11-28",
       "rows": 0,
       "files": [
         "supabase/001_mm_family.sql",
         "supabase/test_001_mm_family.sql",
-        "supabase/verify_001_mm_family.sql"
+        "supabase/verify_001_mm_family.sql",
+        "supabase/006_mm_single_login.sql",
+        "supabase/test_006_mm_single_login.sql",
+        "supabase/verify_006_mm_single_login.sql",
+        "supabase/make_single_login.py"
       ]
     },
     {
       "name": "mm_choices",
       "intent": "Each person's choice (dislike, like, favourite) and notes for a spot. Spot must exist in mm_parts. Each person writes only their own rows; the family reads everyone's.",
-      "access": "own rows only (write); family read",
+      "access": "family read; write only for a person the signed-in login is linked to",
       "status": "applied",
       "applied": "2026-11-28",
       "rows": 0,
@@ -61,26 +65,32 @@
         "supabase/verify_001_mm_family.sql",
         "supabase/005_mm_adjust_checks.sql",
         "supabase/test_005_mm_adjust_checks.sql",
-        "supabase/verify_005_mm_adjust_checks.sql"
+        "supabase/verify_005_mm_adjust_checks.sql",
+        "supabase/006_mm_single_login.sql",
+        "supabase/test_006_mm_single_login.sql",
+        "supabase/verify_006_mm_single_login.sql"
       ]
     },
     {
       "name": "mm_feedback",
       "intent": "Feedback notes about the app, written by family members. Each writes only their own rows; the family reads all.",
-      "access": "own rows only (write); family read",
+      "access": "family read; write only for a person the signed-in login is linked to",
       "status": "applied",
       "applied": "2026-11-28",
       "rows": 0,
       "files": [
         "supabase/001_mm_family.sql",
         "supabase/test_001_mm_family.sql",
-        "supabase/verify_001_mm_family.sql"
+        "supabase/verify_001_mm_family.sql",
+        "supabase/006_mm_single_login.sql",
+        "supabase/test_006_mm_single_login.sql",
+        "supabase/verify_006_mm_single_login.sql"
       ]
     },
     {
       "name": "mm_adjust",
       "intent": "Each person's nudged position and dot size for a spot. Nudges within plus or minus 200; size 0.4 to 3; spot must exist in mm_parts. Each person writes only their own rows; the family reads everyone's.",
-      "access": "own rows only (write); family read",
+      "access": "family read; write only for a person the signed-in login is linked to",
       "status": "applied",
       "applied": "2026-11-28",
       "rows": 0,
@@ -91,7 +101,10 @@
         "supabase/005_mm_adjust_checks.sql",
         "supabase/test_005_mm_adjust_checks.sql",
         "supabase/verify_005_mm_adjust_checks.sql",
-        "supabase/make_adjust.py"
+        "supabase/make_adjust.py",
+        "supabase/006_mm_single_login.sql",
+        "supabase/test_006_mm_single_login.sql",
+        "supabase/verify_006_mm_single_login.sql"
       ]
     }
   ],
@@ -101,5 +114,5 @@
       "intent": "Returns the person (Ying or Jimmy) for the signed-in user, from mm_members. Used by the row policies."
     }
   ],
-  "notes": "Checks: nudges within plus or minus 200; sizes 0.4 to 3; spot names must exist in mm_parts (foreign keys on mm_adjust and mm_choices). Members save to mm_adjust once linked in mm_members; devices keep a copy in mm2.adjust. The reviewed baseline is data/positions.json, built into js/positions.js by make_positions.py."
+  "notes": "One family sign-in, linked to both people in mm_members. The app's top toggle picks the active person; every save is for that person and is refused unless the login is linked to them. Choices and adjustments are unique per person and spot. Migration 006 applied. Linking is still needed: mm_members has no rows yet."
 }

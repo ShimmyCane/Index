@@ -400,7 +400,7 @@
     $('fbSave').addEventListener('click', function () {
       var text = $('fbText').value.trim();
       if (!text) return;
-      var person = window.MM_FAMILY.person() || S.person;
+      var person = S.person;
       window.MM_FAMILY.addFeedback(person, text, S.tab, S.part || '', '0.2').then(function () { $('fbText').value = ''; renderAll(); });
     });
     $('fbFilter').addEventListener('change', renderFeedback);
