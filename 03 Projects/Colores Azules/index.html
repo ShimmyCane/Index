@@ -53,7 +53,7 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
 <header>
   <div>
     <h1>Colores Azules</h1>
-    <div class="meta">Shades of blue, labelled by your choice. <span id="ver">build 24</span></div>
+    <div class="meta"><span id="ver">build 25</span></div>
   </div>
   <div class="meta">Kept: <span id="count">0</span> · <a href="#" id="syncLink" style="color:inherit">Synced: <span id="synced">0</span>/<span id="events">0</span> (sign in)</a></div>
 </header>
@@ -61,10 +61,6 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
 <nav>
   <button id="modeSets" aria-pressed="true">Palettes</button>
   <button id="modeTour" aria-pressed="false">Tournament</button>
-  <button id="modeNeigh" aria-pressed="false">Neighbours</button>
-  <button id="modeTaste" aria-pressed="false">What I like</button>
-  <button id="modePalette" aria-pressed="false">My palette</button>
-  <button id="modeHistory" aria-pressed="false">Tournaments</button>
   <button id="modeOthers" aria-pressed="false" class="hidden">Other colours</button>
 </nav>
 
@@ -149,7 +145,14 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
 </section>
 
 <div id="drawer" class="hidden" role="dialog" aria-label="Settings">
-  <h2>Background</h2>
+  <h2>Screens</h2>
+  <div class="swatches" id="screens" style="grid-template-columns:1fr 1fr">
+    <button id="modeNeigh" aria-pressed="false">Neighbours</button>
+    <button id="modeTaste" aria-pressed="false">What I like</button>
+    <button id="modePalette" aria-pressed="false">My palette</button>
+    <button id="modeHistory" aria-pressed="false">Tournaments</button>
+  </div>
+  <h2 style="margin-top:12px">Background</h2>
   <div class="swatches" id="swatches"></div>
   <p class="hint" style="margin:8px 0 0">Cream is the default.</p>
   <h2 style="margin-top:12px">Show each square as</h2>
@@ -988,6 +991,8 @@ function setFmt(f) {
   $("fmts").appendChild(b);
 });
 $("gear").onclick = () => { const open = $("drawer").classList.toggle("hidden") === false; $("gear").setAttribute("aria-expanded", String(open)); };
+// choosing a screen from settings closes the settings panel
+document.querySelectorAll("#screens button").forEach(b => b.addEventListener("click", () => { $("drawer").classList.add("hidden"); $("gear").setAttribute("aria-expanded", "false"); }));
 
 // hide mode buttons
 [["show", "Show all"], ["kept", "Hide kept"], ["all", "Hide kept and passed"]].forEach(([m, text]) => {
@@ -1190,7 +1195,7 @@ function othTileEl(it, tall) {
   const el = document.createElement("div");
   el.className = "sw" + (tall ? " tall" : "");
   if (it.family === "palette") {
-    el.style.cssText = (tall ? "height:min(58vh,460px);" : "height:110px;") + "padding:0;flex-direction:row;align-items:stretch;overflow:hidden;position:relative";
+    el.style.cssText = (tall ? "height:min(40vh,320px);" : "height:110px;") + "padding:0;flex-direction:row;align-items:stretch;overflow:hidden;position:relative";
     it.hexes.forEach(h => { const s = document.createElement("div"); s.style.cssText = "flex:1 1 0;height:auto;align-self:stretch;background:" + h; el.appendChild(s); });
     if (it.rec) { const tag = document.createElement("span"); tag.textContent = "recommended"; tag.style.cssText = "position:absolute;left:6px;bottom:4px;font-size:0.65rem;color:#fff;text-shadow:0 0 2px rgba(0,0,0,0.6)"; el.appendChild(tag); }
   } else {
@@ -1226,6 +1231,8 @@ function othDuelRender() {
   }
   if (othTour.round.length === 1) { othTour.nxt.push(othTour.round.shift()); saveOthTour(); return othDuelRender(); }
   const n = othTour.round.length, a = othTour.round[0], b = othTour.round[1];
+  const stacked = ["calibration", "explore"].includes(othTour.set);   // palettes: one above the other, full width
+  box.style.gridTemplateColumns = stacked ? "1fr" : "";
   $("othDuelInfo").textContent = roundName(n) + " · " + (n / 2) + " match" + (n > 2 ? "es" : "") + " left. Tap the one you prefer.";
   [a, b].forEach((it, k) => {
     const el = othTileEl(it, true);
