@@ -103,5 +103,5 @@ jobs:
           $PSQL -d familytest -f "03 Projects/Massage Map/supabase/003_mm_techniques.sql"
       - name: Nothing from the test is left behind
         run: |
-          left=$($PSQL -d familytest -tAc "select count(*) from pg_tables where schemaname = 'public' and tablename like 'mm\_%' and tablename <> all (array['mm_members','mm_flags','mm_ratings','mm_parts','mm_techniques'])")
+          left=$($PSQL -d familytest -tAc "select count(*) from pg_tables where schemaname = 'public' and tablename like 'mm\_%' and tablename <> all (array['mm_members','mm_choices','mm_feedback','mm_parts','mm_techniques'])")
           test "$left" = "0"
