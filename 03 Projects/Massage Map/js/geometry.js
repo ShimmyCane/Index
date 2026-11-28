@@ -10,6 +10,7 @@
     side:  { href: 'plates/gray442_ankle_side.png',  w: 700, h: 436,  a: 0,    b: 2.154, c: -112.3, d: 2, e: 0,     f: 0 },
     ankle: { href: 'plates/gray437_leg_front.png',   w: 260, h: 1000, a: 0.8,  b: 0,     c: 46,    d: 0, e: 0.8,   f: 544 }
   };
+  MM.plates.leg = { href: 'plates/gray437_leg_front.png', w: 260, h: 1000, a: 0.8, b: 0, c: 46, d: 0, e: 0.8, f: 544 };
   MM.pictures = {
     head:  { href: 'plates/gray378_head_neck_side.png', w: 620, h: 700 },
     back:  { href: 'plates/gray409_back.png',           w: 733, h: 1156 },
@@ -23,7 +24,13 @@
     'top.LR1': [62, 58], 'top.SP1': [56, 72], 'top.LR2': [72, 95], 'top.ST44': [100, 100], 'top.ST42': [95, 190], 'top.LR3': [75, 215], 'top.GB41': [130, 220],
     'side.outer': [150, 220], 'side.toe_side': [150, 80], 'side.BL65': [150, 210], 'side.BL66': [150, 85],
     'ankle.ankle_front': [105, 200], 'ankle.ankle_side': [140, 240], 'ankle.SP6': [68, 110], 'ankle.KI3': [68, 190],
-    'ankle.KI6': [60, 240], 'ankle.BL60': [135, 200], 'ankle.BL62': [142, 250], 'ankle.GB40': [140, 230], 'ankle.ST41': [105, 200]
+    'ankle.KI6': [60, 240], 'ankle.BL60': [135, 200], 'ankle.BL62': [142, 250], 'ankle.GB40': [140, 230], 'ankle.ST41': [105, 200],
+    /* added round 2: approximate, to check on each plate */
+    'sole.SP2': [62, 95], 'sole.SP3': [70, 170], 'sole.KI2': [68, 300],
+    'top.ST43': [110, 150], 'top.GB43': [125, 110], 'top.ST45': [90, 40], 'top.SP4': [58, 185],
+    'side.BL63': [150, 255], 'side.BL64': [150, 235], 'side.BL67': [150, 50],
+    'ankle.KI7': [68, 150], 'ankle.SP5': [58, 250], 'ankle.LR4': [84, 215],
+    'leg.ST36': [120, -40], 'leg.SP9': [60, -120], 'leg.GB34': [150, -120]
   };
   MM.plateMap = function (plate, x, y) {
     var p = MM.plates[plate];

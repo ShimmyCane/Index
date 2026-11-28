@@ -430,5 +430,149 @@
   "name_cn": "解溪",
   "video_query": "ST41 Jiexi",
   "sort": 73
+ },
+ {
+  "id": "sole.SP2",
+  "plate": "sole",
+  "kind": "point",
+  "name_en": "SP2 Dadu",
+  "name_cn": "大都",
+  "video_query": "SP2 Dadu",
+  "sort": 74
+ },
+ {
+  "id": "sole.SP3",
+  "plate": "sole",
+  "kind": "point",
+  "name_en": "SP3 Taibai",
+  "name_cn": "太白",
+  "video_query": "SP3 Taibai",
+  "sort": 75
+ },
+ {
+  "id": "sole.KI2",
+  "plate": "sole",
+  "kind": "point",
+  "name_en": "KI2 Rangu",
+  "name_cn": "然谷",
+  "video_query": "KI2 Rangu",
+  "sort": 76
+ },
+ {
+  "id": "top.ST43",
+  "plate": "top",
+  "kind": "point",
+  "name_en": "ST43 Xiangu",
+  "name_cn": "陷谷",
+  "video_query": "ST43 Xiangu",
+  "sort": 77
+ },
+ {
+  "id": "top.GB43",
+  "plate": "top",
+  "kind": "point",
+  "name_en": "GB43 Xiaxi",
+  "name_cn": "侠溪",
+  "video_query": "GB43 Xiaxi",
+  "sort": 78
+ },
+ {
+  "id": "top.ST45",
+  "plate": "top",
+  "kind": "point",
+  "name_en": "ST45 Lidui",
+  "name_cn": "厉兑",
+  "video_query": "ST45 Lidui",
+  "sort": 79
+ },
+ {
+  "id": "top.SP4",
+  "plate": "top",
+  "kind": "point",
+  "name_en": "SP4 Gongsun",
+  "name_cn": "公孙",
+  "video_query": "SP4 Gongsun",
+  "sort": 80
+ },
+ {
+  "id": "side.BL63",
+  "plate": "side",
+  "kind": "point",
+  "name_en": "BL63 Jinmen",
+  "name_cn": "金门",
+  "video_query": "BL63 Jinmen",
+  "sort": 81
+ },
+ {
+  "id": "side.BL64",
+  "plate": "side",
+  "kind": "point",
+  "name_en": "BL64 Jinggu",
+  "name_cn": "京骨",
+  "video_query": "BL64 Jinggu",
+  "sort": 82
+ },
+ {
+  "id": "side.BL67",
+  "plate": "side",
+  "kind": "point",
+  "name_en": "BL67 Zhiyin",
+  "name_cn": "至阴",
+  "video_query": "BL67 Zhiyin",
+  "sort": 83
+ },
+ {
+  "id": "ankle.KI7",
+  "plate": "ankle",
+  "kind": "point",
+  "name_en": "KI7 Fuliu",
+  "name_cn": "复溜",
+  "video_query": "KI7 Fuliu",
+  "sort": 84
+ },
+ {
+  "id": "ankle.SP5",
+  "plate": "ankle",
+  "kind": "point",
+  "name_en": "SP5 Shangqiu",
+  "name_cn": "商丘",
+  "video_query": "SP5 Shangqiu",
+  "sort": 85
+ },
+ {
+  "id": "ankle.LR4",
+  "plate": "ankle",
+  "kind": "point",
+  "name_en": "LR4 Zhongfeng",
+  "name_cn": "中封",
+  "video_query": "LR4 Zhongfeng",
+  "sort": 86
+ },
+ {
+  "id": "leg.ST36",
+  "plate": "leg",
+  "kind": "point",
+  "name_en": "ST36 Zusanli",
+  "name_cn": "足三里",
+  "video_query": "ST36 Zusanli",
+  "sort": 87
+ },
+ {
+  "id": "leg.SP9",
+  "plate": "leg",
+  "kind": "point",
+  "name_en": "SP9 Yinlingquan",
+  "name_cn": "阴陵泉",
+  "video_query": "SP9 Yinlingquan",
+  "sort": 88
+ },
+ {
+  "id": "leg.GB34",
+  "plate": "leg",
+  "kind": "point",
+  "name_en": "GB34 Yanglingquan",
+  "name_cn": "阳陵泉",
+  "video_query": "GB34 Yanglingquan",
+  "sort": 89
  }
 ]

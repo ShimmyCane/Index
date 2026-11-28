@@ -41,14 +41,8 @@
   function saveSettings() { writeJSON(SET_KEY, { lang: S.lang, plate: S.plate, person: S.person, refs: S.refs, videos: S.videos }); }
 
   /* Choices and notes, per person per spot */
-  function ratings() { return readJSON(RATINGS_KEY, {}) || {}; }
-  function rating(person, part) { var r = ratings(); return Object.assign({ verdict: null, notes: '' }, (r[person] && r[person][part]) || {}); }
-  function setRating(person, part, patch) {
-    var r = ratings();
-    r[person] = r[person] || {};
-    r[person][part] = Object.assign({ verdict: null, notes: '' }, r[person][part] || {}, patch);
-    writeJSON(RATINGS_KEY, r);
-  }
+  function rating(person, part) { return window.MM_FAMILY.choiceOf(person, part); }
+  function setRating(person, part, patch) { return window.MM_FAMILY.saveChoice(person, part, patch).then(renderAll); }
 
   /* Names and techniques: the database, or this device's copy of it */
   function setParts(rows, source) { parts = {}; rows.forEach(function (r) { parts[r.id] = r; }); namesSource = source; }
@@ -149,7 +143,7 @@
       svg.appendChild(g);
     });
     // Landscape plates get the panel beside them; portrait plates get it below.
-    $('stage').className = 'stage ' + (geo.w > geo.h ? 'side' : 'stacked');
+    $('stage').className = 'stage';
   }
 
   function renderPanel() {
@@ -199,7 +193,7 @@
 
   function renderSummary() {
     var box = $('summary'); box.textContent = '';
-    var all = ratings();
+    var all = window.MM_FAMILY.choicesAll();
     PEOPLE.forEach(function (person) {
       var card = el('article', { 'class': 'card' });
       card.appendChild(el('h2', null, person));
@@ -246,6 +240,7 @@
   }
   function renderAll() {
     renderLabels(); renderPlateChips(); drawPlate(); renderPanel(); renderSegs(); renderTechniques(); renderSummary();
+    if (window.MM_FAMILY) { renderFamily(); renderFeedback(); }
   }
 
   function wire() {
@@ -275,6 +270,51 @@
     window.addEventListener('error', function (e) { report(e.message || 'error'); });
   }
 
-  function init() { loadSettings(); wire(); renderAll(); loadData(); }
+  function renderFamily() {
+    var st = window.MM_FAMILY.status(), who = window.MM_FAMILY.person();
+    var msg = st === 'member' ? (S.lang === 'cn' ? '已登录：' + who + '。选择与笔记已同步。' : 'Signed in as ' + who + '. Choices and notes sync to the family database.')
+      : st === 'not-member' ? (S.lang === 'cn' ? '已登录，但这个账号还没有关联到人。' : 'Signed in, but this account is not linked to a person yet.')
+      : st === 'error' ? (S.lang === 'cn' ? '无法连接家庭数据库：' : 'Could not reach the family database: ') + window.MM_FAMILY.error()
+      : (S.lang === 'cn' ? '访客：选择与笔记只保存在这台设备上。' : 'Guest: choices and notes stay on this device.');
+    $('famStatus').textContent = msg;
+    $('famOut').disabled = st === 'guest';
+  }
+  function renderFeedback() {
+    var box = $('fbList'); box.textContent = '';
+    var list = window.MM_FAMILY.feedbackList().filter(function (n) { return $('fbFilter').value === 'all' || n.status === 'open'; });
+    if (!list.length) { box.appendChild(el('li', null, '—')); return; }
+    list.slice(0, 40).forEach(function (n) {
+      box.appendChild(el('li', null, (n.person || '') + ' · ' + String(n.noted_at || '').slice(0, 10) + ' · ' + (n.page || '') + ' ' + (n.part || '') + ' — ' + n.text));
+    });
+  }
+  function wireFamily() {
+    $('famIn').addEventListener('click', function () {
+      var email = $('famEmail').value.trim(), pass = $('famPass').value;
+      if (!email || !pass) { report('Enter an email and a password.'); return; }
+      window.MM_FAMILY.signIn(email, pass).then(function () { $('famPass').value = ''; renderAll(); })
+        .catch(function () { renderAll(); });
+    });
+    $('famOut').addEventListener('click', function () { window.MM_FAMILY.signOut(); renderAll(); });
+    $('famCheck').addEventListener('click', function () {
+      window.MM_FAMILY.dbCheck().then(function (rows) {
+        var box = $('famCheckList'); box.textContent = '';
+        rows.forEach(function (r) { box.appendChild(el('li', null, (r.ok ? '✅ ' : '❌ ') + r.table + ' — ' + r.message)); });
+      });
+    });
+    $('fbSave').addEventListener('click', function () {
+      var text = $('fbText').value.trim();
+      if (!text) return;
+      var person = window.MM_FAMILY.person() || S.person;
+      window.MM_FAMILY.addFeedback(person, text, S.tab, S.part || '', '0.2').then(function () { $('fbText').value = ''; renderAll(); });
+    });
+    $('fbFilter').addEventListener('change', renderFeedback);
+  }
+
+  function init() {
+    window.MM_logError = report;
+    loadSettings(); wire(); wireFamily(); renderAll();
+    loadData();
+    window.MM_FAMILY.init().then(renderAll);
+  }
   try { init(); } catch (e) { report('init: ' + e.message); }
 })();

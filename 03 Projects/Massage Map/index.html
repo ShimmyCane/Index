@@ -80,6 +80,30 @@
     <p class="note">Video and reference links open a search you can check. Nothing is pre-filled.</p>
     <p class="note"><a href="v1/index.html">Open the first version (V1)</a>: the foot films, technique sets, body layers and the log.</p>
     <div class="row"><button type="button" class="btn small" id="clearRatings">Clear choices and notes on this device</button></div>
+    <h3>Family sign-in</h3>
+    <p class="note" id="famStatus">Guest: choices and notes stay on this device.</p>
+    <div class="famForm">
+      <input type="email" id="famEmail" autocomplete="username" placeholder="Email" aria-label="Email">
+      <input type="password" id="famPass" autocomplete="current-password" placeholder="Password" aria-label="Password">
+      <div class="row">
+        <button type="button" class="btn small" id="famIn">Sign in</button>
+        <button type="button" class="btn small" id="famOut">Sign out</button>
+        <button type="button" class="btn small" id="famCheck">Database check</button>
+      </div>
+    </div>
+    <ul class="noteList" id="famCheckList"></ul>
+    <p class="note">Email and password are sent once to sign in. They are not stored on this page.</p>
+
+    <h3>Notes for improvement</h3>
+    <div class="famForm">
+      <textarea id="fbText" rows="3" placeholder="What would make this better?" aria-label="Note"></textarea>
+      <div class="row">
+        <button type="button" class="btn small" id="fbSave">Save note</button>
+        <select id="fbFilter" class="sel" aria-label="Show"><option value="open">Open</option><option value="all">All</option></select>
+      </div>
+      <ul class="noteList" id="fbList"></ul>
+    </div>
+
     <p class="note" id="namesStatus">Names: loading.</p>
     <p class="note">Family database: this device only, until family sign-in is built.</p>
   </div>
@@ -92,6 +116,7 @@
 <script src="js/traced_378.js"></script>
 <script src="js/traced_444.js"></script>
 <script src="js/refs.js"></script>
+<script src="js/family.js"></script>
 <script src="js/dots.js"></script>
 </body>
 </html>
