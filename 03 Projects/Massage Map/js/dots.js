@@ -110,6 +110,9 @@
         out.push({ id: id, x: c[0], y: c[1] });
       });
     }
+    if (MM.pointsPx && MM.pointsPx[plate]) Object.keys(MM.pointsPx[plate]).forEach(function (id) {
+      out.push({ id: id, x: MM.pointsPx[plate][id][0], y: MM.pointsPx[plate][id][1] });
+    });
     if (plate === 'head' && traced) Object.keys(traced).forEach(function (k) {
       if (k.charAt(0) === '_' || !traced[k]) return;
       var p = interiorPoint(traced[k]); out.push({ id: 'head.' + k, x: p[0], y: p[1] });

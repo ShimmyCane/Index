@@ -32,6 +32,21 @@
     'ankle.KI7': [68, 150], 'ankle.SP5': [58, 250], 'ankle.LR4': [84, 215],
     'leg.ST36': [120, -40], 'leg.SP9': [60, -120], 'leg.GB34': [150, -120]
   };
+  /* Picture plates (back, hand, leg): positions in plate pixels, read off the gridded plate. Approximate; check on each plate. */
+  MM.pointsPx = {
+    back: {
+      'back.trapezius_upper': [345, 190], 'back.trapezius_middle': [380, 330], 'back.rhomboid': [445, 350],
+      'back.latissimus': [280, 600], 'back.erector_spinae': [365, 560], 'back.lumbar_fascia': [450, 640],
+      'back.infraspinatus': [265, 415], 'back.teres': [190, 470], 'back.deltoid': [80, 380]
+    },
+    hand: {
+      'hand.forearm_flexors': [120, 380], 'hand.forearm_extensors': [190, 330], 'hand.wrist': [175, 640],
+      'hand.thenar': [105, 750], 'hand.hypothenar': [215, 790], 'hand.palm': [160, 790], 'hand.fingers': [55, 830]
+    },
+    leg: {
+      'leg.tibialis_anterior': [110, 300], 'leg.peronei': [50, 400], 'leg.extensor_digitorum': [100, 540], 'leg.shin': [160, 460]
+    }
+  };
   MM.plateMap = function (plate, x, y) {
     var p = MM.plates[plate];
     return [p.a * x + p.b * y + p.c, p.d * x + p.e * y + p.f];

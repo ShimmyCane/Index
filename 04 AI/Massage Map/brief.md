@@ -7,3 +7,7 @@
 **Not built:** realistic figures, children's figures, family sign-in and tables, EN sources and videos, WHO check of acupoint positions.
 
 **Verified vs unverified:** acupoint names and approximate locations come from secondary sources (trial protocol table, WHO-standard mirror); not checked against the WHO text. Tui Na handling names are from general sources; the foot-specific mapping is an assumption. Drawings are placeholders.
+
+## 2026-11-28: more spots (back, hand, leg)
+- Added 9 back, 7 hand and 4 leg spots as names (`mm_parts`, now 84 rows) and as pixel positions on the picture plates (`js/geometry.js`, `MM.pointsPx`). `js/dots.js` `spotsOf` now reads those positions.
+- Checked by eye on the rendered plates (back, hand, leg). Positions are approximate. Still to do: a close check of each back and leg dot, and the foot muscles and tendons (step 3 of the plan).

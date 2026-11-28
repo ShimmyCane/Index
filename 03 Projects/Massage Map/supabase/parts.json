@@ -510,5 +510,165 @@
   "GB34 Yanglingquan",
   "阳陵泉",
   89
+ ],
+ [
+  "back.trapezius_upper",
+  "back",
+  "muscle",
+  "Upper trapezius (back of neck and shoulder)",
+  "上斜方肌",
+  90
+ ],
+ [
+  "back.trapezius_middle",
+  "back",
+  "muscle",
+  "Middle trapezius (between shoulder blades)",
+  "中斜方肌",
+  91
+ ],
+ [
+  "back.rhomboid",
+  "back",
+  "muscle",
+  "Rhomboids (between shoulder blades)",
+  "菱形肌",
+  92
+ ],
+ [
+  "back.latissimus",
+  "back",
+  "muscle",
+  "Latissimus dorsi (side of back)",
+  "背阔肌",
+  93
+ ],
+ [
+  "back.erector_spinae",
+  "back",
+  "muscle",
+  "Erector spinae (along the spine)",
+  "竖脊肌",
+  94
+ ],
+ [
+  "back.lumbar_fascia",
+  "back",
+  "muscle",
+  "Lumbar fascia (low back)",
+  "腰背筋膜",
+  95
+ ],
+ [
+  "back.infraspinatus",
+  "back",
+  "muscle",
+  "Infraspinatus (under the shoulder blade)",
+  "冈下肌",
+  96
+ ],
+ [
+  "back.teres",
+  "back",
+  "muscle",
+  "Teres muscles (edge of shoulder blade)",
+  "小圆肌与大圆肌",
+  97
+ ],
+ [
+  "back.deltoid",
+  "back",
+  "muscle",
+  "Deltoid (top of shoulder)",
+  "三角肌",
+  98
+ ],
+ [
+  "hand.forearm_flexors",
+  "hand",
+  "muscle",
+  "Forearm flexors (palm side of forearm)",
+  "前臂屈肌群",
+  100
+ ],
+ [
+  "hand.forearm_extensors",
+  "hand",
+  "muscle",
+  "Forearm extensors (back of forearm)",
+  "前臂伸肌群",
+  101
+ ],
+ [
+  "hand.wrist",
+  "hand",
+  "area",
+  "Wrist",
+  "腕",
+  102
+ ],
+ [
+  "hand.thenar",
+  "hand",
+  "muscle",
+  "Thumb muscles (thenar)",
+  "拇指肌群（鱼际）",
+  103
+ ],
+ [
+  "hand.hypothenar",
+  "hand",
+  "muscle",
+  "Little finger muscles (hypothenar)",
+  "小指肌群（小鱼际）",
+  104
+ ],
+ [
+  "hand.palm",
+  "hand",
+  "area",
+  "Palm centre",
+  "掌心",
+  105
+ ],
+ [
+  "hand.fingers",
+  "hand",
+  "area",
+  "Fingers",
+  "手指",
+  106
+ ],
+ [
+  "leg.tibialis_anterior",
+  "leg",
+  "muscle",
+  "Tibialis anterior (front of shin)",
+  "胫骨前肌",
+  107
+ ],
+ [
+  "leg.peronei",
+  "leg",
+  "muscle",
+  "Peroneal muscles (outer shin)",
+  "腓骨肌群",
+  108
+ ],
+ [
+  "leg.extensor_digitorum",
+  "leg",
+  "muscle",
+  "Long toe extensors (front of shin)",
+  "趾长伸肌",
+  109
+ ],
+ [
+  "leg.shin",
+  "leg",
+  "area",
+  "Shin bone (front edge)",
+  "胫骨前缘",
+  110
  ]
 ]

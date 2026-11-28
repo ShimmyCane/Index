@@ -574,5 +574,185 @@
   "name_cn": "阳陵泉",
   "video_query": "GB34 Yanglingquan",
   "sort": 89
+ },
+ {
+  "id": "back.trapezius_upper",
+  "plate": "back",
+  "kind": "muscle",
+  "name_en": "Upper trapezius (back of neck and shoulder)",
+  "name_cn": "上斜方肌",
+  "video_query": "Upper trapezius (back of neck and shoulder)",
+  "sort": 90
+ },
+ {
+  "id": "back.trapezius_middle",
+  "plate": "back",
+  "kind": "muscle",
+  "name_en": "Middle trapezius (between shoulder blades)",
+  "name_cn": "中斜方肌",
+  "video_query": "Middle trapezius (between shoulder blades)",
+  "sort": 91
+ },
+ {
+  "id": "back.rhomboid",
+  "plate": "back",
+  "kind": "muscle",
+  "name_en": "Rhomboids (between shoulder blades)",
+  "name_cn": "菱形肌",
+  "video_query": "Rhomboids (between shoulder blades)",
+  "sort": 92
+ },
+ {
+  "id": "back.latissimus",
+  "plate": "back",
+  "kind": "muscle",
+  "name_en": "Latissimus dorsi (side of back)",
+  "name_cn": "背阔肌",
+  "video_query": "Latissimus dorsi (side of back)",
+  "sort": 93
+ },
+ {
+  "id": "back.erector_spinae",
+  "plate": "back",
+  "kind": "muscle",
+  "name_en": "Erector spinae (along the spine)",
+  "name_cn": "竖脊肌",
+  "video_query": "Erector spinae (along the spine)",
+  "sort": 94
+ },
+ {
+  "id": "back.lumbar_fascia",
+  "plate": "back",
+  "kind": "muscle",
+  "name_en": "Lumbar fascia (low back)",
+  "name_cn": "腰背筋膜",
+  "video_query": "Lumbar fascia (low back)",
+  "sort": 95
+ },
+ {
+  "id": "back.infraspinatus",
+  "plate": "back",
+  "kind": "muscle",
+  "name_en": "Infraspinatus (under the shoulder blade)",
+  "name_cn": "冈下肌",
+  "video_query": "Infraspinatus (under the shoulder blade)",
+  "sort": 96
+ },
+ {
+  "id": "back.teres",
+  "plate": "back",
+  "kind": "muscle",
+  "name_en": "Teres muscles (edge of shoulder blade)",
+  "name_cn": "小圆肌与大圆肌",
+  "video_query": "Teres muscles (edge of shoulder blade)",
+  "sort": 97
+ },
+ {
+  "id": "back.deltoid",
+  "plate": "back",
+  "kind": "muscle",
+  "name_en": "Deltoid (top of shoulder)",
+  "name_cn": "三角肌",
+  "video_query": "Deltoid (top of shoulder)",
+  "sort": 98
+ },
+ {
+  "id": "hand.forearm_flexors",
+  "plate": "hand",
+  "kind": "muscle",
+  "name_en": "Forearm flexors (palm side of forearm)",
+  "name_cn": "前臂屈肌群",
+  "video_query": "Forearm flexors (palm side of forearm)",
+  "sort": 100
+ },
+ {
+  "id": "hand.forearm_extensors",
+  "plate": "hand",
+  "kind": "muscle",
+  "name_en": "Forearm extensors (back of forearm)",
+  "name_cn": "前臂伸肌群",
+  "video_query": "Forearm extensors (back of forearm)",
+  "sort": 101
+ },
+ {
+  "id": "hand.wrist",
+  "plate": "hand",
+  "kind": "area",
+  "name_en": "Wrist",
+  "name_cn": "腕",
+  "video_query": "Wrist",
+  "sort": 102
+ },
+ {
+  "id": "hand.thenar",
+  "plate": "hand",
+  "kind": "muscle",
+  "name_en": "Thumb muscles (thenar)",
+  "name_cn": "拇指肌群（鱼际）",
+  "video_query": "Thumb muscles (thenar)",
+  "sort": 103
+ },
+ {
+  "id": "hand.hypothenar",
+  "plate": "hand",
+  "kind": "muscle",
+  "name_en": "Little finger muscles (hypothenar)",
+  "name_cn": "小指肌群（小鱼际）",
+  "video_query": "Little finger muscles (hypothenar)",
+  "sort": 104
+ },
+ {
+  "id": "hand.palm",
+  "plate": "hand",
+  "kind": "area",
+  "name_en": "Palm centre",
+  "name_cn": "掌心",
+  "video_query": "Palm centre",
+  "sort": 105
+ },
+ {
+  "id": "hand.fingers",
+  "plate": "hand",
+  "kind": "area",
+  "name_en": "Fingers",
+  "name_cn": "手指",
+  "video_query": "Fingers",
+  "sort": 106
+ },
+ {
+  "id": "leg.tibialis_anterior",
+  "plate": "leg",
+  "kind": "muscle",
+  "name_en": "Tibialis anterior (front of shin)",
+  "name_cn": "胫骨前肌",
+  "video_query": "Tibialis anterior (front of shin)",
+  "sort": 107
+ },
+ {
+  "id": "leg.peronei",
+  "plate": "leg",
+  "kind": "muscle",
+  "name_en": "Peroneal muscles (outer shin)",
+  "name_cn": "腓骨肌群",
+  "video_query": "Peroneal muscles (outer shin)",
+  "sort": 108
+ },
+ {
+  "id": "leg.extensor_digitorum",
+  "plate": "leg",
+  "kind": "muscle",
+  "name_en": "Long toe extensors (front of shin)",
+  "name_cn": "趾长伸肌",
+  "video_query": "Long toe extensors (front of shin)",
+  "sort": 109
+ },
+ {
+  "id": "leg.shin",
+  "plate": "leg",
+  "kind": "area",
+  "name_en": "Shin bone (front edge)",
+  "name_cn": "胫骨前缘",
+  "video_query": "Shin bone (front edge)",
+  "sort": 110
  }
 ]

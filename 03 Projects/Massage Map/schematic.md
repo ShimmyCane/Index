@@ -130,3 +130,8 @@ Not built yet:
 - V1 (`v1/`): the first version (foot films, technique sets, body layers, log), kept for reference and linked from settings.
 - Storage: this device only (`mm2.dots`) until family sign-in is built; the family table comes after.
 - Not yet: more traced muscles (so more dots get a muscle name), family sign-in and sync.
+
+## Spots round 3 (2026-11-28)
+
+- Picture plates now carry spots: back (9), hand (7), leg (4), in plate pixels (`js/geometry.js`, `MM.pointsPx`). Names are in `mm_parts` (84 rows).
+- Still to do: foot muscles and tendons on the foot plates; a close check of each back and leg dot.
