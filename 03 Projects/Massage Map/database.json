@@ -1,0 +1,63 @@
+{
+  "project": "Massage Map",
+  "database": {
+    "name": "Family",
+    "project_id": "twvqvutrcobedvuhnzxq",
+    "app_slug": "massage-map"
+  },
+  "updated": "2026-11-28",
+  "tables": [
+    {
+      "name": "mm_parts",
+      "intent": "Names of plates, muscles, areas and pressure points shown on the dot map. Reference text, read by the app; nothing is named in the code.",
+      "access": "anon read",
+      "status": "applied",
+      "applied": "2026-11-28",
+      "rows": 84,
+      "files": ["supabase/002_mm_parts.sql", "supabase/test_002_mm_parts.sql", "supabase/verify_002_mm_parts.sql", "supabase/parts.json"]
+    },
+    {
+      "name": "mm_techniques",
+      "intent": "Massage techniques (touch and Tui Na) with their summaries and video search terms. Reference text, read by the app.",
+      "access": "anon read",
+      "status": "applied",
+      "applied": "2026-11-28",
+      "rows": 16,
+      "files": ["supabase/003_mm_techniques.sql", "supabase/test_003_mm_techniques.sql", "supabase/verify_003_mm_techniques.sql", "supabase/techniques.json"]
+    },
+    {
+      "name": "mm_members",
+      "intent": "Links a family sign-in to Ying or Jimmy. Set by hand in the SQL editor. Empty until sign-in is linked.",
+      "access": "signed-in read, owner write",
+      "status": "applied",
+      "applied": "2026-11-28",
+      "rows": 0,
+      "files": ["supabase/001_mm_family.sql", "supabase/test_001_mm_family.sql", "supabase/verify_001_mm_family.sql"]
+    },
+    {
+      "name": "mm_choices",
+      "intent": "Each person's choice (dislike, like, favourite) and notes for a spot. Each person writes only their own rows; the family reads everyone's.",
+      "access": "own rows only (write); family read",
+      "status": "applied",
+      "applied": "2026-11-28",
+      "rows": 0,
+      "files": ["supabase/001_mm_family.sql", "supabase/test_001_mm_family.sql", "supabase/verify_001_mm_family.sql"]
+    },
+    {
+      "name": "mm_feedback",
+      "intent": "Feedback notes about the app, written by family members. Each writes only their own rows; the family reads all.",
+      "access": "own rows only (write); family read",
+      "status": "applied",
+      "applied": "2026-11-28",
+      "rows": 0,
+      "files": ["supabase/001_mm_family.sql", "supabase/test_001_mm_family.sql", "supabase/verify_001_mm_family.sql"]
+    }
+  ],
+  "functions": [
+    {
+      "name": "mm_member_person",
+      "intent": "Returns the person (Ying or Jimmy) for the signed-in user, from mm_members. Used by the row policies."
+    }
+  ],
+  "notes": "Not yet built: the per-spot position and size adjustments (kept on each device in mm2.adjust). Storing them for the family needs a column or table, which is not planned in SQL yet."
+}

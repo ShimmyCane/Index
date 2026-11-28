@@ -32,7 +32,7 @@ If the project stores data beyond the device:
 - **Architecture projects (Track B):** link to Architecture Supabase project. Use `/supabase-setup`.
 - **No database:** storage stays on device only (localStorage, IndexedDB).
 
-Record the plan in `schematic.md` and in `04 AI/<Project>/brief.md`.
+Record the plan in `schematic.md` and in `04 AI/<Project>/brief.md`. Follow `02 Refs/Workflow/database workflow.md`, and keep the project's table list and intents in `03 Projects/<Project>/database.json`.
 
 ## 4. Plan feedback notes (if page is interactive)
 
