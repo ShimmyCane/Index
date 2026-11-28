@@ -121,7 +121,7 @@
   }
   function items() { return def().items; }
 
-  var state = { toggles: {}, peel: 0, selected: null, plate: false };
+  var state = { toggles: {}, peel: 0, selected: null, plate: true };
   LAYERS.forEach(function (l, i) { state.toggles[i] = true; });
 
   function el(tag, attrs) {
@@ -257,6 +257,12 @@
 
   function render(lang) {
     if (lang) currentLang = lang;
+    // Plates are the base picture. Peel and layer toggles only apply to the drawn figures.
+    var plateNow = !!(state.plate && plateFor(REGION));
+    ['anatPeel', 'anatReset', 'anatPeelLabel'].forEach(function (id) {
+      var n = document.getElementById(id); if (n) n.hidden = plateNow;
+    });
+    var layersPanel = document.querySelector('[data-panel="layers"]'); if (layersPanel) layersPanel.hidden = plateNow;
     var pt0 = document.getElementById('anatPlateToggle');
     if (pt0) pt0.checked = !!state.plate;
     var svg = document.getElementById('anatSvg');

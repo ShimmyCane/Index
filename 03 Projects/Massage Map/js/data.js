@@ -184,6 +184,8 @@ MM.picturePlates = {
   back:       { href: 'plates/gray409_back.png',           w: 733, h: 1156 },
   legs:       { href: 'plates/gray437_leg_front.png',      w: 260, h: 1000 },
   'head-side':{ href: 'plates/gray378_head_neck_side.png', w: 620, h: 700 },
+  face:      { href: 'plates/gray378_head_neck_side.png', w: 620, h: 700 },
+  neck:      { href: 'plates/gray378_head_neck_side.png', w: 620, h: 700 },
   hand:       { href: 'plates/gray415_forearm_hand.png',   w: 337, h: 1000 }
 };
 MM.plateMap = function (view, x, y) {

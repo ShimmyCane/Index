@@ -66,8 +66,12 @@ function check(ok, what) { if (!ok) failures.push(what); }
     for (let i = 0; i < regions; i++) {
       await page.click(`#anatRegions button >> nth=${i}`);
       const imgs = await page.$$eval('#anatSvg image', x => x.length);
-      await page.click('#anatPeel');
-      await page.click('#anatReset');
+      if (await page.isVisible('#anatPeel')) {
+        await page.click('#anatPeel');
+        await page.click('#anatReset');
+      } else {
+        check(imgs === 1, tag + ': region ' + i + ' should show its plate');
+      }
       if (i === 0) check(imgs === 0, tag + ': whole body should be drawn, not a plate');
     }
     await page.uncheck('#anatPlateToggle');
