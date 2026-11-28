@@ -29,6 +29,8 @@ jobs:
       - name: Syntax check every script
         run: |
           for f in js/*.js tests/*.js; do node --check "$f"; done
+      - name: Position rules and reviewed positions file
+        run: node tests/validate.js
       - name: Every plate has a credit and a licence row
         run: |
           for f in plates/*.png; do

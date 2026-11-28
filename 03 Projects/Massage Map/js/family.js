@@ -113,9 +113,10 @@
   function adjustOf(person, part) {
     if (state.status !== 'member' || !state.adjust) return null;
     var hit = state.adjust.filter(function (r) { return r.person === person && r.part_id === part; })[0];
-    return hit ? { dx: +hit.dx, dy: +hit.dy, s: +hit.s } : null;
+    return hit ? MM.cleanAdjust({ dx: hit.dx, dy: hit.dy, s: hit.s }) : null;
   }
   function saveAdjust(person, part, value) {
+    if (value && !MM.cleanAdjust(value)) return Promise.resolve();
     if (state.status === 'member' && person === state.person) {
       if (!value) {
         return api('/rest/v1/mm_adjust?part_id=eq.' + encodeURIComponent(part), { method: 'DELETE', headers: { Prefer: 'return=minimal' } })

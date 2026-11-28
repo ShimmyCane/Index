@@ -146,3 +146,10 @@ Not built yet:
 - Table `mm_adjust` (migration 004, applied): each person's nudge and dot size per spot. Members write their own rows; the family reads everyone's.
 - The app saves to it when a person is signed in and linked in `mm_members`. Until then, the device keeps its own copy (`mm2.adjust`).
 - Linking is still needed: `mm_members` has no rows yet.
+
+## Positions: checks and JSON (2026-11-28)
+
+- Three sources of positions, in priority order: the family database (`mm_adjust`, for the selected person), this device (`mm2.adjust`), then the reviewed file `data/positions.json` (built into `js/positions.js` by `make_positions.py`).
+- Export and import in ⚙️ (Positions). Import checks each entry and reports what was applied and what was refused. Export gives a JSON file for review and a pull request into `data/positions.json`.
+- Checks at four places: the browser (`js/validate.js`), the import, the build (`make_positions.py` refuses an unknown or out-of-range spot), and the database (migration 005: nudges within ±200, foreign keys from `mm_adjust` and `mm_choices` to `mm_parts`).
+- `tests/validate.js` runs in CI with the other script checks.

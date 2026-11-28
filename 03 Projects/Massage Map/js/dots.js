@@ -15,6 +15,7 @@
   var parts = {}, techniques = [], namesSource = 'not loaded yet', techSource = 'not loaded yet';
   var ADJ_KEY = 'mm2.adjust';
   var adjust = {};   /* per spot: { dx, dy } in plate units, { s } scale of the dot. This device only. */
+  var baseline = { spots: {} };   /* the reviewed positions (js/positions.js, from data/positions.json) */
   var traced = window.MM_TRACED378 ? window.MM_TRACED378.paths : null;
   var traced444 = window.MM_TRACED444 ? window.MM_TRACED444.paths : null;
 
@@ -127,10 +128,56 @@
     out.forEach(function (s) { var a = adjOf(s.id); s.x += a.dx; s.y += a.dy; s.s = a.s; });
     return out;
   }
+  /* Priority: the family database (this person), then this device, then the reviewed baseline. Each value is checked. */
   function adjOf(id) {
     var shared = window.MM_FAMILY && window.MM_FAMILY.adjustOf ? window.MM_FAMILY.adjustOf(S.person, id) : null;
-    var a = shared || adjust[id] || {};
+    var a = MM.cleanAdjust(shared) || MM.cleanAdjust(adjust[id]) || MM.cleanAdjust(baseline.spots[id]) || {};
     return { dx: a.dx || 0, dy: a.dy || 0, s: a.s || 1 };
+  }
+  /* Keep only the entries of a stored map that pass the checks. */
+  function cleanLocal(m) {
+    var out = {};
+    if (!m || typeof m !== 'object' || Array.isArray(m)) return out;
+    Object.keys(m).forEach(function (id) {
+      var c = MM.validSpotId(id) ? MM.cleanAdjust(m[id]) : null;
+      if (c) out[id] = c;
+    });
+    return out;
+  }
+  function showPosMsg(text) { $('posMsg').textContent = text; }
+  /* Export: the positions on screen for the selected person, as a JSON file for review. */
+  function exportPositions() {
+    var spots = {};
+    Object.keys(parts).forEach(function (id) {
+      var a = adjOf(id);
+      if (a.dx || a.dy || a.s !== 1) spots[id] = { dx: a.dx, dy: a.dy, s: a.s };
+    });
+    var body = JSON.stringify({ version: 1, person: S.person, updated: new Date().toISOString().slice(0, 10), spots: spots }, null, 2);
+    var url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
+    var a = el('a', { href: url, download: 'positions.json' });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showPosMsg((S.lang === 'cn' ? '已导出 ' : 'Exported ') + Object.keys(spots).length + (S.lang === 'cn' ? ' 个位置。' : ' positions.'));
+  }
+  /* Import: every value is checked against the same rules and the names; refused entries are listed, not applied. */
+  function importPositions(file) {
+    if (!file) return;
+    if (!Object.keys(parts).length) { showPosMsg(S.lang === 'cn' ? '名称未加载，无法导入。' : 'Names are not loaded, so positions cannot be checked. Import later.'); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var obj = null;
+      try { obj = JSON.parse(reader.result); } catch (e) { showPosMsg(S.lang === 'cn' ? '不是有效的 JSON 文件。' : 'Not a valid JSON file.'); return; }
+      var res = MM.cleanPositionFile(obj, parts);
+      var ids = Object.keys(res.spots);
+      ids.forEach(function (id) { adjust[id] = res.spots[id]; });
+      writeJSON(ADJ_KEY, adjust);
+      Promise.all(ids.map(function (id) { return window.MM_FAMILY.saveAdjust(S.person, id, res.spots[id]); })).then(function () {
+        var bad = res.refused.slice(0, 5).join('; ');
+        showPosMsg((S.lang === 'cn' ? '已导入 ' : 'Applied ') + ids.length + (S.lang === 'cn' ? ' 个；拒绝 ' : '; refused ') + res.refused.length + (bad ? ': ' + bad : '.'));
+        renderAll();
+      });
+    };
+    reader.readAsText(file);
   }
   function geometry(plate) { return MM.plates[plate] || MM.pictures[plate]; }
 
@@ -296,7 +343,9 @@
           if (k === 'down') n.dy += step;
           if (k === 'bigger') n.s = Math.min(3, Math.round((n.s + 0.15) * 100) / 100);
           if (k === 'smaller') n.s = Math.max(0.4, Math.round((n.s - 0.15) * 100) / 100);
-          adjust[S.part] = n;
+          var c = MM.cleanAdjust(n);
+          if (!c) return;
+          adjust[S.part] = c;
         }
         writeJSON(ADJ_KEY, adjust);
         var fam = window.MM_FAMILY && window.MM_FAMILY.saveAdjust
@@ -310,6 +359,9 @@
     $('videosToggle').addEventListener('change', function (e) { S.videos = e.target.checked; saveSettings(); renderAll(); });
     $('gearBtn').addEventListener('click', function () { var d = $('drawer'); d.hidden = !d.hidden; });
     $('drawerClose').addEventListener('click', function () { $('drawer').hidden = true; });
+    $('exportPos').addEventListener('click', exportPositions);
+    $('importPosBtn').addEventListener('click', function () { $('importPos').click(); });
+    $('importPos').addEventListener('change', function (e) { importPositions(e.target.files[0]); e.target.value = ''; });
     $('clearRatings').addEventListener('click', function () { if (confirm('Clear all choices and notes on this device?')) { writeJSON(RATINGS_KEY, {}); renderAll(); } });
     window.addEventListener('error', function (e) { report(e.message || 'error'); });
   }
@@ -356,7 +408,8 @@
 
   function init() {
     window.MM_logError = report;
-    adjust = readJSON(ADJ_KEY, {}) || {};
+    adjust = cleanLocal(readJSON(ADJ_KEY, {}));
+    baseline = MM.cleanPositionFile(window.MM_POSITIONS, null);
     loadSettings(); wire(); wireFamily(); renderAll();
     loadData();
     window.MM_FAMILY.init().then(renderAll);

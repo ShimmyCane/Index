@@ -93,6 +93,14 @@
     <p class="note">Video and reference links open a search you can check. Nothing is pre-filled.</p>
     <p class="note"><a href="v1/index.html">Open the first version (V1)</a>: the foot films, technique sets, body layers and the log.</p>
     <div class="row"><button type="button" class="btn small" id="clearRatings">Clear choices and notes on this device</button></div>
+    <div class="setRow"><span>Positions (dot places and sizes)</span>
+      <div class="row">
+        <button type="button" class="btn small" id="exportPos">Export positions (JSON)</button>
+        <button type="button" class="btn small" id="importPosBtn">Import positions (JSON)</button>
+        <input type="file" id="importPos" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <p class="note" id="posMsg"></p>
     <h3>Family sign-in</h3>
     <p class="note" id="famStatus">Guest: choices and notes stay on this device.</p>
     <div class="famForm">
@@ -129,6 +137,8 @@
 <script src="js/traced_378.js"></script>
 <script src="js/traced_444.js"></script>
 <script src="js/refs.js"></script>
+<script src="js/validate.js"></script>
+<script src="js/positions.js"></script>
 <script src="js/family.js"></script>
 <script src="js/dots.js"></script>
 </body>

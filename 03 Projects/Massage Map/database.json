@@ -50,7 +50,7 @@
     },
     {
       "name": "mm_choices",
-      "intent": "Each person's choice (dislike, like, favourite) and notes for a spot. Each person writes only their own rows; the family reads everyone's.",
+      "intent": "Each person's choice (dislike, like, favourite) and notes for a spot. Spot must exist in mm_parts. Each person writes only their own rows; the family reads everyone's.",
       "access": "own rows only (write); family read",
       "status": "applied",
       "applied": "2026-11-28",
@@ -58,7 +58,10 @@
       "files": [
         "supabase/001_mm_family.sql",
         "supabase/test_001_mm_family.sql",
-        "supabase/verify_001_mm_family.sql"
+        "supabase/verify_001_mm_family.sql",
+        "supabase/005_mm_adjust_checks.sql",
+        "supabase/test_005_mm_adjust_checks.sql",
+        "supabase/verify_005_mm_adjust_checks.sql"
       ]
     },
     {
@@ -76,7 +79,7 @@
     },
     {
       "name": "mm_adjust",
-      "intent": "Each person's nudged position and dot size for a spot, so the dots match what they observe. Each person writes only their own rows; the family reads everyone's.",
+      "intent": "Each person's nudged position and dot size for a spot. Nudges within plus or minus 200; size 0.4 to 3; spot must exist in mm_parts. Each person writes only their own rows; the family reads everyone's.",
       "access": "own rows only (write); family read",
       "status": "applied",
       "applied": "2026-11-28",
@@ -85,6 +88,9 @@
         "supabase/004_mm_adjust.sql",
         "supabase/test_004_mm_adjust.sql",
         "supabase/verify_004_mm_adjust.sql",
+        "supabase/005_mm_adjust_checks.sql",
+        "supabase/test_005_mm_adjust_checks.sql",
+        "supabase/verify_005_mm_adjust_checks.sql",
         "supabase/make_adjust.py"
       ]
     }
@@ -95,5 +101,5 @@
       "intent": "Returns the person (Ying or Jimmy) for the signed-in user, from mm_members. Used by the row policies."
     }
   ],
-  "notes": "Members save position and size to mm_adjust once linked in mm_members. Until then, each device keeps its own copy in mm2.adjust, used as a fallback."
+  "notes": "Checks: nudges within plus or minus 200; sizes 0.4 to 3; spot names must exist in mm_parts (foreign keys on mm_adjust and mm_choices). Members save to mm_adjust once linked in mm_members; devices keep a copy in mm2.adjust. The reviewed baseline is data/positions.json, built into js/positions.js by make_positions.py."
 }
