@@ -53,18 +53,14 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
 <header>
   <div>
     <h1>Colores Azules</h1>
-    <div class="meta">Shades of blue, labelled by your choice. <span id="ver">build 23</span></div>
+    <div class="meta"><span id="ver">build 25</span></div>
   </div>
-  <div class="meta">Kept: <span id="count">0</span> · Synced: <span id="synced">0</span>/<span id="events">0</span></div>
+  <div class="meta">Kept: <span id="count">0</span> · <a href="#" id="syncLink" style="color:inherit">Synced: <span id="synced">0</span>/<span id="events">0</span> (sign in)</a></div>
 </header>
 
 <nav>
   <button id="modeSets" aria-pressed="true">Palettes</button>
   <button id="modeTour" aria-pressed="false">Tournament</button>
-  <button id="modeNeigh" aria-pressed="false">Neighbours</button>
-  <button id="modeTaste" aria-pressed="false">What I like</button>
-  <button id="modePalette" aria-pressed="false">My palette</button>
-  <button id="modeHistory" aria-pressed="false">Tournaments</button>
   <button id="modeOthers" aria-pressed="false" class="hidden">Other colours</button>
 </nav>
 
@@ -134,6 +130,12 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
   <div class="hint" id="othInfo"></div>
   <div class="grid" id="othGrid" style="margin:8px auto"></div>
   <div class="actions"><button id="othKeepBtn" class="keep-btn">Keep selected, next page ▸</button></div>
+  <div class="actions" id="othTour"><button id="othTourBtn">Tournament of my kept in this set ▸</button></div>
+  <div id="othDuelBox" class="hidden">
+    <p class="hint" id="othDuelInfo"></p>
+    <div class="duel" id="othDuel"></div>
+    <div class="actions"><button id="othTourOff">Stop the tournament</button></div>
+  </div>
   <div class="panel"><h2>Kept so far</h2><div id="othKept" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
 </section>
 
@@ -143,7 +145,14 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
 </section>
 
 <div id="drawer" class="hidden" role="dialog" aria-label="Settings">
-  <h2>Background</h2>
+  <h2>Screens</h2>
+  <div class="swatches" id="screens" style="grid-template-columns:1fr 1fr">
+    <button id="modeNeigh" aria-pressed="false">Neighbours</button>
+    <button id="modeTaste" aria-pressed="false">What I like</button>
+    <button id="modePalette" aria-pressed="false">My palette</button>
+    <button id="modeHistory" aria-pressed="false">Tournaments</button>
+  </div>
+  <h2 style="margin-top:12px">Background</h2>
   <div class="swatches" id="swatches"></div>
   <p class="hint" style="margin:8px 0 0">Cream is the default.</p>
   <h2 style="margin-top:12px">Show each square as</h2>
@@ -605,7 +614,8 @@ async function syncNow(auto) {
     });
     const duels = rows.filter(e => e.type === "duel" || e.type === "both").map(e => ({
       round: e.round, winner_hex: e.hex, loser_hex: e.loser || e.other, client_time: e.t,
-      batch_key: e.batch_key || null, side: e.side || null, local_date: e.date, local_time: e.time, band: e.band
+      batch_key: e.batch_key || null, side: e.side || null, local_date: e.date, local_time: e.time, band: e.band,
+      family: e.family || "blue", palette_id: e.pid || null
     }));
     for (const e of rows.filter(e => e.type === "champion")) {
       const r = await fetch(SYNC.url + "/rest/v1/ca_batches?batch_key=eq." + encodeURIComponent(e.batch_key), {
@@ -721,6 +731,7 @@ $("modeSets").onclick = () => setMode("sets");
 $("modeTour").onclick = () => setMode("tour");
 $("modeNeigh").onclick = () => setMode("neigh");
 $("modeTaste").onclick = () => setMode("taste");
+$("syncLink").onclick = e => { e.preventDefault(); setMode("taste"); };
 $("modePalette").onclick = () => setMode("palette");
 $("modeHistory").onclick = () => setMode("history");
 // tournament card layout: "voronoi" (vector cells, weighted power diagram) or "grid" (tight rectangle)
@@ -980,6 +991,8 @@ function setFmt(f) {
   $("fmts").appendChild(b);
 });
 $("gear").onclick = () => { const open = $("drawer").classList.toggle("hidden") === false; $("gear").setAttribute("aria-expanded", String(open)); };
+// choosing a screen from settings closes the settings panel
+document.querySelectorAll("#screens button").forEach(b => b.addEventListener("click", () => { $("drawer").classList.add("hidden"); $("gear").setAttribute("aria-expanded", "false"); }));
 
 // hide mode buttons
 [["show", "Show all"], ["kept", "Hide kept"], ["all", "Hide kept and passed"]].forEach(([m, text]) => {
@@ -1152,6 +1165,12 @@ function renderOthers() {
   });
   const grid = $("othGrid"); grid.innerHTML = "";
   const set = curSet();
+  const running = !!set && othSetIsTour() && !othTour.done;
+  $("othTour").classList.toggle("hidden", !set || running);
+  $("othDuelBox").classList.toggle("hidden", !(set && othSetIsTour()));
+  $("othTourOff").classList.toggle("hidden", !(set && othSetIsTour()));
+  if (set && othSetIsTour()) othDuelRender();
+  if (running) { $("othInfo").textContent = set.name + " · tournament"; $("othKept").innerHTML = ""; return; }
   if (!set) { $("othInfo").textContent = "Turn a colour set on in settings (the gear) to explore it here."; $("othKept").innerHTML = ""; $("othKeepBtn").disabled = true; return; }
   $("othKeepBtn").disabled = false;
   const per = OTH_PAGE[set.group], pages = Math.max(1, Math.ceil(set.items.length / per));
@@ -1160,17 +1179,7 @@ function renderOthers() {
   grid.style.gridTemplateColumns = set.group === "palettes" ? "repeat(2,1fr)" : "repeat(3,1fr)";
   grid.style.maxWidth = set.group === "palettes" ? "520px" : "420px";
   set.items.slice(othPage * per, othPage * per + per).forEach(it => {
-    const el = document.createElement("div");
-    el.className = "sw";
-    if (it.family === "palette") {
-      el.style.cssText = "height:110px;padding:0;flex-direction:row;align-items:stretch;overflow:hidden;position:relative";
-      it.hexes.forEach(h => { const s = document.createElement("div"); s.style.cssText = "flex:1 1 0;height:auto;align-self:stretch;background:" + h; el.appendChild(s); });
-      if (it.rec) { const tag = document.createElement("span"); tag.textContent = "recommended"; tag.style.cssText = "position:absolute;left:6px;bottom:4px;font-size:0.65rem;color:#fff;text-shadow:0 0 2px rgba(0,0,0,0.6)"; el.appendChild(tag); }
-    } else {
-      const hs = hslOf(it.hex);
-      el.style.background = it.hex; el.style.color = ink(it.hex); el.textContent = label({ hex: it.hex, h: hs.h, s: hs.s, l: hs.l });
-    }
-    if (othSel.has(it.id)) el.classList.add("picked");
+    const el = othTileEl(it, false);
     el.onclick = () => { othSel.has(it.id) ? othSel.delete(it.id) : othSel.add(it.id); renderOthers(); };
     grid.appendChild(el);
   });
@@ -1182,6 +1191,69 @@ function renderOthers() {
     k.appendChild(d);
   });
 }
+function othTileEl(it, tall) {
+  const el = document.createElement("div");
+  el.className = "sw" + (tall ? " tall" : "");
+  if (it.family === "palette") {
+    el.style.cssText = (tall ? "height:min(40vh,320px);" : "height:110px;") + "padding:0;flex-direction:row;align-items:stretch;overflow:hidden;position:relative";
+    it.hexes.forEach(h => { const s = document.createElement("div"); s.style.cssText = "flex:1 1 0;height:auto;align-self:stretch;background:" + h; el.appendChild(s); });
+    if (it.rec) { const tag = document.createElement("span"); tag.textContent = "recommended"; tag.style.cssText = "position:absolute;left:6px;bottom:4px;font-size:0.65rem;color:#fff;text-shadow:0 0 2px rgba(0,0,0,0.6)"; el.appendChild(tag); }
+  } else {
+    const hs = hslOf(it.hex);
+    el.style.background = it.hex; el.style.color = ink(it.hex); el.textContent = label({ hex: it.hex, h: hs.h, s: hs.s, l: hs.l });
+  }
+  if (!tall && othSel.has(it.id)) el.classList.add("picked");
+  return el;
+}
+// tournament of the kept other colours in one set: head to head until one wins
+let othTour = load("colores-azules-othtour-v1", null);
+function saveOthTour() { try { localStorage.setItem("colores-azules-othtour-v1", JSON.stringify(othTour)); } catch (e) {} }
+function startOthTour() {
+  const set = curSet(); if (!set) return;
+  const seen = new Set(), entrants = [];
+  keptOther.filter(x => x.set === set.key).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); entrants.push(x); } });
+  if (entrants.length < 2) { toast("Keep at least two in this set first"); return; }
+  let size = 2; while (size < entrants.length) size *= 2;
+  othTour = { set: set.key, round: entrants.sort(() => Math.random() - 0.5), nxt: [], size, done: false, champ: null };
+  saveOthTour(); renderOthers();
+}
+function othDuelRender() {
+  const box = $("othDuel"); box.innerHTML = "";
+  if (!othTour) return;
+  if (othTour.done) {
+    $("othDuelInfo").textContent = "Winner. Added to your kept set.";
+    box.appendChild(othTileEl(othTour.champ, true));
+    return;
+  }
+  if (othTour.round.length === 0) {
+    if (othTour.nxt.length === 1) return othChampion(othTour.nxt[0]);
+    othTour.round = othTour.nxt; othTour.nxt = [];
+  }
+  if (othTour.round.length === 1) { othTour.nxt.push(othTour.round.shift()); saveOthTour(); return othDuelRender(); }
+  const n = othTour.round.length, a = othTour.round[0], b = othTour.round[1];
+  const stacked = ["calibration", "explore"].includes(othTour.set);   // palettes: one above the other, full width
+  box.style.gridTemplateColumns = stacked ? "1fr" : "";
+  $("othDuelInfo").textContent = roundName(n) + " · " + (n / 2) + " match" + (n > 2 ? "es" : "") + " left. Tap the one you prefer.";
+  [a, b].forEach((it, k) => {
+    const el = othTileEl(it, true);
+    el.onclick = () => {
+      const other = k === 0 ? b : a;
+      othTour.round.splice(0, 2); othTour.nxt.push(it);
+      logEvent("duel", it.hex, { family: it.family, pid: it.id, set: othTour.set, loser: other.hex, loser_pid: other.id, round: roundName(n), side: k === 0 ? "left" : "right" });
+      saveOthTour(); othDuelRender();
+    };
+    box.appendChild(el);
+  });
+}
+function othChampion(it) {
+  othTour.done = true; othTour.champ = it;
+  logEvent("champion", it.hex, { family: it.family, pid: it.id, set: othTour.set, size: othTour.size });
+  if (!keptOther.some(x => x.id === it.id && x.set === othTour.set)) { keptOther.push(Object.assign({}, it, { set: othTour.set })); save(KEPT_OTH_KEY, keptOther); }
+  saveOthTour(); updateCounts(); syncNow(true); othDuelRender();
+}
+$("othTourBtn").onclick = startOthTour;
+$("othTourOff").onclick = () => { othTour = null; saveOthTour(); renderOthers(); };
+function othSetIsTour() { return !!othTour && othTour.set === (curSet() || {}).key; }
 function keepOth() {
   const set = curSet(); if (!set) return;
   const per = OTH_PAGE[set.group];
