@@ -19,7 +19,7 @@ The project's `database.json` is the index of its tables. The registry table in 
 
 3. **Write down the intent.** For each table, one sentence: what it holds and who reads or writes it. Add it to `database.json` with status `planned`.
 
-4. **Design the tables.** Prefix every table with the app slug (`mm_`, `adv_`, `fmz_`). Turn on row-level security. Revoke `anon` unless the table is public reference text. Write the policies with `auth.uid()` or a helper function. Never put an email address or a password in SQL or the repo.
+4. **Design the tables.** Add the checks in `data checks workflow.md` (ranges, types, foreign keys). Prefix every table with the app slug (`mm_`, `adv_`, `fmz_`). Turn on row-level security. Revoke `anon` unless the table is public reference text. Write the policies with `auth.uid()` or a helper function. Never put an email address or a password in SQL or the repo.
 
 5. **Generate the SQL from one script.** Keep table definitions and seed rows in separate files. Generate the migration, the rolled-back test and the verify file from one script, so the same definitions are not hand-copied three times. Seed rows come from a JSON file, and the browser test fixture is built from the same rows.
 
