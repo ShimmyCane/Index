@@ -1,6 +1,6 @@
 # Nursery task tracker
 
-Open work across the nursery. Project to-do lists stay in each project (`03 Projects/<Project>/todo.md`). Updated 2026-11-25. Earlier entries are in git history.
+Open work across the nursery. Project to-do lists stay in each project (`03 Projects/<Project>/todo.md`). Updated 2026-11-28. Earlier entries are in git history.
 
 ## Waiting on Jimmy
 
@@ -22,7 +22,7 @@ Open work across the nursery. Project to-do lists stay in each project (`03 Proj
 ## Project items
 
 - **Cheetah Simulator:** next items in its `todo.md`.
-- **Massage Map:** drawing studies for realistic figures; family tables not built.
+- **Massage Map:** link the family login to Ying and Jimmy in `mm_members` (needs the login id from Jimmy); close check of back, hand and leg dots; foot and ankle muscles and tendons; merge PR #293 once CI is green. Brief: `04 AI/Massage Map/brief.md`.
 - **Drafting:** field test in AutoCAD and Revit.
 - **Salmon Leap:** answers to `convo v0.1`; V10 and V15 not built.
 - **Shimmy Specs:** see its `todo.md`; first real section template.

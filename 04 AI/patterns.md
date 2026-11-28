@@ -37,6 +37,7 @@ Reusable lessons distilled from the seed projects, so a new project can start fr
 - **One paste file per table, applied files never edited.** A new table or feature goes in its own SQL file with its own check row; the applied setup stays untouched. _(What to Cook)_
 - **Feedback is marked done, not deleted.** Done items are ignored in later reviews; deletion is a written request only. _(What to Cook)_
 - **Host apps that need a microphone, database or downloads on GitHub Pages, not Artifacts.** See `Tools/artifacts.md`. _(Speech Therapy)_
+- **One login, several people:** a membership table (login, person), a security-definer helper for the policies, and a unique key on (person, item) so each person's rows never overwrite another's. _(Massage Map, 2026-11-28)_
 
 ## Content and data projects
 
@@ -175,3 +176,20 @@ Not done: one shared template library for these parts (candidate).
 - An Edit button turns links into pieces; Done turns them back. Undo and Start over sit beside it.
 - Save the whole group on any change, so moving one piece never shuffles the rest. Keep x and width as shares of the container, keep one layout per screen-size class, and key pieces by their link.
 - Source: home page Bauhaus Blocks (`03 Projects/Index/js/bauhaus-edit.js`).
+
+## Validate every entry point with one rule set (2026-11-28, Massage Map)
+
+- Check data where it comes in, not once: the browser on read, the import, the build step, the database constraints, and the tests. Drop what fails; never clamp it silently, and say what was refused.
+- Keep the rules in one place (one small script) and mirror them in the build and the database. A test feeds poisoned input (NaN, out-of-range, unknown names, `__proto__` keys) and fails when any is accepted.
+- Use foreign keys to the reference table for any name a user can pick. Compare the app's values with the table first, so the constraint cannot reject real data.
+- Never render stored text as HTML; use `textContent`.
+
+## Shared storage helper (2026-11-28, Massage Map)
+
+- One guarded `getJSON` and `setJSON` for each storage (local and session). A blocked or full store is reported through one error hook and the page carries on. Two scripts had their own copies before this; one copy is easier to keep right.
+- Test it with a fake store that throws, so the blocked case is covered.
+
+## Review before adding a feature (2026-11-28, Massage Map)
+
+- Before a new feature, read the scripts for exact duplicates, unused exports and helpers defined twice. A review found all three in one round.
+
