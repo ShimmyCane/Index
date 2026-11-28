@@ -135,3 +135,8 @@ Not built yet:
 
 - Picture plates now carry spots: back (9), hand (7), leg (4), in plate pixels (`js/geometry.js`, `MM.pointsPx`). Names are in `mm_parts` (84 rows).
 - Still to do: foot muscles and tendons on the foot plates; a close check of each back and leg dot.
+
+## Spot adjustment (2026-11-28)
+
+- In the notes panel, each spot can be nudged (◀ ▲ ▼ ▶, 1% of the plate width per tap) and resized (+ / −, 0.4 to 3 times). Reset returns it to the built position.
+- Stored per device in `mm2.adjust`. Shared family storage for these would need a table column; not built yet.

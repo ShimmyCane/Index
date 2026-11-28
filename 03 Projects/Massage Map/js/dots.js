@@ -13,6 +13,8 @@
 
   var S = { lang: 'en', plate: 'sole', person: 'Ying', refs: true, videos: true, tab: 'map', part: null };
   var parts = {}, techniques = [], namesSource = 'not loaded yet', techSource = 'not loaded yet';
+  var ADJ_KEY = 'mm2.adjust';
+  var adjust = {};   /* per spot: { dx, dy } in plate units, { s } scale of the dot. This device only. */
   var traced = window.MM_TRACED378 ? window.MM_TRACED378.paths : null;
   var traced444 = window.MM_TRACED444 ? window.MM_TRACED444.paths : null;
 
@@ -122,8 +124,10 @@
       var c = MM.plateMap('sole', a[0], a[1]);
       out.push({ id: 'sole.plantar_muscles', x: c[0], y: c[1] });
     }
+    out.forEach(function (s) { var a = adjOf(s.id); s.x += a.dx; s.y += a.dy; s.s = a.s; });
     return out;
   }
+  function adjOf(id) { var a = adjust[id] || {}; return { dx: a.dx || 0, dy: a.dy || 0, s: a.s || 1 }; }
   function geometry(plate) { return MM.plates[plate] || MM.pictures[plate]; }
 
   /* Plate and dots */
@@ -138,8 +142,9 @@
     spotsOf(S.plate).forEach(function (s) {
       var v = rating(S.person, s.id).verdict;
       var g = svgEl('g', { 'data-part': s.id, style: 'cursor:pointer' });
-      g.appendChild(svgEl('circle', { cx: s.x, cy: s.y, r: r, fill: FILL[v] || '#ffffff', stroke: '#2f2a3a', 'stroke-width': r * 0.2 }));
-      var t = svgEl('text', { x: s.x, y: s.y + r * 0.38, 'text-anchor': 'middle', 'font-size': r * 1.05, 'font-weight': 700, fill: '#2f2a3a' });
+      var rr = r * s.s;
+      g.appendChild(svgEl('circle', { cx: s.x, cy: s.y, r: rr, fill: FILL[v] || '#ffffff', stroke: '#2f2a3a', 'stroke-width': rr * 0.2 }));
+      var t = svgEl('text', { x: s.x, y: s.y + rr * 0.38, 'text-anchor': 'middle', 'font-size': rr * 1.05, 'font-weight': 700, fill: '#2f2a3a' });
       t.textContent = SYMBOL[v] || '•';
       g.appendChild(t);
       g.addEventListener('click', function (e) { e.stopPropagation(); S.part = s.id; renderAll(); });
@@ -171,6 +176,13 @@
       b.setAttribute('aria-pressed', String(rt.verdict === b.getAttribute('data-v')));
     });
     $('partNotes').value = rt.notes || '';
+    var a = adjOf(S.part), moved = a.dx || a.dy || a.s !== 1;
+    $('adjTitle').textContent = S.lang === 'cn' ? '位置与大小（只在这台设备上）' : 'Position and size (this device only)';
+    $('adjReset').textContent = S.lang === 'cn' ? '还原' : 'Reset';
+    $('adjReset').disabled = !moved;
+    $('adjNote').textContent = S.lang === 'cn'
+      ? '按箭头微调位置，+ / − 改变圆点大小。'
+      : 'Nudge with the arrows to match what you see on the plate; + and − change the dot size.';
     $('partWho').textContent = (S.lang === 'cn' ? '当前：' : 'For: ') + S.person;
     $('partPanelNote').textContent = S.lang === 'cn' ? '选择与笔记只保存在这台设备上，直到家庭登录完成。' : 'Choices and notes stay on this device until family sign-in is built.';
   }
@@ -265,6 +277,27 @@
     $('partNotes').addEventListener('input', function (e) {
       if (S.part) setRating(S.person, S.part, { notes: e.target.value });
     });
+    document.querySelectorAll('#adjBox [data-adj]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!S.part) return;
+        var geo = geometry(S.plate) || { w: 200 };
+        var step = geo.w / 100, k = b.getAttribute('data-adj');
+        var a = adjOf(S.part);
+        if (k === 'reset') { delete adjust[S.part]; }
+        else {
+          var n = { dx: a.dx, dy: a.dy, s: a.s };
+          if (k === 'left') n.dx -= step;
+          if (k === 'right') n.dx += step;
+          if (k === 'up') n.dy -= step;
+          if (k === 'down') n.dy += step;
+          if (k === 'bigger') n.s = Math.min(3, Math.round((n.s + 0.15) * 100) / 100);
+          if (k === 'smaller') n.s = Math.max(0.4, Math.round((n.s - 0.15) * 100) / 100);
+          adjust[S.part] = n;
+        }
+        writeJSON(ADJ_KEY, adjust);
+        renderAll();
+      });
+    });
     $('refsToggle').addEventListener('change', function (e) { S.refs = e.target.checked; saveSettings(); renderAll(); });
     $('videosToggle').addEventListener('change', function (e) { S.videos = e.target.checked; saveSettings(); renderAll(); });
     $('gearBtn').addEventListener('click', function () { var d = $('drawer'); d.hidden = !d.hidden; });
@@ -315,6 +348,7 @@
 
   function init() {
     window.MM_logError = report;
+    adjust = readJSON(ADJ_KEY, {}) || {};
     loadSettings(); wire(); wireFamily(); renderAll();
     loadData();
     window.MM_FAMILY.init().then(renderAll);

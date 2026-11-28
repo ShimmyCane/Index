@@ -49,6 +49,19 @@
           <p class="partLinks" id="partLinks"></p>
           <label class="note" for="partNotes">Notes</label>
           <textarea id="partNotes" rows="4" placeholder="What did it feel like? Where exactly?"></textarea>
+          <div class="adjBox" id="adjBox">
+            <p class="note" id="adjTitle"></p>
+            <div class="adjRow">
+              <button type="button" class="btn small" data-adj="left" aria-label="Move left">◀</button>
+              <button type="button" class="btn small" data-adj="up" aria-label="Move up">▲</button>
+              <button type="button" class="btn small" data-adj="down" aria-label="Move down">▼</button>
+              <button type="button" class="btn small" data-adj="right" aria-label="Move right">▶</button>
+              <button type="button" class="btn small" data-adj="smaller" aria-label="Smaller">−</button>
+              <button type="button" class="btn small" data-adj="bigger" aria-label="Bigger">+</button>
+              <button type="button" class="btn small" data-adj="reset" id="adjReset"></button>
+            </div>
+            <p class="note" id="adjNote"></p>
+          </div>
           <p class="note" id="partPanelNote"></p>
         </div>
       </aside>

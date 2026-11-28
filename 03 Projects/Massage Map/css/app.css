@@ -188,6 +188,9 @@ table.fav th, table.fav td { padding: 8px 10px; border-bottom: 2px solid #eee; t
 .verdictSeg button[aria-pressed="true"] { background: var(--sun); }
 .partLinks { margin: 8px 0; }
 .partLinks a { color: #2a6f8f; font-weight: 700; }
+.adjBox { margin: 10px 0; padding: 8px 10px; border: 2px dashed #d8d1e0; border-radius: 12px; }
+.adjRow { display: flex; flex-wrap: wrap; gap: 6px; }
+.adjRow .btn { min-width: 48px; }
 #partNotes { width: 100%; font: inherit; border: var(--line) solid var(--ink); border-radius: 12px; padding: 8px; min-height: 96px; }
 
 /* Plate first and centre; the text sits below it */
