@@ -8,7 +8,6 @@
 -- ============================================================================
 
 alter table public.mm_members drop constraint if exists mm_members_pkey;
-alter table public.mm_members drop constraint if exists mm_members_pkey;
 alter table public.mm_members add constraint mm_members_pkey primary key (user_id, person);
 
 create or replace function public.mm_is_member(p text)
@@ -39,9 +38,12 @@ drop policy if exists "mm_choices own insert" on public.mm_choices;
 drop policy if exists "mm_choices own update" on public.mm_choices;
 drop policy if exists "mm_choices own delete" on public.mm_choices;
 create policy "mm_choices family read" on public.mm_choices for select to authenticated using (public.mm_is_family());
+drop policy if exists "mm_choices member insert" on public.mm_choices;
 create policy "mm_choices member insert" on public.mm_choices for insert to authenticated with check (public.mm_is_member(person));
+drop policy if exists "mm_choices member update" on public.mm_choices;
 create policy "mm_choices member update" on public.mm_choices for update to authenticated
     using (public.mm_is_member(person)) with check (public.mm_is_member(person));
+drop policy if exists "mm_choices member delete" on public.mm_choices;
 create policy "mm_choices member delete" on public.mm_choices for delete to authenticated using (public.mm_is_member(person));
 
 -- Spot adjustments: same rules
@@ -53,9 +55,12 @@ drop policy if exists "mm_adjust own insert" on public.mm_adjust;
 drop policy if exists "mm_adjust own update" on public.mm_adjust;
 drop policy if exists "mm_adjust own delete" on public.mm_adjust;
 create policy "mm_adjust family read" on public.mm_adjust for select to authenticated using (public.mm_is_family());
+drop policy if exists "mm_adjust member insert" on public.mm_adjust;
 create policy "mm_adjust member insert" on public.mm_adjust for insert to authenticated with check (public.mm_is_member(person));
+drop policy if exists "mm_adjust member update" on public.mm_adjust;
 create policy "mm_adjust member update" on public.mm_adjust for update to authenticated
     using (public.mm_is_member(person)) with check (public.mm_is_member(person));
+drop policy if exists "mm_adjust member delete" on public.mm_adjust;
 create policy "mm_adjust member delete" on public.mm_adjust for delete to authenticated using (public.mm_is_member(person));
 
 -- Feedback notes: written as the person they are from; read by the family
@@ -64,7 +69,10 @@ drop policy if exists "mm_feedback own insert" on public.mm_feedback;
 drop policy if exists "mm_feedback own update" on public.mm_feedback;
 drop policy if exists "mm_feedback own delete" on public.mm_feedback;
 create policy "mm_feedback family read" on public.mm_feedback for select to authenticated using (public.mm_is_family());
+drop policy if exists "mm_feedback member insert" on public.mm_feedback;
 create policy "mm_feedback member insert" on public.mm_feedback for insert to authenticated with check (public.mm_is_member(person));
+drop policy if exists "mm_feedback member update" on public.mm_feedback;
 create policy "mm_feedback member update" on public.mm_feedback for update to authenticated
     using (public.mm_is_member(person)) with check (public.mm_is_member(person));
+drop policy if exists "mm_feedback member delete" on public.mm_feedback;
 create policy "mm_feedback member delete" on public.mm_feedback for delete to authenticated using (public.mm_is_member(person));
