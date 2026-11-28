@@ -56,3 +56,4 @@ Every other active file here is the real thing. Claude edits it only when Jimmy 
 
 - Add: the `.md` here, a wrapper at `.claude/skills/<name>/SKILL.md`, a line above, and the list in the root `CLAUDE.md`.
 - Retire: move the `.md` to `deprecated/`, add a row to `deprecated/index.md`, make the wrapper a `[DEPRECATED]` stub (with `disable-model-invocation: true`) or remove it, and fix references.
+- `show_mockups.md` (`/show-mockups`): show every screen of an app at phone and tablet size, with sample data, as overview sheets for review. Never merges. Scripts in `03 Projects/Massage Map/tests/` (`mockups.js`, `mockup_sheets.py`).
