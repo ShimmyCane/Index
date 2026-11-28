@@ -47,31 +47,45 @@ def hue_gap(a, b):
     return min(d, 360 - d)
 
 
+# ROYGBIV as the starting families. Each family is a run of shades of one hue.
+ROYGBIV = [("red", 0), ("orange", 30), ("yellow", 60), ("green", 120),
+           ("blue", 220), ("indigo", 260), ("violet", 285)]
+SHADE_LIGHTNESS = [0.22, 0.34, 0.46, 0.58, 0.70, 0.82]
+SHADE_SATURATION = [1.0, 0.6]
+
+
 def pure():
-    out = []
-    for h in HUES:
-        hex_ = hsl_hex(h, PURE_S, PURE_L)
-        out.append({"id": "pure-%03d" % h, "hex": hex_, "hue": h, "label": "pure hue %d" % h})
+    """Pure colours: for each ROYGBIV hue, 12 shades (6 lightnesses x 2 strengths)."""
+    out = {}
+    for name, h in ROYGBIV:
+        items = []
+        for s in SHADE_SATURATION:
+            for l in SHADE_LIGHTNESS:
+                hex_ = hsl_hex(h, s, l)
+                items.append({"id": "pure-%s-%02d" % (name, len(items)), "hex": hex_, "hue": h,
+                              "saturation": round(s * 100), "lightness": round(l * 100)})
+        out[name] = items
     return out
 
 
 def mixed():
-    out, seen = [], set()
-    base = {h: hsl_hex(h, PURE_S, PURE_L) for h in HUES}
-    for h in HUES:                                     # neighbour blends
-        n = (h + 30) % 360
-        hex_ = mix(base[h], base[n])
-        if hex_ not in seen:
-            seen.add(hex_)
-            out.append({"id": "mix-n-%03d" % h, "hex": hex_, "hue": hsl_of(hex_)[0], "label": "blend %d and %d" % (h, n)})
-    blue = hsl_hex(BLUE_HUE, PURE_S, PURE_L)
-    for h in HUES:                                     # blue blended with each hue
-        if hue_gap(h, BLUE_HUE) < 15:
-            continue
-        hex_ = mix(blue, base[h])
-        if hex_ not in seen:
-            seen.add(hex_)
-            out.append({"id": "mix-b-%03d" % h, "hex": hex_, "hue": hsl_of(hex_)[0], "label": "blue with %d" % h})
+    """Blends of every pair of ROYGBIV hues (21 pairs), each in two forms:
+    'sat' holds the saturation the same, 'val' holds the value (brightness) the same.
+    The hue is the midpoint of the shorter way round the wheel."""
+    out = {"sat": [], "val": []}
+    for i, (na, ha) in enumerate(ROYGBIV):
+        for nb, hb in ROYGBIV[i + 1:]:
+            d = (hb - ha) % 360
+            mid = (ha + (d if d <= 180 else d - 360) / 2.0) % 360
+            for mode in ("sat", "val"):
+                if mode == "sat":
+                    s, v = 0.8, 0.5 + 0.25 * (1 - abs(ha - hb) / 360.0)  # value follows the pair
+                else:
+                    s, v = 0.5 + 0.3 * (abs(ha - hb) / 180.0), 0.9      # saturation follows the pair
+                r, g, b = colorsys.hsv_to_rgb(mid / 360.0, s, v)
+                hex_ = "#%02X%02X%02X" % (round(r * 255), round(g * 255), round(b * 255))
+                out[mode].append({"id": "mix-%s-%s-%s" % (mode, na, nb), "hex": hex_, "hue": round(mid),
+                                  "saturation": round(s * 100), "value": round(v * 100), "pair": [na, nb]})
     return out
 
 
