@@ -1,0 +1,162 @@
+[
+ {
+  "id": "thumb-walk",
+  "tradition": "Western touch",
+  "name_en": "Thumb walking",
+  "name_cn": "拇指行走",
+  "summary_en": "Walk the thumb in small steps along the arch, one step at a time.",
+  "summary_cn": "拇指沿足弓一小步一小步行走。",
+  "video_query": "thumb walking foot massage technique",
+  "sort": 1
+ },
+ {
+  "id": "knuckle",
+  "tradition": "Western touch",
+  "name_en": "Knuckle press",
+  "name_cn": "指节按压",
+  "summary_en": "Press slowly with a bent knuckle on the ball of the foot, then ease off.",
+  "summary_cn": "用弯曲的指节缓慢按压足掌，然后放松。",
+  "video_query": "knuckle press foot massage technique",
+  "sort": 2
+ },
+ {
+  "id": "palm-circles",
+  "tradition": "Western touch",
+  "name_en": "Palm circles",
+  "name_cn": "掌心画圈",
+  "summary_en": "Make slow circles with the heel of the hand over the middle of the sole.",
+  "summary_cn": "用掌根在足底中部缓慢画圈。",
+  "video_query": "palm circles foot massage technique",
+  "sort": 3
+ },
+ {
+  "id": "heel-rotation",
+  "tradition": "Western touch",
+  "name_en": "Heel rotation",
+  "name_cn": "足跟旋转",
+  "summary_en": "Hold the heel and turn the foot gently, one way then the other.",
+  "summary_cn": "握住足跟，轻轻向一个方向再向另一个方向转动足部。",
+  "video_query": "heel rotation foot massage",
+  "sort": 4
+ },
+ {
+  "id": "toe-pull",
+  "tradition": "Western touch",
+  "name_en": "Toe pull",
+  "name_cn": "牵拉脚趾",
+  "summary_en": "Hold each toe at its base and pull gently toward you.",
+  "summary_cn": "握住每根脚趾的根部，轻轻向自己的方向牵拉。",
+  "video_query": "toe pull foot massage technique",
+  "sort": 5
+ },
+ {
+  "id": "ankle-circles",
+  "tradition": "Western touch",
+  "name_en": "Ankle circles",
+  "name_cn": "踝部画圈",
+  "summary_en": "Hold the ankle and move it in slow circles, both directions.",
+  "summary_cn": "握住踝部，缓慢地向两个方向画圈。",
+  "video_query": "ankle circles massage technique",
+  "sort": 6
+ },
+ {
+  "id": "sole-strip",
+  "tradition": "Western touch",
+  "name_en": "Sole stripping",
+  "name_cn": "足底推擦",
+  "summary_en": "Slide the thumb from the toes to the heel in one long stroke.",
+  "summary_cn": "拇指从脚趾滑到足跟，一气呵成地推擦。",
+  "video_query": "sole stripping foot massage",
+  "sort": 7
+ },
+ {
+  "id": "side-squeeze",
+  "tradition": "Western touch",
+  "name_en": "Side squeeze",
+  "name_cn": "侧方挤压",
+  "summary_en": "Squeeze the outer edge of the foot between the hands, then release.",
+  "summary_cn": "双手夹住足外缘挤压，然后松开。",
+  "video_query": "side squeeze foot massage",
+  "sort": 8
+ },
+ {
+  "id": "an",
+  "tradition": "Tui Na (Chinese)",
+  "name_en": "Press (按)",
+  "name_cn": "按法",
+  "summary_en": "Press and hold the acupoint with a thumb for three to five seconds, then release.",
+  "summary_cn": "用拇指按住穴位三到五秒，然后松开。",
+  "video_query": "acupressure press technique point",
+  "sort": 9
+ },
+ {
+  "id": "rou",
+  "tradition": "Tui Na (Chinese)",
+  "name_en": "Knead (揉)",
+  "name_cn": "揉法",
+  "summary_en": "Small circles with the thumb or palm over the point, without lifting it.",
+  "summary_cn": "在穴位上用拇指或掌心做小圈揉动，不离开皮肤。",
+  "video_query": "tui na knead technique",
+  "sort": 10
+ },
+ {
+  "id": "tui",
+  "tradition": "Tui Na (Chinese)",
+  "name_en": "Push (推)",
+  "name_cn": "推法",
+  "summary_en": "Push in one direction along the line from the toes toward the ankle.",
+  "summary_cn": "沿着从脚趾到踝部的方向单向推动。",
+  "video_query": "tui na push technique",
+  "sort": 11
+ },
+ {
+  "id": "na",
+  "tradition": "Tui Na (Chinese)",
+  "name_en": "Grasp (拿)",
+  "name_cn": "拿法",
+  "summary_en": "Lift and squeeze the soft part of the muscle or heel cord between finger and thumb.",
+  "summary_cn": "用手指和拇指提起并挤捏肌肉或跟腱的柔软部分。",
+  "video_query": "tui na grasp technique",
+  "sort": 12
+ },
+ {
+  "id": "nie",
+  "tradition": "Tui Na (Chinese)",
+  "name_en": "Pinch (捏)",
+  "name_cn": "捏法",
+  "summary_en": "Pinch the toe at its base between thumb and finger, then let go.",
+  "summary_cn": "用拇指和食指在脚趾根部捏住，然后放开。",
+  "video_query": "tui na pinch technique toe",
+  "sort": 13
+ },
+ {
+  "id": "ca",
+  "tradition": "Tui Na (Chinese)",
+  "name_en": "Rub (擦)",
+  "name_cn": "擦法",
+  "summary_en": "Quick back-and-forth rubbing until the skin feels warm, not sore.",
+  "summary_cn": "快速来回摩擦，直到皮肤发热但不疼。",
+  "video_query": "tui na rub technique",
+  "sort": 14
+ },
+ {
+  "id": "kou",
+  "tradition": "Tui Na (Chinese)",
+  "name_en": "Tap (叩)",
+  "name_cn": "叩法",
+  "summary_en": "Light tapping with the fingertips, loose wrist, along the outside of the foot.",
+  "summary_cn": "用指尖轻叩，手腕放松，沿足外侧进行。",
+  "video_query": "tui na tapping technique",
+  "sort": 15
+ },
+ {
+  "id": "cuo",
+  "tradition": "Tui Na (Chinese)",
+  "name_en": "Roll (搓)",
+  "name_cn": "搓法",
+  "summary_en": "Roll the ankle between the palms, back and forth.",
+  "summary_cn": "双掌夹住踝部来回搓动。",
+  "video_query": "tui na roll technique ankle",
+  "sort": 16
+ }
+]

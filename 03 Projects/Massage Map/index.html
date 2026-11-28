@@ -20,28 +20,49 @@
 <nav class="tabs" role="tablist">
   <button type="button" class="tab" data-tab="map" role="tab" id="tabMap" aria-selected="true">Body map</button>
   <button type="button" class="tab" data-tab="sum" role="tab" id="tabSum" aria-selected="false">Who likes what</button>
+  <button type="button" class="tab" data-tab="tech" role="tab" id="tabTech" aria-selected="false">Techniques</button>
 </nav>
 
 <main>
   <section id="pageMap" class="page">
+    <div class="card markBar">
+      <span class="note">For</span>
+      <div class="seg" data-key="person"><button type="button" data-v="Ying">Ying</button><button type="button" data-v="Jimmy">Jimmy</button></div>
+    </div>
     <div class="chips" id="plateChips" aria-label="Plate"></div>
 
-    <div class="mapWrap">
-      <svg id="plateSvg" class="mapSvg" viewBox="0 0 330 800" role="img" aria-label="Plate: tap to mark a spot"></svg>
+    <div id="stage" class="stage stacked">
+      <div class="mapWrap">
+        <svg id="plateSvg" class="mapSvg" viewBox="0 0 330 800" role="img" aria-label="Plate with dots: tap a dot"></svg>
+      </div>
+      <aside class="partPanel" id="partPanel" aria-live="polite">
+        <p class="note" id="partHint">Tap a dot on the plate to see its name, links, and to leave a choice and notes.</p>
+        <div id="partBody" hidden>
+          <h2 class="partTitle" id="partTitle"></h2>
+          <p class="note" id="partKind"></p>
+          <div class="partWho" id="partWho"></div>
+          <div class="seg verdictSeg" id="partVerdict">
+            <button type="button" data-v="dislike">✕ Dislike</button>
+            <button type="button" data-v="like">♥ Like</button>
+            <button type="button" data-v="favourite">★ Favourite</button>
+          </div>
+          <p class="partLinks" id="partLinks"></p>
+          <label class="note" for="partNotes">Notes</label>
+          <textarea id="partNotes" rows="4" placeholder="What did it feel like? Where exactly?"></textarea>
+          <p class="note" id="partPanelNote"></p>
+        </div>
+      </aside>
     </div>
-
-    <div class="card markBar">
-      <div class="seg" data-key="person"><button type="button" data-v="Ying">Ying</button><button type="button" data-v="Jimmy">Jimmy</button></div>
-      <div class="seg" data-key="verdict"><button type="button" data-v="like">♥ Like</button><button type="button" data-v="dislike">✕ Dislike</button></div>
-      <p class="note">Tap the plate to add a dot for the person and choice above. The spot is named from the database.</p>
-    </div>
-
-    <div class="infoCard" id="dotCard" aria-live="polite"></div>
   </section>
 
   <section id="pageSum" class="page" hidden>
-    <p class="note">Dots marked on this device. Family sign-in comes next, so each person's list can be shared.</p>
+    <p class="note">Choices from this device. Family sign-in comes next, so each person's list can be shared.</p>
     <div id="summary"></div>
+  </section>
+
+  <section id="pageTech" class="page" hidden>
+    <p class="note">Introductory techniques, with references and videos. Each is a starting point to check, not medical advice.</p>
+    <div id="techList"></div>
   </section>
 </main>
 
@@ -54,12 +75,11 @@
   <div class="drawerBody">
     <div class="setRow"><span>Language</span>
       <div class="seg" data-key="lang"><button type="button" data-v="en">EN</button><button type="button" data-v="cn">中文</button></div></div>
-    <div class="setRow"><span>Show pressure-point hints on the plate</span><input type="checkbox" id="hintsToggle"></div>
     <div class="setRow"><span>References for each part</span><input type="checkbox" id="refsToggle"></div>
     <div class="setRow"><span>Video guides for each part</span><input type="checkbox" id="videosToggle"></div>
     <p class="note">Video and reference links open a search you can check. Nothing is pre-filled.</p>
     <p class="note"><a href="v1/index.html">Open the first version (V1)</a>: the foot films, technique sets, body layers and the log.</p>
-    <div class="row"><button type="button" class="btn small" id="clearDots">Remove all dots on this device</button></div>
+    <div class="row"><button type="button" class="btn small" id="clearRatings">Clear choices and notes on this device</button></div>
     <p class="note" id="namesStatus">Names: loading.</p>
     <p class="note">Family database: this device only, until family sign-in is built.</p>
   </div>

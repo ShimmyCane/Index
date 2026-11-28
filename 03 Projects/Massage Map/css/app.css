@@ -175,3 +175,17 @@ table.fav th, table.fav td { padding: 8px 10px; border-bottom: 2px solid #eee; t
 #plateSvg { cursor: crosshair; }
 .drawer .setRow input[type="checkbox"] { width: 26px; height: 26px; }
 .hidden-lang { display: none; }
+
+/* Stage: the plate and the detail panel; panel beside a landscape plate, below a portrait one */
+.stage { display: grid; gap: 12px; }
+@media (min-width: 720px) { .stage.side { grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); align-items: start; } }
+.stage .mapWrap { min-width: 0; }
+.partPanel { background: #fffdf8; border: var(--line) solid var(--ink); border-radius: var(--r); padding: 12px 14px; box-shadow: var(--shadow); }
+.partTitle { margin: 0 0 4px; font-size: 1.25rem; }
+.partWho { font-weight: 700; margin: 4px 0 8px; }
+.verdictSeg { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.verdictSeg button { min-height: 52px; flex: 1 1 110px; border: var(--line) solid var(--ink); border-radius: 14px; background: #fff; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.verdictSeg button[aria-pressed="true"] { background: var(--sun); }
+.partLinks { margin: 8px 0; }
+.partLinks a { color: #2a6f8f; font-weight: 700; }
+#partNotes { width: 100%; font: inherit; border: var(--line) solid var(--ink); border-radius: 12px; padding: 8px; min-height: 96px; }
