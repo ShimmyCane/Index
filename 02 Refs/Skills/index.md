@@ -11,12 +11,13 @@ Every other active file here is the real thing. Claude edits it only when Jimmy 
 
 ---
 
-## Active skills (21)
+## Active skills (22)
 
-### Start and design (6)
+### Start and design (7)
 - **start_project**: mechanical setup of a new seed (folders, `CLAUDE.md`, schematic scaffold, empty convo). Planning follows `02 Refs/Workflow/new project workflow.md`.
 - **ipad_website**: design guidance for family play sites on iPad (Track A).
 - **pc_website**: design guidance for formal studio and work sites on PC and iPhone (Track B).
+- **maximize_canvas**: declutter a page so the main content gets the screen (menus to settings, fit to viewport, phone and iPad checks).
 - **settings_gear** *(working copy)*: one ⚙️ button and drawer, opt-in errors at the bottom, database check.
 - **game_controls** *(working copy)*: centre-relative drag or lower-left joystick, action buttons lower right.
 - **research_topic**: research at a chosen depth (eli5, 101 to 501), saved in the project's research folder.
