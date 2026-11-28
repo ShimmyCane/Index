@@ -41,3 +41,25 @@ Generic lessons from running a shared Supabase project for several small apps. P
 19. **Sign-in is a form in ⚙️, not a separate page.** Email and password go to `/auth/v1/token?grant_type=password`. The session (access and refresh tokens) is kept on the device. Retry once after a `401` with the refresh token; sign out if the refresh fails. Never store the email or password in the repo.
 20. **Test the anon lockout in one block.** `set local role anon` then `select` inside a `do $$` block, catch `insufficient_privilege`, and `raise exception 'RESULT: …'`. This proves the lockout without a real account.
 21. **Say what a real sign-in did not test.** A stand-in test proves the form and the notes path. Only Jimmy's own sign-in on a device proves the family login.
+
+## 2026-11-28: streamlining SQL for a small app (Massage Map)
+
+What was slow: each table went through the same cycle by hand (write SQL, copy it into a test, copy it again into the migration, re-read it to check it matched, then paste it a third time to the live database). Long SQL was pasted through the tool several times, which costs time and risks typos.
+
+Lessons, in the order to use them:
+1. Keep one source per table. A small `*.json` of rows plus a `make_*.py` generator that writes the migration, the rolled-back test and the verify file. Re-running the generator is cheaper than editing three copies, and the test is guaranteed to contain the migration exactly.
+2. Keep schema and seed data in separate files. Re-running a seed (`on conflict do update`) is safe; re-running schema is not needed. Seeds grow (64 rows here), so they should not sit inside the schema file.
+3. Test once, on the live project, inside `begin ... rollback`. Put the migration, the checks and a read-as-anon count in one `execute_sql` call. This is one paste, not two, and it proves the same SQL that will be applied.
+4. Apply with the migration tool using the same text. For additive changes that passed the test, this is the only other paste. A single-paste route (test with commit at the end) is possible for additive changes when the owner says so.
+5. The SQL tool returns only the last statement's result. Put every read-only check into one `select` with subqueries, so one call shows all of them.
+6. Rehearse locally first when the live project is slow to reach: a local Postgres 16 with Supabase-like roles (`anon`, `authenticated`, `auth.uid()`, default grants) and the registry template. The local run catches most errors without touching the shared database.
+7. Count what the test prints. Twice the summary line said "11 checks" when 10 ran. Generate the count from the file (`count of "raise notice 'PASS"`), never type it by hand.
+8. Negative control: weaken one policy on purpose and check the test fails. It takes one command and proves the test can fail.
+9. Check YAML after editing a CI workflow (`yaml.safe_load`); a colon in a step name broke it once.
+10. Local cluster: check `pg_ctl status` before a rehearsal. The sandbox restarted the server between steps and the first run failed for that reason alone.
+11. Record applied state in `04 AI/Supabase/brief.md` at the same time (table, rows, date, how it was applied), so nobody has to re-check.
+22. **Keep the CI table list in step with the schema.** The leftover check in CI listed the table names of an earlier draft, so it failed on tables that were meant to exist. When a table is added or renamed, update that list in the same change, or generate it from the migration.
+23. **One login, several people: use a membership table, not a column.** Make `mm_members` one row per (login, person) and write policies as `mm_is_member(person)` (security definer, `auth.uid()` inside). The unique keys and `on_conflict` then name the person, so two people using one login do not overwrite each other. _(Massage Map, 2026-11-28)_
+24. **Make every constraint change re-runnable.** Migrations run twice in CI. `drop constraint if exists` before each `add constraint`, and `drop policy if exists` before each `create policy`. The first draft failed only on the second run. _(Massage Map, 2026-11-28)_
+25. **Foreign keys to the names table stop bad spot names at the database.** Before adding one, compare every value the app can write with the table; a script found all 76 drawn spots present, so the constraint could not reject real data. _(Massage Map, 2026-11-28)_
+26. **The test file must contain the migration.** A rolled-back test that leaves out the migration proves less than the migration it guards. Generate the test from the same text. _(Massage Map, 2026-11-28)_

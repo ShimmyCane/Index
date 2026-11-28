@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "about": "Reviewed positions for the dot map. Each spot: dx and dy move the dot in plate units (within plus or minus 200), s scales the dot (0.4 to 3). Spot names must exist in supabase/parts.json. Edit by export and pull request; run make_positions.py to rebuild js/positions.js.",
+  "updated": "2026-11-28",
+  "spots": {}
+}

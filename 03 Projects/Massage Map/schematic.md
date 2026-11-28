@@ -120,3 +120,42 @@ Not built yet:
 ## Plates (2026-11-26)
 
 - Gray's Anatomy 1918 plates in `plates/` (public domain; credits in `plates/CREDITS.md`, rows in `THIRD-PARTY.md`): 444 (sole, used under the sole film), 409 (back) and 437 (front of the leg), added for the back and leg regions. Not yet overlaid: points and motion on the back and leg need their calibration first.
+
+## Redesign: dot map (2026-11-28)
+
+- Purpose: track which areas each person enjoys most and least for massages and touch-ups. Ying and Jimmy mark their own dots on the plates, each as like or dislike.
+- Main page: plate picker, the plate (underlay), a bar to choose who and like or dislike, and the selected dot. Two tabs: Body map and Who likes what.
+- Naming: a dot is named from the traced muscle under it (head plate; sole muscle group), else the nearest pressure point (foot plates), else the plate's area.
+- Settings (gear): language, pressure-point hints, references and video links (search links, nothing pre-filled), a link to V1, clear this device's dots.
+- V1 (`v1/`): the first version (foot films, technique sets, body layers, log), kept for reference and linked from settings.
+- Storage: this device only (`mm2.dots`) until family sign-in is built; the family table comes after.
+- Not yet: more traced muscles (so more dots get a muscle name), family sign-in and sync.
+
+## Spots round 3 (2026-11-28)
+
+- Picture plates now carry spots: back (9), hand (7), leg (4), in plate pixels (`js/geometry.js`, `MM.pointsPx`). Names are in `mm_parts` (84 rows).
+- Still to do: foot muscles and tendons on the foot plates; a close check of each back and leg dot.
+
+## Spot adjustment (2026-11-28)
+
+- In the notes panel, each spot can be nudged (◀ ▲ ▼ ▶, 1% of the plate width per tap) and resized (+ / −, 0.4 to 3 times). Reset returns it to the built position.
+- Stored per device in `mm2.adjust`. Shared family storage for these would need a table column; not built yet.
+
+## Spot adjustments saved to the family database (2026-11-28)
+
+- Table `mm_adjust` (migration 004, applied): each person's nudge and dot size per spot. Members write their own rows; the family reads everyone's.
+- The app saves to it when a person is signed in and linked in `mm_members`. Until then, the device keeps its own copy (`mm2.adjust`).
+- Linking is still needed: `mm_members` has no rows yet.
+
+## Positions: checks and JSON (2026-11-28)
+
+- Three sources of positions, in priority order: the family database (`mm_adjust`, for the selected person), this device (`mm2.adjust`), then the reviewed file `data/positions.json` (built into `js/positions.js` by `make_positions.py`).
+- Export and import in ⚙️ (Positions). Import checks each entry and reports what was applied and what was refused. Export gives a JSON file for review and a pull request into `data/positions.json`.
+- Checks at four places: the browser (`js/validate.js`), the import, the build (`make_positions.py` refuses an unknown or out-of-range spot), and the database (migration 005: nudges within ±200, foreign keys from `mm_adjust` and `mm_choices` to `mm_parts`).
+- `tests/validate.js` runs in CI with the other script checks.
+
+## One family sign-in, active person toggle (2026-11-28)
+
+- One family sign-in, linked to Ying, Jimmy or both in `mm_members`. Migration 006 (applied after a rolled-back test, 6 checks passed) allows a write only for a person the login is linked to. Choices and adjustments are unique per person and spot.
+- The Ying / Jimmy toggle is at the top of the page, above the tabs. Choices, notes, positions and feedback are saved for the active person.
+- Still needed: link the family login to Ying and Jimmy in `mm_members`.

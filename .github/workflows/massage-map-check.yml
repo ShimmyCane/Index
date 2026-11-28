@@ -29,6 +29,12 @@ jobs:
       - name: Syntax check every script
         run: |
           for f in js/*.js tests/*.js; do node --check "$f"; done
+      - name: Position rules and reviewed positions file
+        run: node tests/validate.js
+      - name: Storage helpers and family write path
+        run: |
+          node tests/store.js
+          node tests/family_requests.js
       - name: Every plate has a credit and a licence row
         run: |
           for f in plates/*.png; do
@@ -89,7 +95,37 @@ jobs:
           $PSQL -d familytest -f "03 Projects/Massage Map/supabase/001_mm_family.sql"
           $PSQL -d familytest -f "03 Projects/Massage Map/supabase/verify_001_mm_family.sql" | tee verify.log
           $PSQL -d familytest -f "03 Projects/Massage Map/supabase/001_mm_family.sql"
+      - name: "Names table: rolled-back test, migration, verify, re-run"
+        run: |
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/test_002_mm_parts.sql" | tee test002.log
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/002_mm_parts.sql"
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/verify_002_mm_parts.sql" | tee verify002.log
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/002_mm_parts.sql"
+      - name: "Techniques table: rolled-back test, migration, verify, re-run"
+        run: |
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/test_003_mm_techniques.sql" | tee test003.log
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/003_mm_techniques.sql"
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/verify_003_mm_techniques.sql" | tee verify003.log
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/003_mm_techniques.sql"
+      - name: "Spot adjustments: rolled-back test, migration, verify, re-run"
+        run: |
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/test_004_mm_adjust.sql" | tee test004.log
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/004_mm_adjust.sql"
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/verify_004_mm_adjust.sql" | tee verify004.log
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/004_mm_adjust.sql"
+      - name: "Data checks: rolled-back test, migration, verify"
+        run: |
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/test_005_mm_adjust_checks.sql" | tee test005.log
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/005_mm_adjust_checks.sql"
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/verify_005_mm_adjust_checks.sql" | tee verify005.log
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/005_mm_adjust_checks.sql"
+      - name: "Single family sign-in: rolled-back test, migration, verify, re-run"
+        run: |
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/test_006_mm_single_login.sql" | tee test006.log
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/006_mm_single_login.sql"
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/verify_006_mm_single_login.sql" | tee verify006.log
+          $PSQL -d familytest -f "03 Projects/Massage Map/supabase/006_mm_single_login.sql"
       - name: Nothing from the test is left behind
         run: |
-          left=$($PSQL -d familytest -tAc "select count(*) from pg_tables where schemaname = 'public' and tablename like 'mm\_%' and tablename <> all (array['mm_members','mm_flags','mm_ratings'])")
+          left=$($PSQL -d familytest -tAc "select count(*) from pg_tables where schemaname = 'public' and tablename like 'mm\_%' and tablename <> all (array['mm_members','mm_choices','mm_feedback','mm_parts','mm_techniques','mm_adjust'])")
           test "$left" = "0"

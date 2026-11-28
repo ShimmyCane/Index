@@ -58,7 +58,7 @@ Run as `/name`. Each wraps `02 Refs/Skills/<name>.md`, which is the version to e
 
 `start-project` · `ipad-website` · `pc-website` · `settings-gear` · `game-controls` · `research-topic` · `summarize-code` · `simplify-code` · `smoke-test` · `privacy-check` · `bake-cache` · `supabase-setup` · `access-requests` · `feedback-loop` (with `feedback-notes` to capture and `review-notes-and-update` to process) · `ai-json-loop` · `ai-consolidate` · `claude-review-project` · `remix` · `graduate-project` · `monthly-checkup` · `pm-check` (lives in Shimmy Specs)
 
-Workflow guides (not runnable skills), in `02 Refs/Workflow/`: `new project workflow.md`, `project_track.md` (decision guide), `family_project_track.md`, `architecture_project_track.md`.
+Workflow guides (not runnable skills), in `02 Refs/Workflow/`: `new project workflow.md`, `project_track.md` (decision guide), `family_project_track.md`, `architecture_project_track.md`, `database workflow.md` (how a project's database is set up; each project keeps a `database.json` of its tables and intents), `data checks workflow.md` (how data is checked at each entry point).
 
 Supabase conventions and the app registry live in `04 AI/Supabase/`.
 

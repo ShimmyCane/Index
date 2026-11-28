@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Massage Map: code summary</title>
+<style>
+  :root {
+    --paper: #fbf6ec; --ink: #2f2a3a; --sage: #cfe6d6; --peach: #ffd6c2; --mint: #d4f1e8; --coral: #f6a58e; --sun: #ffe59a;
+  }
+  body { background: var(--paper); color: var(--ink); font-family: system-ui, Quicksand, sans-serif; margin: 0; padding: 0 16px 60px; line-height: 1.45; }
+  h1 { font-size: 1.6rem; margin: 18px 0 4px; }
+  h2 { font-size: 1.2rem; margin: 26px 0 8px; }
+  .note { color: #5b5468; font-size: 0.95rem; }
+  .card { background: #fff; border: 3px solid var(--ink); border-radius: 18px; padding: 12px 14px; margin: 10px 0; box-shadow: 0 4px 0 var(--ink); }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; font-size: 0.93rem; }
+  th, td { text-align: left; padding: 7px 9px; border-bottom: 2px solid #eee; vertical-align: top; }
+  th { background: var(--mint); }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; }
+  .wrap { overflow-x: auto; }
+  svg text { font-family: system-ui, sans-serif; font-size: 13px; fill: var(--ink); }
+</style>
+</head>
+<body>
+<h1>Massage Map: how the page works</h1>
+<p class="note">Summary of <code>index.html</code> (about 145 lines) and its adjacent CSS and JS. Generated 2026-11-28. Line numbers refer to the files as they are now.</p>
+
+<h2>1. Architecture</h2>
+<div class="card wrap">
+<svg viewBox="0 0 760 330" width="100%" role="img" aria-label="Diagram of the page and its scripts">
+  <rect x="10" y="10" width="200" height="60" rx="14" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/>
+  <text x="110" y="36" text-anchor="middle" font-weight="700">index.html</text>
+  <text x="110" y="56" text-anchor="middle">markup, tabs, drawer</text>
+  <rect x="10" y="100" width="200" height="50" rx="14" fill="var(--sage)" stroke="var(--ink)" stroke-width="3"/>
+  <text x="110" y="122" text-anchor="middle" font-weight="700">css/app.css</text>
+  <text x="110" y="140" text-anchor="middle">colours, panels, plate</text>
+  <rect x="250" y="10" width="480" height="300" rx="18" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
+  <text x="270" y="34" font-weight="700">scripts, in load order</text>
+  <rect x="270" y="48" width="200" height="40" rx="10" fill="var(--peach)" stroke="var(--ink)" stroke-width="2"/><text x="370" y="73" text-anchor="middle">geometry.js (plate maps)</text>
+  <rect x="490" y="48" width="220" height="40" rx="10" fill="var(--peach)" stroke="var(--ink)" stroke-width="2"/><text x="600" y="73" text-anchor="middle">config.js, store.js</text>
+  <rect x="270" y="98" width="200" height="40" rx="10" fill="var(--peach)" stroke="var(--ink)" stroke-width="2"/><text x="370" y="123" text-anchor="middle">traced_378/444.js (outlines)</text>
+  <rect x="490" y="98" width="220" height="40" rx="10" fill="var(--peach)" stroke="var(--ink)" stroke-width="2"/><text x="600" y="123" text-anchor="middle">refs.js, validate.js</text>
+  <rect x="270" y="148" width="200" height="40" rx="10" fill="var(--peach)" stroke="var(--ink)" stroke-width="2"/><text x="370" y="173" text-anchor="middle">positions.js (reviewed)</text>
+  <rect x="490" y="148" width="220" height="40" rx="10" fill="var(--mint)" stroke="var(--ink)" stroke-width="2"/><text x="600" y="173" text-anchor="middle">family.js (sign-in, sync)</text>
+  <rect x="270" y="210" width="440" height="50" rx="12" fill="var(--mint)" stroke="var(--ink)" stroke-width="2"/><text x="490" y="240" text-anchor="middle" font-weight="700">dots.js: plates, dots, panel, tabs, settings</text>
+  <line x1="210" y1="35" x2="270" y2="35" stroke="var(--ink)" stroke-width="3"/>
+  <line x1="210" y1="125" x2="270" y2="125" stroke="var(--ink)" stroke-width="3"/>
+  <text x="20" y="200" font-weight="700">Data</text>
+  <text x="20" y="220">Family Supabase (publishable key)</text>
+  <text x="20" y="238">mm_parts, mm_techniques (read)</text>
+  <text x="20" y="256">mm_choices, mm_adjust, mm_feedback</text>
+  <text x="20" y="274">(write: linked login only)</text>
+  <text x="20" y="292">this device: mm2.* in localStorage</text>
+</svg>
+<p class="note">Read left to right: the page and styles on the left; the scripts load top to bottom on the right. <code>dots.js</code> runs last and draws everything. Data flows from the family database, or from this device, into <code>dots.js</code>.</p>
+</div>
+
+<h2>2. Table of contents, <code>index.html</code></h2>
+<div class="wrap">
+<table>
+  <thead><tr><th>Lines</th><th>Section</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>1–8</td><td>head</td><td>Charset, viewport, title, the stylesheet link.</td></tr>
+    <tr><td>10–23</td><td>header and tabs</td><td>Title and the language toggle. Tabs: Body map, Who likes what, Techniques.</td></tr>
+    <tr><td>24–29</td><td>tab bar</td><td>Three tab buttons; <code>dots.js</code> sets <code>aria-selected</code>.</td></tr>
+    <tr><td>30–37</td><td>body map page</td><td>The ACTIVE PERSON toggle (Ying / Jimmy), the plate chips, and the stage with the SVG plate.</td></tr>
+    <tr><td>38–70</td><td>detail panel <code>#partPanel</code></td><td>Name, kind, links, the dislike / like / favourite buttons, notes, nudge and size controls, and the save line.</td></tr>
+    <tr><td>71–75</td><td>summary page</td><td>Table of each person's choices, filled by <code>renderSummary</code>.</td></tr>
+    <tr><td>76–82</td><td>techniques page</td><td>List of techniques from <code>mm_techniques</code>.</td></tr>
+    <tr><td>83–132</td><td>settings drawer <code>#drawer</code></td><td>Language, reference and video toggles, clear this device, positions export and import, family sign-in and database check, feedback notes, names status.</td></tr>
+    <tr><td>133</td><td>errors panel <code>#errors</code></td><td>Hidden until a problem is reported. Errors appear at the bottom, opt-in.</td></tr>
+    <tr><td>135–144</td><td>scripts</td><td>Load order: geometry, config, store, traced outlines, refs, validate, positions, family, dots. Order matters: each file uses the global <code>MM</code> set by the one before.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>3. Variables that work with the page</h2>
+<p class="note">Change these to tune the page. Each row says where it is and what happens if it changes.</p>
+
+<h3>CSS, <code>css/app.css</code></h3>
+<div class="wrap">
+<table>
+  <thead><tr><th>Variable</th><th>Line</th><th>What it does</th><th>How to tweak</th></tr></thead>
+  <tbody>
+    <tr><td><code>--paper</code></td><td>4</td><td>Page background.</td><td>A paler or deeper cream. Keep it light for the iPad look.</td></tr>
+    <tr><td><code>--ink</code></td><td>5</td><td>Outlines and text.</td><td>Keep dark enough to read on pastel.</td></tr>
+    <tr><td><code>--sage</code>, <code>--mint</code>, <code>--peach</code>, <code>--coral</code>, <code>--sun</code></td><td>6–10</td><td>Accent pastels: panel headers, selected tabs, buttons.</td><td>Swap one hex value to recolour every place it is used.</td></tr>
+    <tr><td><code>--line</code></td><td>11</td><td>Border width (3px).</td><td>2.5px to 3.5px suits the family look.</td></tr>
+    <tr><td><code>--shadow</code></td><td>12</td><td>Offset shadow under cards and buttons.</td><td>Change the 4px offset for more or less depth.</td></tr>
+    <tr><td><code>--r</code></td><td>13</td><td>Corner radius of cards.</td><td>Larger is softer.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>JavaScript, <code>js/dots.js</code></h3>
+<div class="wrap">
+<table>
+  <thead><tr><th>Variable</th><th>Line</th><th>What it does</th><th>How to tweak</th></tr></thead>
+  <tbody>
+    <tr><td><code>PEOPLE</code></td><td>9</td><td>The two people in the active-person toggle.</td><td>Changing a name here must match <code>mm_members</code> and the check constraints.</td></tr>
+    <tr><td><code>PLATE_ORDER</code></td><td>10</td><td>Order of the plate chips.</td><td>Reorder the list to change how the plates are offered.</td></tr>
+    <tr><td><code>SYMBOL</code></td><td>11</td><td>The mark drawn on a dot for each choice (★, ♥, ✕).</td><td>Any short symbol works; keep it one character.</td></tr>
+    <tr><td><code>FILL</code></td><td>12</td><td>Dot colour for each choice.</td><td>Use pastel hexes that still show against the plate.</td></tr>
+    <tr><td><code>S</code></td><td>14</td><td>Current state: language, plate, active person, reference and video toggles, tab, selected spot.</td><td>Default values here are the first-run settings; saved settings override them.</td></tr>
+    <tr><td><code>ADJ_KEY</code></td><td>16</td><td>Storage key for this device's position adjustments.</td><td>Change only with a migration of stored data.</td></tr>
+    <tr><td><code>adjust</code>, <code>baseline</code></td><td>17–18</td><td>This device's adjustments, and the reviewed positions file.</td><td>Do not edit at runtime; they are filled from storage and <code>js/positions.js</code>.</td></tr>
+    <tr><td><code>RATINGS_KEY</code>, <code>SET_KEY</code>, <code>PARTS_KEY</code>, <code>TECH_KEY</code></td><td>8</td><td>Storage keys for choices, settings, cached names and cached techniques.</td><td>Changing one forgets that device's data.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>JavaScript, <code>js/validate.js</code>, <code>js/family.js</code>, <code>js/geometry.js</code></h3>
+<div class="wrap">
+<table>
+  <thead><tr><th>Variable</th><th>File and line</th><th>What it does</th><th>How to tweak</th></tr></thead>
+  <tbody>
+    <tr><td><code>MOVE_MAX</code></td><td>validate.js 7</td><td>Largest nudge of a dot, in plate units (200).</td><td>Keep in step with the migration 005 limit and <code>make_positions.py</code>.</td></tr>
+    <tr><td><code>SCALE_MIN</code>, <code>SCALE_MAX</code></td><td>validate.js 7</td><td>Smallest and largest dot size (0.4 to 3).</td><td>Same: change in all three places.</td></tr>
+    <tr><td><code>ID_RE</code></td><td>validate.js 8</td><td>Allowed spot names.</td><td>Only widen if a new name form is needed.</td></tr>
+    <tr><td><code>SESSION_KEY</code>, <code>CHOICES_LOCAL</code>, <code>FEEDBACK_LOCAL</code></td><td>family.js 8</td><td>Storage keys for the sign-in session and local copies.</td><td>The session key lives in the tab; a change signs everyone out once.</td></tr>
+    <tr><td><code>state</code></td><td>family.js 10</td><td>Sign-in status, the linked people, cached choices, feedback and adjustments.</td><td>Read only from outside; changed by <code>signIn</code>, <code>loadMember</code> and <code>signOut</code>.</td></tr>
+    <tr><td><code>MM.plates</code>, <code>MM.pictures</code></td><td>geometry.js 7–20</td><td>Where each plate image sits and its size, plus the map from drawing to plate.</td><td>Adjust <code>a</code> to <code>f</code> to move a drawing's points; <code>leg</code> is an alias of <code>ankle</code>.</td></tr>
+    <tr><td><code>MM.points</code>, <code>MM.pointsPx</code></td><td>geometry.js 21–50</td><td>Spot positions: in drawing units for foot plates, in plate pixels for picture plates.</td><td>Move a spot by editing its pair; then check it on the plate.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>4. Checks</h2>
+<p>The page runs these checks: <code>node tests/validate.js</code>, <code>node tests/store.js</code>, <code>node tests/family_requests.js</code>, and the headless <code>tests/smoke.js</code> at 390, 768 and 1280 px. CI runs them on every push to the branch.</p>
+</body>
+</html>

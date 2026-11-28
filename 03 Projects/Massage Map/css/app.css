@@ -168,3 +168,38 @@ table.fav th, table.fav td { padding: 8px 10px; border-bottom: 2px solid #eee; t
 @media print {
   .gear, .drawer, .errors, .tabs, .zoomRow { display: none !important; }
 }
+
+/* Dot map */
+.markBar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+.markBar .note { flex-basis: 100%; margin: 4px 0 0; }
+#plateSvg { cursor: crosshair; }
+.drawer .setRow input[type="checkbox"] { width: 26px; height: 26px; }
+.hidden-lang { display: none; }
+
+/* Stage: the plate and the detail panel; panel beside a landscape plate, below a portrait one */
+.stage { display: grid; gap: 12px; }
+
+.stage .mapWrap { min-width: 0; }
+.partPanel { background: #fffdf8; border: var(--line) solid var(--ink); border-radius: var(--r); padding: 12px 14px; box-shadow: var(--shadow); }
+.partTitle { margin: 0 0 4px; font-size: 1.25rem; }
+.partWho { font-weight: 700; margin: 4px 0 8px; }
+.verdictSeg { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.verdictSeg button { min-height: 52px; flex: 1 1 110px; border: var(--line) solid var(--ink); border-radius: 14px; background: #fff; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.verdictSeg button[aria-pressed="true"] { background: var(--sun); }
+.partLinks { margin: 8px 0; }
+.partLinks a { color: #2a6f8f; font-weight: 700; }
+.adjBox { margin: 10px 0; padding: 8px 10px; border: 2px dashed #d8d1e0; border-radius: 12px; }
+.adjRow { display: flex; flex-wrap: wrap; gap: 6px; }
+.adjRow .btn { min-width: 48px; }
+#partNotes { width: 100%; font: inherit; border: var(--line) solid var(--ink); border-radius: 12px; padding: 8px; min-height: 96px; }
+
+/* Plate first and centre; the text sits below it */
+.stage { display: flex; flex-direction: column; gap: 12px; }
+.stage .mapWrap { width: 100%; max-width: 560px; margin: 0 auto; }
+.stage .mapSvg { max-height: 74vh; }
+.partPanel { width: 100%; max-width: 560px; margin: 0 auto; }
+
+/* Active person, at the top of the page above the tabs */
+.activeBar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin: 10px 0 0; padding: 8px 12px; }
+.activeBar .note { margin: 0; flex: 1 1 200px; }
+.activeBar .seg button { min-width: 88px; }

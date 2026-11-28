@@ -1,0 +1,118 @@
+{
+  "project": "Massage Map",
+  "database": {
+    "name": "Family",
+    "project_id": "twvqvutrcobedvuhnzxq",
+    "app_slug": "massage-map"
+  },
+  "updated": "2026-11-28",
+  "tables": [
+    {
+      "name": "mm_parts",
+      "intent": "Names of plates, muscles, areas and pressure points shown on the dot map. Reference text, read by the app; nothing is named in the code.",
+      "access": "anon read",
+      "status": "applied",
+      "applied": "2026-11-28",
+      "rows": 84,
+      "files": [
+        "supabase/002_mm_parts.sql",
+        "supabase/test_002_mm_parts.sql",
+        "supabase/verify_002_mm_parts.sql",
+        "supabase/parts.json"
+      ]
+    },
+    {
+      "name": "mm_techniques",
+      "intent": "Massage techniques (touch and Tui Na) with their summaries and video search terms. Reference text, read by the app.",
+      "access": "anon read",
+      "status": "applied",
+      "applied": "2026-11-28",
+      "rows": 16,
+      "files": [
+        "supabase/003_mm_techniques.sql",
+        "supabase/test_003_mm_techniques.sql",
+        "supabase/verify_003_mm_techniques.sql",
+        "supabase/techniques.json"
+      ]
+    },
+    {
+      "name": "mm_members",
+      "intent": "Links the one family sign-in to Ying, Jimmy or both (one row per login and person). Set by hand in the SQL editor.",
+      "access": "signed-in read (own rows), owner write",
+      "status": "applied",
+      "applied": "2026-11-28",
+      "rows": 0,
+      "files": [
+        "supabase/001_mm_family.sql",
+        "supabase/test_001_mm_family.sql",
+        "supabase/verify_001_mm_family.sql",
+        "supabase/006_mm_single_login.sql",
+        "supabase/test_006_mm_single_login.sql",
+        "supabase/verify_006_mm_single_login.sql",
+        "supabase/make_single_login.py"
+      ]
+    },
+    {
+      "name": "mm_choices",
+      "intent": "Each person's choice (dislike, like, favourite) and notes for a spot. Spot must exist in mm_parts. Each person writes only their own rows; the family reads everyone's.",
+      "access": "family read; write only for a person the signed-in login is linked to",
+      "status": "applied",
+      "applied": "2026-11-28",
+      "rows": 0,
+      "files": [
+        "supabase/001_mm_family.sql",
+        "supabase/test_001_mm_family.sql",
+        "supabase/verify_001_mm_family.sql",
+        "supabase/005_mm_adjust_checks.sql",
+        "supabase/test_005_mm_adjust_checks.sql",
+        "supabase/verify_005_mm_adjust_checks.sql",
+        "supabase/006_mm_single_login.sql",
+        "supabase/test_006_mm_single_login.sql",
+        "supabase/verify_006_mm_single_login.sql"
+      ]
+    },
+    {
+      "name": "mm_feedback",
+      "intent": "Feedback notes about the app, written by family members. Each writes only their own rows; the family reads all.",
+      "access": "family read; write only for a person the signed-in login is linked to",
+      "status": "applied",
+      "applied": "2026-11-28",
+      "rows": 0,
+      "files": [
+        "supabase/001_mm_family.sql",
+        "supabase/test_001_mm_family.sql",
+        "supabase/verify_001_mm_family.sql",
+        "supabase/006_mm_single_login.sql",
+        "supabase/test_006_mm_single_login.sql",
+        "supabase/verify_006_mm_single_login.sql"
+      ]
+    },
+    {
+      "name": "mm_adjust",
+      "intent": "Each person's nudged position and dot size for a spot. Nudges within plus or minus 200; size 0.4 to 3; spot must exist in mm_parts. Each person writes only their own rows; the family reads everyone's.",
+      "access": "family read; write only for a person the signed-in login is linked to",
+      "status": "applied",
+      "applied": "2026-11-28",
+      "rows": 0,
+      "files": [
+        "supabase/004_mm_adjust.sql",
+        "supabase/test_004_mm_adjust.sql",
+        "supabase/verify_004_mm_adjust.sql",
+        "supabase/005_mm_adjust_checks.sql",
+        "supabase/test_005_mm_adjust_checks.sql",
+        "supabase/verify_005_mm_adjust_checks.sql",
+        "supabase/make_adjust.py",
+        "supabase/006_mm_single_login.sql",
+        "supabase/test_006_mm_single_login.sql",
+        "supabase/verify_006_mm_single_login.sql"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "mm_member_person",
+      "intent": "Returns the person (Ying or Jimmy) for the signed-in user, from mm_members. Used by the row policies."
+    }
+  ],
+  "notes": "One family sign-in, linked to both people in mm_members. The app's top toggle picks the active person; every save is for that person and is refused unless the login is linked to them. Choices and adjustments are unique per person and spot. Migration 006 applied. Linking is still needed: mm_members has no rows yet."
+}
