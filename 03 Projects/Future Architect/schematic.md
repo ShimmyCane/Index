@@ -1,6 +1,8 @@
 # Future Architect
 
-Track: **B. Studio design** (proposed, to confirm in `convo/convo v0.1.md`, Q2). Dense, orderly panels, paper and ink palette once a page exists.
+Track: **B. Studio design** (confirmed 2026-11-29, convo v0.1 Q2). Dense, orderly panels, paper and ink palette. Table format: **a web page the AI (GM) runs, with a card view** (convo v0.1 Q3, option b). Tone: **serious and reflective**; V2 may be more fantastical (Q10).
+
+Answers so far: `convo/convo v0.1.md` (Answers section). Research (101): `research/00 index.md`. First wrench deck: `wrenches.md`.
 
 Purpose: a philosophical, tabletop-style framework, run like a game master's book, for thinking through what architecture and its wider ecosystem look like as AI capability grows, using pre-set scenarios and "wrenches" that test the plan.
 
@@ -40,13 +42,7 @@ Roles to start with: architect, engineer, developer, contractor or builder, clie
 
 ## 4. Wrenches
 
-Events that test the plan. Each wrench names the element it strikes and the assumption it breaks. Example shapes (not yet written):
-
-- A licensing rule says only a person may stamp a drawing.
-- A labour agreement caps automated design hours.
-- A material supply fails in one region.
-- A court finds the AI-made design was negligent.
-- A flood map changes after the site is bought.
+Events that test the plan. Each wrench names the group it strikes, the assumption it breaks, a question for the table, and its research note. First deck of ten, one or more per group: `wrenches.md` (draft 1, 2026-11-29).
 
 ## 5. Session format (draft)
 
@@ -68,7 +64,7 @@ The reason for the exercise. Each session can add a line: the thing nobody had t
 
 ## 8. Open questions
 
-See `convo/convo v0.1.md`.
+Round 2 in `convo/convo v0.2.md`. Stages S0 to S3 are kept as the working split (Q5: not sure; revisit after research). Ecosystem groups (Q6) and roles (Q7) are set by Claude from the research: see `research/`.
 
 ## 9. Privacy
 

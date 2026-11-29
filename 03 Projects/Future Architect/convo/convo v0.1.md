@@ -41,6 +41,20 @@ Round 1 is planning only. Nothing is built. Answer inline under each question. A
 
 **Q11. Blind spots.** Should each session end with a line for "what did we miss", kept in the convo (as in `schematic.md` §6)? Recommended: yes.
 
+## Answers (Jimmy, 2026-11-29)
+
+- **R1:** Ok. Nursery seed for now.
+- **Q2:** Ok. Track B.
+- **Q3:** B. A web page the GM (AI) runs, with a card view.
+- **Q4:** Yes. You as the player, AI as game master, a few named roles played in turn.
+- **Q5:** Not sure. Keep S0 to S3 as the working split. Revisit after research.
+- **Q6:** Defer to me. I research and expand or recategorise the ecosystem.
+- **Q7:** Whatever makes sense. I choose the roles.
+- **Q8:** Yes. Write a first deck of about 10 wrenches now.
+- **Q9:** Yes. Research first, to get insight into your references. Depth chosen by me: 101.
+- **Q10:** Serious. V2 is more fantastical.
+- **Q11:** Great idea. Each session ends with "what did we miss", kept here.
+
 ## Next
 
 Once Q2 to Q5 are answered, I update `schematic.md` (track, stages, format), write the first scenario card for one stage, and add the first wrenches. Round 2 goes into `convo v0.2.md` if the questions get long.
