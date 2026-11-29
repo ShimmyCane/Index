@@ -53,7 +53,7 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
 <header>
   <div>
     <h1>Colores Azules</h1>
-    <div class="meta"><span id="ver">build 25</span></div>
+    <div class="meta"><span id="ver">build 27</span></div>
   </div>
   <div class="meta">Kept: <span id="count">0</span> · <a href="#" id="syncLink" style="color:inherit">Synced: <span id="synced">0</span>/<span id="events">0</span> (sign in)</a></div>
 </header>
@@ -90,6 +90,10 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
   <div class="panel">
     <h2>What I like so far</h2>
     <div class="readout" id="tasteText"></div>
+    <p class="meta" style="margin:10px 0 4px">Overall</p>
+    <div class="grid" id="tasteOverall" style="grid-template-columns:repeat(4,1fr)"></div>
+    <p class="meta" style="margin:10px 0 4px" id="tasteNowLabel">Right now</p>
+    <div class="grid" id="tasteNow" style="grid-template-columns:repeat(4,1fr)"></div>
     <div class="actions" style="justify-content:flex-start;margin:10px 0 0">
       <input id="email" type="email" placeholder="Email" autocomplete="username">
       <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
@@ -482,6 +486,7 @@ function duel() {
   });
 }
 function champion(i) {
+  if (tour.done) return;                       // a winner is recorded once
   const hex = BLUES[i].hex;
   tour.done = true; tour.champ = i;
   if (!isKept(hex)) { kept.push(hex); save(KEY.kept, kept); }
@@ -506,14 +511,44 @@ function champion(i) {
 }
 
 // ---------- neighbours of the palette on screen (or the last kept blue) ----------
+// named colours only (paint, crayon, print, digital, traditional names). Hex values are approximate.
+const NAMED = [
+  ["Midnight Blue", "#191970", "digital"], ["Navy", "#000080", "digital"], ["Royal Blue", "#4169E1", "digital"],
+  ["Dodger Blue", "#1E90FF", "digital"], ["Azure", "#007FFF", "digital"], ["Steel Blue", "#4682B4", "digital"],
+  ["Cadet Blue", "#5F9EA0", "digital"], ["Cornflower Blue", "#6495ED", "digital"], ["Light Steel Blue", "#B0C4DE", "digital"],
+  ["Powder Blue", "#B0E0E6", "digital"], ["Alice Blue", "#F0F8FF", "digital"], ["Electric Blue", "#7DF9FF", "digital"],
+  ["Digital Ultramarine", "#3F00FF", "digital"], ["Baby Blue", "#89CFF0", "digital"],
+  ["Oxford Blue", "#002147", "paint"], ["Prussian Blue", "#003153", "paint"], ["Persian Blue", "#1C39BB", "paint"],
+  ["Egyptian Blue", "#1034A6", "paint"], ["Ultramarine", "#120A8F", "paint"], ["Cobalt Blue", "#0047AB", "paint"],
+  ["Sapphire", "#0F52BA", "paint"], ["Lapis Lazuli", "#26619C", "paint"], ["Yale Blue", "#0F4D92", "paint"],
+  ["Cerulean", "#007BA7", "paint"], ["Air Force Blue", "#5D8AA8", "paint"], ["Payne's Grey", "#536878", "paint"],
+  ["Tiffany Blue", "#0ABAB5", "paint"], ["Indigo Dye", "#00416A", "paint"], ["Blue Slate", "#4F6D8C", "paint"],
+  ["Atlantic Blue", "#1C5B7E", "paint"],
+  ["Periwinkle", "#C3CDE6", "crayon"], ["Blue Bell", "#A2A2D0", "crayon"], ["Blue Green", "#0D98BA", "crayon"],
+  ["Blue Violet", "#7366BD", "crayon"], ["Sky Blue", "#76D7EA", "crayon"], ["Denim", "#1560BD", "crayon"],
+  ["Process Cyan", "#00B7EB", "print"], ["Cyan Cobalt", "#2DA7DB", "print"],
+  ["Bleu de France", "#0055A4", "traditional"], ["Bleu Klein", "#002FA7", "traditional"], ["Bleu nuit", "#1A2A6C", "traditional"],
+  ["Azul celeste", "#8FC1E3", "traditional"], ["Azul marino", "#0B2545", "traditional"],
+  ["Ai-iro", "#165E83", "traditional"], ["Kon-iro", "#192F60", "traditional"], ["Ruri-iro", "#1E50A2", "traditional"],
+  ["Asagi-iro", "#33A6B8", "traditional"], ["Mizu-iro", "#A4DDED", "traditional"], ["Sora-iro", "#9DD3E8", "traditional"],
+  ["Duck Egg Blue", "#A7D0CB", "traditional"], ["Dusty Blue", "#8DA9C4", "traditional"], ["Heaven Blue", "#A7D8F0", "traditional"]
+];
 function renderNeighbours() {
   const g = $("neighGrid"); g.innerHTML = "";
-  let seed = batchDone ? -1 : (gridPicked.size ? [...gridPicked][0] : setOf()[0]);
-  if (seed === undefined || seed < 0) seed = kept.length ? BY_HEX.get(kept[kept.length - 1]) : -1;
-  if (seed === undefined || seed < 0) { $("neighInfo").textContent = "Select a palette first. Its nearest neighbours appear here."; return; }
-  $("neighInfo").textContent = "Nearest to " + BLUES[seed].hex + ", by visual distance (CIE Lab).";
-  const first = tile(seed); first.style.outline = "2px solid var(--ink)"; first.style.outlineOffset = "2px"; g.appendChild(first);
-  nearest(seed, 15).forEach(i => g.appendChild(tile(i)));
+  let seedHex = null;
+  if (!batchDone) { const i = gridPicked.size ? [...gridPicked][0] : setOf()[0]; if (i !== undefined) seedHex = BLUES[i].hex; }
+  if (!seedHex && kept.length) seedHex = kept[kept.length - 1];
+  if (!seedHex) { $("neighInfo").textContent = "Swipe or select a palette first. Its nearest named colours appear here."; return; }
+  const lab = hexToLab(seedHex);
+  const near = NAMED.map(n => ({ n, d: Math.hypot(...hexToLab(n[1]).map((v, k) => v - lab[k])) })).sort((x, y) => x.d - y.d).slice(0, 16);
+  $("neighInfo").textContent = "Named colours nearest to " + seedHex + ". Names and approximate hex values.";
+  near.forEach(({ n }) => {
+    const el = document.createElement("div");
+    el.className = "sw";
+    el.style.background = n[1]; el.style.color = ink(n[1]);
+    el.textContent = n[0];
+    g.appendChild(el);
+  });
 }
 
 // ---------- what I like: overall, this time of day, side, repeats ----------
@@ -532,7 +567,22 @@ function repeatCheck() {
   });
   return { total, agree };
 }
+// the blues that score best on a set of weights (overall, or the current time of day)
+function axesScore(axes, b) {
+  return 0.2 * (axes.hue[b.hb] + axes.sat[b.sb] + axes.light[b.lb]) + (prefs.boost[b.hex] || 0);
+}
+function topBlues(axes, n) {
+  return BLUES.map((b, i) => ({ i, s: axesScore(axes, b) })).sort((x, y) => y.s - x.s).slice(0, n).map(o => o.i);
+}
+function renderTasteSwatches() {
+  const band = currentBand();
+  $("tasteNowLabel").textContent = "Right now (" + band + ")";
+  const fill = (id, idxs) => { const g = $(id); g.innerHTML = ""; idxs.forEach(i => g.appendChild(tile(i))); };
+  fill("tasteOverall", topBlues(prefs, 4));
+  fill("tasteNow", topBlues(prefs.bands[band], 4));
+}
 function renderTaste() {
+  renderTasteSwatches();
   const blue = events.filter(e => !e.family || e.family === "blue");
   const picks = blue.filter(e => e.type === "keep" || e.type === "duel" || e.type === "both").length;
   const passes = blue.filter(e => e.type === "pass").length;
@@ -585,7 +635,13 @@ async function post(table, rows, prefer, token) {
   });
   if (!r.ok) throw new Error(table + " " + r.status);
 }
+let syncing = false;
 async function syncNow(auto) {
+  if (syncing) return;                         // one sync at a time: the load-time sync and a tap cannot both send the same rows
+  syncing = true;
+  try { await syncOnce(auto); } finally { syncing = false; }
+}
+async function syncOnce(auto) {
   const s = getSession();
   if (!s || Date.now() > s.exp) {
     if (s) setSession(null);
@@ -598,7 +654,8 @@ async function syncNow(auto) {
       await post("ca_batches", [{ batch_key: batchKey, layout: setSize, hexes: batch.map(i => BLUES[i].hex), local_date: st.date, local_time: st.time }], "resolution=ignore-duplicates,return=minimal", s.token);
       batchPosted = true; saveState();
     }
-    const rows = events.slice(syncedUpTo);
+    const from = syncedUpTo, rows = events.slice(from);
+    syncedUpTo = events.length;                // moved first: a failed send puts it back below
     const choiceRow = (e, hex, pos, pid) => {
       const hs = hslOf(hex);
       return { kind: e.type, hex, hue: hs.h, sat: hs.s, light: hs.l, client_time: e.t,
@@ -627,15 +684,129 @@ async function syncNow(auto) {
     if (choices.length) await post("ca_choices", choices, null, s.token);
     if (duels.length) await post("ca_duels", duels, null, s.token);
     await post("ca_taste", [{ owner_id: s.uid, prefs, updated_at: new Date().toISOString() }], "resolution=merge-duplicates,return=minimal", s.token);
-    syncedUpTo = events.length; save(KEY.synced, syncedUpTo);
+    save(KEY.synced, syncedUpTo);
     updateCounts();
+    await pullFromCloud(s);
     if (!auto) toast("Synced " + rows.length);
   } catch (e) {
+    syncedUpTo = from; save(KEY.synced, syncedUpTo);
     if (!auto) toast("Sync failed. Still saved on this device.");
   }
   updateSyncText();
 }
 $("syncNow").onclick = () => syncNow(false);
+
+// ---------- read back: a new device gets the owner's history from the database ----------
+async function fetchAll(table, query, token) {
+  let out = [], off = 0;
+  for (;;) {
+    const r = await fetch(SYNC.url + "/rest/v1/" + table + "?" + query + "&limit=1000&offset=" + off, {
+      headers: { apikey: SYNC.key, Authorization: "Bearer " + token }
+    });
+    if (!r.ok) throw new Error(table + " " + r.status);
+    const rows = await r.json();
+    out = out.concat(rows);
+    if (rows.length < 1000) return out;
+    off += 1000;
+  }
+}
+function setFromId(id) {
+  if (!id) return null;
+  if (id.startsWith("pure-")) return "pure";
+  if (id.startsWith("mix-sat")) return "mixed-sat";
+  if (id.startsWith("mix-val")) return "mixed-val";
+  if (id.startsWith("cal-")) return "calibration";
+  if (id.startsWith("exp-")) return "explore";
+  return null;
+}
+// turn database rows back into the local event shape
+function remoteEvents(choices, duels, batches) {
+  const out = [], palettes = new Map();
+  choices.forEach(r => {
+    if (r.family === "palette" && r.palette_id) {
+      const k = r.kind + "|" + r.palette_id + "|" + r.client_time;
+      if (!palettes.has(k)) palettes.set(k, { rows: [] });
+      palettes.get(k).rows.push(r);
+      return;
+    }
+    out.push({ type: r.kind, hex: r.hex, t: r.client_time, date: r.local_date, time: r.local_time, band: r.band,
+      family: r.family || "blue", pid: r.palette_id || undefined, set: setFromId(r.palette_id) || undefined,
+      position: r.position ?? undefined, set_no: r.set_no ?? undefined, batch_key: r.batch_key || undefined,
+      is_repeat: !!r.is_repeat, harmony: r.harmony || undefined, style: r.style || undefined,
+      anchor: r.anchor_hue ?? undefined, source: r.anchor_source || undefined });
+  });
+  palettes.forEach(({ rows }) => {
+    rows.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+    const r = rows[0];
+    out.push({ type: r.kind, hex: rows[0].hex, t: r.client_time, date: r.local_date, time: r.local_time, band: r.band,
+      family: "palette", pid: r.palette_id, set: setFromId(r.palette_id) || (r.anchor_source === "calibration" ? "calibration" : "explore"),
+      palette: rows.map(x => x.hex), harmony: r.harmony || undefined, style: r.style || undefined,
+      anchor: r.anchor_hue ?? undefined, source: r.anchor_source || undefined, batch_key: undefined });
+  });
+  duels.forEach(d => {
+    const both = d.side === "both";
+    out.push({ type: both ? "both" : "duel", hex: d.winner_hex, loser: both ? undefined : d.loser_hex, other: both ? d.loser_hex : undefined,
+      round: d.round, side: d.side || undefined, family: d.family || "blue", pid: d.palette_id || undefined,
+      t: d.client_time, date: d.local_date, time: d.local_time, band: d.band, batch_key: d.batch_key || undefined });
+  });
+  batches.forEach(b => {
+    if (!b.winner_hex) return;
+    out.push({ type: "champion", hex: b.winner_hex, round: b.winner_round || "Champion", batch_key: b.batch_key,
+      t: new Date(b.local_date + "T" + b.local_time).toISOString(), date: b.local_date, time: b.local_time, family: "blue" });
+  });
+  return out;
+}
+const eventKey = e => e.type === "champion" ? "champion|" + e.hex + "|" + (e.batch_key || "")   // the database keeps a winner to the minute
+  : e.type + "|" + e.hex + "|" + (e.pid || "") + "|" + new Date(e.t).getTime() + "|" + (e.batch_key || "");
+async function pullFromCloud(s) {
+  const [choices, duels, batches, taste] = await Promise.all([
+    fetchAll("ca_choices", "select=*&order=created_at.asc", s.token),
+    fetchAll("ca_duels", "select=*&order=created_at.asc", s.token),
+    fetchAll("ca_batches", "select=*&order=started_at.asc", s.token),
+    fetchAll("ca_taste", "select=prefs", s.token)
+  ]);
+  const remote = remoteEvents(choices, duels, batches);
+  const emptyHere = events.length === 0;
+  const have = new Set(events.map(eventKey));
+  remote.forEach(e => { const k = eventKey(e); if (!have.has(k)) { have.add(k); events.push(e); } });
+  if (emptyHere && taste.length && taste[0].prefs && taste[0].prefs.bands) prefs = taste[0].prefs;
+  // rebuild what is kept from the events
+  kept = [];
+  keptOther = [];
+  events.forEach(e => {
+    const fam = e.family || "blue";
+    if (fam === "blue") {
+      if (e.type === "keep" || e.type === "champion") { if (e.hex && !kept.includes(e.hex)) kept.push(e.hex); }
+      if (e.type === "both") { [e.hex, e.other].forEach(h => { if (h && !kept.includes(h)) kept.push(h); }); }
+    } else if ((e.type === "keep" || e.type === "champion") && e.pid) {
+      const set = e.set || setFromId(e.pid) || "pure";
+      if (!keptOther.some(x => x.id === e.pid && x.set === set)) {
+        keptOther.push(Object.assign({ id: e.pid, family: fam, set, hex: e.hex }, e.palette ? { hexes: e.palette } : {}));
+      }
+    }
+  });
+  // tournament history: each batch that has a winner, with its scores from the events
+  const hist = load(KEY.history, []);
+  batches.filter(b => b.winner_hex).forEach(b => {
+    if (hist.some(h => h.key === b.batch_key)) return;
+    const hexes = b.hexes || [];
+    const sc = {}, add = (h, v) => { sc[h] = (sc[h] || 0) + v; };
+    events.forEach(e => {
+      if (e.batch_key !== b.batch_key) return;
+      if (e.type === "keep") add(e.hex, 1);
+      else if (e.type === "duel") add(e.hex, weightOf(e));
+      else if (e.type === "both") { add(e.hex, 1); add(e.other, 1); }
+      else if (e.type === "champion") add(e.hex, 5);
+    });
+    hist.push({ key: b.batch_key, date: b.local_date, time: b.local_time, winner: b.winner_hex, kept: b.kept_count || 0,
+      hexes, scores: hexes.map(h => sc[h] || 0) });
+  });
+  hist.sort((x, y) => (y.key > x.key ? 1 : -1));
+  save(KEY.history, hist.slice(0, 200));
+  save(KEY.events, events); save(KEY.kept, kept); save(KEPT_OTH_KEY, keptOther); save(KEY.prefs, prefs);
+  syncedUpTo = events.length; save(KEY.synced, syncedUpTo);
+  updateCounts(); renderPalette(); renderOthers();
+}
 $("exportData").onclick = () => {
   const data = { version: 4, exported: new Date().toISOString(), prefs, kept, events };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1125,17 +1296,19 @@ const palItem = (p, set) => ({ id: p.id, family: "palette", set, hexes: p.hexes,
 const OTHERS_KEY = "colores-azules-others-v1", KEPT_OTH_KEY = "colores-azules-kept-other-v1";
 let others = load(OTHERS_KEY, { pure: false, mixed: false, palettes: false });
 let keptOther = load(KEPT_OTH_KEY, []);
-const OTH_PAGE = { pure: 12, mixed: 12, palettes: 8 };
+const OTH_PAGE = { pure: 16, mixed: 16, palettes: 8 };
+// the kept colours that belong to a set (palettes by set, the others by family)
+const keptIn = set => keptOther.filter(x => set.group === "palettes" ? x.set === set.key : x.family === set.group);
 let othFam = null, othPage = 0, othSel = new Set();
 
 // every tab: one per ROYGBIV hue, one per blend form, and the palettes (only the turned-on groups)
 function othSets() {
   const D = window.COLOUR_MODES || { pure: {}, mixed: {}, palettes: [] };
   const sets = [];
-  if (others.pure) Object.keys(D.pure).forEach(n => sets.push({
-    key: "pure-" + n, group: "pure", name: n.charAt(0).toUpperCase() + n.slice(1),
-    items: D.pure[n].map(c => ({ id: c.id, family: "pure", sub: n, hex: c.hex }))
-  }));
+  if (others.pure) sets.push({
+    key: "pure", group: "pure", name: "Pure colours (ROYGBIV)",
+    items: Object.keys(D.pure).flatMap(n => D.pure[n].map(c => ({ id: c.id, family: "pure", sub: n, hex: c.hex })))
+  });
   if (others.mixed) [["sat", "Blends: same saturation"], ["val", "Blends: same value"]].forEach(([m, name]) => sets.push({
     key: "mixed-" + m, group: "mixed", name,
     items: (D.mixed[m] || []).map(c => ({ id: c.id, family: "mixed", sub: m, hex: c.hex }))
@@ -1176,7 +1349,7 @@ function renderOthers() {
   const per = OTH_PAGE[set.group], pages = Math.max(1, Math.ceil(set.items.length / per));
   if (othPage >= pages) othPage = 0;
   $("othInfo").textContent = set.name + " · page " + (othPage + 1) + " of " + pages + " · " + othSel.size + " selected";
-  grid.style.gridTemplateColumns = set.group === "palettes" ? "repeat(2,1fr)" : "repeat(3,1fr)";
+  grid.style.gridTemplateColumns = set.group === "palettes" ? "repeat(2,1fr)" : "repeat(4,1fr)";
   grid.style.maxWidth = set.group === "palettes" ? "520px" : "420px";
   set.items.slice(othPage * per, othPage * per + per).forEach(it => {
     const el = othTileEl(it, false);
@@ -1184,7 +1357,7 @@ function renderOthers() {
     grid.appendChild(el);
   });
   const k = $("othKept"); k.innerHTML = "";
-  keptOther.filter(x => x.set === set.key).forEach(x => {
+  keptIn(set).forEach(x => {
     const d = document.createElement("div");
     d.style.cssText = "width:22px;height:22px;border-radius:2px;display:flex;overflow:hidden";
     (x.hexes || [x.hex]).forEach(h => { const s = document.createElement("div"); s.style.cssText = "flex:1 1 0;background:" + h; d.appendChild(s); });
@@ -1211,7 +1384,7 @@ function saveOthTour() { try { localStorage.setItem("colores-azules-othtour-v1",
 function startOthTour() {
   const set = curSet(); if (!set) return;
   const seen = new Set(), entrants = [];
-  keptOther.filter(x => x.set === set.key).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); entrants.push(x); } });
+  keptIn(set).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); entrants.push(x); } });
   if (entrants.length < 2) { toast("Keep at least two in this set first"); return; }
   let size = 2; while (size < entrants.length) size *= 2;
   othTour = { set: set.key, round: entrants.sort(() => Math.random() - 0.5), nxt: [], size, done: false, champ: null };
@@ -1286,6 +1459,7 @@ updateCounts();
 renderPalette();
 syncOthersNav();
 setMode("sets");
+if (getSession()) syncNow(true);
 </script>
 </body>
 </html>
