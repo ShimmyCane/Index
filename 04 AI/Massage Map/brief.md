@@ -46,4 +46,11 @@
 1. Link the family login to Ying and Jimmy in `mm_members` (needs the login's user id from Authentication, from Jimmy in chat). Then test a real save.
 2. Close check of each back, hand and leg dot against its plate; adjust with the new ⚙️ controls and export the result to `data/positions.json` by pull request.
 3. Foot and ankle muscles and tendons on the foot plates (the rest of the spot plan), each with a name in `mm_parts` and a position.
-4. Merge PR #293 once CI on the head is green (Jimmy asked for the merge).
+4. Merge PR #293 once CI on the head is green (Jimmy asked for the merge). **Done:** PR #293 was already merged when checked on 2026-11-29; this step is closed.
+
+## Round 3: notes review (2026-11-29)
+
+- Notes were read from the ⚙️ panel on the device (screenshots). `gen_notes` and `mm_feedback` in the family database are empty, because the family login is not linked to `mm_members` yet.
+- Six notes read (five from Jimmy, one from Ying). None built. Nothing marked done (no build this round).
+- Open for Jimmy: convo `03 Projects/Massage Map/convo/convo v0.3.md`, questions 1 to 7. Items tracked in `03 Projects/Massage Map/todo.md`.
+- Ying's add-a-point request must store XY locations in the database and stay readable by a future AI review (ties to Jimmy's review-skill request).
