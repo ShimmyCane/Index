@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Future Architect</title>
-<meta name="description" content="A tabletop-style game-master framework for thinking through the future of architecture and its ecosystem as AI grows.">
+<meta name="description" content="A tabletop-style game-master framework and choose-your-adventure for the future of architecture and its ecosystem as AI grows.">
 <style>
   :root {
     --paper: #f7f4ec;
@@ -42,16 +42,17 @@
     overflow-x: hidden;
   }
   main { max-width: 880px; margin: 0 auto; padding: 16px; }
-  header.top { border-bottom: 2px solid var(--rule); padding: 12px 0 14px; margin-bottom: 16px; }
+  header.top { border-bottom: 2px solid var(--rule); padding: 12px 0 14px; margin-bottom: 14px; }
   h1 { font-size: 1.9rem; margin: 0 0 4px; letter-spacing: 0.01em; }
   .sub { color: var(--ink-soft); margin: 0; }
+  .modes { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
   .panel {
     border: 1.5px solid var(--rule);
     border-radius: var(--radius);
     background: var(--paper-2);
     margin: 0 0 14px;
   }
-  .panel > summary, .panel > .head {
+  .panel > summary {
     list-style: none;
     cursor: pointer;
     padding: 12px 14px;
@@ -75,12 +76,7 @@
     border: 1.5px solid var(--rule);
     border-radius: var(--radius);
   }
-  button {
-    min-height: 48px;
-    padding: 8px 12px;
-    cursor: pointer;
-    text-align: left;
-  }
+  button { min-height: 48px; padding: 8px 12px; cursor: pointer; text-align: left; }
   button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
   button.primary { background: var(--ink); color: var(--paper); font-weight: bold; }
   button:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -89,6 +85,8 @@
   }
   select { min-height: 48px; padding: 8px 10px; width: 100%; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .scen-list { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px; }
+  @media (min-width: 640px) { .scen-list { grid-template-columns: repeat(3, 1fr); } }
   .card {
     border: 1.5px solid var(--rule);
     border-radius: var(--radius);
@@ -96,25 +94,37 @@
     background: var(--paper);
   }
   .card h3 { margin: 0 0 6px; font-size: 1.15rem; }
+  .card h4 { margin: 14px 0 4px; font-size: 0.98rem; }
   .card dt { font-weight: bold; margin-top: 8px; }
   .card dd { margin: 2px 0 0 0; }
+  .card ul { margin: 4px 0 0 18px; padding: 0; }
   .label { font-family: system-ui, sans-serif; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
   .hint { color: var(--ink-soft); font-size: 0.92rem; margin: 8px 0 0; }
+  .pips { font-family: system-ui, sans-serif; letter-spacing: 2px; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; font-family: system-ui, sans-serif; font-size: 0.9rem; }
+  .stats span { border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; }
   textarea { width: 100%; min-height: 120px; padding: 10px; }
   footer { border-top: 1px solid var(--rule); margin-top: 18px; padding: 12px 0 24px; color: var(--ink-soft); font-size: 0.9rem; }
   .errors { margin-top: 16px; }
   .errors p { margin: 4px 0; }
   .sr { position: absolute; left: -9999px; }
-  @media print { button, .row, .errors { display: none; } }
+  .hidden { display: none !important; }
+  @media print { button, .row, .errors, .modes { display: none; } }
 </style>
 </head>
 <body>
 <main>
   <header class="top">
     <h1>Future Architect</h1>
-    <p class="sub">A game master's book for the future of architecture and its ecosystem. Words first. Pick a stage and a role, read the scenario, then throw a wrench.</p>
+    <p class="sub">A game master's book for the future of architecture and its ecosystem. Words first. Read the scenario, look at who wants what, see where it can fail, then throw a wrench. Or walk the adventure.</p>
   </header>
 
+  <div class="modes" role="group" aria-label="Mode">
+    <button type="button" id="mode-table" aria-pressed="true">Game master's table</button>
+    <button type="button" id="mode-adventure" aria-pressed="false">Choose your adventure</button>
+  </div>
+
+  <!-- Shared: stage and role -->
   <details class="panel" open>
     <summary><span class="icon">1</span> Stage <span class="marker">▾</span></summary>
     <div class="body">
@@ -131,31 +141,60 @@
     </div>
   </details>
 
-  <details class="panel" open>
-    <summary><span class="icon">3</span> Scenario <span class="marker">▾</span></summary>
-    <div class="body">
-      <div class="card" id="scenario" aria-live="polite"></div>
-    </div>
-  </details>
-
-  <details class="panel" open>
-    <summary><span class="icon">4</span> Wrench <span class="marker">▾</span></summary>
-    <div class="body">
-      <p class="hint">A wrench tests the plan. Draw one at random, or pick one from the list.</p>
-      <div class="row">
-        <button class="primary" id="draw" type="button">Draw a wrench</button>
-        <label class="sr" for="pick">Pick a wrench</label>
-        <select id="pick" style="flex:1; min-width: 200px;"></select>
+  <!-- Table mode -->
+  <div id="table-mode">
+    <details class="panel" open>
+      <summary><span class="icon">3</span> Scenario <span class="marker">▾</span></summary>
+      <div class="body">
+        <div class="scen-list" id="scen-list" role="group" aria-label="Scenario"></div>
+        <div class="card" id="scenario" aria-live="polite"></div>
       </div>
-      <div class="card" id="wrench" style="margin-top:12px;" aria-live="polite"></div>
-    </div>
-  </details>
+    </details>
+
+    <details class="panel" open>
+      <summary><span class="icon">4</span> Actors and motives <span class="marker">▾</span></summary>
+      <div class="body">
+        <div class="card" id="actors" aria-live="polite"></div>
+      </div>
+    </details>
+
+    <details class="panel" open>
+      <summary><span class="icon">5</span> Wrench <span class="marker">▾</span></summary>
+      <div class="body">
+        <p class="hint">A wrench tests the plan. Filter by the way it fails, then draw at random or pick one.</p>
+        <div class="row">
+          <label class="label" for="filter">Failure</label>
+          <select id="filter" style="flex:1; min-width: 160px;"></select>
+          <button class="primary" id="draw" type="button">Draw a wrench</button>
+        </div>
+        <div class="row">
+          <label class="label" for="pick">Or pick</label>
+          <select id="pick" style="flex:1; min-width: 200px;"></select>
+        </div>
+        <div class="card" id="wrench" style="margin-top:12px;" aria-live="polite"></div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Adventure mode -->
+  <div id="adventure-mode" class="hidden">
+    <details class="panel" open>
+      <summary><span class="icon">3</span> Your adventure <span class="marker">▾</span></summary>
+      <div class="body">
+        <p class="hint">You arrive in this stage as the role you picked above. The world reveals itself through what you choose. Each choice moves four measures: trust, safety and fairness (five dots each), and time spent.</p>
+        <div class="row">
+          <button class="primary" id="adv-start" type="button">Start again in this stage</button>
+        </div>
+        <div class="card" id="adventure" style="margin-top:12px;" aria-live="polite"></div>
+      </div>
+    </details>
+  </div>
 
   <details class="panel">
-    <summary><span class="icon">5</span> What did we miss <span class="marker">▾</span></summary>
+    <summary><span class="icon">+</span> What did we miss <span class="marker">▾</span></summary>
     <div class="body">
       <p class="hint">End each session here: the thing nobody had thought of. Kept on this device; copy it into the convo to keep it.</p>
-      <label class="label" for="miss">Blind spots</label>
+      <label class="sr" for="miss">Blind spots</label>
       <textarea id="miss" placeholder="One line per blind spot."></textarea>
       <div class="row">
         <button type="button" id="save-miss">Save on this device</button>
@@ -166,7 +205,7 @@
   </details>
 
   <footer>
-    Future Architect, planning only. Fictional, generic cases. No real client, firm or site. Source notes in <code>research/</code>, wrench deck in <code>wrenches.md</code>.
+    Future Architect, planning only. Fictional, generic cases. No real client, firm, person or site. Source notes in <code>research/</code>, wrench deck in <code>wrenches.md</code>.
   </footer>
 
   <section class="errors" id="errors" aria-live="polite"></section>
@@ -183,56 +222,219 @@
     { id: "S3", name: "S3 · Execution", line: "Developers have robots at their leisure to build the idea." }
   ];
 
+  // Roles with the motives each one brings to the table.
   var ROLES = [
-    "Architect", "Engineer", "Developer", "Contractor or builder", "Client",
-    "Lender", "Regulator (building official)", "Labour representative",
-    "Land and ecosystem steward", "Legal technician"
+    { name: "Architect", motives: ["Keep a reputation for sound work.", "Get a fee worth the design.", "Stay answerable for the seal."] },
+    { name: "Engineer", motives: ["Keep the load path honest.", "Avoid the claim that ends the practice.", "Be paid for the time spent checking."] },
+    { name: "Developer", motives: ["Return on capital, on time.", "Move before the market turns.", "Cut the cost of the approvals queue."] },
+    { name: "Contractor or builder", motives: ["Keep margin and cash flow.", "Avoid claims for delay.", "Keep the crew working."] },
+    { name: "Client", motives: ["Get a building that is used.", "Keep the budget in line.", "Leave a legacy."] },
+    { name: "Lender", motives: ["Get repaid.", "Keep covenants and draws in order.", "Limit the risk held on the book."] },
+    { name: "Regulator (building official)", motives: ["Protect the public.", "Clear the queue.", "Avoid being blamed for a missed fault."] },
+    { name: "Labour representative", motives: ["Keep jobs and skills.", "Win safety and pay terms.", "Have a say on new tools."] },
+    { name: "Land and ecosystem steward", motives: ["Protect habitat and water.", "Get a real say, not a token one.", "Keep the long view."] },
+    { name: "Legal technician", motives: ["Make the paper hold.", "Spread the liability fairly.", "Keep the client out of court."] },
+    { name: "Utility and fire authority", motives: ["Keep supply and fire cover safe.", "Keep their own sign-off.", "Avoid inheriting someone else's failure."] }
   ];
 
-  // Scenario cards: one per stage. Generic, words first.
-  var SCENARIOS = {
-    S0: {
-      title: "A busy week at the drawing board",
-      situation: "A studio uses an AI assistant to check code notes and draft a detail. The architect reviews every sheet before it goes out under their seal.",
-      pressure: "The assistant is fast and often right. It is also sometimes confident and wrong about local rules.",
-      question: "Where does your role spend its time now, and what do you still check by hand?"
-    },
-    S1: {
-      title: "The tool draws the set",
-      situation: "A tool produces a full set of construction drawings from a brief. The licensed architect is asked to seal it.",
-      pressure: "The seal says the architect controlled the work. The architect did not draw most of it, and reviewed a summary.",
-      question: "What does control mean now? What must the architect see before the seal goes on?"
-    },
-    S2: {
-      title: "The contractor designs",
-      situation: "A contractor-led team takes the job on a design-build contract. Its AI tool handles design, and the developer approves the vision.",
-      pressure: "Nobody on the owner's side is an independent designer. The permit office has to check a design it did not see made.",
-      question: "Who is the architect of record? Who carries the risk if the design fails?"
-    },
-    S3: {
-      title: "The robots build the idea",
-      situation: "A developer sends an idea to a system that designs, plans and builds with robots. The site is worked day and night.",
-      pressure: "The plan is good on paper. The ground is not what the survey said, and no person is on site to decide.",
-      question: "What is left for people to decide, and who answers for a building when it goes wrong?"
-    }
+  var FORCES = {
+    cost: "Cost", time: "Time", safety: "Safety", fairness: "Fairness", ecology: "Ecology",
+    trust: "Trust", legal: "Legal certainty", capability: "Capability", public: "Public duty", politics: "Politics"
   };
 
-  // The ten wrenches from wrenches.md (draft 1).
-  var WRENCHES = [
-    { id: "W1", title: "The stamp goes to the right person", strikes: "Design team", breaks: "The seal goes with the person who drew it.", event: "A set is produced by a tool over a week. The licensed person who seals it reviewed a summary, not every sheet.", ask: "What does control mean here? Is the seal still proof of it?" },
-    { id: "W2", title: "The contract shifts the risk", strikes: "Clients and finance", breaks: "The owner's risk is fixed by how the job is delivered.", event: "An owner moves from design-bid-build to design-build to speed up. One party designs and builds, and the design is AI-led.", ask: "Who answers when the design is wrong? Does the lender accept the new party?" },
-    { id: "W3", title: "The site was not what the drawing said", strikes: "Build side", breaks: "Trades build what the design says and nothing else.", event: "Robots lay blocks from a digital twin. The site finds a buried service the twin did not show.", ask: "Who decides the change on site, and who signs the fix?" },
-    { id: "W4", title: "The permit AI passes what no rule foresaw", strikes: "Government and law", breaks: "Every design can be checked against a written rule.", event: "A city's AI checker passes a design with a new material. No code section covers it.", ask: "Who decides a grey case? Is a missing rule a pass or a fail?" },
-    { id: "W5", title: "The union asks for a human check", strikes: "Labour", breaks: "Labour agreements do not reach the design.", event: "A trades agreement adds a clause: every AI-made design must pass a named human review, paid at the trade rate.", ask: "Does this review become the new seal? Who is paid for it, and who loses?" },
-    { id: "W6", title: "The screening was done on the old map", strikes: "Land, resources and ecosystems", breaks: "A screening done once stays true.", event: "A floodplain map is revised after the land is bought. The environmental screening was done on the old map.", ask: "Does the screening reopen? Who pays for the delay?" },
-    { id: "W7", title: "The lender wants a named person", strikes: "Clients and finance", breaks: "A loan can release money against a plan, not a person.", event: "A lender refuses the next draw until a named, licensed person stamps the set, and the stamp is on a tool's output.", ask: "What does the lender actually check? Does the person need to have made the drawing?" },
-    { id: "W8", title: "The fake seal arrives on a real site", strikes: "Design team (fraud)", breaks: "A seal on a drawing means the person is licensed.", event: "A drawing with a seal reaches a site. The seal is not from a licensed person.", ask: "Who checks a seal before work starts? Who is answerable?" },
-    { id: "W9", title: "The robot works through the night", strikes: "Build side and labour", breaks: "Work hours belong to people.", event: "A robot crew does most of a shell overnight, under a trades contract written for people.", ask: "What does the contract pay for? Who is accountable for the night shift?" },
-    { id: "W10", title: "The insurer says no", strikes: "Design team and clients", breaks: "Professional liability covers AI-made work.", event: "The liability policy adds an exclusion for AI-made design. Unverified: treat as a test, not a fact, until checked.", ask: "Who carries the risk if no policy covers it? Does the project stop?" }
+  var FAILURES = {
+    capture: "Capture: the reviewer serves the party it reviews.",
+    corruption: "Corruption: a favour, gift or kickback changes the outcome.",
+    delay: "Bureaucratic delay: queues, information loops and appeals restart the clock.",
+    error: "Error: a wrong number, version or reading goes unnoticed.",
+    drift: "Self-certification drift: checks drop away one step at a time.",
+    liability: "Liability gap: no named person answers for the outcome.",
+    data: "Data failure: a record is lost, changed or unreadable.",
+    fraud: "Fraud: a licence, seal or record is used by someone it does not belong to."
+  };
+
+  // Scenarios: three per stage. Each carries who wants what, forces, failures and a delay clock.
+  var SCENARIOS = [
+    { id: "S0-1", stage: "S0", title: "The assistant checks the code notes",
+      situation: "An AI assistant checks a draft detail against local code notes. It flags one rule as probably met. The architect's seal goes on the set.",
+      pressure: "The notes are a year behind an amendment. The assistant does not know the amendment exists.",
+      question: "What must a named person check before the seal goes on?",
+      wants: [["Developer", "Wants the set in this month's submission."], ["Regulator", "Wants a clean first submission with fewer requests."], ["Architect", "Needs to answer for the seal."]],
+      forces: ["legal", "time", "trust"], failures: ["error", "liability"],
+      clock: [["Architect check of the flagged rule", "1 week"], ["Permit queue", "6 weeks"], ["Information request if the check was missed", "3 weeks"]] },
+    { id: "S0-2", stage: "S0", title: "The reviewer's backlog",
+      situation: "A city runs an AI pre-screen on every application. Simple cases pass in a day. Grey cases wait for a person.",
+      pressure: "The pre-screen clears the easy cases, so only the grey ones are left, and the staff clear those slowly.",
+      question: "What does a fast yes from the system cost the grey cases?",
+      wants: [["Regulator", "Wants the queue down before the budget review."], ["Developer", "Wants a decision, any decision, soon."], ["Labour representative", "Wants the staff kept, not replaced."]],
+      forces: ["time", "fairness", "public"], failures: ["delay", "error"],
+      clock: [["Pre-screen", "1 day"], ["Grey-case queue", "8 weeks"], ["Appeal if refused", "12 weeks"]] },
+    { id: "S0-3", stage: "S0", title: "The second opinion",
+      situation: "A lender asks for an independent check of a design before a draw. The developer offers a quick check from a vendor it already uses.",
+      pressure: "The vendor is fast and cheap. It is not independent, and its report does not say who paid for it.",
+      question: "What makes a check independent, and who can tell?",
+      wants: [["Lender", "Needs a check it can rely on."], ["Developer", "Wants the draw this month."], ["Legal technician", "Wants the paper to hold if it is challenged."]],
+      forces: ["trust", "legal", "cost"], failures: ["capture", "corruption"],
+      clock: [["Vendor check", "1 week"], ["Lender review of the check", "2 weeks"], ["Draw held pending a second check", "4 weeks"]] },
+
+    { id: "S1-1", stage: "S1", title: "The tool draws the set",
+      situation: "A tool produces a full construction set from a brief. The licensed architect is asked to seal it.",
+      pressure: "The seal says the architect controlled the work. The architect reviewed a summary, not every sheet.",
+      question: "What must the architect see before the seal goes on?",
+      wants: [["Architect", "Needs the seal to still mean something."], ["Client", "Wants the set this month."], ["Regulator", "Wants a set that checks against the code."]],
+      forces: ["legal", "trust", "safety"], failures: ["drift", "liability"],
+      clock: [["Full review by the architect", "2 weeks"], ["Information request after a missed sheet", "3 weeks"], ["Re-seal after a change", "2 weeks"]] },
+    { id: "S1-2", stage: "S1", title: "The model moved overnight",
+      situation: "The engineer checks loads in a model. Overnight the tool updates and the sheets change. The sealed set and the engineer's check no longer match.",
+      pressure: "Nobody knows which version the site is building from.",
+      question: "Which version is the one that carries the seal?",
+      wants: [["Engineer", "Needs the check on the same model as the sheets."], ["Contractor or builder", "Needs one set to build from."], ["Developer", "Wants the schedule kept."]],
+      forces: ["safety", "capability", "legal"], failures: ["error", "drift"],
+      clock: [["Compare the versions", "1 week"], ["Re-check the loads", "2 weeks"], ["Re-seal and re-issue", "3 weeks"]] },
+    { id: "S1-3", stage: "S1", title: "The free tool for the office",
+      situation: "A vendor offers a regulator's office free access to a review tool. In return, the office's priority list is set by the vendor's usage data.",
+      pressure: "The offer is generous and the office is short-staffed. The rule on gifts was written for money, not for software.",
+      question: "Who benefits from the priority list, and who is pushed back?",
+      wants: [["Regulator", "Needs the backlog down."], ["Vendor", "Wants the data and the lock-in."], ["Developer", "Wants to be near the top of the list."]],
+      forces: ["fairness", "trust", "politics"], failures: ["corruption", "capture"],
+      clock: [["Free tool in place", "2 months"], ["Priority list starts", "4 months"], ["Complaint and review", "16 weeks"]] },
+
+    { id: "S2-1", stage: "S2", title: "The contractor designs",
+      situation: "A contractor-led team takes the job on a design-build contract. Its AI tool does the design. The developer approves the vision.",
+      pressure: "Nobody on the owner's side is an independent designer. The permit office has to check a design it did not see made.",
+      question: "Who is the architect of record, and who carries the risk if the design fails?",
+      wants: [["Developer", "Wants one party to answer."], ["Contractor or builder", "Wants the design fee and the margin."], ["Regulator", "Wants a named designer on the file."]],
+      forces: ["legal", "safety", "trust"], failures: ["liability", "drift"],
+      clock: [["Design-build sign-off", "4 weeks"], ["Permit with no named designer", "6 weeks"], ["Claim after a fault", "52 weeks"]] },
+    { id: "S2-2", stage: "S2", title: "The self-certified connection",
+      situation: "A developer self-certifies a power connection and a fire-protection plan through a self-service portal. The portal approves in a day. The utility inspection normally takes eight weeks.",
+      pressure: "The public duty (supply and fire cover) is now carried by a form, and the form has no inspector.",
+      question: "What does the utility or fire authority learn, and when?",
+      wants: [["Developer", "Wants to skip eight weeks."], ["Utility and fire authority", "Needs a safe supply and a safe building."], ["Labour representative", "Wants the inspectors' jobs kept."]],
+      forces: ["safety", "public", "time"], failures: ["drift", "liability"],
+      clock: [["Portal approval", "1 day"], ["Utility inspection (skipped if self-certified)", "8 weeks"], ["Recall after a fault", "12 weeks"]] },
+    { id: "S2-3", stage: "S2", title: "Municipal review as a service",
+      situation: "A city hands plan review to a vendor for a fixed fee per permit. The vendor is paid per permit, so the fastest route is the most profitable one.",
+      pressure: "Grey cases pass quickly. The city's staff can no longer see the reasoning in the file.",
+      question: "Who answers for a grey case the vendor approved?",
+      wants: [["Regulator", "Wants the review off the staff list."], ["Vendor", "Wants volume."], ["Labour representative", "Wants the public-service jobs kept."]],
+      forces: ["public", "fairness", "cost"], failures: ["capture", "delay", "corruption"],
+      clock: [["Vendor review", "2 days"], ["Grey-case re-review by the city", "10 weeks"], ["Audit of approvals", "26 weeks"]] },
+
+    { id: "S3-1", stage: "S3", title: "The robots build the idea",
+      situation: "A developer sends an idea to a system that designs, plans and builds with robots. The site is worked day and night.",
+      pressure: "The plan is good on paper. The ground is not what the survey said, and no person is on site to decide.",
+      question: "What is left for people to decide, and who answers for a building when it goes wrong?",
+      wants: [["Developer", "Wants the build as planned."], ["Client", "Wants the building used."], ["Lender", "Wants the draws on time."]],
+      forces: ["safety", "legal", "capability"], failures: ["error", "liability"],
+      clock: [["Re-survey the ground", "3 weeks"], ["Redesign the foundation", "4 weeks"], ["Lender review of the change", "2 weeks"]] },
+    { id: "S3-2", stage: "S3", title: "A night shift nobody hired",
+      situation: "A robot crew works overnight under a trades contract written for people. The union says the night shift was never negotiated.",
+      pressure: "The robots are cheaper than the crew they replace, and the contract has no clause for them.",
+      question: "What does the contract pay for, and who is accountable for the night?",
+      wants: [["Labour representative", "Wants a human-review hour and pay terms."], ["Developer", "Wants the night hours."], ["Contractor or builder", "Wants to avoid a stoppage."]],
+      forces: ["fairness", "legal", "time"], failures: ["delay", "liability"],
+      clock: [["Stoppage by the union", "4 weeks"], ["Renegotiation", "8 weeks"], ["Lender holds the draw", "3 weeks"]] },
+    { id: "S3-3", stage: "S3", title: "The dark system",
+      situation: "The operator system that controls the robots stops reporting for a night. Nobody has been given authority for that case. The robots keep building to the last instruction.",
+      pressure: "Low-risk parts were moved to a fast lane, so no one reviewed them. The gap is now the risk.",
+      question: "Who has the authority when the system is silent, and who is answerable?",
+      wants: [["Developer", "Wants the fast lane kept."], ["Regulator", "Wants a named owner for every decision."], ["Land and ecosystem steward", "Wants the water and habitat protected."]],
+      forces: ["safety", "legal", "public", "ecology"], failures: ["liability", "error", "data"],
+      clock: [["Find the owner of the decision", "1 week"], ["Regulator inquiry", "12 weeks"], ["Rebuild the record", "6 weeks"]] }
   ];
 
-  var state = { stage: "S1", role: "Architect", wrench: null };
-  var errors = [];
+  // Thirty wrenches: the ten from wrenches.md draft 1 plus twenty from round 3.
+  var WRENCHES = [
+    { id: "W1", title: "The stamp goes to the right person", strikes: "Design team", breaks: "The seal goes with the person who drew it.", event: "A set is produced by a tool over a week. The licensed person who seals it reviewed a summary, not every sheet.", ask: "What does control mean here? Is the seal still proof of it?", tags: ["liability", "drift"] },
+    { id: "W2", title: "The contract shifts the risk", strikes: "Clients and finance", breaks: "The owner's risk is fixed by how the job is delivered.", event: "An owner moves from design-bid-build to design-build to speed up. One party designs and builds, and the design is AI-led.", ask: "Who answers when the design is wrong? Does the lender accept the new party?", tags: ["liability"] },
+    { id: "W3", title: "The site was not what the drawing said", strikes: "Build side", breaks: "Trades build what the design says and nothing else.", event: "Robots lay blocks from a digital twin. The site finds a buried service the twin did not show.", ask: "Who decides the change on site, and who signs the fix?", tags: ["error", "liability"] },
+    { id: "W4", title: "The permit AI passes what no rule foresaw", strikes: "Government and law", breaks: "Every design can be checked against a written rule.", event: "A city's AI checker passes a design with a new material. No code section covers it.", ask: "Who decides a grey case? Is a missing rule a pass or a fail?", tags: ["error", "delay"] },
+    { id: "W5", title: "The union asks for a human check", strikes: "Labour", breaks: "Labour agreements do not reach the design.", event: "A trades agreement adds a clause: every AI-made design must pass a named human review, paid at the trade rate.", ask: "Does this review become the new seal? Who is paid for it, and who loses?", tags: ["delay"] },
+    { id: "W6", title: "The screening was done on the old map", strikes: "Land, resources and ecosystems", breaks: "A screening done once stays true.", event: "A floodplain map is revised after the land is bought. The environmental screening was done on the old map.", ask: "Does the screening reopen? Who pays for the delay?", tags: ["error", "delay"] },
+    { id: "W7", title: "The lender wants a named person", strikes: "Clients and finance", breaks: "A loan can release money against a plan, not a person.", event: "A lender refuses the next draw until a named, licensed person stamps the set, and the stamp is on a tool's output.", ask: "What does the lender actually check? Does the person need to have made the drawing?", tags: ["liability"] },
+    { id: "W8", title: "The fake seal arrives on a real site", strikes: "Design team", breaks: "A seal on a drawing means the person is licensed.", event: "A drawing with a seal reaches a site. The seal is not from a licensed person.", ask: "Who checks a seal before work starts? Who is answerable?", tags: ["fraud", "liability"] },
+    { id: "W9", title: "The robot works through the night", strikes: "Build side and labour", breaks: "Work hours belong to people.", event: "A robot crew does most of a shell overnight, under a trades contract written for people.", ask: "What does the contract pay for? Who is accountable for the night shift?", tags: ["delay", "liability"] },
+    { id: "W10", title: "The insurer says no", strikes: "Design team and clients", breaks: "Professional liability covers AI-made work.", event: "The liability policy adds an exclusion for AI-made design. Unverified: one blog says insurers did this from January 2026. Treat as a test, not a fact.", ask: "Who carries the risk if no policy covers it? Does the project stop?", tags: ["liability"] },
+
+    { id: "W11", title: "Authority with no name", strikes: "Governance of systems", breaks: "Every decision has an owner.", event: "A design system makes a call on a load. Asked who approved it, the answer is the system.", ask: "Who answers for a call no person made?", tags: ["liability"] },
+    { id: "W12", title: "Low risk, no review", strikes: "Governance of systems", breaks: "Low risk is safe to skip.", event: "A class of work is judged low risk and goes to a fast lane. The same method is later used for a high-risk building.", ask: "Who decides when a fast lane has grown up?", tags: ["drift", "liability"] },
+    { id: "W13", title: "The self-certified fire plan", strikes: "Utility and fire authority", breaks: "A fire plan is checked by someone other than its author.", event: "A fire-protection plan is self-certified through a portal. The fire authority learns of it after a drill fails.", ask: "Who checks the checker?", tags: ["drift", "liability"] },
+    { id: "W14", title: "Power on, load wrong", strikes: "Utility and fire authority", breaks: "A connection is safe because the form says so.", event: "Power is connected under a self-certified design. The load is higher than the design assumed.", ask: "What inspection would have caught it, and who lost it?", tags: ["error", "drift"] },
+    { id: "W15", title: "Paid per permit", strikes: "Regulator", breaks: "The reviewer is paid for accuracy, not for speed.", event: "A vendor is paid per permit. Grey cases start to pass in a day.", ask: "What does the vendor gain from a quick yes?", tags: ["capture", "corruption"] },
+    { id: "W16", title: "The favoured reviewer", strikes: "Regulator", breaks: "Every applicant gets the same reviewer.", event: "One reviewer's clients are seen first. The queue shows it after a month.", ask: "Who sees the queue order, and who can change it?", tags: ["corruption"] },
+    { id: "W17", title: "The loop of information requests", strikes: "Regulator", breaks: "A request for information ends the wait.", event: "Each reply to the city asks for one more document. The clock restarts each time.", ask: "Who counts the weeks, and who is paid to stop the loop?", tags: ["delay"] },
+    { id: "W18", title: "The threshold changes", strikes: "Government and law", breaks: "The review threshold is set by the rules, not by lobbying.", event: "A developer lobbies to raise the threshold for review. The change is passed as a tidy-up.", ask: "Who wrote the amendment, and who was in the room?", tags: ["capture", "corruption"] },
+    { id: "W19", title: "The model updated after the seal", strikes: "Design team", breaks: "The sealed set is the built set.", event: "A tool updates after sealing. The site builds from the new version without a re-seal.", ask: "Which version carries the seal?", tags: ["drift", "error"] },
+    { id: "W20", title: "The approved list has a fee", strikes: "Build side", breaks: "Being on an approved vendor list is earned.", event: "A contractor pays a consultant to be on a city's approved list.", ask: "What does the list measure, and who pays for it?", tags: ["corruption"] },
+    { id: "W21", title: "The policy excludes the design", strikes: "Design team and clients", breaks: "Professional liability covers automated design.", event: "An insurer's renewal excludes automated design. The clause is in the small print. Treat as a test until checked.", ask: "Who holds the risk the policy no longer covers?", tags: ["liability"] },
+    { id: "W22", title: "The sensor stops reporting", strikes: "Build side", breaks: "A silent sensor means a safe site.", event: "A monitoring sensor on the wall stops reporting for two nights. The robots keep to the plan.", ask: "Who owns the sensor, and who reads its log?", tags: ["error", "data"] },
+    { id: "W23", title: "The union stops the night", strikes: "Labour", breaks: "Labour agreements do not reach the design.", event: "The union stops the night shift over a robot crew. The costs are charged to the lender's draw.", ask: "Who pays for the stop, and who decides to restart?", tags: ["delay"] },
+    { id: "W24", title: "The protected species", strikes: "Land, resources and ecosystems", breaks: "A survey done before approval is final.", event: "An ecology survey after approval finds a protected species on the site.", ask: "Does the approval reopen, and who pays for the delay?", tags: ["delay", "error"] },
+    { id: "W25", title: "The lender holds the draw", strikes: "Clients and finance", breaks: "A draw follows the work, not the paperwork.", event: "A lender holds the draw until a second review. The review queue is three weeks. The contractor stops.", ask: "Who carries the idle crew?", tags: ["delay"] },
+    { id: "W26", title: "The hearing is flooded", strikes: "Government and law", breaks: "Public comment reaches the decision.", event: "A public hearing gets thousands of identical messages. The process stalls while they are read.", ask: "How is a real objection separated from a flood?", tags: ["delay"] },
+    { id: "W27", title: "The vendor closes", strikes: "Design team", breaks: "A design record outlives its tool.", event: "The design tool's vendor closes. The record cannot be opened in any other tool.", ask: "Who holds the record, and in what format?", tags: ["data"] },
+    { id: "W28", title: "The licence is rented", strikes: "Design team", breaks: "A seal belongs to the person who holds it.", event: "A licensed name is lent to sign other people's drawings for a fee.", ask: "How does a city know who actually signed?", tags: ["fraud", "corruption"] },
+    { id: "W29", title: "The steward has no standing", strikes: "Land, resources and ecosystems", breaks: "The land has a voice in the approval.", event: "The land steward is told the consultation is closed. The steward has no legal standing to reopen it.", ask: "Who speaks for the water and habitat?", tags: ["capture"] },
+    { id: "W30", title: "The grant follows the wrong file", strikes: "Clients and finance", breaks: "Public money follows the project that was reviewed.", event: "A city grant is released against a self-certified project, not the one that was reviewed.", ask: "Who decides which file a grant follows?", tags: ["corruption"] }
+  ];
+
+  // Choose your adventure: each stage has a start node. Effects: trust, safety, fairness (+/-), weeks (added).
+  var ADVENTURE = {
+    S0: { start: "a0", nodes: {
+      a0: { text: "You are the architect of a small civic building. The AI assistant has checked your detail against the local notes. It flags one rule and says it is 'probably' met. Your seal goes on the set.",
+        choices: [ { label: "Check the rule yourself", to: "a1", fx: { safety: 1, weeks: 1 } }, { label: "Accept the flag as checked", to: "a2", fx: { safety: -1, trust: -1 } } ] },
+      a1: { text: "The rule is real, but a local amendment from last spring changes the number. Checking takes two days. The developer asks why the set is late.",
+        choices: [ { label: "Show the amendment and explain the delay", to: "a3", fx: { trust: 1, fairness: 1, weeks: 1 } }, { label: "Fix it quietly and move on", to: "a3", fx: { trust: -1 } } ] },
+      a2: { end: true, title: "No owner for the check", text: "Two weeks later the permit reviewer asks for the basis of the check. The assistant kept no record of the amendment, and nobody wrote down who checked.", lesson: "A check needs a name and a date. You were the seal, so you answer for it." },
+      a3: { text: "The regulator's AI pre-screen passes most of the set in a day. A grey case, a shared wall with a neighbour's easement, is flagged for a person. That person has a queue of forty.",
+        choices: [ { label: "Wait your turn in the queue", to: "a4", fx: { weeks: 6 } }, { label: "Phone the reviewer as a favour", to: "a5", fx: { trust: -2, fairness: -2 } } ] },
+      a4: { end: true, title: "The slow route", text: "Six weeks later the grey case is approved with a list of questions. Your practice is still in good standing.", lesson: "Slow is not failure. It is the queue doing its job." },
+      a5: { end: true, title: "A favour", text: "The queue moves for you. The next applicant notices, and asks why. Your name is now on a favour, not on a decision.", lesson: "A favour is a gift, and the next applicant notices." }
+    } },
+    S1: { start: "b0", nodes: {
+      b0: { text: "A tool drew the full set from your brief overnight. You hold the seal and four hours to review 180 sheets.",
+        choices: [ { label: "Review every sheet", to: "b1", fx: { trust: 1, weeks: 2 } }, { label: "Review the summary and sign", to: "b2", fx: { safety: -1, trust: -1 } } ] },
+      b1: { text: "Sheet 97 shows a load path that does not match the engineer's model. The tool updated overnight, and the model you checked is from last week.",
+        choices: [ { label: "Stop and ask the engineer", to: "b3", fx: { safety: 1, weeks: 2 } }, { label: "Fix the sheet yourself", to: "b4", fx: { safety: -1, trust: -1 } } ] },
+      b2: { end: true, title: "Drift", text: "The built wall differs from the sealed sheet, because the tool changed version after you signed. The seal said you controlled the work. The record says the system did.", lesson: "A check that drops away one step at a time is still a check you signed." },
+      b3: { text: "The engineer and you agree. The tool is locked to a version, and each change gets a new seal. The client wants to know why the set is late.",
+        choices: [ { label: "Explain the version rule", to: "b5", fx: { trust: 2, fairness: 1 } }, { label: "Let the client assume it was a fault", to: "b6", fx: { trust: -2 } } ] },
+      b4: { end: true, title: "A quiet fix", text: "The sheet is fixed. The engineer's model is still from last week, and the seal sits on a set checked against two versions.", lesson: "Fix in the open, with the other party in the room." },
+      b5: { end: true, title: "The version rule", text: "The tool is locked to a version, and every change gets a new seal. The delay is three weeks. The client accepts it because the reason is written down.", lesson: "A written version rule turns a delay into a record." },
+      b6: { end: true, title: "Blame", text: "The client's trust is gone at the first fault. The record shows you knew the version had moved.", lesson: "What you hide becomes the record." }
+    } },
+    S2: { start: "c0", nodes: {
+      c0: { text: "A developer offers a self-service portal: design the power connection and the fire plan, and the portal approves in a day. The utility inspection normally takes eight weeks.",
+        choices: [ { label: "Use the portal", to: "c1", fx: { safety: -1 } }, { label: "Ask for the inspection", to: "c2", fx: { safety: 1, weeks: 8 } } ] },
+      c1: { text: "Six months later the fire authority finds the sprinkler flow was sized on a self-certified number. The building is already occupied.",
+        choices: [ { label: "Recall the building for inspection", to: "c3", fx: { trust: 1, safety: 1, weeks: 4 } }, { label: "Say the portal approved it", to: "c4", fx: { trust: -3, fairness: -1 } } ] },
+      c2: { end: true, title: "Slow was the cheap option", text: "The inspection finds a load mismatch the form would have missed. The building opens eight weeks late.", lesson: "The inspection was the public duty. The form could not carry it." },
+      c3: { end: true, title: "The costly recall", text: "The recall costs more than the inspection would have. The public duty did not go away. It came back as a recall.", lesson: "Self-certification removes the inspection, not the duty." },
+      c4: { end: true, title: "The form said yes", text: "The fire authority asks who approved the sprinkler flow. The answer is a portal. The question moves to a court.", lesson: "If nobody answers for the form, the public does." }
+    } },
+    S3: { start: "d0", nodes: {
+      d0: { text: "Robots are building a shell at night. The site survey was done in a dry month. A rain event has changed the ground.",
+        choices: [ { label: "Stop the crew until a person signs", to: "d1", fx: { safety: 2, weeks: 2 } }, { label: "Let the crew continue to the plan", to: "d2", fx: { safety: -2 } } ] },
+      d1: { text: "The union steward arrives: the night shift was not in the contract. The lender wants the draw released.",
+        choices: [ { label: "Agree a human-review hour", to: "d3", fx: { fairness: 2, trust: 1 } }, { label: "Argue the robot is not a shift", to: "d4", fx: { trust: -2, fairness: -2, weeks: 4 } } ] },
+      d2: { end: true, title: "A silent failure", text: "A wall moves 40 mm overnight. Nobody is on site, and the sensor log was never read.", lesson: "The failure was silent because nobody owned the sensor." },
+      d3: { end: true, title: "A human hour", text: "The night has one named person awake, with authority to stop the crew. The draw is released a week late.", lesson: "One named person in the night turns a silent system into one that can be answered for." },
+      d4: { end: true, title: "The argument", text: "The union files a stop. The argument goes on for four weeks while the ground does what the survey did not show.", lesson: "A contract that cannot say what a robot is leaves nobody in charge." }
+    } }
+  };
+
+  var state = {
+    mode: "table",
+    stage: "S1",
+    role: "Architect",
+    scenario: null,
+    wrench: null,
+    filter: "all",
+    adv: null
+  };
+  var NAMES = {};
+  ROLES.forEach(function (r) { NAMES[r.name] = r; });
 
   function $(id) { return document.getElementById(id); }
   function el(tag, props, children) {
@@ -245,34 +447,61 @@
     return n;
   }
   function report(msg) {
-    errors.push(msg);
-    var box = $("errors");
-    box.appendChild(el("p", { text: msg }));
+    $("errors").appendChild(el("p", { text: msg }));
   }
+  function stageObj() {
+    return STAGES.filter(function (s) { return s.id === state.stage; })[0] || STAGES[0];
+  }
+  function scenariosFor(stage) {
+    return SCENARIOS.filter(function (s) { return s.stage === stage; });
+  }
+  function defByRole() { return NAMES[state.role] || ROLES[0]; }
 
+  // ---- Stage and role (shared) ----
   function renderStages() {
     var wrap = $("stages");
     wrap.innerHTML = "";
     STAGES.forEach(function (s) {
       var b = el("button", { type: "button", "aria-pressed": String(state.stage === s.id), text: s.name });
-      b.addEventListener("click", function () { state.stage = s.id; renderStages(); renderScenario(); });
+      b.addEventListener("click", function () {
+        state.stage = s.id;
+        state.scenario = scenariosFor(s.id)[0] || null;
+        state.adv = null;
+        renderAll();
+      });
       wrap.appendChild(b);
     });
   }
-
   function renderRoles() {
     var sel = $("role");
-    ROLES.forEach(function (r) { sel.appendChild(el("option", { value: r, text: r })); });
+    sel.innerHTML = "";
+    ROLES.forEach(function (r) { sel.appendChild(el("option", { value: r.name, text: r.name })); });
     sel.value = state.role;
-    sel.addEventListener("change", function () { state.role = sel.value; renderScenario(); });
+    sel.addEventListener("change", function () { state.role = sel.value; renderAll(); });
   }
 
+  // ---- Table mode ----
+  function renderScenarioList() {
+    var list = $("scen-list");
+    list.innerHTML = "";
+    scenariosFor(state.stage).forEach(function (s) {
+      var b = el("button", { type: "button", "aria-pressed": String(state.scenario && state.scenario.id === s.id), text: s.title });
+      b.addEventListener("click", function () { state.scenario = s; renderAll(); });
+      list.appendChild(b);
+    });
+  }
+  function listEl(items) {
+    var ul = el("ul");
+    items.forEach(function (t) { ul.appendChild(el("li", { text: t })); });
+    return ul;
+  }
   function renderScenario() {
-    var s = SCENARIOS[state.stage];
-    var stage = STAGES.filter(function (x) { return x.id === state.stage; })[0];
     var card = $("scenario");
     card.innerHTML = "";
-    if (!s || !stage) { report("Scenario not found for stage " + state.stage + "."); return; }
+    var s = state.scenario || scenariosFor(state.stage)[0];
+    if (!s) { report("No scenario for " + state.stage + "."); return; }
+    state.scenario = s;
+    var stage = stageObj();
     card.appendChild(el("div", { class: "label", text: stage.name + " · playing " + state.role }));
     card.appendChild(el("h3", { text: s.title }));
     card.appendChild(el("p", { text: stage.line }));
@@ -283,8 +512,49 @@
         dl.appendChild(el("dd", { text: pair[1] }));
       });
     card.appendChild(dl);
-  }
 
+    card.appendChild(el("h4", { text: "Considerations in play" }));
+    card.appendChild(listEl(s.forces.map(function (f) { return FORCES[f]; })));
+
+    card.appendChild(el("h4", { text: "Ways it can fail" }));
+    card.appendChild(listEl(s.failures.map(function (f) { return FAILURES[f]; })));
+
+    card.appendChild(el("h4", { text: "Delay clock (typical, not exact)" }));
+    var clock = el("ul");
+    s.clock.forEach(function (c) { clock.appendChild(el("li", { text: c[0] + ": " + c[1] })); });
+    card.appendChild(clock);
+  }
+  function renderActors() {
+    var card = $("actors");
+    card.innerHTML = "";
+    var r = defByRole();
+    var s = state.scenario;
+    card.appendChild(el("div", { class: "label", text: "Your motives as " + r.name }));
+    card.appendChild(listEl(r.motives));
+    if (s) {
+      card.appendChild(el("h4", { text: "Who wants what in this scenario" }));
+      var ul = el("ul");
+      s.wants.forEach(function (w) { ul.appendChild(el("li", { text: w[0] + ": " + w[1] })); });
+      card.appendChild(ul);
+    }
+  }
+  function renderFilter() {
+    var sel = $("filter");
+    sel.innerHTML = "";
+    sel.appendChild(el("option", { value: "all", text: "Any way it fails" }));
+    Object.keys(FAILURES).forEach(function (k) { sel.appendChild(el("option", { value: k, text: k.charAt(0).toUpperCase() + k.slice(1) })); });
+    sel.value = state.filter;
+    sel.onchange = function () { state.filter = sel.value; renderPick(); };
+  }
+  function filteredWrenches() {
+    return WRENCHES.filter(function (w) { return state.filter === "all" || w.tags.indexOf(state.filter) !== -1; });
+  }
+  function renderPick() {
+    var sel = $("pick");
+    sel.innerHTML = "";
+    filteredWrenches().forEach(function (w) { sel.appendChild(el("option", { value: w.id, text: w.id + " · " + w.title })); });
+    if (state.wrench && filteredWrenches().some(function (w) { return w.id === state.wrench.id; })) sel.value = state.wrench.id;
+  }
   function renderWrench(w) {
     var card = $("wrench");
     card.innerHTML = "";
@@ -298,25 +568,91 @@
         dl.appendChild(el("dd", { text: pair[1] }));
       });
     card.appendChild(dl);
+    card.appendChild(el("p", { class: "hint", text: "Ways it fails: " + w.tags.map(function (t) { return t; }).join(", ") + "." }));
+  }
+  function setWrench(w) {
+    state.wrench = w;
+    renderPick();
+    renderWrench(w);
+  }
+  function drawWrench() {
+    var pool = filteredWrenches();
+    if (!pool.length) { report("No wrench matches that failure."); return; }
+    setWrench(pool[Math.floor(Math.random() * pool.length)]);
   }
 
-  function setupWrenchPicker() {
-    var sel = $("pick");
-    WRENCHES.forEach(function (w) { sel.appendChild(el("option", { value: w.id, text: w.id + " · " + w.title })); });
-    sel.addEventListener("change", function () {
-      state.wrench = WRENCHES.filter(function (w) { return w.id === sel.value; })[0] || null;
-      renderWrench(state.wrench);
+  // ---- Adventure mode ----
+  function pips(n) {
+    var s = "";
+    for (var i = 0; i < 5; i++) s += i < n ? "●" : "○";
+    return s;
+  }
+  function renderAdventure() {
+    var box = $("adventure");
+    box.innerHTML = "";
+    var a = state.adv;
+    if (!a) {
+      var s = stageObj();
+      box.appendChild(el("div", { class: "label", text: s.name + " · you play " + state.role }));
+      box.appendChild(el("p", { text: "Press start to step into this stage." }));
+      return;
+    }
+    var stats = el("div", { class: "stats" }, [
+      el("span", { text: "Trust " + pips(a.stats.trust) }),
+      el("span", { text: "Safety " + pips(a.stats.safety) }),
+      el("span", { text: "Fairness " + pips(a.stats.fairness) }),
+      el("span", { text: "Time spent: " + a.stats.weeks + " weeks" })
+    ]);
+    box.appendChild(el("div", { class: "label", text: stageObj().name + " · you play " + state.role }));
+    box.appendChild(stats);
+    var node = ADVENTURE[a.stage].nodes[a.node];
+    if (!node) { report("Adventure node not found: " + a.node); return; }
+    if (node.end) {
+      box.appendChild(el("h3", { text: node.title }));
+      box.appendChild(el("p", { text: node.text }));
+      box.appendChild(el("p", { class: "hint", text: "What the path shows: " + node.lesson }));
+      box.appendChild(el("p", { class: "hint", text: "Write one thing this path missed in the log below. Then start again, and choose differently." }));
+      return;
+    }
+    box.appendChild(el("p", { text: node.text }));
+    var row = el("div", { class: "row" });
+    node.choices.forEach(function (c) {
+      var b = el("button", { type: "button", text: c.label });
+      b.addEventListener("click", function () { choose(c); });
+      row.appendChild(b);
     });
-    $("draw").addEventListener("click", function () {
-      var pick = WRENCHES[Math.floor(Math.random() * WRENCHES.length)];
-      state.wrench = pick;
-      sel.value = pick.id;
-      renderWrench(pick);
-    });
+    box.appendChild(row);
+  }
+  function clamp(v) { return Math.max(0, Math.min(5, v)); }
+  function choose(c) {
+    var a = state.adv;
+    var fx = c.fx || {};
+    a.stats.trust = clamp(a.stats.trust + (fx.trust || 0));
+    a.stats.safety = clamp(a.stats.safety + (fx.safety || 0));
+    a.stats.fairness = clamp(a.stats.fairness + (fx.fairness || 0));
+    a.stats.weeks += (fx.weeks || 0);
+    a.node = c.to;
+    renderAdventure();
+  }
+  function startAdventure() {
+    var start = ADVENTURE[state.stage] && ADVENTURE[state.stage].start;
+    if (!start) { report("No adventure for " + state.stage + "."); return; }
+    state.adv = { stage: state.stage, node: start, stats: { trust: 3, safety: 3, fairness: 3, weeks: 0 } };
+    renderAdventure();
   }
 
-  // Blind-spot log: per-viewer convenience only (localStorage, wrapped in try/catch).
-  var KEY = "future-architect-blindspots";
+  // ---- Mode switch ----
+  function setMode(m) {
+    state.mode = m;
+    $("mode-table").setAttribute("aria-pressed", String(m === "table"));
+    $("mode-adventure").setAttribute("aria-pressed", String(m === "adventure"));
+    $("table-mode").classList.toggle("hidden", m !== "table");
+    $("adventure-mode").classList.toggle("hidden", m !== "adventure");
+    if (m === "adventure" && !state.adv) renderAdventure();
+  }
+
+  // ---- Log (per-viewer, localStorage in try/catch) ----
+  var KEY = "future-architect-blindspots-v2";
   function loadMiss() {
     try {
       var v = window.localStorage.getItem(KEY);
@@ -346,15 +682,32 @@
     }
   }
 
-  function init() {
+  function renderAll() {
     renderStages();
     renderRoles();
+    renderScenarioList();
     renderScenario();
-    setupWrenchPicker();
+    renderActors();
+    renderPick();
+    if (state.mode === "adventure") renderAdventure();
+  }
+
+  function init() {
+    state.scenario = scenariosFor(state.stage)[0];
+    renderFilter();
+    renderAll();
     renderWrench(null);
-    loadMiss();
+    $("draw").addEventListener("click", drawWrench);
+    $("pick").addEventListener("change", function () {
+      var w = WRENCHES.filter(function (x) { return x.id === $("pick").value; })[0] || null;
+      setWrench(w);
+    });
+    $("mode-table").addEventListener("click", function () { setMode("table"); });
+    $("mode-adventure").addEventListener("click", function () { setMode("adventure"); });
+    $("adv-start").addEventListener("click", startAdventure);
     $("save-miss").addEventListener("click", saveMiss);
     $("copy-miss").addEventListener("click", copyMiss);
+    loadMiss();
   }
 
   try { init(); }

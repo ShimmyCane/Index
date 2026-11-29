@@ -81,3 +81,7 @@ Use: pick a stage (S0 to S3) and a role. Read the wrench. The table answers in w
 ## Next wrenches (not written yet)
 
 Waiting on Q5 (are the stages right) and the table format (Q3 is answered: a web page). Ideas for draft 2: a wrench per stage, and one that uses the EIA gate from the tangents.
+
+---
+
+**Draft 2 (2026-11-29):** the page now carries thirty wrenches. W1 to W10 are above. W11 to W30 (governance, self-certification, corruption, capture, delay, data and fraud) are in `index.html`, with a failure filter. Round 3 is in `convo/convo v0.3.md`.
