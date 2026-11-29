@@ -20,3 +20,11 @@
 - Make stages into skills the child learns by doing, not a checklist of goals. The skill names come from the animal's life (stay hidden, listen for Mum).
 - A drawer that covers the gear button traps the child. Keep the gear above the drawer.
 - Test the drawer with its panels open; collapsed panels hide the controls a test wants to click.
+
+## 2026-11-29, skip time and the helper
+- For a time skip, do not fast-forward the clock. Two days in five smooth seconds, with the sun moving twice, is still a lot of motion; keep it slow and free of flashing (seizure safety), and tell the child what is happening in a caption.
+- Put the skip's time on the stage clock itself, so the sky, the pill and Next all agree. Two sky days is two-thirds of a stage here.
+- Tie any skill to the cheetah, not the stage, if later stages need earlier skills. Migrate old saves by taking the maximum per skill.
+- An AI helper that needs a server or a key breaks the zero-server rule. Start with an on-device helper (hints, answers from checked lines) and ask Jimmy before adding a real model.
+- Test the drawer by opening its settings panel first; a collapsed panel hides the button a test clicks (already noted, and it bit again).
+- Seed test saves with every skill a button needs. A missing skill looked like a broken button.
