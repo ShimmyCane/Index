@@ -6,7 +6,7 @@ Answers so far: `convo/convo v0.1.md` (Answers section). Research (101): `resear
 
 Purpose: a philosophical, tabletop-style framework, run like a game master's book, for thinking through what architecture and its wider ecosystem look like as AI capability grows, using pre-set scenarios and "wrenches" that test the plan.
 
-Status: MVP 0.1 (2026-11-29). One page, `index.html`: stage and role pickers, one scenario card per stage, a wrench draw from ten, and a blind-spot log. Smoke-tested at three widths. Linked from the home page Nursery list. Not yet tested with players.
+Status: MVP 0.2 (2026-11-29). One page, `index.html`, in two modes. Table: stage and role pickers, twelve scenarios (three per stage) each with who wants what, considerations, failure modes and a delay clock; a motives panel per role; thirty wrenches with a failure filter; a blind-spot log. Adventure: a choose-your-adventure per stage, four measures (trust, safety, fairness, time). Smoke-tested at three widths. Linked from the home page Nursery list. Not yet tested with players.
 
 ---
 
