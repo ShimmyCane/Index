@@ -69,7 +69,7 @@
   .icon { width: 1.4em; text-align: center; font-family: system-ui, sans-serif; }
   .stages { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   @media (min-width: 640px) { .stages { grid-template-columns: repeat(4, 1fr); } }
-  button, select, textarea {
+  button, select, textarea, input {
     font: inherit;
     color: var(--ink);
     background: var(--paper);
@@ -152,6 +152,18 @@
     </details>
 
     <details class="panel" open>
+      <summary><span class="icon">+</span> Offshoots <span class="marker">▾</span></summary>
+      <div class="body">
+        <p class="hint" id="off-count" aria-live="polite"></p>
+        <div class="row">
+          <button class="primary" id="off-draw" type="button">Draw an offshoot</button>
+        </div>
+        <div class="card" id="off-card" style="margin-top:12px;" aria-live="polite"></div>
+        <div class="card" id="off-list" style="margin-top:12px; max-height: 40vh; overflow-y: auto;"></div>
+      </div>
+    </details>
+
+    <details class="panel" open>
       <summary><span class="icon">4</span> Actors and motives <span class="marker">▾</span></summary>
       <div class="body">
         <div class="card" id="actors" aria-live="polite"></div>
@@ -196,6 +208,19 @@
       <p class="hint">End each session here: the thing nobody had thought of. Kept on this device; copy it into the convo to keep it.</p>
       <label class="sr" for="miss">Blind spots</label>
       <textarea id="miss" placeholder="One line per blind spot."></textarea>
+      <p class="hint">Save to the architecture database needs the owner's sign-in. Each note is saved with the trail of what was clicked and chosen before it.</p>
+      <div class="row">
+        <label class="label" for="sb-email">Owner email</label>
+        <input id="sb-email" type="email" autocomplete="username" style="flex:1; min-width: 200px; min-height: 48px; padding: 8px 10px;">
+        <label class="label" for="sb-pw">Password</label>
+        <input id="sb-pw" type="password" autocomplete="current-password" style="flex:1; min-width: 160px; min-height: 48px; padding: 8px 10px;">
+      </div>
+      <div class="row">
+        <button type="button" id="sb-in">Sign in</button>
+        <button type="button" id="sb-out">Sign out</button>
+        <button class="primary" type="button" id="save-db">Save notes to database</button>
+        <span class="hint" id="db-status" role="status"></span>
+      </div>
       <div class="row">
         <button type="button" id="save-miss">Save on this device</button>
         <button type="button" id="copy-miss">Copy for the convo</button>
@@ -211,6 +236,18 @@
   <section class="errors" id="errors" aria-live="polite"></section>
 </main>
 
+<script src="offshoots/S0-1.js"></script>
+<script src="offshoots/S0-2.js"></script>
+<script src="offshoots/S0-3.js"></script>
+<script src="offshoots/S1-1.js"></script>
+<script src="offshoots/S1-2.js"></script>
+<script src="offshoots/S1-3.js"></script>
+<script src="offshoots/S2-1.js"></script>
+<script src="offshoots/S2-2.js"></script>
+<script src="offshoots/S2-3.js"></script>
+<script src="offshoots/S3-1.js"></script>
+<script src="offshoots/S3-2.js"></script>
+<script src="offshoots/S3-3.js"></script>
 <script>
 (function () {
   "use strict";
@@ -682,8 +719,143 @@
     }
   }
 
+  // ---- Architecture database: owner sign-in and notes log (table fa_notes). Publishable key only. ----
+  var SB_URL = "https://xabgankckrcuhcgdolrg.supabase.co";
+  var SB_KEY = "sb_publishable_kncKodoYJZ6ByexwWM_TtQ_OpW68M5f";
+  var SESSION_KEY = "fa-owner-session";
+  var trail = [];
+  var t0 = Date.now();
+
+  // Trail: a short record of what was clicked or chosen, kept in memory for this page visit.
+  function note(ev, detail) {
+    trail.push({ s: Math.round((Date.now() - t0) / 1000), ev: ev, detail: detail || {} });
+    if (trail.length > 80) trail.shift();
+  }
+  function snapshot() {
+    return {
+      stage: state.stage,
+      role: state.role,
+      mode: state.mode,
+      scenario: state.scenario ? state.scenario.id : null,
+      wrench: state.wrench ? state.wrench.id : null,
+      filter: state.filter,
+      adventure: state.adv ? { stage: state.adv.stage, node: state.adv.node, stats: state.adv.stats } : null,
+      offshoots_for_role: offshootsFor().length
+    };
+  }
+  function getSession() {
+    try {
+      var raw = window.localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || !s.token || s.exp < Date.now()) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function setDbStatus(msg) { $("db-status").textContent = msg; }
+  function signIn() {
+    var email = $("sb-email").value.trim();
+    var pw = $("sb-pw").value;
+    if (!email || !pw) { setDbStatus("Enter the owner email and password."); return; }
+    setDbStatus("Signing in...");
+    fetch(SB_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: pw })
+    }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (res) {
+      $("sb-pw").value = "";
+      if (!res.ok || !res.j.access_token) {
+        setDbStatus("Not signed in. Check the email and password.");
+        return;
+      }
+      try {
+        window.localStorage.setItem(SESSION_KEY, JSON.stringify({ token: res.j.access_token, exp: Date.now() + (res.j.expires_in || 3600) * 1000 }));
+      } catch (e) { report("Signed in, but this device will not keep the session. Sign in again next time."); }
+      setDbStatus("Signed in. Notes can be saved.");
+    }).catch(function () {
+      setDbStatus("Sign-in failed. The database could not be reached.");
+      report("Sign-in to the architecture database failed (network).");
+    });
+  }
+  function signOut() {
+    try { window.localStorage.removeItem(SESSION_KEY); } catch (e) { /* storage blocked: nothing to remove */ }
+    setDbStatus("Signed out.");
+  }
+  function saveToDb() {
+    var lines = $("miss").value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+    if (!lines.length) { setDbStatus("Nothing to save. Type a blind spot first."); return; }
+    var s = getSession();
+    if (!s) { setDbStatus("Sign in first (session missing or expired)."); return; }
+    var sc = state.scenario;
+    var context = { captured: "live", saved_at: new Date().toISOString(), snapshot: snapshot(), trail: trail.slice(-60) };
+    var rows = lines.map(function (line) {
+      return {
+        source: "app",
+        note: line.slice(0, 4000),
+        stage: state.stage,
+        role: state.role,
+        scenario_id: sc ? sc.id : null,
+        wrench_id: state.wrench ? state.wrench.id : null,
+        mode: state.mode,
+        round: "MVP 0.2 test",
+        version: "MVP 0.2",
+        tags: [],
+        context: context
+      };
+    });
+    setDbStatus("Saving " + rows.length + " note(s)...");
+    fetch(SB_URL + "/rest/v1/fa_notes", {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + s.token, "Content-Type": "application/json", "Prefer": "return=minimal" },
+      body: JSON.stringify(rows)
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) { setDbStatus("Not saved: sign in again (" + r.status + ")."); return; }
+      if (!r.ok) { return r.text().then(function (t) { setDbStatus("Not saved (" + r.status + ")."); report("Notes not saved: " + t.slice(0, 200)); }); }
+      setDbStatus("Saved " + rows.length + " note(s) to the database.");
+      trail = [];
+    }).catch(function () {
+      setDbStatus("Not saved: the database could not be reached.");
+      report("Notes not saved: network error.");
+    });
+  }
+
+  // ---- Offshoots: per scenario and role. Architect has 50 per scenario; each other role has 5. ----
+  function offshootsFor() {
+    var all = (window.FA_OFFSHOOTS && state.scenario && window.FA_OFFSHOOTS[state.scenario.id]) || [];
+    return all.filter(function (o) { return o.role === state.role; });
+  }
+  function renderOffshoots() {
+    var list = offshootsFor();
+    var n = list.length;
+    var s = state.scenario;
+    $("off-count").textContent = s
+      ? (n + " offshoots for " + s.title + ", for " + state.role.toLowerCase() + ". " + (n ? "" : "None written for this role yet."))
+      : "Pick a scenario.";
+    var box = $("off-list");
+    box.innerHTML = "";
+    list.forEach(function (o, i) {
+      box.appendChild(el("p", { text: (i + 1) + ". " + o.title + ". " + o.text }));
+    });
+    if (!n) {
+      $("off-card").innerHTML = "";
+    }
+  }
+  function drawOffshoot() {
+    var list = offshootsFor();
+    var card = $("off-card");
+    card.innerHTML = "";
+    if (!list.length) { card.appendChild(el("p", { class: "hint", text: "No offshoots for this role in this scenario." })); return; }
+    var o = list[Math.floor(Math.random() * list.length)];
+    card.appendChild(el("div", { class: "label", text: "Offshoot · " + state.role }));
+    card.appendChild(el("h3", { text: o.title }));
+    card.appendChild(el("p", { text: o.text }));
+  }
+
   function renderAll() {
     renderStages();
+    renderOffshoots();
     renderRoles();
     renderScenarioList();
     renderScenario();
@@ -698,6 +870,7 @@
     renderAll();
     renderWrench(null);
     $("draw").addEventListener("click", drawWrench);
+    $("off-draw").addEventListener("click", drawOffshoot);
     $("pick").addEventListener("change", function () {
       var w = WRENCHES.filter(function (x) { return x.id === $("pick").value; })[0] || null;
       setWrench(w);
@@ -708,6 +881,20 @@
     $("save-miss").addEventListener("click", saveMiss);
     $("copy-miss").addEventListener("click", copyMiss);
     loadMiss();
+    $("sb-in").addEventListener("click", signIn);
+    $("sb-out").addEventListener("click", signOut);
+    $("save-db").addEventListener("click", saveToDb);
+    // Trail: record every button press and selection, with the state after it.
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!b || b.id === "sb-in" || b.id === "sb-out" || b.id === "save-db") return;
+      note("click", { label: (b.textContent || "").trim().slice(0, 80), id: b.id || null, state: snapshot() });
+    });
+    document.addEventListener("change", function (e) {
+      var s = e.target && e.target.tagName === "SELECT" ? e.target : null;
+      if (!s) return;
+      note("select", { id: s.id, value: s.value, state: snapshot() });
+    });
   }
 
   try { init(); }
