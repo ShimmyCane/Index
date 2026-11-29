@@ -1,0 +1,28 @@
+# Future Architect — brief (AI working notes)
+
+Updated 2026-11-29.
+
+## Where it stands
+
+- **Status:** MVP 0.1, planning framework. Page at `03 Projects/Future Architect/index.html`, linked from the home page Nursery list.
+- **Track:** B (studio design), confirmed.
+- **Table:** a web page the AI runs (card view), per convo v0.1 Q3.
+- **Tone:** serious and reflective. V2 choose-your-adventure can be more fantastical.
+- **Research:** 101 notes in `03 Projects/Future Architect/research/`.
+- **Wrenches:** draft 1 (ten) in `wrenches.md`; the page embeds the same ten.
+- **Open:** round 2 in `convo/convo v0.2.md`. Stage split (Q5) not settled. Only one scenario card per stage so far.
+
+## What the MVP does
+
+- Stage picker (S0 to S3), role picker (ten roles), one scenario card per stage, a wrench draw (random or pick), a blind-spot log saved on the device and copyable for the convo.
+- Plain HTML, CSS and JS. No build step, no database, no server. Storage is wrapped in try/catch.
+
+## Test status
+
+- Smoke test (headless Chromium, 390, 1024 and 1280 wide): zero JavaScript errors, no horizontal scroll, stage, draw and save controls work.
+
+## Decisions to keep
+
+- Words first. Numbers only where a scenario needs them.
+- Fictional, generic cases. No real client, firm or site in the repo.
+- The blind-spot log is per-viewer (localStorage). It is copied into the convo to keep it. Not a shared database.
