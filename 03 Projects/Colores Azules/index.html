@@ -53,7 +53,7 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
 <header>
   <div>
     <h1>Colores Azules</h1>
-    <div class="meta"><span id="ver">build 26</span></div>
+    <div class="meta"><span id="ver">build 27</span></div>
   </div>
   <div class="meta">Kept: <span id="count">0</span> · <a href="#" id="syncLink" style="color:inherit">Synced: <span id="synced">0</span>/<span id="events">0</span> (sign in)</a></div>
 </header>
@@ -486,6 +486,7 @@ function duel() {
   });
 }
 function champion(i) {
+  if (tour.done) return;                       // a winner is recorded once
   const hex = BLUES[i].hex;
   tour.done = true; tour.champ = i;
   if (!isKept(hex)) { kept.push(hex); save(KEY.kept, kept); }
@@ -634,7 +635,13 @@ async function post(table, rows, prefer, token) {
   });
   if (!r.ok) throw new Error(table + " " + r.status);
 }
+let syncing = false;
 async function syncNow(auto) {
+  if (syncing) return;                         // one sync at a time: the load-time sync and a tap cannot both send the same rows
+  syncing = true;
+  try { await syncOnce(auto); } finally { syncing = false; }
+}
+async function syncOnce(auto) {
   const s = getSession();
   if (!s || Date.now() > s.exp) {
     if (s) setSession(null);
@@ -647,7 +654,8 @@ async function syncNow(auto) {
       await post("ca_batches", [{ batch_key: batchKey, layout: setSize, hexes: batch.map(i => BLUES[i].hex), local_date: st.date, local_time: st.time }], "resolution=ignore-duplicates,return=minimal", s.token);
       batchPosted = true; saveState();
     }
-    const rows = events.slice(syncedUpTo);
+    const from = syncedUpTo, rows = events.slice(from);
+    syncedUpTo = events.length;                // moved first: a failed send puts it back below
     const choiceRow = (e, hex, pos, pid) => {
       const hs = hslOf(hex);
       return { kind: e.type, hex, hue: hs.h, sat: hs.s, light: hs.l, client_time: e.t,
@@ -676,15 +684,129 @@ async function syncNow(auto) {
     if (choices.length) await post("ca_choices", choices, null, s.token);
     if (duels.length) await post("ca_duels", duels, null, s.token);
     await post("ca_taste", [{ owner_id: s.uid, prefs, updated_at: new Date().toISOString() }], "resolution=merge-duplicates,return=minimal", s.token);
-    syncedUpTo = events.length; save(KEY.synced, syncedUpTo);
+    save(KEY.synced, syncedUpTo);
     updateCounts();
+    await pullFromCloud(s);
     if (!auto) toast("Synced " + rows.length);
   } catch (e) {
+    syncedUpTo = from; save(KEY.synced, syncedUpTo);
     if (!auto) toast("Sync failed. Still saved on this device.");
   }
   updateSyncText();
 }
 $("syncNow").onclick = () => syncNow(false);
+
+// ---------- read back: a new device gets the owner's history from the database ----------
+async function fetchAll(table, query, token) {
+  let out = [], off = 0;
+  for (;;) {
+    const r = await fetch(SYNC.url + "/rest/v1/" + table + "?" + query + "&limit=1000&offset=" + off, {
+      headers: { apikey: SYNC.key, Authorization: "Bearer " + token }
+    });
+    if (!r.ok) throw new Error(table + " " + r.status);
+    const rows = await r.json();
+    out = out.concat(rows);
+    if (rows.length < 1000) return out;
+    off += 1000;
+  }
+}
+function setFromId(id) {
+  if (!id) return null;
+  if (id.startsWith("pure-")) return "pure";
+  if (id.startsWith("mix-sat")) return "mixed-sat";
+  if (id.startsWith("mix-val")) return "mixed-val";
+  if (id.startsWith("cal-")) return "calibration";
+  if (id.startsWith("exp-")) return "explore";
+  return null;
+}
+// turn database rows back into the local event shape
+function remoteEvents(choices, duels, batches) {
+  const out = [], palettes = new Map();
+  choices.forEach(r => {
+    if (r.family === "palette" && r.palette_id) {
+      const k = r.kind + "|" + r.palette_id + "|" + r.client_time;
+      if (!palettes.has(k)) palettes.set(k, { rows: [] });
+      palettes.get(k).rows.push(r);
+      return;
+    }
+    out.push({ type: r.kind, hex: r.hex, t: r.client_time, date: r.local_date, time: r.local_time, band: r.band,
+      family: r.family || "blue", pid: r.palette_id || undefined, set: setFromId(r.palette_id) || undefined,
+      position: r.position ?? undefined, set_no: r.set_no ?? undefined, batch_key: r.batch_key || undefined,
+      is_repeat: !!r.is_repeat, harmony: r.harmony || undefined, style: r.style || undefined,
+      anchor: r.anchor_hue ?? undefined, source: r.anchor_source || undefined });
+  });
+  palettes.forEach(({ rows }) => {
+    rows.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+    const r = rows[0];
+    out.push({ type: r.kind, hex: rows[0].hex, t: r.client_time, date: r.local_date, time: r.local_time, band: r.band,
+      family: "palette", pid: r.palette_id, set: setFromId(r.palette_id) || (r.anchor_source === "calibration" ? "calibration" : "explore"),
+      palette: rows.map(x => x.hex), harmony: r.harmony || undefined, style: r.style || undefined,
+      anchor: r.anchor_hue ?? undefined, source: r.anchor_source || undefined, batch_key: undefined });
+  });
+  duels.forEach(d => {
+    const both = d.side === "both";
+    out.push({ type: both ? "both" : "duel", hex: d.winner_hex, loser: both ? undefined : d.loser_hex, other: both ? d.loser_hex : undefined,
+      round: d.round, side: d.side || undefined, family: d.family || "blue", pid: d.palette_id || undefined,
+      t: d.client_time, date: d.local_date, time: d.local_time, band: d.band, batch_key: d.batch_key || undefined });
+  });
+  batches.forEach(b => {
+    if (!b.winner_hex) return;
+    out.push({ type: "champion", hex: b.winner_hex, round: b.winner_round || "Champion", batch_key: b.batch_key,
+      t: new Date(b.local_date + "T" + b.local_time).toISOString(), date: b.local_date, time: b.local_time, family: "blue" });
+  });
+  return out;
+}
+const eventKey = e => e.type === "champion" ? "champion|" + e.hex + "|" + (e.batch_key || "")   // the database keeps a winner to the minute
+  : e.type + "|" + e.hex + "|" + (e.pid || "") + "|" + new Date(e.t).getTime() + "|" + (e.batch_key || "");
+async function pullFromCloud(s) {
+  const [choices, duels, batches, taste] = await Promise.all([
+    fetchAll("ca_choices", "select=*&order=created_at.asc", s.token),
+    fetchAll("ca_duels", "select=*&order=created_at.asc", s.token),
+    fetchAll("ca_batches", "select=*&order=started_at.asc", s.token),
+    fetchAll("ca_taste", "select=prefs", s.token)
+  ]);
+  const remote = remoteEvents(choices, duels, batches);
+  const emptyHere = events.length === 0;
+  const have = new Set(events.map(eventKey));
+  remote.forEach(e => { const k = eventKey(e); if (!have.has(k)) { have.add(k); events.push(e); } });
+  if (emptyHere && taste.length && taste[0].prefs && taste[0].prefs.bands) prefs = taste[0].prefs;
+  // rebuild what is kept from the events
+  kept = [];
+  keptOther = [];
+  events.forEach(e => {
+    const fam = e.family || "blue";
+    if (fam === "blue") {
+      if (e.type === "keep" || e.type === "champion") { if (e.hex && !kept.includes(e.hex)) kept.push(e.hex); }
+      if (e.type === "both") { [e.hex, e.other].forEach(h => { if (h && !kept.includes(h)) kept.push(h); }); }
+    } else if ((e.type === "keep" || e.type === "champion") && e.pid) {
+      const set = e.set || setFromId(e.pid) || "pure";
+      if (!keptOther.some(x => x.id === e.pid && x.set === set)) {
+        keptOther.push(Object.assign({ id: e.pid, family: fam, set, hex: e.hex }, e.palette ? { hexes: e.palette } : {}));
+      }
+    }
+  });
+  // tournament history: each batch that has a winner, with its scores from the events
+  const hist = load(KEY.history, []);
+  batches.filter(b => b.winner_hex).forEach(b => {
+    if (hist.some(h => h.key === b.batch_key)) return;
+    const hexes = b.hexes || [];
+    const sc = {}, add = (h, v) => { sc[h] = (sc[h] || 0) + v; };
+    events.forEach(e => {
+      if (e.batch_key !== b.batch_key) return;
+      if (e.type === "keep") add(e.hex, 1);
+      else if (e.type === "duel") add(e.hex, weightOf(e));
+      else if (e.type === "both") { add(e.hex, 1); add(e.other, 1); }
+      else if (e.type === "champion") add(e.hex, 5);
+    });
+    hist.push({ key: b.batch_key, date: b.local_date, time: b.local_time, winner: b.winner_hex, kept: b.kept_count || 0,
+      hexes, scores: hexes.map(h => sc[h] || 0) });
+  });
+  hist.sort((x, y) => (y.key > x.key ? 1 : -1));
+  save(KEY.history, hist.slice(0, 200));
+  save(KEY.events, events); save(KEY.kept, kept); save(KEPT_OTH_KEY, keptOther); save(KEY.prefs, prefs);
+  syncedUpTo = events.length; save(KEY.synced, syncedUpTo);
+  updateCounts(); renderPalette(); renderOthers();
+}
 $("exportData").onclick = () => {
   const data = { version: 4, exported: new Date().toISOString(), prefs, kept, events };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1337,6 +1459,7 @@ updateCounts();
 renderPalette();
 syncOthersNav();
 setMode("sets");
+if (getSession()) syncNow(true);
 </script>
 </body>
 </html>
