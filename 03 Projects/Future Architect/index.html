@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Future Architect</title>
+<meta name="description" content="A tabletop-style game-master framework for thinking through the future of architecture and its ecosystem as AI grows.">
+<style>
+  :root {
+    --paper: #f7f4ec;
+    --paper-2: #efeadd;
+    --ink: #1d1b18;
+    --ink-soft: #5a554c;
+    --rule: #1d1b18;
+    --accent: #8a2f1d;
+    --radius: 6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #1a1916;
+      --paper-2: #23211d;
+      --ink: #f1ede2;
+      --ink-soft: #b5ae9d;
+      --rule: #f1ede2;
+      --accent: #e0a48f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #1a1916;
+    --paper-2: #23211d;
+    --ink: #f1ede2;
+    --ink-soft: #b5ae9d;
+    --rule: #f1ede2;
+    --accent: #e0a48f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 Georgia, "Times New Roman", serif;
+    overflow-x: hidden;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 16px; }
+  header.top { border-bottom: 2px solid var(--rule); padding: 12px 0 14px; margin-bottom: 16px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; letter-spacing: 0.01em; }
+  .sub { color: var(--ink-soft); margin: 0; }
+  .panel {
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+    margin: 0 0 14px;
+  }
+  .panel > summary, .panel > .head {
+    list-style: none;
+    cursor: pointer;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    font-size: 1.05rem;
+    min-height: 48px;
+  }
+  .panel > summary::-webkit-details-marker { display: none; }
+  .panel .marker { margin-left: auto; font-family: system-ui, sans-serif; }
+  .panel .body { padding: 0 14px 14px; }
+  .icon { width: 1.4em; text-align: center; font-family: system-ui, sans-serif; }
+  .stages { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  @media (min-width: 640px) { .stages { grid-template-columns: repeat(4, 1fr); } }
+  button, select, textarea {
+    font: inherit;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  button {
+    min-height: 48px;
+    padding: 8px 12px;
+    cursor: pointer;
+    text-align: left;
+  }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  button.primary { background: var(--ink); color: var(--paper); font-weight: bold; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  select { min-height: 48px; padding: 8px 10px; width: 100%; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .card {
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 14px;
+    background: var(--paper);
+  }
+  .card h3 { margin: 0 0 6px; font-size: 1.15rem; }
+  .card dt { font-weight: bold; margin-top: 8px; }
+  .card dd { margin: 2px 0 0 0; }
+  .label { font-family: system-ui, sans-serif; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+  .hint { color: var(--ink-soft); font-size: 0.92rem; margin: 8px 0 0; }
+  textarea { width: 100%; min-height: 120px; padding: 10px; }
+  footer { border-top: 1px solid var(--rule); margin-top: 18px; padding: 12px 0 24px; color: var(--ink-soft); font-size: 0.9rem; }
+  .errors { margin-top: 16px; }
+  .errors p { margin: 4px 0; }
+  .sr { position: absolute; left: -9999px; }
+  @media print { button, .row, .errors { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Future Architect</h1>
+    <p class="sub">A game master's book for the future of architecture and its ecosystem. Words first. Pick a stage and a role, read the scenario, then throw a wrench.</p>
+  </header>
+
+  <details class="panel" open>
+    <summary><span class="icon">1</span> Stage <span class="marker">▾</span></summary>
+    <div class="body">
+      <p class="hint">Where is AI capability in this scenario? Stages run from now to the end point.</p>
+      <div class="stages" id="stages" role="group" aria-label="Stage"></div>
+    </div>
+  </details>
+
+  <details class="panel" open>
+    <summary><span class="icon">2</span> Role <span class="marker">▾</span></summary>
+    <div class="body">
+      <label class="label" for="role">Play through</label>
+      <select id="role"></select>
+    </div>
+  </details>
+
+  <details class="panel" open>
+    <summary><span class="icon">3</span> Scenario <span class="marker">▾</span></summary>
+    <div class="body">
+      <div class="card" id="scenario" aria-live="polite"></div>
+    </div>
+  </details>
+
+  <details class="panel" open>
+    <summary><span class="icon">4</span> Wrench <span class="marker">▾</span></summary>
+    <div class="body">
+      <p class="hint">A wrench tests the plan. Draw one at random, or pick one from the list.</p>
+      <div class="row">
+        <button class="primary" id="draw" type="button">Draw a wrench</button>
+        <label class="sr" for="pick">Pick a wrench</label>
+        <select id="pick" style="flex:1; min-width: 200px;"></select>
+      </div>
+      <div class="card" id="wrench" style="margin-top:12px;" aria-live="polite"></div>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary><span class="icon">5</span> What did we miss <span class="marker">▾</span></summary>
+    <div class="body">
+      <p class="hint">End each session here: the thing nobody had thought of. Kept on this device; copy it into the convo to keep it.</p>
+      <label class="label" for="miss">Blind spots</label>
+      <textarea id="miss" placeholder="One line per blind spot."></textarea>
+      <div class="row">
+        <button type="button" id="save-miss">Save on this device</button>
+        <button type="button" id="copy-miss">Copy for the convo</button>
+        <span class="hint" id="miss-status" role="status"></span>
+      </div>
+    </div>
+  </details>
+
+  <footer>
+    Future Architect, planning only. Fictional, generic cases. No real client, firm or site. Source notes in <code>research/</code>, wrench deck in <code>wrenches.md</code>.
+  </footer>
+
+  <section class="errors" id="errors" aria-live="polite"></section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var STAGES = [
+    { id: "S0", name: "S0 · Now", line: "AI drafts and researches. People still lead." },
+    { id: "S1", name: "S1 · Tool", line: "A powerful tool others use. The architect still leads." },
+    { id: "S2", name: "S2 · Sector", line: "AI absorbs parts of whole sectors. Contractors design. Developers envision everything." },
+    { id: "S3", name: "S3 · Execution", line: "Developers have robots at their leisure to build the idea." }
+  ];
+
+  var ROLES = [
+    "Architect", "Engineer", "Developer", "Contractor or builder", "Client",
+    "Lender", "Regulator (building official)", "Labour representative",
+    "Land and ecosystem steward", "Legal technician"
+  ];
+
+  // Scenario cards: one per stage. Generic, words first.
+  var SCENARIOS = {
+    S0: {
+      title: "A busy week at the drawing board",
+      situation: "A studio uses an AI assistant to check code notes and draft a detail. The architect reviews every sheet before it goes out under their seal.",
+      pressure: "The assistant is fast and often right. It is also sometimes confident and wrong about local rules.",
+      question: "Where does your role spend its time now, and what do you still check by hand?"
+    },
+    S1: {
+      title: "The tool draws the set",
+      situation: "A tool produces a full set of construction drawings from a brief. The licensed architect is asked to seal it.",
+      pressure: "The seal says the architect controlled the work. The architect did not draw most of it, and reviewed a summary.",
+      question: "What does control mean now? What must the architect see before the seal goes on?"
+    },
+    S2: {
+      title: "The contractor designs",
+      situation: "A contractor-led team takes the job on a design-build contract. Its AI tool handles design, and the developer approves the vision.",
+      pressure: "Nobody on the owner's side is an independent designer. The permit office has to check a design it did not see made.",
+      question: "Who is the architect of record? Who carries the risk if the design fails?"
+    },
+    S3: {
+      title: "The robots build the idea",
+      situation: "A developer sends an idea to a system that designs, plans and builds with robots. The site is worked day and night.",
+      pressure: "The plan is good on paper. The ground is not what the survey said, and no person is on site to decide.",
+      question: "What is left for people to decide, and who answers for a building when it goes wrong?"
+    }
+  };
+
+  // The ten wrenches from wrenches.md (draft 1).
+  var WRENCHES = [
+    { id: "W1", title: "The stamp goes to the right person", strikes: "Design team", breaks: "The seal goes with the person who drew it.", event: "A set is produced by a tool over a week. The licensed person who seals it reviewed a summary, not every sheet.", ask: "What does control mean here? Is the seal still proof of it?" },
+    { id: "W2", title: "The contract shifts the risk", strikes: "Clients and finance", breaks: "The owner's risk is fixed by how the job is delivered.", event: "An owner moves from design-bid-build to design-build to speed up. One party designs and builds, and the design is AI-led.", ask: "Who answers when the design is wrong? Does the lender accept the new party?" },
+    { id: "W3", title: "The site was not what the drawing said", strikes: "Build side", breaks: "Trades build what the design says and nothing else.", event: "Robots lay blocks from a digital twin. The site finds a buried service the twin did not show.", ask: "Who decides the change on site, and who signs the fix?" },
+    { id: "W4", title: "The permit AI passes what no rule foresaw", strikes: "Government and law", breaks: "Every design can be checked against a written rule.", event: "A city's AI checker passes a design with a new material. No code section covers it.", ask: "Who decides a grey case? Is a missing rule a pass or a fail?" },
+    { id: "W5", title: "The union asks for a human check", strikes: "Labour", breaks: "Labour agreements do not reach the design.", event: "A trades agreement adds a clause: every AI-made design must pass a named human review, paid at the trade rate.", ask: "Does this review become the new seal? Who is paid for it, and who loses?" },
+    { id: "W6", title: "The screening was done on the old map", strikes: "Land, resources and ecosystems", breaks: "A screening done once stays true.", event: "A floodplain map is revised after the land is bought. The environmental screening was done on the old map.", ask: "Does the screening reopen? Who pays for the delay?" },
+    { id: "W7", title: "The lender wants a named person", strikes: "Clients and finance", breaks: "A loan can release money against a plan, not a person.", event: "A lender refuses the next draw until a named, licensed person stamps the set, and the stamp is on a tool's output.", ask: "What does the lender actually check? Does the person need to have made the drawing?" },
+    { id: "W8", title: "The fake seal arrives on a real site", strikes: "Design team (fraud)", breaks: "A seal on a drawing means the person is licensed.", event: "A drawing with a seal reaches a site. The seal is not from a licensed person.", ask: "Who checks a seal before work starts? Who is answerable?" },
+    { id: "W9", title: "The robot works through the night", strikes: "Build side and labour", breaks: "Work hours belong to people.", event: "A robot crew does most of a shell overnight, under a trades contract written for people.", ask: "What does the contract pay for? Who is accountable for the night shift?" },
+    { id: "W10", title: "The insurer says no", strikes: "Design team and clients", breaks: "Professional liability covers AI-made work.", event: "The liability policy adds an exclusion for AI-made design. Unverified: treat as a test, not a fact, until checked.", ask: "Who carries the risk if no policy covers it? Does the project stop?" }
+  ];
+
+  var state = { stage: "S1", role: "Architect", wrench: null };
+  var errors = [];
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, props, children) {
+    var n = document.createElement(tag);
+    if (props) Object.keys(props).forEach(function (k) {
+      if (k === "text") n.textContent = props[k];
+      else n.setAttribute(k, props[k]);
+    });
+    (children || []).forEach(function (c) { n.appendChild(c); });
+    return n;
+  }
+  function report(msg) {
+    errors.push(msg);
+    var box = $("errors");
+    box.appendChild(el("p", { text: msg }));
+  }
+
+  function renderStages() {
+    var wrap = $("stages");
+    wrap.innerHTML = "";
+    STAGES.forEach(function (s) {
+      var b = el("button", { type: "button", "aria-pressed": String(state.stage === s.id), text: s.name });
+      b.addEventListener("click", function () { state.stage = s.id; renderStages(); renderScenario(); });
+      wrap.appendChild(b);
+    });
+  }
+
+  function renderRoles() {
+    var sel = $("role");
+    ROLES.forEach(function (r) { sel.appendChild(el("option", { value: r, text: r })); });
+    sel.value = state.role;
+    sel.addEventListener("change", function () { state.role = sel.value; renderScenario(); });
+  }
+
+  function renderScenario() {
+    var s = SCENARIOS[state.stage];
+    var stage = STAGES.filter(function (x) { return x.id === state.stage; })[0];
+    var card = $("scenario");
+    card.innerHTML = "";
+    if (!s || !stage) { report("Scenario not found for stage " + state.stage + "."); return; }
+    card.appendChild(el("div", { class: "label", text: stage.name + " · playing " + state.role }));
+    card.appendChild(el("h3", { text: s.title }));
+    card.appendChild(el("p", { text: stage.line }));
+    var dl = el("dl");
+    [["The situation", s.situation], ["The pressure", s.pressure], ["Question for " + state.role.toLowerCase(), s.question]]
+      .forEach(function (pair) {
+        dl.appendChild(el("dt", { text: pair[0] }));
+        dl.appendChild(el("dd", { text: pair[1] }));
+      });
+    card.appendChild(dl);
+  }
+
+  function renderWrench(w) {
+    var card = $("wrench");
+    card.innerHTML = "";
+    if (!w) { card.appendChild(el("p", { class: "hint", text: "No wrench drawn yet." })); return; }
+    card.appendChild(el("div", { class: "label", text: w.id + " · strikes: " + w.strikes }));
+    card.appendChild(el("h3", { text: w.title }));
+    var dl = el("dl");
+    [["Breaks the assumption", w.breaks], ["The event", w.event], ["Question for the table", w.ask]]
+      .forEach(function (pair) {
+        dl.appendChild(el("dt", { text: pair[0] }));
+        dl.appendChild(el("dd", { text: pair[1] }));
+      });
+    card.appendChild(dl);
+  }
+
+  function setupWrenchPicker() {
+    var sel = $("pick");
+    WRENCHES.forEach(function (w) { sel.appendChild(el("option", { value: w.id, text: w.id + " · " + w.title })); });
+    sel.addEventListener("change", function () {
+      state.wrench = WRENCHES.filter(function (w) { return w.id === sel.value; })[0] || null;
+      renderWrench(state.wrench);
+    });
+    $("draw").addEventListener("click", function () {
+      var pick = WRENCHES[Math.floor(Math.random() * WRENCHES.length)];
+      state.wrench = pick;
+      sel.value = pick.id;
+      renderWrench(pick);
+    });
+  }
+
+  // Blind-spot log: per-viewer convenience only (localStorage, wrapped in try/catch).
+  var KEY = "future-architect-blindspots";
+  function loadMiss() {
+    try {
+      var v = window.localStorage.getItem(KEY);
+      if (v) $("miss").value = v;
+    } catch (e) { report("Could not read saved blind spots on this device. You can still type them and copy them."); }
+  }
+  function saveMiss() {
+    var status = $("miss-status");
+    try {
+      window.localStorage.setItem(KEY, $("miss").value);
+      status.textContent = "Saved on this device.";
+    } catch (e) {
+      status.textContent = "Could not save on this device. Copy them into the convo.";
+      report("Blind spots were not saved on this device (storage is blocked).");
+    }
+  }
+  function copyMiss() {
+    var text = "What we missed:\n" + $("miss").value.trim();
+    var status = $("miss-status");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { status.textContent = "Copied. Paste into the convo."; },
+        function () { status.textContent = "Copy was blocked. Select the text and copy it by hand."; }
+      );
+    } else {
+      status.textContent = "Copy is not available here. Select the text and copy it by hand.";
+    }
+  }
+
+  function init() {
+    renderStages();
+    renderRoles();
+    renderScenario();
+    setupWrenchPicker();
+    renderWrench(null);
+    loadMiss();
+    $("save-miss").addEventListener("click", saveMiss);
+    $("copy-miss").addEventListener("click", copyMiss);
+  }
+
+  try { init(); }
+  catch (e) { report("The page could not start: " + (e && e.message ? e.message : e)); }
+})();
+</script>
+</body>
+</html>
