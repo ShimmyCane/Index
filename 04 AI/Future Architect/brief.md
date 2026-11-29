@@ -4,7 +4,7 @@ Updated 2026-11-29.
 
 ## Where it stands
 
-- **Status:** MVP 0.1, planning framework. Page at `03 Projects/Future Architect/index.html`, linked from the home page Nursery list.
+- **Status:** MVP 0.2 plus offshoots (1,200) and the architecture database log (`fa_notes`, 8 backfilled notes). Earlier: MVP 0.1, planning framework. Page at `03 Projects/Future Architect/index.html`, linked from the home page Nursery list.
 - **Track:** B (studio design), confirmed.
 - **Table:** a web page the AI runs (card view), per convo v0.1 Q3.
 - **Tone:** serious and reflective. V2 choose-your-adventure can be more fantastical.
@@ -26,3 +26,11 @@ Updated 2026-11-29.
 - Words first. Numbers only where a scenario needs them.
 - Fictional, generic cases. No real client, firm or site in the repo.
 - The blind-spot log is per-viewer (localStorage). It is copied into the convo to keep it. Not a shared database.
+
+## Round 4 (2026-11-29)
+
+- Offshoots: `03 Projects/Future Architect/offshoots/`, 12 files, 50 architect and 5 per other role per scenario.
+- Database: `fa_notes` in the architecture project, owner-only, RLS on. Test: owner sees rows, signed-in non-owner sees none (rolled back).
+- Backfill: 8 notes from convo v0.2, v0.3 and Jimmy's round-3 notes, context marked reconstructed.
+- Page: email and password sign-in with the publishable key; save captures a click trail and a state snapshot.
+- Open: owner sign-in on the live page not yet confirmed (password not in repo); architect offshoots not yet reviewed by an architect.
