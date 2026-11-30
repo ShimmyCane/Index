@@ -47,13 +47,15 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
 #toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 14px; border-radius: 4px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; text-align: center; }
 #toast.show { opacity: 1; }
 .hidden { display: none !important; }
+.hcard .similar { display: none; position: absolute; inset: 0; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: var(--panel); padding: 2px; border-radius: 3px; z-index: 3 }
+.hcard:hover .similar, .hcard.open .similar { display: grid }
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>Colores Azules</h1>
-    <div class="meta"><span id="ver">build 28</span></div>
+    <div class="meta"><span id="ver">build 29</span></div>
   </div>
   <div class="meta">Kept: <span id="count">0</span> · <a href="#" id="syncLink" style="color:inherit">Synced: <span id="synced">0</span>/<span id="events">0</span> (sign in)</a></div>
 </header>
@@ -142,6 +144,10 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
   </div>
   <div class="panel"><h2>Kept so far</h2><div id="othKept" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
 </section>
+<section id="heartsView" class="hidden">
+  <p class="hint" id="heartsInfo"></p>
+  <div class="grid" id="heartsGrid" style="grid-template-columns:repeat(2,1fr);margin-top:8px"></div>
+</section>
 
 <section id="historyView" class="hidden">
   <p class="hint">Each card is a tournament winner, with the 64 blues of its batch below. The blues that won more are bigger; the ones never picked are tiny. Swipe sideways to go back in time.</p>
@@ -155,6 +161,7 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
     <button id="modeTaste" aria-pressed="false">What I like</button>
     <button id="modePalette" aria-pressed="false">My palette</button>
     <button id="modeHistory" aria-pressed="false">Tournaments</button>
+    <button id="modeHearts" aria-pressed="false">Hearts</button>
   </div>
   <h2 style="margin-top:12px">Background</h2>
   <div class="swatches" id="swatches"></div>
@@ -382,7 +389,66 @@ function tile(i, opts = {}) {
   const el = document.createElement("div");
   el.className = "sw" + (opts.tall ? " tall" : "") + (isKept(b.hex) ? " kept" : "");
   el.style.background = b.hex; el.style.color = ink(b.hex); el.textContent = label(b);
+  addHeartZone(el, { key: b.hex, hex: b.hex, family: "blue" }, ink(b.hex));
   return el;
+}
+
+// ---------- hearts: tap the lower-left corner of any tile to heart it ----------
+const HEARTS_KEY = "colores-azules-hearts-v1";
+let hearts = load(HEARTS_KEY, []);
+const isHearted = key => hearts.some(h => h.key === key);
+const heartDetail = info => { const d = { family: info.family || "blue", pid: info.pid || undefined }; if (info.hexes) d.palette = info.hexes; return d; };
+function toggleHeart(info) {
+  if (isHearted(info.key)) { hearts = hearts.filter(h => h.key !== info.key); logEvent("unheart", info.hex, heartDetail(info)); }
+  else { hearts.push(Object.assign({}, info, { at: new Date().toISOString() })); logEvent("heart", info.hex, heartDetail(info)); }
+  save(HEARTS_KEY, hearts); updateCounts();
+}
+function addHeartZone(el, info, col) {
+  const z = document.createElement("div");
+  z.style.cssText = "position:absolute;left:0;bottom:0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;color:" + col + ";z-index:2";
+  const paint = () => { z.textContent = isHearted(info.key) ? "♥" : "♡"; };
+  paint();
+  z.onclick = e => { e.stopPropagation(); e.preventDefault(); toggleHeart(info); paint(); };
+  el.appendChild(z);
+}
+// the similar colours for a hearted colour: three nearest (blues or named) plus the nearest named colour
+function similarTo(hex) {
+  const lab = hexToLab(hex);
+  const dist = l => Math.hypot(...l.map((v, k) => v - lab[k]));
+  const named = NAMED.map(n => ({ name: n[0], hex: n[1], cat: n[2], named: true, d: dist(hexToLab(n[1])) })).sort((a, b) => a.d - b.d);
+  const blues = BLUES.filter(b => b.hex !== hex).map(b => ({ name: b.hex, hex: b.hex, named: false, d: dist(b.lab) })).sort((a, b) => a.d - b.d);
+  const top = named[0];
+  const rest = blues.concat(named.slice(1)).sort((a, b) => a.d - b.d).slice(0, 3);
+  return [top].concat(rest);
+}
+function renderHearts() {
+  const g = $("heartsGrid"); g.innerHTML = "";
+  if (!hearts.length) { $("heartsInfo").textContent = "No hearts yet. Tap the lower-left corner of any colour to heart it."; return; }
+  $("heartsInfo").textContent = hearts.length + " hearted. Hover over a colour (or tap it) to see four similar colours, one of them a named colour.";
+  hearts.forEach(h => {
+    const card = document.createElement("div");
+    card.className = "hcard"; card.style.cssText = "position:relative;border-radius:3px;overflow:hidden";
+    const sw = document.createElement("div");
+    if (h.palette) {
+      sw.className = "sw"; sw.style.cssText = "height:110px;padding:0;flex-direction:row;align-items:stretch;overflow:hidden";
+      h.palette.forEach(x => { const s = document.createElement("div"); s.style.cssText = "flex:1 1 0;align-self:stretch;background:" + x; sw.appendChild(s); });
+    } else {
+      sw.className = "sw"; sw.style.cssText = "height:110px;background:" + h.hex + ";color:" + ink(h.hex);
+      sw.textContent = h.hex;
+      const sim = document.createElement("div"); sim.className = "similar";
+      similarTo(h.hex).forEach(s => {
+        const c = document.createElement("div");
+        c.style.cssText = "background:" + s.hex + ";color:" + ink(s.hex) + ";font-size:0.62rem;padding:4px;display:flex;align-items:flex-end;line-height:1.1;border-radius:2px";
+        c.textContent = s.named ? s.name + " (" + s.cat + ")" : s.hex;
+        sim.appendChild(c);
+      });
+      card.appendChild(sim);
+      card.onclick = () => card.classList.toggle("open");
+    }
+    card.insertBefore(sw, card.firstChild);
+    addHeartZone(card, { key: h.key, hex: h.hex || (h.palette ? h.palette[0] : ""), family: h.family, pid: h.pid, hexes: h.palette }, h.palette ? "#fff" : ink(h.hex));
+    g.appendChild(card);
+  });
 }
 
 // ---------- palettes: tap to select, then Next palette ----------
@@ -657,6 +723,10 @@ async function syncOnce(auto) {
       await post("ca_batches", [{ batch_key: batchKey, layout: setSize, hexes: batch.map(i => BLUES[i].hex), local_date: st.date, local_time: st.time }], "resolution=ignore-duplicates,return=minimal", s.token);
       batchPosted = true; saveState();
     }
+    for (const h of load(KEY.history, []).filter(x => x.set && !x.posted)) {
+      await post("ca_batches", [{ batch_key: h.key, layout: h.hexes.length, hexes: h.hexes, local_date: h.date, local_time: h.time, winner_hex: h.winner, winner_round: "Champion", kept_count: h.kept }], "resolution=ignore-duplicates,return=minimal", s.token);
+      const hist = load(KEY.history, []); hist.forEach(x => { if (x.key === h.key) x.posted = true; }); save(KEY.history, hist);
+    }
     const from = syncedUpTo, rows = events.slice(from);
     syncedUpTo = events.length;                // moved first: a failed send puts it back below
     const choiceRow = (e, hex, pos, pid) => {
@@ -668,7 +738,7 @@ async function syncOnce(auto) {
                harmony: e.harmony ?? null, style: e.style ?? null, anchor_hue: e.anchor ?? null, anchor_source: e.source ?? null };
     };
     const choices = [];
-    rows.filter(e => e.type === "keep" || e.type === "pass").forEach(e => {
+    rows.filter(e => ["keep", "pass", "heart", "unheart", "champion"].includes(e.type)).forEach(e => {
       if (e.family === "palette") (e.palette || [e.hex]).forEach((hex, i) => choices.push(choiceRow(e, hex, i, e.pid)));
       else choices.push(choiceRow(e, e.hex, e.position ?? null, e.pid));
     });
@@ -806,6 +876,14 @@ async function pullFromCloud(s) {
   });
   hist.sort((x, y) => (y.key > x.key ? 1 : -1));
   save(KEY.history, hist.slice(0, 200));
+  hearts = [];
+  events.forEach(e => {
+    if (e.type !== "heart" && e.type !== "unheart") return;
+    const key = (e.family && e.family !== "blue") ? (e.pid || e.hex) : e.hex;
+    hearts = hearts.filter(h => h.key !== key);
+    if (e.type === "heart") hearts.push({ key, hex: e.hex, family: e.family || "blue", pid: e.pid, palette: e.palette, at: e.t });
+  });
+  save(HEARTS_KEY, hearts);
   save(KEY.events, events); save(KEY.kept, kept); save(KEPT_OTH_KEY, keptOther); save(KEY.prefs, prefs);
   syncedUpTo = events.length; save(KEY.synced, syncedUpTo);
   updateCounts(); renderPalette(); renderOthers();
@@ -889,9 +967,9 @@ function updateCounts() {
   $("count").textContent = kept.length; $("events").textContent = events.length; $("synced").textContent = syncedUpTo;
 }
 function setMode(mode) {
-  const views = { sets: "setsView", tour: "tourView", neigh: "neighView", taste: "tasteView", palette: "palette", history: "historyView", others: "othersView" };
+  const views = { sets: "setsView", tour: "tourView", neigh: "neighView", taste: "tasteView", palette: "palette", history: "historyView", others: "othersView", hearts: "heartsView" };
   Object.entries(views).forEach(([k, id]) => $(id).classList.toggle("hidden", k !== mode));
-  const ids = { sets: "modeSets", tour: "modeTour", neigh: "modeNeigh", taste: "modeTaste", palette: "modePalette", history: "modeHistory", others: "modeOthers" };
+  const ids = { sets: "modeSets", tour: "modeTour", neigh: "modeNeigh", taste: "modeTaste", palette: "modePalette", history: "modeHistory", others: "modeOthers", hearts: "modeHearts" };
   Object.entries(ids).forEach(([k, id]) => $(id).setAttribute("aria-pressed", String(k === mode)));
   if (mode === "sets") renderSets();
   if (mode === "tour") startTournament();
@@ -900,6 +978,7 @@ function setMode(mode) {
   if (mode === "palette") renderPalette();
   if (mode === "history") renderHistory();
   if (mode === "others") renderOthers();
+  if (mode === "hearts") renderHearts();
 }
 $("modeSets").onclick = () => setMode("sets");
 $("modeTour").onclick = () => setMode("tour");
@@ -908,6 +987,7 @@ $("modeTaste").onclick = () => setMode("taste");
 $("syncLink").onclick = e => { e.preventDefault(); setMode("taste"); };
 $("modePalette").onclick = () => setMode("palette");
 $("modeHistory").onclick = () => setMode("history");
+$("modeHearts").onclick = () => setMode("hearts");
 // tournament card layout: "voronoi" (vector cells, weighted power diagram) or "grid" (tight rectangle)
 const hlayoutMode = () => { try { return localStorage.getItem("colores-azules-hlayout-v1") || "voronoi"; } catch (e) { return "voronoi"; } };
 const TAIL_SHARE = 0.55, ROWS = 6, CARD_W = 224, CARD_H = 96;
@@ -1110,6 +1190,7 @@ function renderHistory() {
     card.style.cssText = "flex:0 0 auto;width:240px;height:340px;display:flex;flex-direction:column;gap:4px;scroll-snap-align:start;background:var(--panel);border-radius:4px;padding:8px;overflow:hidden";
     const wi = BY_HEX.get(h.winner);
     const top = wi !== undefined ? tile(wi, {}) : document.createElement("div");
+    if (wi === undefined) { top.className = "sw tall"; top.style.background = h.winner; top.style.color = ink(h.winner); top.textContent = h.winner; }
     top.style.height = "auto"; top.style.flex = "2 1 0"; top.style.minHeight = "0"; top.style.margin = "0";
     card.appendChild(top);
     const cap = document.createElement("div"); cap.className = "meta";
@@ -1379,6 +1460,7 @@ function othTileEl(it, tall) {
     el.style.background = it.hex; el.style.color = ink(it.hex); el.textContent = label({ hex: it.hex, h: hs.h, s: hs.s, l: hs.l });
   }
   if (!tall && othSel.has(it.id)) el.classList.add("picked");
+  addHeartZone(el, { key: it.id, hex: it.hex || it.hexes[0], family: it.family, pid: it.id, hexes: it.hexes }, it.family === "palette" ? "#fff" : ink(it.hex));
   return el;
 }
 // tournament of the kept other colours in one set: head to head until one wins
@@ -1390,7 +1472,7 @@ function startOthTour() {
   keptIn(set).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); entrants.push(x); } });
   if (entrants.length < 2) { toast("Keep at least two in this set first"); return; }
   let size = 2; while (size < entrants.length) size *= 2;
-  othTour = { set: set.key, round: entrants.sort(() => Math.random() - 0.5), nxt: [], size, done: false, champ: null };
+  othTour = { set: set.key, key: makeKey(), round: entrants.sort(() => Math.random() - 0.5), nxt: [], size, done: false, champ: null };
   saveOthTour(); renderOthers();
 }
 function othDuelRender() {
@@ -1415,17 +1497,49 @@ function othDuelRender() {
     el.onclick = () => {
       const other = k === 0 ? b : a;
       othTour.round.splice(0, 2); othTour.nxt.push(it);
-      logEvent("duel", it.hex, { family: it.family, pid: it.id, set: othTour.set, loser: other.hex, loser_pid: other.id, round: roundName(n), side: k === 0 ? "left" : "right" });
+      logEvent("duel", it.hex, { family: it.family, pid: it.id, set: othTour.set, loser: other.hex, loser_pid: other.id, round: roundName(n), side: k === 0 ? "left" : "right", batch_key: othTour.key });
       saveOthTour(); othDuelRender();
     };
     box.appendChild(el);
   });
+  if (!stacked) {                                   // solid and blend matches: both can win, each gets a plus one
+    const both = document.createElement("button");
+    both.className = "keep-btn"; both.textContent = "Keep both (+1 each)";
+    both.style.cssText = "margin-top:8px;width:100%";
+    both.onclick = () => {
+      othTour.round.splice(0, 2); othTour.nxt.push(a, b);
+      [a, b].forEach(it => { if (!keptOther.some(x => x.id === it.id && x.set === othTour.set)) keptOther.push(Object.assign({}, it, { set: othTour.set })); });
+      save(KEPT_OTH_KEY, keptOther);
+      logEvent("both", a.hex, { family: a.family, pid: a.id, set: othTour.set, other: b.hex, other_pid: b.id, round: roundName(n), side: "both", batch_key: othTour.key });
+      saveOthTour(); updateCounts(); othDuelRender();
+    };
+    box.appendChild(both);
+  }
 }
 function othChampion(it) {
+  if (othTour.done) return;                    // a winner is recorded once
   othTour.done = true; othTour.champ = it;
-  logEvent("champion", it.hex, { family: it.family, pid: it.id, set: othTour.set, size: othTour.size });
+  if (!othTour.key) othTour.key = makeKey();
+  logEvent("champion", it.hex, { family: it.family, pid: it.id, set: othTour.set, size: othTour.size, batch_key: othTour.key });
   if (!keptOther.some(x => x.id === it.id && x.set === othTour.set)) { keptOther.push(Object.assign({}, it, { set: othTour.set })); save(KEPT_OTH_KEY, keptOther); }
+  if (it.family !== "palette") addOtherHistory();   // palettes keep their own results, out of the history
   saveOthTour(); updateCounts(); syncNow(true); othDuelRender();
+}
+// a solid or blend tournament, as a history card: its 64-style set, the winner, and how much each colour won
+function addOtherHistory() {
+  const set = othSets().find(s => s.key === othTour.set); if (!set) return;
+  const sc = {}, add = (h, v) => { sc[h] = (sc[h] || 0) + v; };
+  events.forEach(e => {
+    if (e.batch_key !== othTour.key) return;
+    if (e.type === "duel") add(e.hex, weightOf(e));
+    else if (e.type === "both") { add(e.hex, 1); add(e.other, 1); }
+    else if (e.type === "champion") add(e.hex, 5);
+  });
+  const hexes = set.items.map(x => x.hex);
+  const st = stamp(), hist = load(KEY.history, []);
+  hist.unshift({ key: othTour.key, date: st.date, time: st.time, winner: othTour.champ.hex, kept: keptIn(set).length,
+                 hexes, scores: hexes.map(h => sc[h] || 0), set: set.key, posted: false });
+  save(KEY.history, hist.slice(0, 200));
 }
 $("othTourBtn").onclick = startOthTour;
 $("othTourOff").onclick = () => { othTour = null; saveOthTour(); renderOthers(); };
@@ -1457,6 +1571,7 @@ Object.keys(OTH_PAGE).forEach(g => {
 
 // version log: the same lines as CHANGELOG.md (add to both on every merge)
 const VERSION_LOG = [
+  "**build 29** (2026-11-30): hearts (tap the lower-left corner of any tile); Hearts screen with four similar colours, one named; Keep both for solid and blend tournaments; their results join the history, palettes stay separate; hearts and tournament results sync and read back.",
   "**build 28** (2026-11-30): heat-map labels moved inside the frame; read-back from the database confirmed for existing history.",
   "**build 27** (2026-11-29): read back from the database on every device (choices, duels, winners, taste), merged without duplicates; one sync at a time.",
   "**build 26** (2026-11-29): taste swatches (four overall, four for the time of day); neighbours show named colours only; pure colours in pages of 16.",
