@@ -2,7 +2,14 @@
 
 **Track: A. Family play** (one player at a time; a family database for who is playing). Studio-level facts live in collapsed panels ("How it really is").
 
-Status (2026-11-26): **0.4.0 built** (0.4.0: action buttons appear as skills are mastered, and skip to the next stage; 0.3.0: Mum leads after a reunion, softer stage 1 view; next items are in `todo.md`; the page's own `VERSION` constant still reads 0.2.0). 0.2.0: skills, canvas first; 0.1 was the first increment (cub stages 1 and 2, cumulative clock, ⚙️ with gentle mode, notes, AI toggle, Felix and joystick controls). Decisions below come from `convo/convo v0.1.md`. Jimmy asked for the whole thing to be built incrementally, merged step by step.
+Status (2026-11-29): **0.5.0 built** (0.5.0: ⏩ Pass two days in ⚙️ (sun around twice in 5 seconds, clock moves two days); pounce is a tap leap with landing catches; hide crouches and nibble animates; skills carry into later stages and keep their buttons; AI helper works on this device (hints and an ask box). 0.4.0: action buttons appear as skills are mastered; skip to the next stage. 0.3.0: Mum leads after a reunion, softer stage 1 view. Questions are in `convo/convo v0.3.md`; next items are in `todo.md`.)
+
+## Decisions (convo v0.3, 2026-11-29)
+
+- Time is passed, not fast-forwarded: ⏩ Pass two days (in ⚙️) takes 5 seconds. The sun goes around twice, smoothly, with no flashing (seizure safety). The stage clock moves on by two days (two-thirds of the stage target). Reduced-motion users jump to the result. It may become a skill later (convo v0.3 Q3).
+- Skills belong to the cheetah and carry into later stages. Buttons from earlier stages stay on.
+- Pounce is a tap leap. Hide is a crouch, held. Nibble is a short head-down munch by a shoot.
+- The AI helper runs on the device: hints after 25 seconds without a new skill, and answers from the game's checked lines. No server, no key (convo v0.3 Q1).
 
 ## Decisions (convo v0.2 round 5, 2026-11-25)
 

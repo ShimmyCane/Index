@@ -492,6 +492,39 @@
       margin: 6px 6px 6px 0
     }
 
+    .passNote {
+      position: fixed;
+      left: 50%;
+      top: 14px;
+      transform: translateX(-50%);
+      z-index: 6;
+      pointer-events: none;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 3px 0 var(--ink);
+      padding: 8px 16px;
+      font-weight: 700;
+      text-align: center
+    }
+
+    .passNote[hidden] { display: none }
+
+    .askIn {
+      width: 100%;
+      min-height: 48px;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      background: var(--paper);
+      padding: 0 10px;
+      font: inherit;
+      margin-top: 6px
+    }
+
+    .ans { margin: 8px 0; font-weight: 600 }
+
+    #askBox[hidden] { display: none }
+
     textarea {
       width: 100%;
       min-height: 80px;
@@ -554,6 +587,7 @@
     <div class="joyKnob" id="joyKnob"></div>
   </div>
   <div id="toast" class="toast off" role="status"></div>
+  <div id="passNote" class="passNote" role="status" hidden></div>
   <div id="errs" class="errs" hidden></div>
 
   <aside id="drawer" class="drawer" aria-label="Settings and panels">
@@ -615,14 +649,20 @@
         <label class="opt"><span>Other games</span>
           <select id="games" aria-label="Other games in the series">
             <option value="" selected>V1 Cheetah Simulator (this game)</option>
-            <!-- Enable an option (remove disabled) when its page exists. -->
-            <option value="../V2%20Gibbon%20Swing/" disabled>V2 Gibbon Swing (not built yet)</option>
-            <option value="../V3%20Sea%20Turtle%20Race/" disabled>V3 Sea Turtle Race (not built yet)</option>
-            <option value="../V4%20Golden%20Eagle%20Dive/" disabled>V4 Golden Eagle Dive (not built yet)</option>
+                        <option value="V2%20Gibbon%20Swing/">V2 Gibbon Swing</option>
+            <option value="V3%20Sea%20Turtle%20Race/">V3 Sea Turtle Race</option>
+            <option value="V4%20Golden%20Eagle%20Dive/">V4 Golden Eagle Dive</option>
           </select></label>
-        <label class="opt"><span>Fast-forward time (×4)</span><input id="fast" type="checkbox"></label>
+        <div class="opt"><span>Skip time</span><button id="timeSkip" class="btn" type="button">⏩ Pass two days</button></div>
+        <div class="dim" style="margin:-2px 0 8px">The sun goes around twice in about 5 seconds. Your clock moves on by two days, so Next stage may light up.</div>
         <label class="opt"><span>Sound (later)</span><input type="checkbox" disabled></label>
-        <label class="opt"><span>AI helper (under development)</span><input id="ai" type="checkbox" disabled></label>
+        <label class="opt"><span>AI helper (on this device)</span><input id="ai" type="checkbox"></label>
+        <div id="askBox" hidden>
+          <input id="askQ" class="askIn" maxlength="80" placeholder="Ask the helper, e.g. how do I pounce?" aria-label="Ask the helper">
+          <button id="askGo" class="btn" type="button">Ask the helper</button>
+          <div id="askOut" class="ans" aria-live="polite"></div>
+          <div class="dim">The helper works on this device. It answers from the game's own facts and sends nothing anywhere.</div>
+        </div>
         <label class="opt"><span>Show errors (bottom of the page)</span><input id="showErrors" type="checkbox"></label>
       </div>
     </section>
@@ -654,7 +694,7 @@
   <script>
     (function () {
       'use strict';
-      var KEY = 'cheetahSim.v1', NKEY = 'cheetahSim.notes', VERSION = '0.2.0';
+      var KEY = 'cheetahSim.v1', NKEY = 'cheetahSim.notes', VERSION = '0.5.0';
       var NAMES = ['Kito', 'Zuri', 'Nia', 'Amari', 'Sana', 'Tembo', 'Imani', 'Ayo'];
       var TARGET_BASE = 10, TARGET_STEP = 5; // minutes: 10 + 5 per restart of the stage
 
@@ -668,7 +708,7 @@
           { id: 'nibble', name: 'Nibble grass', icon: '🌱', need: 3, hint: 'Stop by a grass shoot and nibble it. (Cubs do this; to check.)' }
         ],
         2: [
-          { id: 'pounce', name: 'Pounce', icon: '🦋', need: 5, hint: 'Move onto the butterflies to catch them.' },
+          { id: 'pounce', name: 'Pounce', icon: '🦋', need: 5, hint: 'Tap Pounce, then leap at a butterfly. A miss is normal: try again.' },
           { id: 'freeze', name: 'Freeze', icon: '🦅', need: 2, hint: 'When the shadow passes, stop moving.' },
           { id: 'play', name: 'Play together', icon: '🤝', need: 3, hint: 'Chirp while your brothers and sisters are near.' }
         ]
@@ -690,21 +730,23 @@
       var LATER = { 3: 'Watching and trying', 4: 'Almost grown' };
 
       var S = load();
-      var skyBoostT = 0; // seconds left of the sky run into the next stage
+      var pass = null;  // a sky pass lasting 5 seconds: {t, dur, clockAdd, visualOnly, label}
+      var helperT = 0;  // seconds since the AI helper last spoke
       var ZOOM1 = 1.25;
-      // action buttons: each appears once its skill is mastered. hold = held while pressed; tap = one press
+      // action buttons: each appears once its skill is mastered, and stays on in later stages.
+      // hold = held while pressed; tap = one press
       var ACTIONS = {
         1: { hide: { label: '🌿 Hide', mode: 'hold' }, listen: { label: '👂 Listen', mode: 'hold' }, nibble: { label: '🌱 Nibble', mode: 'tap' } },
-        2: { pounce: { label: '🦋 Pounce', mode: 'hold' }, freeze: { label: '🛑 Freeze', mode: 'hold' } }
+        2: { pounce: { label: '🦋 Pounce', mode: 'tap' }, freeze: { label: '🛑 Freeze', mode: 'hold' } }
       };
-      var held = {}, actKey = ''; // seconds left of the sky run into the next stage
+      var held = {}, actKey = '';
       var W = 0, H = 0, DPR = 1, WD = null, drawerOpen = false, last = performance.now(), saveAcc = 0, toastT = null, gearT = null;
       var errors = [];
       var fx = 0, fy = 0, jx = 0, jy = 0, keys = {};
       var cv = el('scene'), ctx = cv.getContext('2d');
 
       function load() {
-        var d = { cheetah: null, settings: { gentle: true, look: 'age', controls: 'felix', ai: false, showErrors: false, fast: false }, panels: {} };
+        var d = { cheetah: null, settings: { gentle: true, look: 'age', controls: 'felix', ai: false, showErrors: false }, panels: {} };
         try {
           var raw = localStorage.getItem(KEY);
           if (raw) { var p = JSON.parse(raw); if (p && p.cheetah) d.cheetah = p.cheetah; if (p && p.settings) Object.assign(d.settings, p.settings); if (p && p.panels) d.panels = p.panels; }
@@ -712,6 +754,12 @@
         if (!d.cheetah || typeof d.cheetah !== 'object') d.cheetah = newCheetah();
         if (!d.cheetah.stages) d.cheetah.stages = {};
         if (!d.cheetah.stage) d.cheetah.stage = 1;
+        // skills belong to the cheetah and carry into later stages; move any per-stage counts across
+        if (!d.cheetah.skills) d.cheetah.skills = {};
+        Object.keys(d.cheetah.stages).forEach(function (k) {
+          var sk = (d.cheetah.stages[k] && d.cheetah.stages[k].skills) || {};
+          Object.keys(sk).forEach(function (id) { d.cheetah.skills[id] = Math.max(d.cheetah.skills[id] || 0, sk[id]); });
+        });
         return d;
       }
       function newCheetah() {
@@ -750,20 +798,21 @@
 
       /* ---------- skills ---------- */
       function skillDef(id) {
-        var list = SKILLS[S.cheetah.stage] || [];
-        for (var i = 0; i < list.length; i++)if (list[i].id === id) return list[i];
+        var ks = Object.keys(SKILLS);
+        for (var a = 0; a < ks.length; a++) { var list = SKILLS[ks[a]]; for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; }
         return null;
       }
       function addSkill(id, amount) {
         var def = skillDef(id); if (!def) return;
-        var st = stageState(S.cheetah.stage);
-        var before = st.skills[id] || 0;
+        var before = skillCount(id);
         if (before >= def.need) return;
-        st.skills[id] = Math.min(def.need, before + (amount || 1));
-        if (st.skills[id] >= def.need && before < def.need) { say('Mastered: ' + def.name + '! ' + def.icon); }
+        var now = Math.min(def.need, before + (amount || 1));
+        S.cheetah.skills[id] = now;
+        helperT = 0;
+        if (now >= def.need) { say('Mastered: ' + def.name + '! ' + def.icon); }
         save(); refreshSkills();
       }
-      function skillCount(id) { return stageState(S.cheetah.stage).skills[id] || 0; }
+      function skillCount(id) { return S.cheetah.skills[id] || 0; }
 
       /* ---------- world ---------- */
       function resize() {
@@ -783,7 +832,9 @@
           mum: { x: rn(60, W - 60), y: rn(H * 0.2, H * 0.6), state: 'hidden', tx: 0, ty: 0, wait: 0, alpha: 0.35 },
           sprigs: [], bflies: [], sibs: [], shadow: null, shadowT: 14,
           patch: { x: rn(W * 0.2, W * 0.8), y: rn(H * 0.4, H - 200), r: 110 },
-          tufts: [], still: 0, nibbleT: 0, listening: false, listenT: 0, listenFlash: 0, moveAcc: 0, pulse: 0
+          tufts: [], still: 0, nibbleT: 0, nibbleReq: 0, nibbleNear: null, nibbleAnim: 0,
+          listening: false, listenT: 0, listenFlash: 0, moveAcc: 0, pulse: 0,
+          crouch: 0, ears: 0, pounce: null, airH: 0, dust: []
         };
         WD.stars = []; for (i = 0; i < 36; i++)WD.stars.push({ x: Math.random(), y: Math.random() * 0.6, r: 0.8 + Math.random() * 1.6 });
         WD.clouds = []; for (i = 0; i < 3; i++)WD.clouds.push({ x: rn(0, W), y: rn(H * 0.08, H * 0.3), s: 0.8 + Math.random() * 0.7 });
@@ -878,20 +929,78 @@
         say('Mum wags her tail: follow me!');
       }
 
+      /* ---------- poses, pounce and particles ---------- */
+      function nearestSprig(r) {
+        var best = null, bd = r;
+        WD.sprigs.forEach(function (s) { if (s.done) return; var d = Math.hypot(WD.cub.x - s.x, WD.cub.y - s.y); if (d < bd) { bd = d; best = s; } });
+        return best;
+      }
+      function approach(v, target, rate, dt) { return v + (target - v) * Math.min(1, dt * rate); }
+      function puff(x, y, col, n, spread) {
+        for (var i = 0; i < n; i++) WD.dust.push({ x: x, y: y, vx: rn(-spread, spread), vy: rn(-spread * 1.4, -spread * 0.2), life: rn(0.4, 0.8), c: col });
+      }
+      // crouch, ears and nibbling ease toward their targets, so every pose changes smoothly
+      function updatePose(dt) {
+        var c = WD.cub, p = WD.patch;
+        var inPatch = S.cheetah.stage === 1 && Math.hypot(c.x - p.x, c.y - p.y) < p.r;
+        var crouchT = (held.hide || (inPatch && !c.moving && !WD.pounce)) ? 1 : (held.freeze ? 0.55 : 0);
+        if (WD.pounce) crouchT = WD.pounce.ph === 'wind' ? 1 : (WD.pounce.ph === 'land' ? 0.35 : 0);
+        WD.crouch = approach(WD.crouch, crouchT, 10, dt);
+        WD.ears = approach(WD.ears, (held.listen || WD.listening) ? 1 : 0, 8, dt);
+        WD.nibbleAnim = approach(WD.nibbleAnim, WD.nibbleNear ? 1 : 0, 10, dt);
+        WD.nibbleReq = Math.max(0, WD.nibbleReq - dt);
+        WD.dust.forEach(function (d) { d.life -= dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 260 * dt; });
+        WD.dust = WD.dust.filter(function (d) { return d.life > 0; });
+      }
+      // a pounce: wind up low (0.3 s), leap in an arc (0.5 s), land and puff (0.25 s)
+      function startPounce() {
+        if (!WD || S.cheetah.stage !== 2 || WD.pounce) return;
+        var c = WD.cub, iv = inputVec(), m = Math.hypot(iv.x, iv.y);
+        var dx = m > 0.2 ? iv.x / m : c.dir, dy = m > 0.2 ? iv.y / m : 0;
+        if (Math.abs(dx) > 0.2) c.dir = dx > 0 ? 1 : -1;
+        WD.pounce = { ph: 'wind', t: 0, sx: c.x, sy: c.y, dx: dx, dy: dy };
+        WD.airH = 0;
+      }
+      function updatePounce(dt) {
+        var P = WD.pounce, c = WD.cub, vb = visibleBounds();
+        P.t += dt;
+        if (P.ph === 'wind') { if (P.t >= 0.3) { P.ph = 'air'; P.t = 0; } }
+        else if (P.ph === 'air') {
+          var k = Math.min(1, P.t / 0.5), D = clamp(W * 0.28, 150, 260);
+          c.x = clamp(P.sx + P.dx * D * k, vb.x0, vb.x1);
+          c.y = clamp(P.sy + P.dy * D * k, vb.y0, vb.y1);
+          WD.airH = Math.sin(Math.PI * k) * 70;
+          if (P.t >= 0.5) { P.ph = 'land'; P.t = 0; WD.airH = 0; landed(); }
+        } else if (P.t >= 0.25) { WD.pounce = null; }
+      }
+      function landed() {
+        var c = WD.cub, caught = 0;
+        puff(c.x, c.y + 12, 'rgba(255,213,181,', 14, 90);
+        WD.bflies.forEach(function (b) {
+          if (Math.hypot(c.x - b.x, c.y - b.y) < 90) { caught++; b.x = rn(60, W - 60); b.y = rn(H * 0.2, H * 0.7); }
+        });
+        if (caught) { addSkill('pounce'); say('Caught one! Pounce practised.'); }
+        else say('Missed! Leap nearer a butterfly and try again.');
+      }
+
       /* ---------- update ---------- */
       function update(dt) {
         var c = WD.cub, v = inputVec(), speed = (S.cheetah.stage === 1 ? 110 : 170);
-        if (held.hide || held.listen || held.freeze) { v = { x: 0, y: 0 }; }   // held still
-        if (held.pounce && S.cheetah.stage === 2) { speed *= 2.2; }        // a quick dash
+        var vb = visibleBounds(), ox = c.x, oy = c.y;
+        var nearS = nearestSprig(70), rawMove = Math.hypot(v.x, v.y) > 0.1;
+        // nibbling: a Nibble press near a shoot, or standing still right by one
+        var nibbling = !!nearS && !held.hide && !held.listen && !held.freeze && !WD.pounce &&
+          (WD.nibbleReq > 0 || (!rawMove && Math.hypot(c.x - nearS.x, c.y - nearS.y) < 45));
+        if (held.hide || held.listen || held.freeze || nibbling || WD.pounce) { v = { x: 0, y: 0 }; }   // still: held, nibbling or mid-leap
         c.moving = Math.hypot(v.x, v.y) > 0.1;
         if (Math.abs(v.x) > 0.1) c.dir = v.x > 0 ? 1 : -1;
-        var ox = c.x, oy = c.y;
-        var vb = visibleBounds();
         c.x = clamp(c.x + v.x * speed * dt, vb.x0, vb.x1);
         c.y = clamp(c.y + v.y * speed * dt, vb.y0, vb.y1);
         c.t += dt;
         WD.pulse = Math.max(0, WD.pulse - dt * 1.5);
         WD.clouds.forEach(function (k) { k.x += 12 * dt; if (k.x > W + 140) k.x = -140; });
+        updatePose(dt);
+        if (WD.pounce) updatePounce(dt);
 
         // Move: every 250 steps counts toward the skill
         var step = Math.hypot(c.x - ox, c.y - oy);
@@ -916,13 +1025,16 @@
           }
           WD.listenFlash = Math.max(0, WD.listenFlash - dt);
 
-          // Nibble grass: stop by a shoot for one second
-          var near = null;
-          WD.sprigs.forEach(function (s) { if (!s.done && Math.hypot(c.x - s.x, c.y - s.y) < 45) near = s; });
-          if (near && !c.moving) {
+          // Nibble grass: one second by a shoot (standing still, or the Nibble button)
+          if (nibbling) {
+            WD.nibbleNear = nearS;
             WD.nibbleT += dt;
-            if (WD.nibbleT >= 1) { near.done = true; WD.nibbleT = 0; addSkill('nibble'); }
-          } else WD.nibbleT = 0;
+            if (WD.nibbleT >= 1) {
+              nearS.done = true; WD.nibbleT = 0; WD.nibbleReq = 0; WD.nibbleNear = null;
+              puff(nearS.x, nearS.y - 26, 'rgba(95,158,110,', 10, 60);
+              addSkill('nibble'); say('Nibble, nibble. Grass is tasty.');
+            }
+          } else { WD.nibbleT = 0; WD.nibbleNear = null; }
 
           // Mum: comes when called; after the reunion she walks ahead and wags her tail (she never resets)
           var m = WD.mum;
@@ -943,10 +1055,6 @@
           WD.bflies.forEach(function (b) {
             b.t += dt; b.x += Math.cos(b.t * 0.8) * 25 * dt; b.y += Math.sin(b.t * 0.6) * 18 * dt;
             b.x = clamp(b.x, 40, W - 40); b.y = clamp(b.y, H * 0.2, H * 0.75);
-            if (c.moving && Math.hypot(c.x - b.x, c.y - b.y) < 46) {
-              b.x = rn(60, W - 60); b.y = rn(H * 0.2, H * 0.7);
-              addSkill('pounce');
-            }
           });
           WD.sibs.forEach(function (s) {
             s.t -= dt;
@@ -988,9 +1096,9 @@
       // time shown as the sky: three "days" per stage, plus a short run into the next stage
       function skyCycle() {
         var st = stageState(S.cheetah.stage), p = st.played / (targetMin() * 60);
-        var c = (p * 3) % 1;
-        if (skyBoostT > 0) c = (c + skyBoostT * 4) % 1;
-        return c;
+        // a visual-only pass (the run into a new stage) turns the sky twice over its 5 seconds
+        var extra = pass && pass.visualOnly ? 2 * pass.t / pass.dur : 0;
+        return (p * 3 + extra) % 1;
       }
       function isNight(c) { return c > 0.58 && c < 0.92; }
       function drawBg() {
@@ -1032,7 +1140,8 @@
         });
       }
       function drawSprig(s) {
-        ctx.save(); ctx.translate(s.x, s.y); ctx.globalAlpha = s.done ? 0.25 : 1;
+        var shake = WD.nibbleNear === s ? Math.sin(WD.cub.t * 22) * 0.12 * WD.nibbleAnim : 0;   // the shoot shakes while it is nibbled
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(shake); ctx.globalAlpha = s.done ? 0.25 : 1;
         ctx.strokeStyle = '#5f9e6e'; ctx.lineWidth = 4; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-10, -30); ctx.moveTo(0, 0); ctx.lineTo(4, -36); ctx.moveTo(0, 0); ctx.lineTo(14, -26); ctx.stroke();
         ctx.restore();
@@ -1046,39 +1155,64 @@
         ctx.fillStyle = '#2f2d3d'; ctx.fillRect(-1.5, -8, 3, 14);
         ctx.restore();
       }
+      // o: crouch (0 to 1, low and flat), stretch (0 to 1, long in a leap), ears (0 to 1, up to listen),
+      // nibble (0 to 1, head down to the grass). Without options it draws as before.
       function drawCat(x, y, s, dir, t, moving, o) {
         o = o || {};
         var body = o.body || '#f2b98a', spot = '#7a5230';
+        var cr = o.crouch || 0, st = o.stretch || 0, ea = o.ears || 0, nb = o.nibble || 0;
         var bob = moving ? Math.sin(t * 14) * 2 * s : Math.sin(t * 3) * 1.5 * s;
+        if (nb) bob += Math.sin(t * 18) * 2.5 * s * nb;          // munching
         var swing = moving ? Math.sin(t * 14) : 0.25 * Math.sin(t * 2);
         var hr = (o.big ? 19 : 16) * s;
-        ctx.save(); ctx.translate(x, y + bob); ctx.scale(dir, 1);
+        var hx = (34 + nb * 8 + cr * 2) * s, hy = (-14 + nb * 22 + cr * 4 - ea * 4) * s;   // head: low to eat or crouch, up to listen
+        ctx.save(); ctx.translate(x, y + bob + cr * 7 * s);
+        ctx.scale(dir * (1 + 0.1 * st - 0.04 * cr), 1 - 0.22 * cr - 0.08 * st);
         ctx.lineCap = 'round';
         ctx.strokeStyle = body; ctx.lineWidth = 5 * s;
         [[-22, 1], [-13, -1], [15, -1], [24, 1]].forEach(function (p) {
-          var sw = swing * p[1] * 10 * s;
+          // legs run: swinging when walking, reaching forward and back in a leap
+          var sw = swing * p[1] * 10 * s * (1 - st) + st * (p[0] > 0 ? 14 : -12) * s;
           ctx.beginPath(); ctx.moveTo(p[0] * s, 12 * s); ctx.lineTo(p[0] * s + sw, 34 * s); ctx.stroke();
         });
         ctx.lineWidth = 7 * s;
         ctx.beginPath(); ctx.moveTo(-34 * s, -4 * s);
         var wag = o.wag ? Math.sin(t * 14) * 14 * s : 0;
-        ctx.quadraticCurveTo(-60 * s, -10 * s + Math.sin(t * 5) * 8 * s + wag, -58 * s, 10 * s + Math.sin(t * 5) * 6 * s + wag); ctx.stroke();
+        var tailUp = st * -14 * s;   // the tail lifts for balance in a leap
+        ctx.quadraticCurveTo(-60 * s, -10 * s + Math.sin(t * 5) * 8 * s + wag + tailUp, -58 * s, 10 * s + Math.sin(t * 5) * 6 * s + wag + tailUp); ctx.stroke();
         ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, 0, 36 * s, 18 * s, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fff3dc'; ctx.beginPath(); ctx.ellipse(0, 8 * s, 24 * s, 7 * s, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = spot;
         [[-18, -6, 3.2], [-4, -9, 2.8], [10, -7, 3], [20, -1, 2.4], [-10, 4, 2.4]].forEach(function (p) {
           ctx.beginPath(); ctx.arc(p[0] * s, p[1] * s, p[2] * s, 0, Math.PI * 2); ctx.fill();
         });
+        // head: ears, muzzle and face are drawn from the head centre (hx, hy)
         ctx.fillStyle = body;
-        ctx.beginPath(); ctx.arc(34 * s, -14 * s, hr, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(28 * s, -14 * s - hr * 0.9, hr * 0.35, 0, Math.PI * 2); ctx.arc(40 * s, -14 * s - hr * 0.9, hr * 0.35, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx - 6 * s, hy - hr * 0.9 - ea * 3 * s, hr * 0.35, 0, Math.PI * 2); ctx.arc(hx + 6 * s, hy - hr * 0.9 - ea * 3 * s, hr * 0.35, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = spot; ctx.lineWidth = 2.4 * s;
-        ctx.beginPath(); ctx.moveTo(38 * s, -14 * s); ctx.lineTo(30 * s, -5 * s); ctx.stroke();
-        ctx.fillStyle = '#2f2d3d';
-        ctx.beginPath(); ctx.arc(40 * s, -17 * s, 2.6 * s, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(48 * s, -10 * s, 1.8 * s, 0, Math.PI * 2); ctx.fill();
-        if (o.chirp) { ctx.fillStyle = '#ff9b8a'; ctx.beginPath(); ctx.arc(48 * s, -5 * s, 2.8 * s, 0, Math.PI * 2); ctx.fill(); }
+        ctx.beginPath(); ctx.moveTo(hx + 4 * s, hy); ctx.lineTo(hx - 4 * s, hy + 9 * s); ctx.stroke();
+        ctx.strokeStyle = '#2f2d3d'; ctx.fillStyle = '#2f2d3d';
+        if (cr > 0.6) { ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(hx + 3 * s, hy - 3 * s); ctx.lineTo(hx + 9 * s, hy - 3 * s); ctx.stroke(); }   // squinting, hidden
+        else { ctx.beginPath(); ctx.arc(hx + 6 * s, hy - 3 * s, 2.6 * s, 0, Math.PI * 2); ctx.fill(); }
+        ctx.beginPath(); ctx.arc(hx + 14 * s, hy + 4 * s, 1.8 * s, 0, Math.PI * 2); ctx.fill();
+        if (o.chirp) { ctx.fillStyle = '#ff9b8a'; ctx.beginPath(); ctx.arc(hx + 14 * s, hy + 9 * s, 2.8 * s, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
+      }
+      // grass in front of a crouching cub: it hides under the blades
+      function drawCover(x, y, k) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, k); ctx.strokeStyle = '#5f9e6e'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        var sway = Math.sin(WD.cub.t * 2.2) * 3;
+        [[-30, 14], [-14, 22], [6, 18], [24, 12]].forEach(function (p) {
+          ctx.beginPath(); ctx.moveTo(x + p[0], y + 26); ctx.quadraticCurveTo(x + p[0] + sway, y + 6, x + p[0] + sway * 1.6 + (p[0] < 0 ? -4 : 4), y + 26 - p[1]); ctx.stroke();
+        });
+        ctx.restore();
+      }
+      function drawDust() {
+        WD.dust.forEach(function (d) {
+          ctx.fillStyle = d.c + Math.min(1, d.life * 1.4).toFixed(2) + ')';
+          ctx.beginPath(); ctx.arc(d.x, d.y, 4 + (0.8 - d.life) * 6, 0, Math.PI * 2); ctx.fill();
+        });
       }
       function ring(x, y, r, alpha) {
         ctx.save(); ctx.strokeStyle = 'rgba(255,155,138,' + alpha + ')'; ctx.lineWidth = 4;
@@ -1115,7 +1249,15 @@
           if (WD.listenFlash > 0) ring(WD.cub.x, WD.cub.y, 60 + (1 - WD.listenFlash) * 60, WD.listenFlash);
         }
         if (WD.pulse > 0) ring(WD.cub.x, WD.cub.y, 30 + (1 - WD.pulse) * 50, WD.pulse * 0.6);
-        drawCat(WD.cub.x, WD.cub.y, 1, WD.cub.dir, WD.cub.t, WD.cub.moving, { big: true, body: S.settings.look === 'cute' ? '#ffc7a0' : '#f2b98a' });
+        if (WD.airH > 0) { ctx.fillStyle = 'rgba(47,45,61,0.14)'; ctx.beginPath(); ctx.ellipse(WD.cub.x, WD.cub.y + 22, 40 * (1 - WD.airH / 140), 9, 0, 0, Math.PI * 2); ctx.fill(); }
+        var P = WD.pounce;
+        drawCat(WD.cub.x, WD.cub.y - WD.airH, 1, WD.cub.dir, WD.cub.t, WD.cub.moving, {
+          big: true, body: S.settings.look === 'cute' ? '#ffc7a0' : '#f2b98a',
+          crouch: WD.crouch, ears: WD.ears, nibble: WD.nibbleAnim,
+          stretch: P && P.ph === 'air' ? Math.sin(Math.PI * Math.min(1, P.t / 0.5)) : 0
+        });
+        if (S.cheetah.stage === 1 && WD.crouch > 0.4) drawCover(WD.cub.x, WD.cub.y, (WD.crouch - 0.4) / 0.6);
+        drawDust();
         if (isNight(skyCycle())) { ctx.save(); ctx.fillStyle = 'rgba(255,246,224,0.9)'; ctx.font = '700 22px system-ui,sans-serif'; ctx.fillText('z', WD.cub.x + 46, WD.cub.y - 44 + Math.sin(WD.cub.t * 2) * 3); ctx.fillText('z', WD.cub.x + 60, WD.cub.y - 62 + Math.sin(WD.cub.t * 2 + 1) * 3); ctx.restore(); }
       }
 
@@ -1124,29 +1266,35 @@
         var dt = Math.min(0.05, (now - last) / 1000); last = now;
         if (!document.hidden && !drawerOpen && WD) {
           var st = stageState(S.cheetah.stage);
-          if (!st.done) { st.played += dt * (S.settings.fast ? 4 : 1); }
+          if (!st.done && !(pass && pass.clockAdd)) { st.played += dt; }   // a skip adds its own time
           saveAcc += dt; if (saveAcc >= 3) { saveAcc = 0; save(); }
         }
-        skyBoostT = Math.max(0, skyBoostT - dt);
+        if (pass) runPass(dt);
+        if (S.settings.ai && WD && !drawerOpen && !pass) {
+          helperT += dt;
+          if (helperT > 25) { helperT = 0; say('🤖 Helper: ' + nextHint()); }
+        }
         if (WD) { update(dt); draw(); }
         requestAnimationFrame(frame);
       }
 
-      /* ---------- actions and fast-forward ---------- */
+      /* ---------- actions ---------- */
       function allMastered(n) {
-        var st = stageState(n);
-        return (SKILLS[n] || []).every(function (d) { return (st.skills[d.id] || 0) >= d.need; });
+        return (SKILLS[n] || []).every(function (d) { return skillCount(d.id) >= d.need; });
       }
       function nibbleTap() {
         if (!WD) return;
-        var near = null;
-        WD.sprigs.forEach(function (s) { if (!s.done && Math.hypot(WD.cub.x - s.x, WD.cub.y - s.y) < 60) near = s; });
-        if (near) { near.done = true; addSkill('nibble'); say('Nibble, nibble.'); }
-        else say('Move close to a grass shoot first.');
+        if (!nearestSprig(70)) { say('Move close to a grass shoot, then tap Nibble.'); return; }
+        WD.nibbleReq = 1.2;   // the cub nibbles for about a second, without moving
       }
       function refreshActions() {
-        var n = S.cheetah.stage, st = stageState(n), defs = ACTIONS[n] || {}, ids = [];
-        Object.keys(defs).forEach(function (id) { if ((st.skills[id] || 0) >= skillDef(id).need) ids.push(id); });
+        var n = S.cheetah.stage, defs = {}, ids = [];
+        // buttons from this stage and every earlier one: later stages keep the earlier skills
+        for (var k = 1; k <= n; k++) {
+          Object.keys(ACTIONS[k] || {}).forEach(function (id) {
+            if (skillCount(id) >= skillDef(id).need) { ids.push(id); defs[id] = ACTIONS[k][id]; }
+          });
+        }
         var key = n + ':' + ids.join(',');
         if (key === actKey) return;   // rebuild only when the set changes (a held press must not break)
         actKey = key;
@@ -1157,7 +1305,10 @@
           if (defs[id].mode === 'hold') {
             b.addEventListener('pointerdown', function (e) { e.preventDefault(); held[id] = true; });
           } else {
-            b.addEventListener('click', function () { if (id === 'nibble') nibbleTap(); });
+            b.addEventListener('click', function () {
+              if (id === 'nibble') nibbleTap();
+              if (id === 'pounce') startPounce();
+            });
           }
           box.appendChild(b);
         });
@@ -1199,7 +1350,8 @@
       }
       function refreshSkills() {
         var box = el('skills'); box.innerHTML = '';
-        var list = SKILLS[S.cheetah.stage] || [];
+        var list = [];
+        Object.keys(SKILLS).forEach(function (k) { if (Number(k) <= S.cheetah.stage) list = list.concat(SKILLS[k]); });
         list.forEach(function (def) {
           var have = skillCount(def.id);
           var row = document.createElement('div'); row.className = 'skill';
@@ -1217,6 +1369,60 @@
       function chooseStage(k) {
         S.cheetah.stage = k; stageState(k); initWorld(); save(); refresh();
         say('Stage ' + k + ': ' + STAGES[k].name + '.');
+      }
+
+      /* ---------- time: the sky pass (5 seconds, the sun goes around twice) ---------- */
+      // Abstract on purpose: no flashing, no fast-forwarded clock. Two days pass in five smooth seconds.
+      var TWO_DAYS = 2 / 3;   // two of a stage's three sky days, as a share of the stage clock
+      function startPass(clockAdd, label) {
+        pass = { t: 0, dur: 5, clockAdd: clockAdd, visualOnly: !clockAdd, label: label };
+        el('passNote').textContent = label; el('passNote').hidden = false;
+      }
+      function runPass(dt) {
+        var P = pass, st = stageState(S.cheetah.stage);
+        var before = P.t;
+        P.t = Math.min(P.dur, P.t + dt);
+        if (P.clockAdd && !st.done) { st.played += (P.t - before) / P.dur * TWO_DAYS * targetMin() * 60; }
+        var k = P.t / P.dur, dots = ['•', '••', '•••'][Math.min(2, Math.floor(k * 3))];
+        el('passNote').textContent = P.label + ' ' + dots;
+        if (P.t >= P.dur) { pass = null; el('passNote').hidden = true; save(); refresh(); }
+      }
+      function skipTime() {
+        var st = stageState(S.cheetah.stage);
+        if (!WD) return;
+        if (st.done) { say('This stage is done. Use Next stage.'); return; }
+        if (pass) return;
+        setDrawer(false);
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          st.played += TWO_DAYS * targetMin() * 60; save(); refresh(); say('Two days have passed.');
+          return;
+        }
+        startPass(true, 'Two days pass…');
+      }
+
+      /* ---------- AI helper (on this device: hints and answers from the game's own facts) ---------- */
+      function nextHint() {
+        var ks = Object.keys(SKILLS);
+        for (var a = 0; a < ks.length; a++) {
+          if (Number(ks[a]) > S.cheetah.stage) break;
+          var list = SKILLS[ks[a]];
+          for (var i = 0; i < list.length; i++) if (skillCount(list[i].id) < list[i].need) return list[i].name + ': ' + list[i].hint;
+        }
+        return 'You have learned every skill here. Use Next stage when it lights up.';
+      }
+      function answerQ(q) {
+        var s = q.toLowerCase();
+        var rules = [
+          [/skip|time|forward|hurry/, 'Open ⚙️ and tap ⏩ Pass two days. The sun goes around twice in about 5 seconds, and your clock moves on.'],
+          [/pounce|jump|leap|butterfl/, 'Tap Pounce on the right, then leap at a butterfly. A miss is normal: try again.'],
+          [/hide|hidden|crouch|low/, 'Hold Hide on the right, or stand still in the tall grass for 4 seconds. Cubs stay low and quiet.'],
+          [/nibble|eat|grass|food/, 'Stand by a grass shoot, or tap Nibble. Cubs nibble grass too (this is still to be checked).'],
+          [/listen|mum|mom|call|chirp/, 'Chirp to call Mum, then stop and listen for her answer. She comes to you.'],
+          [/hunt|kill|catch|prey/, 'Real cheetahs hunt by stalking close, then sprinting. The later stages will teach that.'],
+          [/next|hint|what do i|help|stuck|skill/, nextHint()]
+        ];
+        for (var i = 0; i < rules.length; i++) if (rules[i][0].test(s)) return rules[i][1];
+        return 'I do not know that yet. Ask a grown-up, or read "How it really is" in ⚙️.';
       }
 
       /* ---------- panels ---------- */
@@ -1250,7 +1456,7 @@
         el('look').value = S.settings.look;
         el('controls').value = S.settings.controls;
         el('ai').checked = !!S.settings.ai;
-        el('fast').checked = !!S.settings.fast;
+        el('askBox').hidden = !S.settings.ai;
         el('showErrors').checked = !!S.settings.showErrors;
         el('joy').hidden = S.settings.controls !== 'joy';
         renderNotes();
@@ -1275,8 +1481,8 @@
           st.done = true;
           if (STAGES[n + 1]) {
             say('Stage ' + n + ' is done. On to ' + STAGES[n + 1].name + '!');
-            skyBoostT = 2.5;
             chooseStage(n + 1);
+            startPass(false, 'Two days pass…');
           } else {
             say('Stage 3, ' + LATER[3] + ', comes in a later build. Your cheetah is safe.');
             save(); refresh();
@@ -1297,7 +1503,16 @@
           fx = 0; fy = 0; jx = 0; jy = 0;
         });
         el('showErrors').addEventListener('change', function () { S.settings.showErrors = el('showErrors').checked; save(); renderErrors(); });
-        el('fast').addEventListener('change', function () { S.settings.fast = el('fast').checked; save(); });
+        el('timeSkip').addEventListener('click', skipTime);
+        el('ai').addEventListener('change', function () {
+          S.settings.ai = el('ai').checked; save(); syncSettings();
+          say(S.settings.ai ? 'AI helper is on. It hints and answers on this device.' : 'AI helper is off.');
+        });
+        el('askGo').addEventListener('click', function () {
+          var q = el('askQ').value.trim();
+          el('askOut').textContent = q ? answerQ(q) : 'Type a question first.';
+        });
+        el('askQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') el('askGo').click(); });
         el('games').addEventListener('change', function () { var v = el('games').value; if (v) { window.location.href = v; } });
         el('saveNote').addEventListener('click', function () {
           var t = el('noteText').value.trim();
