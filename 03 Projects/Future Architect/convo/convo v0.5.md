@@ -1,4 +1,6 @@
-# Future Work Simulator — convo v0.1 (2026-11-30)
+# Future Architect — convo v0.5 (2026-11-30)
+
+The framework was first drafted as a separate Future Work Simulator project. It was never separate, so it is merged here as a new convo version. Earlier convo versions are not changed.
 
 Jimmy's direction: slow down and build the framework before filling it with predictions. The project is a research and scenario environment, not a conventional game. Three activities: understand the present, understand the transition, experience the future. Two modes: the journey (A) and the arrival (B). Six components plus a cross-cutting Personal Journal.
 
@@ -11,7 +13,7 @@ Jimmy's direction: slow down and build the framework before filling it with pred
 5. **Track B** (studio design), since the work is dense and formal.
 6. **Folder tree** taken from the feedback, with the six components and the journal.
 
-## Round 1 questions
+## Round 5 questions
 
 **Q1. Charter scope.** Is the question "what might work look like for architects and the built environment", or the wider economy? Recommended: start with architecture and construction as the first deep sector, and keep the wider economy as the frame.
 

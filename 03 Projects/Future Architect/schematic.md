@@ -2,7 +2,7 @@
 
 Track: **B. Studio design** (confirmed 2026-11-29, convo v0.1 Q2). Dense, orderly panels, paper and ink palette. Table format: **a web page the AI (GM) runs, with a card view** (convo v0.1 Q3, option b). Tone: **serious and reflective**; V2 may be more fantastical (Q10).
 
-Answers so far: `convo/convo v0.1.md` (Answers section). Research (101): `research/00 index.md`. First wrench deck: `wrenches.md`.
+Answers so far: `convo/convo v0.1.md` (Answers section). Research (101): `01 Research Library/round 1 research/00 index.md`. First wrench deck: `wrenches.md`.
 
 Purpose: a philosophical, tabletop-style framework, run like a game master's book, for thinking through what architecture and its wider ecosystem look like as AI capability grows, using pre-set scenarios and "wrenches" that test the plan.
 
@@ -64,8 +64,19 @@ The reason for the exercise. Each session can add a line: the thing nobody had t
 
 ## 8. Open questions
 
-Round 2 in `convo/convo v0.2.md`. Stages S0 to S3 are kept as the working split (Q5: not sure; revisit after research). Ecosystem groups (Q6) and roles (Q7) are set by Claude from the research: see `research/`.
+Round 2 in `convo/convo v0.2.md`. Stages S0 to S3 are kept as the working split (Q5: not sure; revisit after research). Ecosystem groups (Q6) and roles (Q7) are set by Claude from the research: see `01 Research Library/round 1 research/`.
 
 ## 9. Privacy
 
 Public nursery repo. Keep the framework generic. No real client, firm, person or site details. Anything personal stays out of the convo and out of commits.
+
+## Framework (merged from the Future Work Simulator, 2026-11-30)
+
+The Future Work Simulator was never a separate project. Its framework lives here, in this folder.
+
+- **Purpose:** a research and scenario environment. It explores the present, the transition, and the experience of the future, in two modes: the journey (A) and the arrival (B). It is not a prediction engine.
+- **Foundation documents:** `00 Project Framework/` (charter, war gaming framework, research methodology, definitions and assumptions, templates).
+- **Six components and the journal:** `01 Research Library` (the round-1 101 notes are in `01 Research Library/round 1 research/`), `02 Industry Systems Map`, `03 Transition and Evolution`, `04 Future Worlds`, `05 Human Perspectives`, `06 Scenario Laboratory`, and the cross-cutting `07 Personal Journal`.
+- **Pages:** `index.html` is the game page (the MVP above). `framework.html` is the visual map of the framework.
+- **Evidence tags:** every claim is tagged [S] sourced, [H] hypothesis or [A] AI speculation. The tags never change into each other silently.
+- **Status:** framework stage (2026-11-30). The framework components are empty by design. Round-5 questions are in `convo/convo v0.5.md`.
