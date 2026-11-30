@@ -1,0 +1,33 @@
+# Future Work Simulator — convo v0.1 (2026-11-30)
+
+Jimmy's direction: slow down and build the framework before filling it with predictions. The project is a research and scenario environment, not a conventional game. Three activities: understand the present, understand the transition, experience the future. Two modes: the journey (A) and the arrival (B). Six components plus a cross-cutting Personal Journal.
+
+## Choices made without asking
+
+1. **Option C for the big question.** Jimmy's note offered A (knowledge base with AI), B (visual strategy game) and C (both). The note said "my vote is C", so the project is built as C: a durable research repository underneath, a visual map on top.
+2. **Foundation first.** Three documents before any research: charter, war gaming framework, research methodology. Then the library.
+3. **Three evidence tags**, [S] sourced, [H] hypothesis, [A] AI speculation, in every note from the start.
+4. **Visual map only, no simulation.** `index.html` shows the structure and status. No prediction is written into it.
+5. **Track B** (studio design), since the work is dense and formal.
+6. **Folder tree** taken from the feedback, with the six components and the journal.
+
+## Round 1 questions
+
+**Q1. Charter scope.** Is the question "what might work look like for architects and the built environment", or the wider economy? Recommended: start with architecture and construction as the first deep sector, and keep the wider economy as the frame.
+
+**Q2. Evidence standard.** How strict should a [S] source be? Options:
+- (a) Any public, dated source with a named author. (Recommended to start.)
+- (b) Peer-reviewed or official statistics only.
+
+**Q3. Mode order.** Should the first scenario be run in Mode A (the journey), Mode B (the arrival), or both, as a pair? Recommended: both, as a pair, from the same starting point.
+
+**Q4. Personal Journal.** Is a hypothesis something you write once, or something that gets tested and closed? Recommended: tested and closed, with a status (open, supported, challenged, dropped).
+
+**Q5. Architect offshoots.** Should the 1,200 offshoots in Future Architect be imported as seed material for Human Perspectives, tagged [A], or kept where they are? Recommended: keep them where they are and link to them.
+
+**Q6. Visual map.** Should the map eventually show timelines and actors (option B), or stay a structure map until the library has content? Recommended: stay a structure map until the library has content.
+
+## Blind spots (round 1)
+
+- The framework has no owner for the Mode B "arrival" perspective yet: who writes the lived experience, and how it is checked against evidence.
+- No decision yet on how many future worlds are enough. Too few and the exercise is narrow; too many and it cannot be explored.
