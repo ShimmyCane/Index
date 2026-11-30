@@ -8,4 +8,4 @@ Perspectives can disagree. Keep the disagreements.
 
 Perspectives written by AI are tagged [A]. Lived-experience claims that come from Jimmy are tagged [H]. Anything that needs checking against evidence is linked to the library.
 
-Status: empty. The architect offshoots in `../../Future Architect/offshoots/` are [A] branches and may be used as seeds, not as evidence.
+Status: empty. The architect offshoots in `../../offshoots/` are [A] branches and may be used as seeds, not as evidence.

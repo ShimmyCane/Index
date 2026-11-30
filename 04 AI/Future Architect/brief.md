@@ -34,3 +34,11 @@ Updated 2026-11-29.
 - Backfill: 8 notes from convo v0.2, v0.3 and Jimmy's round-3 notes, context marked reconstructed.
 - Page: email and password sign-in with the publishable key; save captures a click trail and a state snapshot.
 - Open: owner sign-in on the live page not yet confirmed (password not in repo); architect offshoots not yet reviewed by an architect.
+
+## Framework (merged from Future Work Simulator, 2026-11-30)
+
+- Framework lives in `03 Projects/Future Architect/00 Project Framework/`, with the six components in `01`–`07`. Visual map: `framework.html`.
+- Three evidence tags on every claim: [S] sourced, [H] hypothesis (Jimmy), [A] AI speculation.
+- No predictions until the library can support them. Architect offshoots remain [A] seeds.
+- Option C was read from Jimmy's note (research underneath, visual map on top). To confirm in convo v0.5.
+- Open: convo v0.5, round-5 questions Q1 to Q6.
