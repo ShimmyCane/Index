@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Future Work Simulator</title>
+<meta name="description" content="A research and scenario environment for understanding how work operates today, how it might change, and what it would be like to live inside a changed future.">
+<style>
+  :root {
+    --paper: #f7f4ec;
+    --paper-2: #efeadd;
+    --ink: #1d1b18;
+    --ink-soft: #5a554c;
+    --rule: #1d1b18;
+    --accent: #8a2f1d;
+    --radius: 6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #1a1916;
+      --paper-2: #23211d;
+      --ink: #f1ede2;
+      --ink-soft: #b5ae9d;
+      --rule: #f1ede2;
+      --accent: #e0a48f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #1a1916;
+    --paper-2: #23211d;
+    --ink: #f1ede2;
+    --ink-soft: #b5ae9d;
+    --rule: #f1ede2;
+    --accent: #e0a48f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 Georgia, "Times New Roman", serif;
+    overflow-x: hidden;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  header.top { border-bottom: 2px solid var(--rule); padding: 12px 0 14px; margin-bottom: 16px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 22px 0 8px; }
+  .sub { color: var(--ink-soft); margin: 0; }
+  .label { font-family: system-ui, sans-serif; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+  .band { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 640px) { .band { grid-template-columns: 1fr; } }
+  .box {
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+    padding: 12px 14px;
+  }
+  .box h3 { margin: 0 0 4px; font-size: 1.02rem; }
+  .box p { margin: 4px 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  details.comp {
+    border: 1.5px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+  }
+  details.comp > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 12px 14px;
+    min-height: 48px;
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  details.comp > summary::-webkit-details-marker { display: none; }
+  details.comp .num { font-family: system-ui, sans-serif; color: var(--accent); font-weight: bold; min-width: 2.2em; }
+  details.comp .name { font-weight: bold; }
+  details.comp .marker { margin-left: auto; font-family: system-ui, sans-serif; }
+  details.comp .body { padding: 0 14px 14px; }
+  .status { font-family: system-ui, sans-serif; font-size: 0.85rem; color: var(--ink-soft); }
+  .journal {
+    border: 2px dashed var(--rule);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-top: 12px;
+    background: var(--paper);
+  }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 640px) { .modes { grid-template-columns: 1fr; } }
+  .tags { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 640px) { .tags { grid-template-columns: 1fr; } }
+  .tag { border: 1.5px solid var(--rule); border-radius: var(--radius); padding: 10px 12px; background: var(--paper-2); }
+  .tag b { font-family: system-ui, sans-serif; }
+  .hint { color: var(--ink-soft); font-size: 0.92rem; margin: 8px 0 0; }
+  a { color: var(--accent); }
+  footer { border-top: 1px solid var(--rule); margin-top: 22px; padding: 12px 0 24px; color: var(--ink-soft); font-size: 0.9rem; }
+  @media print { details.comp > summary { display: none; } details.comp .body { display: block; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Future Work Simulator</h1>
+    <p class="sub">A research and scenario environment. It explores how work operates today, how it might change, and what it would be like to live inside a changed future. It is not a prediction engine, and nothing on this map is a forecast.</p>
+  </header>
+
+  <h2>Three activities</h2>
+  <div class="band">
+    <div class="box"><div class="label">Understand the present</div><p>How industries, professions, organisations and people actually operate today.</p></div>
+    <div class="box"><div class="label">Understand the transition</div><p>How technology, economics, institutions and behaviour might change, and in what order.</p></div>
+    <div class="box"><div class="label">Experience the future</div><p>What it is like to be there, seen from different human positions.</p></div>
+  </div>
+
+  <h2>Six components</h2>
+  <div class="grid">
+    <details class="comp" open>
+      <summary><span class="num">01</span><span class="name">Research Library</span><span class="marker">▾</span></summary>
+      <div class="body">
+        <p>What do we know today? Theory, research, operational practice, industry reports, evidence and sources.</p>
+        <p class="status">Status: empty. Entries wait for the framework to be agreed.</p>
+        <p class="hint">Holds: AI capabilities, architecture and construction today, related industries, economics and labour, human and social research. <a href="01%20Research%20Library/README.md">Open the folder</a>.</p>
+      </div>
+    </details>
+    <details class="comp" open>
+      <summary><span class="num">02</span><span class="name">Industry and Systems Map</span><span class="marker">▾</span></summary>
+      <div class="body">
+        <p>How do professions, businesses, supply chains, institutions and related industries interact?</p>
+        <p class="status">Status: empty. First sector: architecture and construction.</p>
+        <p class="hint"><a href="02%20Industry%20Systems%20Map/README.md">Open the folder</a>.</p>
+      </div>
+    </details>
+    <details class="comp" open>
+      <summary><span class="num">03</span><span class="name">Transition and Evolution</span><span class="marker">▾</span></summary>
+      <div class="body">
+        <p>What changes, why, in what order, and what are the dependencies?</p>
+        <p class="status">Status: empty. Mode A (the journey) runs here.</p>
+        <p class="hint"><a href="03%20Transition%20and%20Evolution/README.md">Open the folder</a>.</p>
+      </div>
+    </details>
+    <details class="comp" open>
+      <summary><span class="num">04</span><span class="name">Future Worlds</span><span class="marker">▾</span></summary>
+      <div class="body">
+        <p>Possible future states. Some gradual, some radical, some unexpected.</p>
+        <p class="status">Status: empty. No world is written until its assumptions can be supported.</p>
+        <p class="hint"><a href="04%20Future%20Worlds/README.md">Open the folder</a>.</p>
+      </div>
+    </details>
+    <details class="comp" open>
+      <summary><span class="num">05</span><span class="name">Human Perspectives</span><span class="marker">▾</span></summary>
+      <div class="body">
+        <p>The same future as a student, architect, labourer, engineer, business owner, consumer, parent or policymaker. Mode B (the arrival) is written here.</p>
+        <p class="status">Status: empty.</p>
+        <p class="hint"><a href="05%20Human%20Perspectives/README.md">Open the folder</a>.</p>
+      </div>
+    </details>
+    <details class="comp" open>
+      <summary><span class="num">06</span><span class="name">Scenario Laboratory</span><span class="marker">▾</span></summary>
+      <div class="body">
+        <p>Explore situations, make decisions, challenge assumptions, discover consequences and record insights.</p>
+        <p class="status">Status: empty. Runs use the war gaming framework.</p>
+        <p class="hint"><a href="06%20Scenario%20Laboratory/README.md">Open the folder</a>.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="journal">
+    <div class="label">Cross-cutting layer, available from every component</div>
+    <p><b>07 Personal Journal:</b> hypotheses, questions, disagreements, ideas, things to revisit.</p>
+    <p class="status">Status: empty. <a href="07%20Personal%20Journal/README.md">Open the folder</a>.</p>
+  </div>
+
+  <h2>Two ways to enter the future</h2>
+  <div class="modes">
+    <details class="comp" open>
+      <summary><span class="name">Mode A. The journey</span><span class="marker">▾</span></summary>
+      <div class="body">
+        <p>Evolutionary. 2026, 2030, 2035, 2040. Follow the change and ask how we got there.</p>
+      </div>
+    </details>
+    <details class="comp" open>
+      <summary><span class="name">Mode B. The arrival</span><span class="marker">▾</span></summary>
+      <div class="body">
+        <p>Experiential. Wake up in the future. What is your job, your school, your home, an ordinary Tuesday?</p>
+      </div>
+    </details>
+  </div>
+  <p class="hint">Both modes can start from the same present and be read side by side. They answer different questions, so they are not merged.</p>
+
+  <h2>Evidence tags</h2>
+  <div class="tags">
+    <div class="tag"><b>[S] Sourced</b><p>Traceable to a named, dated source that a reader can open.</p></div>
+    <div class="tag"><b>[H] Hypothesis</b><p>Jimmy's idea, to be tested. Has a status.</p></div>
+    <div class="tag"><b>[A] AI speculation</b><p>Written by the AI, not sourced. Useful for exploring, never evidence.</p></div>
+  </div>
+  <p class="hint">The tags never change into each other silently. Read the framework: <a href="00%20Project%20Framework/charter.md">charter</a>, <a href="00%20Project%20Framework/war%20gaming%20framework.md">war gaming framework</a>, <a href="00%20Project%20Framework/research%20methodology.md">research methodology</a>.</p>
+
+  <footer>
+    Future Work Simulator, framework stage. Planning only. Fictional, generic cases. No real client, firm, person or site. Convo: <code>convo/convo v0.1.md</code>.
+  </footer>
+</main>
+</body>
+</html>
