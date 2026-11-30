@@ -53,7 +53,7 @@ input { font-size: 16px; font-family: inherit; padding: 10px; border: 1px solid 
 <header>
   <div>
     <h1>Colores Azules</h1>
-    <div class="meta"><span id="ver">build 27</span></div>
+    <div class="meta"><span id="ver">build 28</span></div>
   </div>
   <div class="meta">Kept: <span id="count">0</span> · <a href="#" id="syncLink" style="color:inherit">Synced: <span id="synced">0</span>/<span id="events">0</span> (sign in)</a></div>
 </header>
@@ -837,13 +837,13 @@ function weightOf(e) {
 const SVG_NS = "http://www.w3.org/2000/svg";
 function renderHeat() {
   const svg = $("heat"); if (!svg) return;
-  const x0 = 40, x1 = 580, y0 = 330, y1 = 30;
+  const x0 = 70, x1 = 580, y0 = 330, y1 = 30;
   const X = h => x0 + (h - 170) / 100 * (x1 - x0), Y = l => y0 - l / 100 * (y0 - y1);
   svg.innerHTML = "";
   const add = (tag, attrs) => { const el = document.createElementNS(SVG_NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); svg.appendChild(el); return el; };
   const label = (x, y, text, anchor) => { const el = add("text", { x, y, "text-anchor": anchor || "middle", fill: "var(--muted)", "font-size": 14, "font-family": "system-ui, sans-serif" }); el.textContent = text; };
   label(x0, 352, "green", "start"); label(X(220), 352, "sky"); label(x1, 352, "violet", "end");
-  label(30, y0, "dark", "end"); label(30, y1 + 12, "bright", "end");
+  label(62, y0, "dark", "end"); label(62, y1 + 12, "bright", "end");
   BLUES.forEach(b => add("circle", { cx: X(b.h), cy: Y(b.l), r: 2.2, fill: b.hex, opacity: 0.45 }));
   if (heat.on) {
     const counts = new Map(); let max = 0;
