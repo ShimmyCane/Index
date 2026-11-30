@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Sea Turtle Race</title>
+  <style>
+    :root { --ink: #2f2d3d; --paper: #fffdf7; --vanilla: #fff6e0; --sage: #cfe5d2; --peach: #ffd5b5; --mint: #c9efe3; --coral: #ff9b8a; --sun: #ffe08a; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--vanilla); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    button, select, input, textarea { font: inherit; color: inherit; }
+    .pill { position: fixed; left: 12px; top: 12px; z-index: 3; background: var(--paper); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--ink); padding: 8px 12px; font-weight: 800; }
+    .gear { position: fixed; right: 14px; top: 14px; z-index: 7; width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper); box-shadow: 0 4px 0 var(--ink); font-size: 28px; }
+    .next { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 3; min-height: 68px; padding: 0 22px; border: 3px solid var(--ink); border-radius: 18px; background: var(--sun); box-shadow: 0 4px 0 var(--ink); font-weight: 800; font-size: 18px; }
+    .next[hidden] { display: none; }
+    .dash { position: fixed; right: 16px; bottom: 20px; z-index: 3; min-width: 120px; min-height: 68px; border: 3px solid var(--ink); border-radius: 18px; background: var(--coral); box-shadow: 0 4px 0 var(--ink); font-weight: 800; font-size: 17px; }
+    .dash[hidden] { display: none; }
+    .dash:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .toast { position: fixed; left: 50%; bottom: 104px; transform: translateX(-50%); z-index: 3; max-width: 90vw; background: var(--paper); border: 3px solid var(--ink); border-radius: 16px; padding: 10px 14px; font-weight: 700; text-align: center; transition: opacity .3s; }
+    .toast.off { opacity: 0; pointer-events: none; }
+    .errs { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 5; background: #ffe1dc; border: 2px solid var(--ink); border-radius: 12px; padding: 8px; font: 13px ui-monospace, monospace; white-space: pre-wrap; max-height: 30vh; overflow: auto; }
+    .errs[hidden] { display: none; }
+    .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); z-index: 6; background: var(--vanilla); border-left: 3px solid var(--ink); padding: 84px 14px 20px; overflow-y: auto; transform: translateX(105%); transition: transform .25s; }
+    .drawer.open { transform: none; }
+    .card { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 10px 12px; margin-bottom: 12px; box-shadow: 0 3px 0 var(--ink); }
+    .card h3 { margin: 4px 0 8px; font-size: 16px; }
+    .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; border-bottom: 2px dashed var(--ink); }
+    .opt select { max-width: 58%; min-height: 48px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); padding: 0 8px; }
+    .opt input[type=checkbox] { width: 28px; height: 28px; }
+    .btn { min-height: 52px; border: 3px solid var(--ink); border-radius: 14px; background: var(--peach); box-shadow: 0 3px 0 var(--ink); padding: 0 14px; font-weight: 700; margin: 6px 6px 6px 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { min-width: 52px; min-height: 52px; border: 3px solid var(--ink); border-radius: 14px; background: var(--sage); font-weight: 800; }
+    .chip[aria-pressed="true"] { background: var(--sun); }
+    .chip:disabled { opacity: .4; }
+    textarea { width: 100%; min-height: 80px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); padding: 8px; }
+    .dim { opacity: .65; font-size: 13px; }
+    .plain { padding-left: 18px; margin: 6px 0; }
+    .plain li { margin: 4px 0; }
+    .noteList { padding-left: 18px; font-size: 14px; }
+  </style>
+</head>
+
+<body>
+  <canvas id="scene" aria-label="Sea turtle hatchling crawling to the sea"></canvas>
+  <div id="pill" class="pill" aria-live="polite"></div>
+  <button id="gear" class="gear" type="button" aria-label="Settings" aria-expanded="false">⚙️</button>
+  <button id="next" class="next" type="button" hidden>Next stage →</button>
+  <button id="dash" class="dash" type="button" hidden>💨 Dash</button>
+  <div id="toast" class="toast off" role="status"></div>
+  <div id="errs" class="errs" hidden></div>
+
+  <aside id="drawer" class="drawer" aria-label="Settings and stages">
+    <section class="card">
+      <h3>⚙️ Settings</h3>
+      <label class="opt"><span>Gentle mode (on by default)</span><input id="gentle" type="checkbox"></label>
+      <label class="opt"><span>Other games</span>
+        <select id="games" aria-label="Other games in the series">
+          <option value="../index.html">V1 Cheetah Simulator</option>
+          <option value="../V2%20Gibbon%20Swing/">V2 Gibbon Swing</option>
+          <option value="" selected>V3 Sea Turtle Race (this game)</option>
+          <option value="../V4%20Golden%20Eagle%20Dive/">V4 Golden Eagle Dive</option>
+        </select></label>
+      <label class="opt"><span>Show errors (bottom of the page)</span><input id="showErrors" type="checkbox"></label>
+    </section>
+
+    <section class="card">
+      <h3>🐢 Stages</h3>
+      <div id="stages" class="chips"></div>
+      <p id="lesson"></p>
+      <ul id="facts" class="plain"></ul>
+    </section>
+
+    <section class="card">
+      <h3>📝 Notes for improvement</h3>
+      <textarea id="noteText" placeholder="Write a note about what to improve…"></textarea>
+      <button id="saveNote" class="btn" type="button">Save note</button>
+      <ul id="noteList" class="noteList"></ul>
+      <div class="dim">Notes stay on this device. They are sent nowhere else.</div>
+    </section>
+
+    <section class="card">
+      <h3>🧪 Checks and test</h3>
+      <button id="cheat" class="btn" type="button">Test: finish this stage</button>
+      <button id="restart" class="btn" type="button">Start this stage over</button>
+      <button id="storageCheck" class="btn" type="button">Storage check</button>
+      <span id="storageOut" class="dim"></span>
+      <div class="dim" style="margin-top:8px">Version <span id="ver"></span></div>
+    </section>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+      var GAME = 'Sea Turtle Race', KEY = 'seaTurtle.v1', NKEY = 'seaTurtle.notes', VERSION = '0.1.0';
+
+      // Facts marked ⚑ are unchecked: verify before a number is shown. No numbers are shown here yet.
+      var STAGES = {
+        1: {
+          name: 'Crawl to the sea', sea: 2400, rivals: 0, crabs: 3, birds: true, dash: false,
+          lesson: 'Hatchlings crawl from the nest to the sea. Steer left and right, and avoid the birds and crabs.',
+          gentle: ['Sea turtle hatchlings hatch on the beach and crawl to the sea.', 'Steer with a drag or the arrow keys.', 'Some hatchlings get away into the grass and try again.'],
+          full: ['Many hatchlings are taken by birds and crabs on the way to the sea (to check ⚑).', 'Only a small share of hatchlings live to be adults (figure to check ⚑).', 'Hatchlings head for the brightest horizon, the sea, when they crawl (to check ⚑).']
+        },
+        2: {
+          name: 'The race', sea: 3000, rivals: 3, crabs: 0, birds: true, dash: true,
+          lesson: 'Four hatchlings race for the sea. Finish in the top two. A dash burst helps, but it needs a rest.',
+          gentle: ['Hatchlings race to the water.', 'The sooner you reach the sea, the safer you are.', 'Dash for a short burst, then let your flippers rest.'],
+          full: ['The sooner a hatchling reaches the sea, the sooner it is out of reach of birds (to check ⚑).', 'Hatchlings that crawl slowly are often the ones taken (to check ⚑).', 'Most hatchlings do not reach adulthood (figure to check ⚑).']
+        }
+      };
+      var LANES = [0.2, 0.8, 0.35];   // rival start lanes, as a share of the width
+      var RIVAL_COL = ['#f2b98a', '#c9b6e4', '#9fd3e6'];
+
+      var S = load();
+      var W = 0, H = 0, DPR = 1, cv = document.getElementById('scene'), ctx = cv.getContext('2d');
+      var world = null, fx = 0, keyX = 0, pointerOn = false, drawerOpen = false, toastT = null, errors = [], last = performance.now(), saveAcc = 0, restartT = null;
+
+      function load() {
+        var d = { stage: 1, done: {}, settings: { gentle: true, showErrors: false } };
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (raw) { var p = JSON.parse(raw); if (p && p.stage) d.stage = p.stage; if (p && p.done) d.done = p.done; if (p && p.settings) Object.assign(d.settings, p.settings); }
+        } catch (e) { reportErr('Could not read saved play: ' + e.message); }
+        return d;
+      }
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { reportErr('Could not save on this device: ' + e.message); } }
+      function el(id) { return document.getElementById(id); }
+      function rn(a, b) { return a + Math.random() * (b - a); }
+      function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+      function stage() { return STAGES[S.stage]; }
+      function say(text) {
+        var t = el('toast'); t.textContent = text; t.classList.remove('off');
+        clearTimeout(toastT); toastT = setTimeout(function () { t.classList.add('off'); }, 3800);
+      }
+      function reportErr(msg) { errors.push(String(msg)); if (errors.length > 20) errors.shift(); renderErrors(); }
+      function renderErrors() {
+        var box = el('errs');
+        if (!S.settings.showErrors || !errors.length) { box.hidden = true; return; }
+        box.hidden = false; box.textContent = errors.join('\n');
+      }
+      window.addEventListener('error', function (e) { reportErr(e.message || e); });
+      window.addEventListener('unhandledrejection', function (e) { reportErr(e.reason && e.reason.message ? e.reason.message : e.reason); });
+
+      /* ---------- the race: world units are pixels from the nest; the camera follows the hatchling ---------- */
+      function resize() {
+        DPR = Math.min(2, window.devicePixelRatio || 1);
+        W = window.innerWidth; H = window.innerHeight;
+        cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      function newRound() {
+        var st = stage();
+        clearTimeout(restartT);
+        world = {
+          t: 0, over: false, lives: 3, cy: 0, bump: 0, dashT: 0, dashCd: 0, cool: 0,
+          me: { x: W * 0.5, y: 0, vx: 0 }, rivals: [], crabs: [], birds: [], finished: [], dust: [], birdT: rn(2.5, 4)
+        };
+        for (var i = 0; i < st.rivals; i++) world.rivals.push({ x: W * LANES[i], y: 0, speed: rn(72, 100), col: RIVAL_COL[i], done: false, ph: Math.random() * 6 });
+        for (var j = 0; j < st.crabs; j++) world.crabs.push({ x: rn(60, W - 60), y: rn(500, st.sea - 300), dir: Math.random() < 0.5 ? 1 : -1, cool: 0 });
+        world.cy = 0;
+        updateDashButton();
+      }
+      function completeStage() {
+        S.done[S.stage] = true; save(); refresh();
+        el('next').hidden = false;
+        say(STAGES[S.stage + 1] ? 'Stage ' + S.stage + ' is done. On to ' + STAGES[S.stage + 1].name + '!' : 'You reached the sea in every stage here. More stages come in a later build.');
+      }
+      function roundOver(text) {
+        world.over = true;
+        say(text);
+        clearTimeout(restartT);
+        restartT = setTimeout(function () { if (world && world.over) { newRound(); } }, 3200);
+      }
+      function caught(by) {
+        var w = world;
+        w.lives--; w.bump = 0.3;
+        if (w.lives <= 0) {
+          roundOver(S.settings.gentle ? 'This one got away into the grass. Let’s try the beach again.' : 'A bird took this hatchling. Many hatchlings are lost to birds and crabs.');
+        } else {
+          say(S.settings.gentle ? 'Whoosh! A bird missed. Keep going!' : 'A bird dived. One fewer hatchling in this nest.');
+        }
+      }
+      function updateDashButton() {
+        var b = el('dash'), st = stage();
+        b.hidden = !st.dash;
+        if (!st.dash || !world) return;
+        b.textContent = world.dashCd > 0 ? '💨 ' + Math.ceil(world.dashCd) + 's' : (world.dashT > 0 ? '💨 Dash!' : '💨 Dash');
+        b.disabled = world.dashCd > 0;
+      }
+      function update(dt) {
+        var w = world, st = stage(), m = w.me;
+        if (w.over) return;
+        w.t += dt;
+        w.bump = Math.max(0, w.bump - dt);
+        w.cool = Math.max(0, w.cool - dt);
+        // steering: drag or arrows, sideways only
+        var steer = clamp(fx + keyX, -1, 1);
+        m.vx = steer * 170;
+        var sp = w.meDone ? 0 : 80;
+        if (w.dashT > 0) { sp = 200; w.dashT -= dt; w.dust.push({ x: m.x + rn(-10, 10), y: m.y - 20, life: 0.5 }); }
+        if (w.dashCd > 0) w.dashCd = Math.max(0, w.dashCd - dt);
+        m.x = clamp(m.x + m.vx * dt, 30, W - 30);
+        m.y += sp * dt;
+        w.cy += (m.y - H * 0.3 - w.cy) * Math.min(1, dt * 4);
+
+        // rivals race straight down their lanes (stage 2)
+        w.rivals.forEach(function (r) {
+          if (!r.done) {
+            r.y += r.speed * (0.9 + 0.2 * Math.sin(w.t * 1.5 + r.ph)) * dt;
+            if (r.y >= st.sea) { r.done = true; w.finished.push(r.col); }
+          }
+        });
+        // crabs wander across the beach (stage 1): going round them costs time, not a life
+        w.crabs.forEach(function (c) {
+          c.x += c.dir * 40 * dt;
+          if (c.x < 40 || c.x > W - 40) c.dir *= -1;
+          c.cool = Math.max(0, c.cool - dt);
+          if (c.cool <= 0 && Math.abs(m.x - c.x) < 40 && Math.abs(m.y - c.y) < 26) {
+            m.x += (m.x < c.x ? -1 : 1) * 60; c.cool = 1.5; say('A crab! Go round it.');
+          }
+        });
+        // birds: a shadow appears on the sand ahead, then the bird dives. Move out of its way.
+        w.birdT -= dt;
+        if (st.birds && w.birdT <= 0) {
+          w.birds.push({ x: clamp(m.x + rn(-70, 70), 40, W - 40), wy: m.y + rn(150, 260), t: 0 });
+          w.birdT = rn(3, 5);
+        }
+        w.birds = w.birds.filter(function (b) {
+          b.t += dt;
+          if (b.t >= 1.3) {
+            if (!w.over && Math.abs(m.x - b.x) < 40 && Math.abs(m.y - b.wy) < 36) { caught(); }
+            return false;
+          }
+          return true;
+        });
+        w.dust = w.dust.filter(function (d) { d.life -= dt; return d.life > 0; });
+
+        // finishing at the sea: the hatchling stops and waits for the others (stage 2)
+        if (!w.meDone && m.y >= st.sea) {
+          w.meDone = true; w.finished.push('you');
+          if (st.rivals === 0) { completeStage(); roundOver('You reached the sea! 🌊'); return; }
+          say('You reached the sea! Waiting for the others…');
+        }
+        if (w.meDone && w.finished.length === st.rivals + 1) { finishRace(); }
+        updateDashButton();
+      }
+      function finishRace() {
+        var w = world, place = w.finished.indexOf('you') + 1;
+        if (w.finished.indexOf('you') < 0) { roundOver('The others reached the sea first. Try again.'); return; }
+        if (place <= 2) { completeStage(); roundOver('You came ' + place + ' of ' + (w.rivals.length + 1) + '! 🌊'); }
+        else { roundOver('You came ' + place + ' of ' + (w.rivals.length + 1) + '. Try again, and dash at the right time.'); }
+      }
+
+      /* ---------- drawing ---------- */
+      function sy(y) { return y - world.cy; }
+      function drawBeach() {
+        var g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#ffe8c7'); g.addColorStop(1, '#fff6e0');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        // dune dots, scrolling with the beach
+        ctx.fillStyle = 'rgba(47,45,61,0.07)';
+        for (var x = 30; x < W; x += 60) for (var y = 30 - (world.cy % 60); y < H; y += 60) { ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
+        // the sea, at the end of the beach
+        var seaTop = sy(stage().sea);
+        if (seaTop < H) {
+          ctx.fillStyle = '#c9efe3'; ctx.fillRect(0, seaTop, W, H - seaTop);
+          ctx.strokeStyle = 'rgba(95,158,170,0.6)'; ctx.lineWidth = 3;
+          for (var k = 0; k < 4; k++) {
+            ctx.beginPath();
+            for (var xx = 0; xx <= W; xx += 20) { var yy = seaTop + 26 + k * 28 + Math.sin(xx * 0.03 + world.t * 2 + k) * 5; if (xx === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy); }
+            ctx.stroke();
+          }
+          ctx.fillStyle = 'rgba(255,155,138,0.25)'; ctx.fillRect(0, seaTop - 40, W, 40);   // the sea's glow line
+        }
+      }
+      function drawTurtle(x, y, col, t, mine) {
+        ctx.save(); ctx.translate(x, y);
+        var flap = Math.sin(t * 12) * 0.6;
+        ctx.fillStyle = '#2f2d3d';
+        // flippers
+        ctx.fillStyle = mine ? '#8fbf9a' : col;
+        [[-16, -6, -1], [16, -6, 1], [-14, 10, -1], [14, 10, 1]].forEach(function (p) {
+          ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(p[2] * (0.6 + flap * (p[1] > 0 ? -1 : 1)));
+          ctx.beginPath(); ctx.ellipse(0, 0, 9, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        });
+        // shell
+        ctx.fillStyle = mine ? '#8fbf9a' : col; ctx.strokeStyle = '#2f2d3d'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(0, 0, 17, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(47,45,61,0.35)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(0, 14); ctx.moveTo(-8, -6); ctx.lineTo(8, -6); ctx.moveTo(-8, 6); ctx.lineTo(8, 6); ctx.stroke();
+        // head, facing the sea
+        ctx.fillStyle = '#fff3dc'; ctx.beginPath(); ctx.arc(0, 24, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#2f2d3d'; ctx.beginPath(); ctx.arc(-3, 25, 1.5, 0, Math.PI * 2); ctx.arc(3, 25, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      function drawBird(b) {
+        var y = sy(b.wy), k = Math.min(1, b.t / 1.3);
+        ctx.fillStyle = 'rgba(47,45,61,' + (0.12 + 0.3 * k).toFixed(2) + ')';
+        ctx.beginPath(); ctx.ellipse(b.x, y, 36, 16, 0, 0, Math.PI * 2); ctx.fill();
+        if (b.t > 0.7) {
+          var fall = clamp((b.t - 0.7) / 0.6, 0, 1), by = y - 170 * (1 - fall);
+          ctx.fillStyle = '#fffdf7'; ctx.strokeStyle = '#2f2d3d'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.ellipse(b.x, by, 22, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(b.x - 22, by); ctx.lineTo(b.x - 40, by - 12 + Math.sin(b.t * 30) * 6); ctx.lineTo(b.x - 4, by); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(b.x + 22, by); ctx.lineTo(b.x + 40, by - 12 + Math.sin(b.t * 30) * 6); ctx.lineTo(b.x + 4, by); ctx.stroke();
+        }
+      }
+      function draw() {
+        var w = world;
+        drawBeach();
+        ctx.fillStyle = 'rgba(47,45,61,0.08)';
+        w.dust.forEach(function (d) { ctx.beginPath(); ctx.arc(d.x, sy(d.y), 6, 0, Math.PI * 2); ctx.fill(); });
+        w.birds.forEach(drawBird);
+        w.crabs.forEach(function (c) {
+          var cy = sy(c.y);
+          ctx.save(); ctx.translate(c.x, cy); ctx.fillStyle = '#ff9b8a'; ctx.strokeStyle = '#2f2d3d'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.ellipse(0, 0, 18, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          var s = Math.sin(w.t * 10) * 4;
+          [-1, 1].forEach(function (d) { ctx.beginPath(); ctx.moveTo(d * 14, 0); ctx.lineTo(d * 26, -6 + s * d); ctx.stroke(); });
+          ctx.restore();
+        });
+        w.rivals.forEach(function (r, i) { drawTurtle(r.x, sy(r.y), r.col, w.t + r.ph, false); });
+        drawTurtle(w.me.x, sy(w.me.y), '#8fbf9a', w.t, true);
+        if (w.bump > 0) {
+          ctx.strokeStyle = 'rgba(255,155,138,' + (w.bump / 0.3).toFixed(2) + ')'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(w.me.x, sy(w.me.y), 46, 0, Math.PI * 2); ctx.stroke();
+        }
+        var pct = Math.round(clamp(w.me.y / stage().sea, 0, 1) * 100);
+        el('pill').textContent = S.stage + '. ' + stage().name + ' · ' + pct + '% to the sea · ' + '♥'.repeat(Math.max(0, w.lives));
+      }
+
+      /* ---------- frame loop ---------- */
+      function frame(now) {
+        var dt = Math.min(0.05, (now - last) / 1000); last = now;
+        if (world && !drawerOpen && !document.hidden) { update(dt); }
+        if (world) draw();
+        saveAcc += dt; if (saveAcc >= 3) { saveAcc = 0; save(); }
+        requestAnimationFrame(frame);
+      }
+
+      /* ---------- input: drag from the middle (Felix), arrows, and the dash button ---------- */
+      document.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('button,input,select,textarea,.drawer,.gear,.next,.dash')) return;
+        pointerOn = true; setFelix(e);
+      });
+      document.addEventListener('pointermove', function (e) { if (pointerOn) setFelix(e); });
+      function pointerEnd() { pointerOn = false; fx = 0; }
+      document.addEventListener('pointerup', pointerEnd);
+      document.addEventListener('pointercancel', pointerEnd);
+      function setFelix(e) { fx = clamp((e.clientX - W / 2) / (W * 0.3), -1, 1); }
+      window.addEventListener('keydown', function (e) {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') keyX = -1;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') keyX = 1;
+      });
+      window.addEventListener('keyup', function (e) {
+        if (['ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD'].indexOf(e.code) >= 0) keyX = 0;
+      });
+      function doDash() {
+        if (!world || world.over || !stage().dash || world.dashCd > 0) return;
+        world.dashT = 1.2; world.dashCd = 3; say('Dash!');
+      }
+
+      /* ---------- panels, stages and notes ---------- */
+      function refresh() {
+        var n = S.stage, st = stage();
+        el('next').hidden = !(S.done[n] && STAGES[n + 1]);
+        el('next').textContent = STAGES[n + 1] ? 'Next stage →' : 'More stages come later';
+        el('lesson').textContent = st.lesson;
+        var f = el('facts'); f.innerHTML = '';
+        st[S.settings.gentle ? 'gentle' : 'full'].forEach(function (t) { var li = document.createElement('li'); li.textContent = t; f.appendChild(li); });
+        var chips = el('stages'); chips.innerHTML = '';
+        [1, 2].forEach(function (k) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = k;
+          var open = k === 1 || S.done[k - 1];
+          b.disabled = !open; b.setAttribute('aria-pressed', String(k === n));
+          b.title = open ? STAGES[k].name : 'Finish the stage before this one';
+          b.addEventListener('click', function () { if (!b.disabled) chooseStage(k); });
+          chips.appendChild(b);
+        });
+      }
+      function chooseStage(k) {
+        S.stage = k; save(); newRound(); refresh(); say('Stage ' + k + ': ' + STAGES[k].name + '.');
+      }
+      function renderNotes() {
+        var list = el('noteList'); list.innerHTML = '';
+        var notes = []; try { notes = JSON.parse(localStorage.getItem(NKEY) || '[]'); } catch (e) { reportErr('Notes could not be read: ' + e.message); }
+        notes.slice().reverse().slice(0, 20).forEach(function (n) {
+          var li = document.createElement('li'); li.textContent = n.text + ' — ' + n.item + ' — ' + new Date(n.noted_at).toLocaleString(); list.appendChild(li);
+        });
+      }
+      function setDrawer(open) {
+        drawerOpen = open; el('drawer').classList.toggle('open', open); el('gear').setAttribute('aria-expanded', String(open));
+        if (open) syncSettings(); else refresh();
+      }
+      function syncSettings() {
+        el('gentle').checked = !!S.settings.gentle; el('showErrors').checked = !!S.settings.showErrors;
+        renderNotes(); refresh();
+      }
+
+      /* ---------- wiring and start ---------- */
+      function wire() {
+        el('gear').addEventListener('click', function () { setDrawer(!drawerOpen); });
+        el('dash').addEventListener('click', doDash);
+        el('next').addEventListener('click', function () {
+          var n = S.stage;
+          if (STAGES[n + 1] && S.done[n]) { chooseStage(n + 1); }
+        });
+        el('gentle').addEventListener('change', function () { S.settings.gentle = el('gentle').checked; save(); refresh(); });
+        el('showErrors').addEventListener('change', function () { S.settings.showErrors = el('showErrors').checked; save(); renderErrors(); });
+        el('games').addEventListener('change', function () { var v = el('games').value; if (v) window.location.href = v; });
+        el('saveNote').addEventListener('click', function () {
+          var t = el('noteText').value.trim();
+          if (!t) { say('Write a note first.'); return; }
+          var notes = []; try { notes = JSON.parse(localStorage.getItem(NKEY) || '[]'); } catch (e) { }
+          notes.push({ id: Date.now().toString(36), text: t, item: STAGES[S.stage].name + ' (stage ' + S.stage + ')', page: GAME, noted_at: new Date().toISOString() });
+          try { localStorage.setItem(NKEY, JSON.stringify(notes)); } catch (e) { reportErr('Note not saved: ' + e.message); }
+          el('noteText').value = ''; renderNotes(); say('Note saved on this device.');
+        });
+        el('cheat').addEventListener('click', function () {
+          if (!world) return;
+          if (stage().rivals === 0) { completeStage(); roundOver('Test: stage finished.'); }
+          else { world.finished = ['you', 'x', 'x']; completeStage(); roundOver('Test: stage finished.'); }
+          setDrawer(false);
+        });
+        el('restart').addEventListener('click', function () { newRound(); refresh(); setDrawer(false); say('Starting this stage again.'); });
+        el('storageCheck').addEventListener('click', function () {
+          var out;
+          try { localStorage.setItem('seaTurtle.probe', '1'); var ok = localStorage.getItem('seaTurtle.probe') === '1'; localStorage.removeItem('seaTurtle.probe'); out = ok ? 'Saved on this device: yes.' : 'Saved on this device: no.'; }
+          catch (e) { out = 'Saved on this device: no (' + e.message + ').'; }
+          el('storageOut').textContent = out;
+        });
+        el('ver').textContent = VERSION;
+        window.addEventListener('resize', resize);
+      }
+      function boot() {
+        document.title = GAME;
+        resize();
+        save();
+        wire();
+        newRound();
+        syncSettings();
+        setInterval(function () { refresh(); updateDashButton(); }, 500);
+        requestAnimationFrame(function (t) { last = t; requestAnimationFrame(frame); });
+      }
+      window.addEventListener('load', boot);
+    })();
+  </script>
+</body>
+
+</html>

@@ -9,7 +9,7 @@ Track: A. Family play
 - AI notes: `04 AI/Cheetah Simulator/V4 Golden Eagle Dive/brief.md` and `lessons.md`
 - Shared conventions: root `CLAUDE.md` (public repo, privacy)
 
-Status: started (2026-11-25). Nothing is built. Clarifying questions are in `convo/convo v0.1.md`. Build waits for the answers.
+Status: 0.1.0 built (2026-11-30): stages 1 (Ride the warm air) and 2 (Stoop on the hare). Steer with a drag or arrows; stoop button in stage 2. Choices in `convo/convo v0.2.md`. Not built yet: stages 3 and up, joystick, research folder.
 
 Project rules:
 - Facts marked ⚑ are unchecked; verify before a number goes on screen. Show ranges.

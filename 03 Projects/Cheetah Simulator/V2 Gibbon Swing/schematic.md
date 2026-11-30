@@ -1,6 +1,6 @@
 # V2 Gibbon Swing — schematic
 
-**Track: A. Family play.** One of the animal games in the series (V1 is the Cheetah Simulator). Status (2026-11-25): **started, nothing built.** Clarifying questions are in `convo/convo v0.1.md`.
+**Track: A. Family play.** One of the animal games in the series (V1 is the Cheetah Simulator). Status (2026-11-30): **built, first two stages (0.1.0).** Stage 1 Little swings (10 branches), stage 2 Thin perches (20 branches, sway and gusts). Choices are in `convo/convo v0.2.md`; the v0.1 questions are still open.
 
 ## Purpose
 

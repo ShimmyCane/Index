@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Gibbon Swing</title>
+  <style>
+    :root { --ink: #2f2d3d; --paper: #fffdf7; --vanilla: #fff6e0; --sage: #cfe5d2; --peach: #ffd5b5; --mint: #c9efe3; --coral: #ff9b8a; --sun: #ffe08a; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--mint); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    button, select, input, textarea { font: inherit; color: inherit; }
+    .pill { position: fixed; left: 12px; top: 12px; z-index: 3; background: var(--paper); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--ink); padding: 8px 12px; font-weight: 800; }
+    .gear { position: fixed; right: 14px; top: 14px; z-index: 7; width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper); box-shadow: 0 4px 0 var(--ink); font-size: 28px; }
+    .next { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 3; min-height: 68px; padding: 0 22px; border: 3px solid var(--ink); border-radius: 18px; background: var(--sun); box-shadow: 0 4px 0 var(--ink); font-weight: 800; font-size: 18px; }
+    .next[hidden] { display: none; }
+    .toast { position: fixed; left: 50%; bottom: 104px; transform: translateX(-50%); z-index: 3; max-width: 90vw; background: var(--paper); border: 3px solid var(--ink); border-radius: 16px; padding: 10px 14px; font-weight: 700; text-align: center; transition: opacity .3s; }
+    .toast.off { opacity: 0; pointer-events: none; }
+    .errs { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 5; background: #ffe1dc; border: 2px solid var(--ink); border-radius: 12px; padding: 8px; font: 13px ui-monospace, monospace; white-space: pre-wrap; max-height: 30vh; overflow: auto; }
+    .errs[hidden] { display: none; }
+    .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); z-index: 6; background: var(--vanilla); border-left: 3px solid var(--ink); padding: 84px 14px 20px; overflow-y: auto; transform: translateX(105%); transition: transform .25s; }
+    .drawer.open { transform: none; }
+    .card { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 10px 12px; margin-bottom: 12px; box-shadow: 0 3px 0 var(--ink); }
+    .card h3 { margin: 4px 0 8px; font-size: 16px; }
+    .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; border-bottom: 2px dashed var(--ink); }
+    .opt select { max-width: 58%; min-height: 48px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); padding: 0 8px; }
+    .opt input[type=checkbox] { width: 28px; height: 28px; }
+    .btn { min-height: 52px; border: 3px solid var(--ink); border-radius: 14px; background: var(--peach); box-shadow: 0 3px 0 var(--ink); padding: 0 14px; font-weight: 700; margin: 6px 6px 6px 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { min-width: 52px; min-height: 52px; border: 3px solid var(--ink); border-radius: 14px; background: var(--sage); font-weight: 800; }
+    .chip[aria-pressed="true"] { background: var(--sun); }
+    .chip:disabled { opacity: .4; }
+    textarea { width: 100%; min-height: 80px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); padding: 8px; }
+    .dim { opacity: .65; font-size: 13px; }
+    .plain { padding-left: 18px; margin: 6px 0; }
+    .plain li { margin: 4px 0; }
+    .noteList { padding-left: 18px; font-size: 14px; }
+  </style>
+</head>
+
+<body>
+  <canvas id="scene" aria-label="Gibbon swinging through the trees"></canvas>
+  <div id="pill" class="pill" aria-live="polite"></div>
+  <button id="gear" class="gear" type="button" aria-label="Settings" aria-expanded="false">⚙️</button>
+  <button id="next" class="next" type="button" hidden>Next stage →</button>
+  <div id="toast" class="toast off" role="status"></div>
+  <div id="errs" class="errs" hidden></div>
+
+  <aside id="drawer" class="drawer" aria-label="Settings and stages">
+    <section class="card">
+      <h3>⚙️ Settings</h3>
+      <label class="opt"><span>Gentle mode (on by default)</span><input id="gentle" type="checkbox"></label>
+      <label class="opt"><span>Other games</span>
+        <select id="games" aria-label="Other games in the series">
+          <option value="../index.html">V1 Cheetah Simulator</option>
+          <option value="" selected>V2 Gibbon Swing (this game)</option>
+          <option value="../V3%20Sea%20Turtle%20Race/">V3 Sea Turtle Race</option>
+          <option value="../V4%20Golden%20Eagle%20Dive/">V4 Golden Eagle Dive</option>
+        </select></label>
+      <label class="opt"><span>Show errors (bottom of the page)</span><input id="showErrors" type="checkbox"></label>
+    </section>
+
+    <section class="card">
+      <h3>🌳 Stages</h3>
+      <div id="stages" class="chips"></div>
+      <p id="lesson"></p>
+      <ul id="facts" class="plain"></ul>
+    </section>
+
+    <section class="card">
+      <h3>📝 Notes for improvement</h3>
+      <textarea id="noteText" placeholder="Write a note about what to improve…"></textarea>
+      <button id="saveNote" class="btn" type="button">Save note</button>
+      <ul id="noteList" class="noteList"></ul>
+      <div class="dim">Notes stay on this device. They are sent nowhere else.</div>
+    </section>
+
+    <section class="card">
+      <h3>🧪 Checks and test</h3>
+      <button id="cheat" class="btn" type="button">Test: finish this stage</button>
+      <button id="restart" class="btn" type="button">Start this stage over</button>
+      <button id="storageCheck" class="btn" type="button">Storage check</button>
+      <span id="storageOut" class="dim"></span>
+      <div class="dim" style="margin-top:8px">Version <span id="ver"></span></div>
+    </section>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+      var GAME = 'Gibbon Swing', KEY = 'gibbonSwing.v1', NKEY = 'gibbonSwing.notes', VERSION = '0.1.0';
+
+      // Stages: each is a set of branches to reach. Facts marked ⚑ are unchecked: verify before a number is shown.
+      var STAGES = {
+        1: {
+          name: 'Little swings', goal: 10, reach: 70, gap: [120, 190], sway: 0,
+          lesson: 'A gibbon hangs from a branch and swings. Hold to hang on, let go to fly to the next branch.',
+          gentle: ['Gibbons live high in the trees.', 'Hold to hang on. Let go to fly to the next branch.', 'A soft landing in the leaves gets you going again.'],
+          full: ['Gibbons swing hand over hand, a way of moving called brachiation (to check ⚑).', 'They can travel far through the trees without coming to the ground (to check ⚑).', 'A gibbon that falls to the ground is in danger from predators (to check ⚑).']
+        },
+        2: {
+          name: 'Thin perches', goal: 20, reach: 46, gap: [170, 250], sway: 12,
+          lesson: 'Thin branches move in the wind. Let go at the top of your swing, and watch for gusts.',
+          gentle: ['Thin branches bend and sway.', 'A gust of wind can push you along the way.', 'Timing makes the next branch easier to reach.'],
+          full: ['Gibbons choose branches that can hold their weight; thin branches sway more (to check ⚑).', 'Wind can change the path a gibbon takes through the canopy (to check ⚑).', 'A gibbon that misses a branch can fall a long way (to check ⚑).']
+        }
+      };
+      var LIVES = 3, FLY_MAX = 3.5;
+
+      var S = load();
+      var W = 0, H = 0, DPR = 1, cv = document.getElementById('scene'), ctx = cv.getContext('2d');
+      var W0 = null, world = null, grip = false, keysDown = {}, drawerOpen = false, toastT = null, errors = [], last = performance.now(), saveAcc = 0;
+
+      function load() {
+        var d = { stage: 1, done: {}, settings: { gentle: true, showErrors: false }, panels: {} };
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (raw) { var p = JSON.parse(raw); if (p && p.stage) d.stage = p.stage; if (p && p.done) d.done = p.done; if (p && p.settings) Object.assign(d.settings, p.settings); }
+        } catch (e) { reportErr('Could not read saved play: ' + e.message); }
+        return d;
+      }
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { reportErr('Could not save on this device: ' + e.message); } }
+      function el(id) { return document.getElementById(id); }
+      function rn(a, b) { return a + Math.random() * (b - a); }
+      function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+      function say(text) {
+        var t = el('toast'); t.textContent = text; t.classList.remove('off');
+        clearTimeout(toastT); toastT = setTimeout(function () { t.classList.add('off'); }, 3800);
+      }
+      function reportErr(msg) { errors.push(String(msg)); if (errors.length > 20) errors.shift(); renderErrors(); }
+      function renderErrors() {
+        var box = el('errs');
+        if (!S.settings.showErrors || !errors.length) { box.hidden = true; return; }
+        box.hidden = false; box.textContent = errors.join('\n');
+      }
+      window.addEventListener('error', function (e) { reportErr(e.message || e); });
+      window.addEventListener('unhandledrejection', function (e) { reportErr(e.reason && e.reason.message ? e.reason.message : e.reason); });
+
+      /* ---------- world: a gibbon on a rope from a branch, with a ballistic flight between branches ---------- */
+      function stage() { return STAGES[S.stage]; }
+      function gravity() { return Math.max(700, H * 1.1); }
+      function resize() {
+        DPR = Math.min(2, window.devicePixelRatio || 1);
+        W = window.innerWidth; H = window.innerHeight;
+        cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      function bpos(b, t) {   // a branch's place now (stage 2 branches bob)
+        return { x: b.x, y: b.y + Math.sin(t * 1.3 + b.ph) * stage().sway };
+      }
+      function newBranch(x, y) { return { x: x, y: y, ph: Math.random() * 6, done: false }; }
+      function newWorld() {
+        var st = stage();
+        world = {
+          cam: 0, branches: [], lastX: 0, time: 0, score: 0, lives: LIVES,
+          body: { x: 0, y: 0, vx: 0, vy: 0 }, state: 'hang', anchor: null, L: H * 0.3, th: 0, om: 0,
+          heldSince: false, flyT: 0, gustT: rn(4, 6), gust: 0, shake: 0
+        };
+        var first = newBranch(0, H * 0.35);
+        world.branches.push(first); world.lastX = 0;
+        world.anchor = first; world.body.x = first.x; world.body.y = first.y + world.L;
+        world.cam = first.x - W * 0.35;
+        extend();
+      }
+      function extend() {
+        var st = stage(), w = world;
+        while (w.lastX < w.cam + W * 1.8) {
+          w.lastX += rn(st.gap[0], st.gap[1]);
+          // the next branch is close in height to the last one, so a good swing can reach it
+          w.lastY = clamp((w.lastY || H * 0.35) + rn(-80, 80), H * 0.2, H * 0.6);
+          w.branches.push(newBranch(w.lastX, w.lastY));
+        }
+        w.branches = w.branches.filter(function (b) { return b.x > w.cam - 200; });
+      }
+      function release() {
+        var w = world, b = w.body, ap = bpos(w.anchor, w.time);
+        var cs = Math.cos(w.th), sn = Math.sin(w.th);
+        w.body.vx = w.L * w.om * cs;
+        w.body.vy = -w.L * w.om * sn;
+        w.state = 'fly'; w.flyT = 0; w.heldSince = false;
+      }
+      function latch(b) {
+        var w = world, bp = bpos(b, w.time), dx = w.body.x - bp.x, dy = w.body.y - bp.y;
+        w.L = clamp(Math.hypot(dx, dy), 40, H * 0.5);
+        w.th = Math.atan2(dx, dy);
+        var cs = Math.cos(w.th), sn = Math.sin(w.th);
+        w.om = (w.body.vx * cs - w.body.vy * sn) / w.L;
+        w.anchor = b; w.state = 'hang'; w.heldSince = true;
+        if (!b.done) {
+          b.done = true; w.score++;
+          if (w.score >= stage().goal) { completeStage(); }
+          else if (w.score % 5 === 0) { say('Branch ' + w.score + '. Lovely swing!'); }
+        }
+      }
+      function fall() {
+        var w = world;
+        w.lives--; w.shake = 0.4;
+        if (w.lives <= 0) {
+          w.lives = LIVES; w.score = 0;
+          say(S.settings.gentle ? 'Let us try the swing again.' : 'A fall. This round is over, so start again.');
+          newWorld(); return;
+        }
+        say(S.settings.gentle ? 'A soft landing in the leaves. Try the next branch.' : 'A fall. Real falls are dangerous for gibbons on the ground.');
+        // come back on a branch in view
+        var view = w.cam + W * 0.35, best = null, bd = Infinity;
+        w.branches.forEach(function (b) { var d = Math.abs(b.x - view); if (b.x > w.cam && d < bd) { bd = d; best = b; } });
+        if (!best) { best = w.branches[0]; }
+        w.anchor = best; w.L = H * 0.3; w.th = 0; w.om = 0; w.state = 'hang'; w.heldSince = false;
+        w.body.x = best.x; w.body.y = best.y + w.L;
+      }
+      function completeStage() {
+        S.done[S.stage] = true; save(); refresh();
+        say(STAGES[S.stage + 1] ? 'Stage ' + S.stage + ' is done. On to ' + STAGES[S.stage + 1].name + '!' : 'You swung through every stage here. More stages come in a later build.');
+      }
+      function update(dt) {
+        var w = world, st = stage(), g = gravity();
+        w.time += dt;
+        w.shake = Math.max(0, w.shake - dt);
+        // wind gusts (stage 2): push the gibbon when it flies
+        if (st.sway) {
+          w.gustT -= dt;
+          if (w.gustT <= 0) { w.gust = 1; w.gustT = rn(5, 8); say('A gust of wind!'); }
+          w.gust = Math.max(0, w.gust - dt * 0.8);
+        }
+        if (w.state === 'hang') {
+          if (grip) w.heldSince = true;
+          if (!grip && w.heldSince) { release(); }
+          else {
+            // holding on pumps the swing in the direction it already moves (capped, so it never goes over the top)
+            if (grip && Math.abs(w.th) < 1.2) { w.om += Math.sign(w.om || 1) * 2.2 * dt; }
+            var h = dt / 4;
+            for (var i = 0; i < 4; i++) {
+              w.om += -(g / w.L) * Math.sin(w.th) * h;
+              w.om *= 0.9995;
+              var maxOm = 520 / w.L;   // the rope speed is capped, so a release lands on the next branch
+              w.om = clamp(w.om, -maxOm, maxOm);
+              w.th += w.om * h;
+            }
+            var ap = bpos(w.anchor, w.time);
+            w.body.x = ap.x + w.L * Math.sin(w.th);
+            w.body.y = ap.y + w.L * Math.cos(w.th);
+          }
+        }
+        if (w.state === 'fly') {
+          w.flyT += dt;
+          w.body.vy += g * dt;
+          if (w.gust > 0) w.body.vx += 260 * dt * w.gust;
+          w.body.x += w.body.vx * dt; w.body.y += w.body.vy * dt;
+          if (grip) {
+            var near = null, nd = st.reach;
+            w.branches.forEach(function (b) {
+              var bp = bpos(b, w.time), d = Math.hypot(w.body.x - bp.x, w.body.y - bp.y);
+              if (d < nd) { nd = d; near = b; }
+            });
+            if (near) latch(near);
+          }
+          if (w.state === 'fly' && (w.body.y > H * 0.92 || w.flyT > FLY_MAX)) fall();
+        }
+        var target = w.body.x - W * 0.35;
+        w.cam += (target - w.cam) * Math.min(1, dt * 3);
+        extend();
+      }
+
+      /* ---------- drawing ---------- */
+      function drawBg() {
+        var g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#c9efe3'); g.addColorStop(1, '#fff6e0');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        // far canopy, drifting slowly with the camera
+        ctx.fillStyle = 'rgba(207,229,210,0.9)';
+        for (var i = -1; i < 6; i++) {
+          var x = i * 260 - ((world.cam * 0.3) % 260);
+          ctx.beginPath(); ctx.arc(x + 80, H * 0.18, 110, 0, Math.PI * 2); ctx.arc(x + 180, H * 0.22, 90, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      function drawBranch(b) {
+        var p = bpos(b, world.time), sx = p.x - world.cam, sy = p.y;
+        if (sx < -120 || sx > W + 120) return;
+        ctx.save();
+        ctx.strokeStyle = '#8b6a4f'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(sx - 46, sy + 6); ctx.lineTo(sx + 46, sy - 6); ctx.stroke();
+        ctx.fillStyle = b.done ? '#b5dcb0' : '#7fb98a';
+        [[sx - 46, sy + 6], [sx + 46, sy - 6], [sx, sy - 2]].forEach(function (q) {
+          ctx.beginPath(); ctx.ellipse(q[0], q[1] - 12, 22, 12, 0, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
+      function drawGibbon(bx, by, hx, hy) {
+        ctx.save();
+        ctx.strokeStyle = '#6b4a3a'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(bx - 6, by - 12); ctx.lineTo(hx, hy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx + 6, by - 12); ctx.lineTo(hx + 10, hy + 4); ctx.stroke();
+        ctx.fillStyle = '#6b4a3a';
+        ctx.beginPath(); ctx.ellipse(bx, by, 16, 20, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(bx, by - 26, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff3dc'; ctx.beginPath(); ctx.ellipse(bx, by - 23, 7, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2f2d3d';
+        ctx.beginPath(); ctx.arc(bx - 3, by - 27, 1.8, 0, Math.PI * 2); ctx.arc(bx + 3, by - 27, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      function draw() {
+        var w = world;
+        ctx.save();
+        if (w.shake > 0) ctx.translate(Math.sin(w.time * 60) * 8 * w.shake, 0);
+        drawBg();
+        w.branches.forEach(drawBranch);
+        var b = { x: w.body.x - w.cam, y: w.body.y }, hand;
+        if (w.state === 'hang') {
+          var ap = bpos(w.anchor, w.time), a = { x: ap.x - w.cam, y: ap.y };
+          ctx.strokeStyle = '#2f2d3d'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          hand = a;
+        } else {
+          var s = Math.sin(w.time * 12) * 10;   // arms wave while flying
+          hand = { x: b.x + s, y: b.y - 44 };
+        }
+        if (w.gust > 0) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3;
+          for (var i = 0; i < 6; i++) { var yy = (i * 97 + w.time * 300) % H; ctx.beginPath(); ctx.moveTo(-40 + (i * 53) % W, yy); ctx.lineTo(60 + (i * 53) % W, yy); ctx.stroke(); }
+        }
+        drawGibbon(b.x, b.y, hand.x, hand.y);
+        ctx.restore();
+        // the hand ring shows where a grab can reach
+        if (w.state === 'fly') {
+          ctx.strokeStyle = 'rgba(255,155,138,0.55)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(b.x, b.y, stage().reach, 0, Math.PI * 2); ctx.stroke();
+        }
+        var hud = el('pill');
+        hud.textContent = S.stage + '. ' + stage().name + ' · branches ' + w.score + ' of ' + stage().goal + ' · ' + '♥'.repeat(w.lives);
+      }
+
+      /* ---------- frame loop (paused while the drawer is open) ---------- */
+      function frame(now) {
+        var dt = Math.min(0.05, (now - last) / 1000); last = now;
+        if (world && !drawerOpen && !document.hidden) { update(dt); }
+        if (world) draw();
+        saveAcc += dt; if (saveAcc >= 3) { saveAcc = 0; save(); }
+        requestAnimationFrame(frame);
+      }
+
+      /* ---------- input ---------- */
+      function pressStart(e) {
+        if (e.target.closest('button,input,select,textarea,.drawer,.gear,.next')) return;
+        grip = true;
+      }
+      function pressEnd() { grip = false; }
+      document.addEventListener('pointerdown', pressStart);
+      document.addEventListener('pointerup', pressEnd);
+      document.addEventListener('pointercancel', pressEnd);
+      window.addEventListener('keydown', function (e) {
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { grip = true; e.preventDefault(); }
+      });
+      window.addEventListener('keyup', function (e) {
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') grip = false;
+      });
+
+      /* ---------- panels, stages and notes ---------- */
+      function refresh() {
+        var n = S.stage, st = stage();
+        var reached = world && world.score >= st.goal;
+        var nxt = el('next');
+        nxt.hidden = !(S.done[n] || reached);
+        nxt.textContent = STAGES[n + 1] ? 'Next stage →' : 'More stages come later';
+        el('lesson').textContent = st.lesson;
+        var f = el('facts'); f.innerHTML = '';
+        st[S.settings.gentle ? 'gentle' : 'full'].forEach(function (t) { var li = document.createElement('li'); li.textContent = t; f.appendChild(li); });
+        var chips = el('stages'); chips.innerHTML = '';
+        [1, 2].forEach(function (k) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = k;
+          var open = k === 1 || S.done[k - 1];
+          b.disabled = !open; b.setAttribute('aria-pressed', String(k === n));
+          b.title = open ? STAGES[k].name : 'Finish the stage before this one';
+          b.addEventListener('click', function () { if (!b.disabled) chooseStage(k); });
+          chips.appendChild(b);
+        });
+      }
+      function chooseStage(k) {
+        S.stage = k; save(); newWorld(); refresh(); say('Stage ' + k + ': ' + STAGES[k].name + '.');
+      }
+      function renderNotes() {
+        var list = el('noteList'); list.innerHTML = '';
+        var notes = []; try { notes = JSON.parse(localStorage.getItem(NKEY) || '[]'); } catch (e) { reportErr('Notes could not be read: ' + e.message); }
+        notes.slice().reverse().slice(0, 20).forEach(function (n) {
+          var li = document.createElement('li'); li.textContent = n.text + ' — ' + n.item + ' — ' + new Date(n.noted_at).toLocaleString(); list.appendChild(li);
+        });
+      }
+      function setDrawer(open) {
+        drawerOpen = open; el('drawer').classList.toggle('open', open); el('gear').setAttribute('aria-expanded', String(open));
+        if (open) syncSettings(); else refresh();
+      }
+      function syncSettings() {
+        el('gentle').checked = !!S.settings.gentle; el('showErrors').checked = !!S.settings.showErrors;
+        renderNotes(); refresh();
+      }
+
+      /* ---------- wiring and start ---------- */
+      function wire() {
+        el('gear').addEventListener('click', function () { setDrawer(!drawerOpen); });
+        el('next').addEventListener('click', function () {
+          var n = S.stage;
+          if (STAGES[n + 1] && (S.done[n] || (world && world.score >= stage().goal))) { S.done[n] = true; chooseStage(n + 1); }
+          else if (!STAGES[n + 1]) say('More stages come in a later build.');
+        });
+        el('gentle').addEventListener('change', function () { S.settings.gentle = el('gentle').checked; save(); refresh(); });
+        el('showErrors').addEventListener('change', function () { S.settings.showErrors = el('showErrors').checked; save(); renderErrors(); });
+        el('games').addEventListener('change', function () { var v = el('games').value; if (v) window.location.href = v; });
+        el('saveNote').addEventListener('click', function () {
+          var t = el('noteText').value.trim();
+          if (!t) { say('Write a note first.'); return; }
+          var notes = []; try { notes = JSON.parse(localStorage.getItem(NKEY) || '[]'); } catch (e) { }
+          notes.push({ id: Date.now().toString(36), text: t, item: STAGES[S.stage].name + ' (stage ' + S.stage + ')', page: GAME, noted_at: new Date().toISOString() });
+          try { localStorage.setItem(NKEY, JSON.stringify(notes)); } catch (e) { reportErr('Note not saved: ' + e.message); }
+          el('noteText').value = ''; renderNotes(); say('Note saved on this device.');
+        });
+        el('cheat').addEventListener('click', function () {
+          if (!world) return;
+          world.score = Math.max(world.score, stage().goal);
+          completeStage(); refresh(); say('Test: stage finished.');
+        });
+        el('restart').addEventListener('click', function () { newWorld(); refresh(); setDrawer(false); say('Starting this stage again.'); });
+        el('storageCheck').addEventListener('click', function () {
+          var out;
+          try { localStorage.setItem('gibbonSwing.probe', '1'); var ok = localStorage.getItem('gibbonSwing.probe') === '1'; localStorage.removeItem('gibbonSwing.probe'); out = ok ? 'Saved on this device: yes.' : 'Saved on this device: no.'; }
+          catch (e) { out = 'Saved on this device: no (' + e.message + ').'; }
+          el('storageOut').textContent = out;
+        });
+        el('ver').textContent = VERSION;
+        el('games').value = '';
+        window.addEventListener('resize', resize);
+      }
+      function boot() {
+        document.title = GAME;
+        resize();
+        save();
+        wire();
+        newWorld();
+        syncSettings();
+        setInterval(refresh, 500);
+        requestAnimationFrame(function (t) { last = t; requestAnimationFrame(frame); });
+      }
+      window.addEventListener('load', boot);
+    })();
+  </script>
+</body>
+
+</html>
