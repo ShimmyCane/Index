@@ -26,6 +26,8 @@ A tabletop war game does not predict what will happen. It builds a controlled en
 
 ## Two modes of entry
 
+Decided 2026-12-01 (convo v0.5, Q3): run both modes as a pair, from the same starting point, unless a run says otherwise.
+
 - **Mode A. The journey.** Evolutionary. Start in the present and move forward in stages, for example 2026, 2030, 2035, 2040. Each stage explains how the last one led to it. Use it to test the transition.
 - **Mode B. The arrival.** Experiential. Start in a future state and ask what it is like to be there, as a particular person. Use it to test consequences beyond the technology: work, school, home, daily life.
 
