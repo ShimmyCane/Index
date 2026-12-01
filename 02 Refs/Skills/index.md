@@ -49,7 +49,7 @@ Every other active file here is the real thing. Claude edits it only when Jimmy 
 
 ## Not skills
 
-- Workflow guides, in `02 Refs/Workflow/`: `new project workflow.md`, `project_track.md` (decision guide and panel code), `family_project_track.md`, `architecture_project_track.md`.
+- Workflow guides, in `02 Refs/Workflow/`: `new project workflow.md`, `project_track.md` (decision guide and panel code), `family_project_track.md`, `architecture_project_track.md`, `convo answer page.md` (decision rounds answered on a page).
 - Tools, in `scripts/`: `privacy_scan.sh` (privacy_check), `sql_paste_check.py` (for SQL pasted by hand), and `anim_capture.js`, `frames_to_gif.py`, `sticker_cut.py` (used only by retired skills; kept).
 - Retired skills: `deprecated/index.md`.
 

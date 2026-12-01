@@ -4,6 +4,7 @@ The nursery for small programs. Each one is a seed that starts here. When it mat
 Per-project layout:
 - schematic.md — design and requirements
 - convo/ — clarifying Q&A, one file per round (`convo vX.Y.md`), never compacted
+  - For decision rounds, the preferred way is an answer page: suggested options plus "Other, in my own words", saved to the project's store. Claude reads the answers back and writes them into the convo file. See `02 Refs/Workflow/convo answer page.md`.
 - CLAUDE.md — short pointer file for Claude Code (added by `/start-project` or `/claude-review-project`)
 - the app or code itself
 - AI notes live in `04 AI/<Project>/`
