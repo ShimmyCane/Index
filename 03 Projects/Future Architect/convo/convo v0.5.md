@@ -35,3 +35,16 @@ Answer page (private to the owner): https://claude.ai/artifact/BHzsauWLHefizsbcA
 
 - The framework has no owner for the Mode B "arrival" perspective yet: who writes the lived experience, and how it is checked against evidence.
 - No decision yet on how many future worlds are enough. Too few and the exercise is narrow; too many and it cannot be explored.
+
+## Answers (Jimmy, 2026-12-01, from the answer page)
+
+Jimmy said: "I love this approach."
+
+- **Q1 Charter scope:** architecture and construction first, with the wider economy as the frame. (`arch`)
+- **Q2 Evidence standard:** any public, dated source with a named author. (`any`)
+- **Q3 Mode order:** both, as a pair from the same starting point. (`pair`)
+- **Q4 Personal Journal:** written once, not closed. (`once`) Note: this differs from the suggested answer (tested and closed). Record it as Jimmy's choice; revisit if the journal fills up.
+- **Q5 Architect offshoots:** other, in Jimmy's words: "Import them as seed material. Tag as AI, but it's not that important because if we project 6 months in future all of this will be conjecture." Use them as [A] seeds in Human Perspectives.
+- **Q6 Visual map:** stay a structure map until the library has content. (`structure`)
+
+Open after these answers: the blind spots from round 1 (no owner yet for the Mode B arrival perspective; no decision on how many future worlds). Next round picks these up.
