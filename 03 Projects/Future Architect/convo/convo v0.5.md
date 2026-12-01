@@ -15,6 +15,8 @@ Jimmy's direction: slow down and build the framework before filling it with pred
 
 ## Round 5 questions
 
+Answer page (private to the owner): https://claude.ai/artifact/BHzsauWLHefizsbcA8tQsS. Each question offers suggested answers and an "Other, in my own words" box. Answers save to the architecture database, in the `answers` collection, one document per question (`q1` to `q6`). Nothing is written here until they are answered.
+
 **Q1. Charter scope.** Is the question "what might work look like for architects and the built environment", or the wider economy? Recommended: start with architecture and construction as the first deep sector, and keep the wider economy as the frame.
 
 **Q2. Evidence standard.** How strict should a [S] source be? Options:
