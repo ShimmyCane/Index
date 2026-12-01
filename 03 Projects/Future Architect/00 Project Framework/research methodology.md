@@ -16,6 +16,8 @@ Every claim in every note carries one of three tags. The tags never change into 
 
 ## Source standard
 
+Decided 2026-12-01 (convo v0.5, Q2): any public, dated source with a named author counts as [S]. Peer-reviewed work and official statistics are preferred where they exist, but not required.
+
 For each [S] entry, record:
 - Title and author or publisher
 - Date published, and date accessed

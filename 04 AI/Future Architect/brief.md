@@ -42,3 +42,7 @@ Updated 2026-11-29.
 - No predictions until the library can support them. Architect offshoots remain [A] seeds.
 - Option C was read from Jimmy's note (research underneath, visual map on top). To confirm in convo v0.5.
 - Open: convo v0.5, round-5 questions Q1 to Q6.
+
+## Convo v0.5 answers applied (2026-12-01)
+
+- Q1 architecture first. Q2 any public, dated, named source is [S]. Q3 both modes as a pair. Q4 journal written once, not closed. Q5 offshoots imported as [A] seed material. Q6 structure map until the library has content.

@@ -48,3 +48,13 @@ Jimmy said: "I love this approach."
 - **Q6 Visual map:** stay a structure map until the library has content. (`structure`)
 
 Open after these answers: the blind spots from round 1 (no owner yet for the Mode B arrival perspective; no decision on how many future worlds). Next round picks these up.
+
+## Applied (2026-12-01)
+
+Each answer is now in the framework files, with the date and the convo reference:
+- Q1: `00 Project Framework/charter.md`, First deep sector.
+- Q2: `00 Project Framework/research methodology.md`, Source standard.
+- Q3: `00 Project Framework/war gaming framework.md`, Two modes of entry.
+- Q4: `00 Project Framework/templates.md` and `07 Personal Journal/README.md`. Entries are written once and not closed.
+- Q5: `05 Human Perspectives/seeds/architect offshoots/`, tagged [A]. Originals unchanged in `offshoots/`.
+- Q6: `framework.html` unchanged. Recorded in `schematic.md`.

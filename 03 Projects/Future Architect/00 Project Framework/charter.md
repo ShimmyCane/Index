@@ -26,7 +26,9 @@ The distinction the project relies on: **getting there** and **already being the
 
 ## First deep sector
 
-Architecture and construction, as the first sector to map in depth (Q1). The wider economy is the frame around it.
+Architecture and construction, as the first sector to map in depth. The wider economy is the frame around it.
+
+Decided 2026-12-01 (convo v0.5, Q1): architecture and construction first, with the wider economy as the frame.
 
 ## Deliverables, in order
 

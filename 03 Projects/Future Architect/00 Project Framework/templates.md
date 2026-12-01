@@ -39,9 +39,8 @@ Status: draft | reviewed | superseded (replaced by <link>)
 - What would challenge it: <evidence type>
 - Linked to: <component, entries or runs>
 
-Status: open | supported | challenged | dropped
-Log:
-- <date>: <what changed>
+Written once, not closed (convo v0.5, Q4). Revisit it by date or trigger, in Things to Revisit.
+Note, if it changed: <date>: <what changed>
 ```
 
 ## Question (07 Personal Journal / Questions)
@@ -53,7 +52,7 @@ Log:
 - Where to look: <component or source type>
 - Linked to: <entries>
 
-Status: open | answered (see <link>) | dropped
+Answered (see <link>), or left open. Written once.
 ```
 
 ## Idea or possibility (07 Personal Journal / Ideas and Possibilities)
