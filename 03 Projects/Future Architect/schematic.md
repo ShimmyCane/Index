@@ -81,3 +81,8 @@ The Future Work Simulator was never a separate project. Its framework lives here
 - **Evidence tags:** every claim is tagged [S] sourced, [H] hypothesis or [A] AI speculation. The tags never change into each other silently.
 - **Status:** framework stage (2026-11-30). The framework components are empty by design. Round-5 questions are in `convo/convo v0.5.md`.
 - **Decisions applied (2026-12-01, convo v0.5):** Q1 architecture first with the economy as frame; Q2 any public, dated, named source is [S]; Q3 both modes as a pair; Q4 journal entries written once, not closed; Q5 offshoots imported as [A] seed material; Q6 the visual map stays a structure map until the library has content.
+
+## Choose your adventure (rewritten 2026-12-02)
+
+- Four stories, one per stage, in `adventure/paths.js` (45 pages, knots, gates, endings by kind). Engine in `index.html`: gated choices, back one step, road record.
+- Checked by `adventure/check.js`: walks every reachable (page, stats) state, fails on dead choices, unreachable pages and knots with no way on. Method taken from Felix Gear Wars Book 4 (read from the repo; no changes made there).

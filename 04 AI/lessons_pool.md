@@ -27,6 +27,7 @@ Companion files: `patterns.md` (reusable patterns and template candidates), `Per
 17. **A rule that never fires is not a test.** Build a case with known inputs whose result must hit the rule (for example, a score that must land on exactly 75%). Without it, a warning can be wired wrong and still pass. _(Drafting)_
 18. **Refuse, do not half-apply.** Replay an edit before saving it. A refused edit shows its fix hint and changes nothing. Treat AI replies as untrusted until ids and scores are checked. _(Make-3D x Construct)_
 19. **Answer pages beat inline answers for decision rounds.** Turn a convo round into a page with suggested options (recommended one marked), an "Other, in my own words" choice, and a saved answer per question. Claude reads the answers back from the store and copies them into the convo file, which stays the record. Jimmy's reaction: "I love this approach." _(Future Architect, round 5, 2026-12-01; pattern in `02 Refs/Workflow/convo answer page.md`)_
+20. **Walk the readers, not only the pages, before you write a choose-your-adventure.** A checker that walks every reachable (page, stats) state finds dead choices, unreachable pages and knots with no way on; a page-by-page check misses them. Keep ends to a few kinds, with no ending everyone can reach. _(Felix Gear Wars Book 4, `tools/cyoa/LESSONS.md`; applied to Future Architect, 2026-12-02)_
 
 ## 2. Designing for kids on iPad
 
