@@ -46,3 +46,9 @@ Updated 2026-11-29.
 ## Convo v0.5 answers applied (2026-12-01)
 
 - Q1 architecture first. Q2 any public, dated, named source is [S]. Q3 both modes as a pair. Q4 journal written once, not closed. Q5 offshoots imported as [A] seed material. Q6 structure map until the library has content.
+
+## Choose your adventure rewritten (2026-12-02)
+
+- `adventure/paths.js`: 45 pages in four stages, method from Felix Gear Wars Book 4. `adventure/check.js` passes with no failures; 6 endings per stage.
+- Page tested at three widths: no errors, no sideways scroll; all four stages play to an ending; back one step works.
+- Not tested: a gated button by hand at low stats (the checker covers the gate logic).

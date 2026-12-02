@@ -238,6 +238,7 @@
   <section class="errors" id="errors" aria-live="polite"></section>
 </main>
 
+<script src="adventure/paths.js"></script>
 <script src="offshoots/S0-1.js"></script>
 <script src="offshoots/S0-2.js"></script>
 <script src="offshoots/S0-3.js"></script>
@@ -418,50 +419,8 @@
     { id: "W30", title: "The grant follows the wrong file", strikes: "Clients and finance", breaks: "Public money follows the project that was reviewed.", event: "A city grant is released against a self-certified project, not the one that was reviewed.", ask: "Who decides which file a grant follows?", tags: ["corruption"] }
   ];
 
-  // Choose your adventure: each stage has a start node. Effects: trust, safety, fairness (+/-), weeks (added).
-  var ADVENTURE = {
-    S0: { start: "a0", nodes: {
-      a0: { text: "You are the architect of a small civic building. The AI assistant has checked your detail against the local notes. It flags one rule and says it is 'probably' met. Your seal goes on the set.",
-        choices: [ { label: "Check the rule yourself", to: "a1", fx: { safety: 1, weeks: 1 } }, { label: "Accept the flag as checked", to: "a2", fx: { safety: -1, trust: -1 } } ] },
-      a1: { text: "The rule is real, but a local amendment from last spring changes the number. Checking takes two days. The developer asks why the set is late.",
-        choices: [ { label: "Show the amendment and explain the delay", to: "a3", fx: { trust: 1, fairness: 1, weeks: 1 } }, { label: "Fix it quietly and move on", to: "a3", fx: { trust: -1 } } ] },
-      a2: { end: true, title: "No owner for the check", text: "Two weeks later the permit reviewer asks for the basis of the check. The assistant kept no record of the amendment, and nobody wrote down who checked.", lesson: "A check needs a name and a date. You were the seal, so you answer for it." },
-      a3: { text: "The regulator's AI pre-screen passes most of the set in a day. A grey case, a shared wall with a neighbour's easement, is flagged for a person. That person has a queue of forty.",
-        choices: [ { label: "Wait your turn in the queue", to: "a4", fx: { weeks: 6 } }, { label: "Phone the reviewer as a favour", to: "a5", fx: { trust: -2, fairness: -2 } } ] },
-      a4: { end: true, title: "The slow route", text: "Six weeks later the grey case is approved with a list of questions. Your practice is still in good standing.", lesson: "Slow is not failure. It is the queue doing its job." },
-      a5: { end: true, title: "A favour", text: "The queue moves for you. The next applicant notices, and asks why. Your name is now on a favour, not on a decision.", lesson: "A favour is a gift, and the next applicant notices." }
-    } },
-    S1: { start: "b0", nodes: {
-      b0: { text: "A tool drew the full set from your brief overnight. You hold the seal and four hours to review 180 sheets.",
-        choices: [ { label: "Review every sheet", to: "b1", fx: { trust: 1, weeks: 2 } }, { label: "Review the summary and sign", to: "b2", fx: { safety: -1, trust: -1 } } ] },
-      b1: { text: "Sheet 97 shows a load path that does not match the engineer's model. The tool updated overnight, and the model you checked is from last week.",
-        choices: [ { label: "Stop and ask the engineer", to: "b3", fx: { safety: 1, weeks: 2 } }, { label: "Fix the sheet yourself", to: "b4", fx: { safety: -1, trust: -1 } } ] },
-      b2: { end: true, title: "Drift", text: "The built wall differs from the sealed sheet, because the tool changed version after you signed. The seal said you controlled the work. The record says the system did.", lesson: "A check that drops away one step at a time is still a check you signed." },
-      b3: { text: "The engineer and you agree. The tool is locked to a version, and each change gets a new seal. The client wants to know why the set is late.",
-        choices: [ { label: "Explain the version rule", to: "b5", fx: { trust: 2, fairness: 1 } }, { label: "Let the client assume it was a fault", to: "b6", fx: { trust: -2 } } ] },
-      b4: { end: true, title: "A quiet fix", text: "The sheet is fixed. The engineer's model is still from last week, and the seal sits on a set checked against two versions.", lesson: "Fix in the open, with the other party in the room." },
-      b5: { end: true, title: "The version rule", text: "The tool is locked to a version, and every change gets a new seal. The delay is three weeks. The client accepts it because the reason is written down.", lesson: "A written version rule turns a delay into a record." },
-      b6: { end: true, title: "Blame", text: "The client's trust is gone at the first fault. The record shows you knew the version had moved.", lesson: "What you hide becomes the record." }
-    } },
-    S2: { start: "c0", nodes: {
-      c0: { text: "A developer offers a self-service portal: design the power connection and the fire plan, and the portal approves in a day. The utility inspection normally takes eight weeks.",
-        choices: [ { label: "Use the portal", to: "c1", fx: { safety: -1 } }, { label: "Ask for the inspection", to: "c2", fx: { safety: 1, weeks: 8 } } ] },
-      c1: { text: "Six months later the fire authority finds the sprinkler flow was sized on a self-certified number. The building is already occupied.",
-        choices: [ { label: "Recall the building for inspection", to: "c3", fx: { trust: 1, safety: 1, weeks: 4 } }, { label: "Say the portal approved it", to: "c4", fx: { trust: -3, fairness: -1 } } ] },
-      c2: { end: true, title: "Slow was the cheap option", text: "The inspection finds a load mismatch the form would have missed. The building opens eight weeks late.", lesson: "The inspection was the public duty. The form could not carry it." },
-      c3: { end: true, title: "The costly recall", text: "The recall costs more than the inspection would have. The public duty did not go away. It came back as a recall.", lesson: "Self-certification removes the inspection, not the duty." },
-      c4: { end: true, title: "The form said yes", text: "The fire authority asks who approved the sprinkler flow. The answer is a portal. The question moves to a court.", lesson: "If nobody answers for the form, the public does." }
-    } },
-    S3: { start: "d0", nodes: {
-      d0: { text: "Robots are building a shell at night. The site survey was done in a dry month. A rain event has changed the ground.",
-        choices: [ { label: "Stop the crew until a person signs", to: "d1", fx: { safety: 2, weeks: 2 } }, { label: "Let the crew continue to the plan", to: "d2", fx: { safety: -2 } } ] },
-      d1: { text: "The union steward arrives: the night shift was not in the contract. The lender wants the draw released.",
-        choices: [ { label: "Agree a human-review hour", to: "d3", fx: { fairness: 2, trust: 1 } }, { label: "Argue the robot is not a shift", to: "d4", fx: { trust: -2, fairness: -2, weeks: 4 } } ] },
-      d2: { end: true, title: "A silent failure", text: "A wall moves 40 mm overnight. Nobody is on site, and the sensor log was never read.", lesson: "The failure was silent because nobody owned the sensor." },
-      d3: { end: true, title: "A human hour", text: "The night has one named person awake, with authority to stop the crew. The draw is released a week late.", lesson: "One named person in the night turns a silent system into one that can be answered for." },
-      d4: { end: true, title: "The argument", text: "The union files a stop. The argument goes on for four weeks while the ground does what the survey did not show.", lesson: "A contract that cannot say what a robot is leaves nobody in charge." }
-    } }
-  };
+  // Choose your adventure: the paths live in adventure/paths.js (checked by adventure/check.js).
+  var ADVENTURE = window.FA_ADVENTURE || {};
 
   var state = {
     mode: "table",
@@ -620,10 +579,24 @@
     setWrench(pool[Math.floor(Math.random() * pool.length)]);
   }
 
-  // ---- Adventure mode ----
+  // ---- Adventure mode: a branching story with knots, gates and endings (method from Felix Gear Wars Book 4) ----
+  var KIND_LABEL = { "start": "Start", "page": "Page", "knot": "Knot: the roads meet here", "end:life": "Life ending", "end:early": "Early end", "end:trap": "Trap", "end:small": "Small life" };
   function pips(n) {
     var s = "";
     for (var i = 0; i < 5; i++) s += i < n ? "●" : "○";
+    return s;
+  }
+  function clamp(v) { return Math.max(0, Math.min(5, v)); }
+  function meetsAdv(stats, needs) {
+    return Object.keys(needs || {}).every(function (k) { return stats[k] >= needs[k]; });
+  }
+  function needsText(needs) {
+    return Object.keys(needs || {}).map(function (k) { return k + " " + needs[k]; }).join(", ");
+  }
+  function applyFx(stats, fx) {
+    var s = { trust: stats.trust, safety: stats.safety, fairness: stats.fairness, weeks: stats.weeks };
+    ["trust", "safety", "fairness"].forEach(function (k) { if (fx && fx[k]) s[k] = clamp(s[k] + fx[k]); });
+    if (fx && fx.weeks) s.weeks += fx.weeks;
     return s;
   }
   function renderAdventure() {
@@ -631,52 +604,67 @@
     box.innerHTML = "";
     var a = state.adv;
     if (!a) {
-      var s = stageObj();
-      box.appendChild(el("div", { class: "label", text: s.name + " · you play " + state.role }));
+      box.appendChild(el("div", { class: "label", text: stageObj().name + " · you play " + state.role }));
       box.appendChild(el("p", { text: "Press start to step into this stage." }));
       return;
     }
-    var stats = el("div", { class: "stats" }, [
+    var def = ADVENTURE[a.stage];
+    var node = def && def.nodes[a.node];
+    if (!node) { report("Adventure page not found: " + a.node); return; }
+    box.appendChild(el("div", { class: "label", text: stageObj().name + " · you play " + state.role }));
+    box.appendChild(el("div", { class: "stats" }, [
       el("span", { text: "Trust " + pips(a.stats.trust) }),
       el("span", { text: "Safety " + pips(a.stats.safety) }),
       el("span", { text: "Fairness " + pips(a.stats.fairness) }),
       el("span", { text: "Time spent: " + a.stats.weeks + " weeks" })
-    ]);
-    box.appendChild(el("div", { class: "label", text: stageObj().name + " · you play " + state.role }));
-    box.appendChild(stats);
-    var node = ADVENTURE[a.stage].nodes[a.node];
-    if (!node) { report("Adventure node not found: " + a.node); return; }
-    if (node.end) {
-      box.appendChild(el("h3", { text: node.title }));
-      box.appendChild(el("p", { text: node.text }));
-      box.appendChild(el("p", { class: "hint", text: "What the path shows: " + node.lesson }));
-      box.appendChild(el("p", { class: "hint", text: "Write one thing this path missed in the log below. Then start again, and choose differently." }));
-      return;
-    }
+    ]));
+    box.appendChild(el("div", { class: "label", text: KIND_LABEL[node.kind] || node.kind }));
+    box.appendChild(el("h3", { text: node.title }));
     box.appendChild(el("p", { text: node.text }));
-    var row = el("div", { class: "row" });
-    node.choices.forEach(function (c) {
-      var b = el("button", { type: "button", text: c.label });
-      b.addEventListener("click", function () { choose(c); });
-      row.appendChild(b);
-    });
-    box.appendChild(row);
+    if (node.kind.indexOf("end:") === 0) {
+      box.appendChild(el("p", { class: "hint", text: "What the path shows: " + node.lesson }));
+      box.appendChild(el("p", { class: "hint", text: "Your road: " + a.stage + " · " + (a.road.length ? a.road.join(" · ") : "no choices made") }));
+      box.appendChild(el("p", { class: "hint", text: "Write one thing this path missed in the log below. Then go back one step, or start again and choose differently." }));
+    } else {
+      var row = el("div", { class: "row" });
+      node.choices.forEach(function (c, i) {
+        var ok = meetsAdv(a.stats, c.needs);
+        var b = el("button", { type: "button", text: c.label + (ok ? "" : " (needs " + needsText(c.needs) + ")") });
+        if (!ok) b.disabled = true;
+        b.addEventListener("click", function () { chooseAdv(c, i); });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    }
+    if (a.history.length) {
+      var nav = el("div", { class: "row" });
+      var back = el("button", { type: "button", text: "Back one step" });
+      back.addEventListener("click", backAdv);
+      nav.appendChild(back);
+      box.appendChild(nav);
+    }
   }
-  function clamp(v) { return Math.max(0, Math.min(5, v)); }
-  function choose(c) {
+  function chooseAdv(c, idx) {
     var a = state.adv;
-    var fx = c.fx || {};
-    a.stats.trust = clamp(a.stats.trust + (fx.trust || 0));
-    a.stats.safety = clamp(a.stats.safety + (fx.safety || 0));
-    a.stats.fairness = clamp(a.stats.fairness + (fx.fairness || 0));
-    a.stats.weeks += (fx.weeks || 0);
+    a.history.push({ node: a.node, stats: Object.assign({}, a.stats), roadLen: a.road.length });
+    a.stats = applyFx(a.stats, c.fx);
+    a.road.push(idx + 1);
     a.node = c.to;
+    renderAdventure();
+  }
+  function backAdv() {
+    var a = state.adv;
+    var h = a.history.pop();
+    if (!h) return;
+    a.node = h.node;
+    a.stats = h.stats;
+    a.road.length = h.roadLen;
     renderAdventure();
   }
   function startAdventure() {
     var start = ADVENTURE[state.stage] && ADVENTURE[state.stage].start;
     if (!start) { report("No adventure for " + state.stage + "."); return; }
-    state.adv = { stage: state.stage, node: start, stats: { trust: 3, safety: 3, fairness: 3, weeks: 0 } };
+    state.adv = { stage: state.stage, node: start, stats: { trust: 3, safety: 3, fairness: 3, weeks: 0 }, road: [], history: [] };
     renderAdventure();
   }
 
