@@ -86,3 +86,7 @@ The Future Work Simulator was never a separate project. Its framework lives here
 
 - Four stories, one per stage, in `adventure/paths.js` (45 pages, knots, gates, endings by kind). Engine in `index.html`: gated choices, back one step, road record.
 - Checked by `adventure/check.js`: walks every reachable (page, stats) state, fails on dead choices, unreachable pages and knots with no way on. Method taken from Felix Gear Wars Book 4 (read from the repo; no changes made there).
+
+## Architectural predictions (2026-12-02)
+
+- `04 Future Worlds/architectural predictions.md`: thirteen predictions, each [A] or [H], with dependencies, signposts for and against, and the tests in the scenarios and wrenches. No probabilities or dates. Revise by adding signposts from sources; a contradicted line is marked challenged, not deleted.

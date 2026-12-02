@@ -52,3 +52,7 @@ Updated 2026-11-29.
 - `adventure/paths.js`: 45 pages in four stages, method from Felix Gear Wars Book 4. `adventure/check.js` passes with no failures; 6 endings per stage.
 - Page tested at three widths: no errors, no sideways scroll; all four stages play to an ending; back one step works.
 - Not tested: a gated button by hand at low stats (the checker covers the gate logic).
+
+## Architectural predictions (2026-12-02)
+
+- Thirteen predictions in `04 Future Worlds/architectural predictions.md`, all [A] except F3 [H]. No prior prediction document existed; these are built from the scenarios, wrenches and research notes.
