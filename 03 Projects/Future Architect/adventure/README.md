@@ -30,3 +30,12 @@ Taken from Felix Gear Wars Book 4 (`tools/cyoa/LESSONS.md` in that repo, read 20
 - Endings of several kinds, and no ending everyone can reach.
 
 Numbers in ids are never reused. Add new pages at the end of a stage.
+
+## The book
+
+`book.html` is the same four stories as a numbered book: 45 pages, a stat sheet to write on, a start page for each stage, and every choice with its turn-to-page number and what it needs or changes. It is generated, so it can't drift from `paths.js`:
+
+  node "03 Projects/Future Architect/adventure/check.js"        # first
+  node "03 Projects/Future Architect/adventure/build_book.js"   # then
+
+Page numbers follow the order in `paths.js`: each stage's start page first, then the rest. Add new pages at the end of a stage so existing numbers stay put.
