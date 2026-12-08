@@ -9,7 +9,7 @@
 - Layers: calm, firm, serious, as a dot pager beside the profile (tap or swipe).
 - Default voice Kokoro `af_sky` (adult; a child's voice is open), made in the browser and cached on the device.
 - Sound booth: tap ● to start, tap ■ to stop; closing the booth stops and saves. Each person records their own; a guest can too; missing clips play the default voice.
-- Login: the family login. Each sign-in is linked by hand to one family member; names come from `family_members`.
+- Login: the family login. Each sign-in is linked by hand to one family member. People come only from `family_members` (cached on the device); nobody is added in the app. Guest is always there.
 - Storage: a private bucket `listen-clips` in the Family project, folders by member; index table `listen_clips`; sayings in `listen_sayings`.
 - Notes for improvement go to the shared `gen_notes` table (project 'Listen to Dad') when signed in, and stay on the device otherwise.
 
