@@ -84,7 +84,6 @@ h1, h2, h3 { font-family: 'Patrick Hand', 'Quicksand', cursive; margin: 0; font-
 }
 .card.has .dot { display: block; }
 
-.sentinel { height: 1px; }
 
 /* Gear */
 .gear {

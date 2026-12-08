@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.1.1';
+  var VERSION = '0.1.2';
   var KEY = 'listenToDad.v1';
   var VOICE = 'af_sky';
   var LAYERS = [
@@ -116,20 +116,10 @@
     state.sayings.forEach(function (s) { grid.appendChild(cardFor(s)); });
     refreshDots();
   }
+  // The nine sayings, shown once.
   function renderGrid() {
     $('#grid').innerHTML = '';
     appendCycle();
-    appendCycle();
-    fillToSentinel();
-  }
-  // Keep adding cycles of sayings while the bottom of the list is near the screen.
-  function fillToSentinel() {
-    var guard = 0;
-    while (guard++ < 500) {
-      var r = $('#sentinel').getBoundingClientRect();
-      if (r.top > window.innerHeight + 800) break;
-      appendCycle();
-    }
   }
   function refreshDots() {
     if (!DB) return;
@@ -457,9 +447,6 @@
       state.showErrors = e.target.checked; save(); updateErrors();
     });
 
-    // Grid keeps going: add more sayings as the bottom comes near.
-    window.addEventListener('scroll', fillToSentinel, { passive: true });
-    window.addEventListener('resize', fillToSentinel);
   }
 
   function init() {
