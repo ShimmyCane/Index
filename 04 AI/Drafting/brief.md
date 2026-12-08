@@ -44,8 +44,10 @@ Generate 2-D drawing assets from the architecture library (Quick Detail details,
 ### 2026-12-08: "Bed test" drafted and labelled (local, not committed)
 
 - Read the library detail "Bed test" (21 freehand red strokes, tag `make3d`, scale 3"=1'-0") from `sketch_details`, read only. Its items are strokes only, no hatches or notes.
-- Made a labelled copy (a derived detail, built by a script): title block, labels for bed, carpet, two side tables, two pillows and the foot rest (both foot boxes), with leader lines. Exported with the pipeline: AC1027, 34 entities, validity all pass, linter score 93%. Warning: two single-point strokes from the sketch (clean-lines).
-- Output is in `03 Projects/Drafting/private/bed-test/` (gitignored): the DXF and the labelled detail JSON. Nothing committed.
+- Apple Pencil strokes carry hand wobble, doubled outlines and stray dots. Read each one for intent and redraw it as clean geometry: bed rectangle with the headboard at the top, straight duvet fold, two pillows, two side tables with lamp circles, carpet with its top edge only where it shows beside the bed, and two foot boxes. Stray dots dropped.
+- Labelled the copy: title, BED, CARPET, SIDE TABLE (x2), PILLOW (x2), LAMP (x2), FOOT REST (x2), with leader lines. Exported AC1027, 32 entities, all validity checks pass, linter score 100%, DXF reads back with no errors or warnings.
+- Output is in `03 Projects/Drafting/private/bed-test/` (gitignored): the DXF and the labelled detail JSON. Nothing from it is committed.
 - Open: the stored coordinates are in real inches, so the bed reads about 3.8 in wide. The sketch is probably in another unit (feet?) or at another scale. Needs Jimmy's answer before the export is used. Not multiplied by any factor (rule: real inches, no scale on export).
 - Open: the two boxes at the foot are both labelled FOOT REST. Confirm the second box's identity.
-- Open: the circles inside the side tables (lamps?) are not labelled.
+- Open: the lamp circles are read as lamps on the side tables. Confirm.
+- Rule learned: Apple Pencil input needs intent review, not tracing. Promote to 04 AI/lessons_pool.md if it recurs in another project.
