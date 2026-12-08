@@ -38,3 +38,14 @@ Generate 2-D drawing assets from the architecture library (Quick Detail details,
 2. Increment 2: blocks (`BLOCK` + `INSERT`), line types (`.LIN` text + `LTYPE`), hatch patterns (`.PAT` text + `HATCH`), `dim` lines and text. A test set in `tests/` (synthetic, no real drawings).
 3. Research still open: the Revit family DXF question (does the family editor take DXF), whether Revit loads a `.LIN` file, the 2026 Revit fill-pattern page, DXF `HATCH` pattern group codes, the linetype text syntax.
 4. Parameters for the Revit family export come later (Jimmy: "keep the parser light, expand as needed").
+
+## Round log
+
+### 2026-12-08: "Bed test" drafted and labelled (local, not committed)
+
+- Read the library detail "Bed test" (21 freehand red strokes, tag `make3d`, scale 3"=1'-0") from `sketch_details`, read only. Its items are strokes only, no hatches or notes.
+- Made a labelled copy (a derived detail, built by a script): title block, labels for bed, carpet, two side tables, two pillows and the foot rest (both foot boxes), with leader lines. Exported with the pipeline: AC1027, 34 entities, validity all pass, linter score 93%. Warning: two single-point strokes from the sketch (clean-lines).
+- Output is in `03 Projects/Drafting/private/bed-test/` (gitignored): the DXF and the labelled detail JSON. Nothing committed.
+- Open: the stored coordinates are in real inches, so the bed reads about 3.8 in wide. The sketch is probably in another unit (feet?) or at another scale. Needs Jimmy's answer before the export is used. Not multiplied by any factor (rule: real inches, no scale on export).
+- Open: the two boxes at the foot are both labelled FOOT REST. Confirm the second box's identity.
+- Open: the circles inside the side tables (lamps?) are not labelled.
