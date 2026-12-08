@@ -50,4 +50,4 @@ Generate 2-D drawing assets from the architecture library (Quick Detail details,
 - Open: the stored coordinates are in real inches, so the bed reads about 3.8 in wide. The sketch is probably in another unit (feet?) or at another scale. Needs Jimmy's answer before the export is used. Not multiplied by any factor (rule: real inches, no scale on export).
 - Open: the two boxes at the foot are both labelled FOOT REST. Confirm the second box's identity.
 - Open: the lamp circles are read as lamps on the side tables. Confirm.
-- Rule learned: Apple Pencil input needs intent review, not tracing. Promote to 04 AI/lessons_pool.md if it recurs in another project.
+- Rule learned: Apple Pencil input needs intent review, not tracing. Logged in `Drafting/lessons.md` and promoted to `04 AI/lessons_pool.md` (section 1, Process, items 21 and 22).

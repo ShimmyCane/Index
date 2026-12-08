@@ -29,6 +29,9 @@ Companion files: `patterns.md` (reusable patterns and template candidates), `Per
 19. **Answer pages beat inline answers for decision rounds.** Turn a convo round into a page with suggested options (recommended one marked), an "Other, in my own words" choice, and a saved answer per question. Claude reads the answers back from the store and copies them into the convo file, which stays the record. Jimmy's reaction: "I love this approach." _(Future Architect, round 5, 2026-12-01; pattern in `02 Refs/Workflow/convo answer page.md`)_
 20. **Walk the readers, not only the pages, before you write a choose-your-adventure.** A checker that walks every reachable (page, stats) state finds dead choices, unreachable pages and knots with no way on; a page-by-page check misses them. Keep ends to a few kinds, with no ending everyone can reach. _(Felix Gear Wars Book 4, `tools/cyoa/LESSONS.md`; applied to Future Architect, 2026-12-02)_
 
+21. **Pen input is intent, not a trace.** Stylus strokes from a tablet carry wobble, doubled passes and stray taps. Read each shape for what it is meant to be and redraw it, rather than tracing the raw strokes. Count the duplicates first. _(Drafting, 2026-12-08)_
+22. **Check the file after a rename.** A renamed output can leave the old file in place, and a check or render then reads the stale one. Confirm the filename and the entity or row count of what you read, each time an output name changes. _(Drafting, 2026-12-08)_
+
 ## 2. Designing for kids on iPad
 
 1. **Explain in plain words, with the real numbers.** A "how to read this" note with worked arithmetic beats a clever chart or a terse label. _(Coins, Primes 01)_
