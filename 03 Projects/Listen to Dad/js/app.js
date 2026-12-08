@@ -5,8 +5,9 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.2.1';
+  var VERSION = '0.2.2';
   var VERSION_LOG = [
+    { v: '0.2.2', date: '2026-12-08', text: 'People load on sign-in even when the sign-in is not linked yet; a button forces a reload from the database.' },
     { v: '0.2.1', date: '2026-12-08', text: 'People come from the family database (cached on this device); no adding people in the app.' },
     { v: '0.2.0', date: '2026-12-08', text: 'Family database: sign-in, sync of people, sayings and recordings; notes for improvement; version log.' },
     { v: '0.1.2', date: '2026-12-08', text: 'The nine sayings are shown once; lab sayings add tiles.' },
@@ -422,6 +423,7 @@
     }
     boothSel.person = state.current;
     $('#famSync').disabled = st !== 'member';
+    $('#peopleStatus').textContent = '';
     updatePerson(); renderPeople(); refreshDots();
   }
   function syncNow() {
@@ -597,6 +599,18 @@
       fam().signOut();
       save(); applyFamily(); renderSayings(); renderGrid();
       setStatus('Signed out. This device only.');
+    });
+    $('#loadPeople').addEventListener('click', function () {
+      if (!fam() || !fam().hasSession()) { $('#peopleStatus').textContent = 'Sign in to the family database first.'; return; }
+      $('#peopleStatus').textContent = 'Loading people…';
+      fam().loadPeople().then(function (list) {
+        var note = fam().status() === 'member' ? '' : ' This sign-in is not linked to a family member, so sync is off until it is.';
+        $('#peopleStatus').textContent = 'Loaded ' + list.length + ' people from the family database.' + note;
+        renderPeople(); updatePerson(); refreshDots();
+      }).catch(function (e) {
+        $('#peopleStatus').textContent = '';
+        showError(e);
+      });
     });
     $('#famSync').addEventListener('click', syncNow);
     $('#famCheck').addEventListener('click', checkDb);
