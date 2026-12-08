@@ -10,8 +10,8 @@ Status: idea
 
 - **Command grid (use mode):** big buttons, one per saying, each with an emoji. Tapping one plays the voice at the chosen layer. The list scrolls down without end until the goal is reached (still open: convo v0.2 Q6).
 - **Voice profile icon (upper right):** switches the voice profile. Logged in, family voices load; otherwise the synthetic defaults (a child's voice, a girl) play.
-- **Sound booth (edit mode, behind ⚙️):** tap to start recording, tap to stop. The booth closes after the stop. Pick a person, a saying and a layer (calm, firm, serious).
-- **Lab (behind ⚙️):** add new phrases and emojis, and tweak the stock sayings later.
+- **Sound booth (edit mode, behind ⚙️):** tap to start recording, tap to stop. The booth closes after the stop. Each profile records its own voice; a guest profile can too. Missing clips play the default voice.
+- **Lab (behind ⚙️):** add new phrases and emojis, record the layer in place, and tweak the stock sayings later.
 - **Stock sayings:** a starting set, each with an emoji (list in convo v0.2 Q8).
 
 ## Foundation
@@ -20,7 +20,9 @@ Status: idea
 - Login: the same login as the family database.
 - Start from the `Voice` repo (`ShimmyCane/Voice`): its Kokoro setup gives default (synthesised) voices to start with.
 - Recorded family voices replace the defaults, per person.
-- Kokoro has only adult voices. The default girl's voice is an open question (convo v0.2 Q2).
+- Kokoro has only adult voices. Default for now: `af_sky` (convo v0.2 Q2 answered).
+- Clips: private family database bucket, read only with a family login (convo v0.2 Q3).
+- Lab records in place: synced when logged in, saved on the phone otherwise.
 - Cache: synthetic defaults and family voices are cached on the device.
 
 ## Database plan

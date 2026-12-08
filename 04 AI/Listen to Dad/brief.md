@@ -13,4 +13,14 @@
 - Default voice: a child's voice, a girl. Kokoro has only adult voices, so this needs a choice (convo v0.2 Q2).
 - Stock sayings first, with emojis; a lab to add phrases and emojis; tweak later from ⚙️.
 
-**Open:** child's voice method, where clips are kept (private bucket recommended), who records, who uses the grid, the goal ending, missing-clip fallback, lab recording.
+**Round 2 answers (convo v0.2):**
+- Layers confirmed: calm, firm, serious.
+- Default voice for now: Kokoro `af_sky` (female).
+- Clips in a private family database bucket, read only with a family login.
+- Each profile records its own voice; guest profile too; with no login, default voice.
+- Anyone can use the grid after choosing a profile.
+- Booth: tap to start, tap to stop.
+- Missing clip plays the default voice.
+- Lab: record the layer in place; syncs when logged in, otherwise saved on the phone.
+
+**Open:** what ends the scroll (and countdown), the stock sayings list.

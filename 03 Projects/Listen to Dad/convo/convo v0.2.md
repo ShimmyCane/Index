@@ -54,3 +54,18 @@ Please answer inline. Options are suggestions; "other" is fine.
 
 - The Voice repo's database plan uses tables prefixed `voice_`. This project would use `listen_` tables in the same family Supabase project, unless you want one shared store. Listed in `database.json` at the planning step.
 - The Voice repo's voice-clone tool (Chatterbox, on CPU) could make a clone from a recording. It is a later option.
+
+## Round 2: Jimmy's answers
+
+(Recorded by Claude from Jimmy's reply, in his words where possible.)
+
+1. **Layers.** Yes: calm, firm, serious. Confirmed.
+2. **Child's voice.** For now, use the female Kokoro voice `af_sky` as the default. Pitch-shift to sound younger is not decided; revisit later.
+3. **Where clips are kept.** Yes to (a): the family database, in a private storage bucket, read only with a family login.
+4. **Who records.** Each profile records their own voice. A guest profile can also record its own. With no login, the app falls back to the automatic (default) recording.
+5. **Who uses the grid.** Anyone can use the grid, after choosing their profile or the target profile.
+6. **Recording.** A tap to start recording and a tap to stop. This answers how the booth works, not how the scroll ends. The goal (what ends the scroll, and whether a countdown shows) is still open: see Q6 in round 2.
+7. **Missing clip.** Play the default voice.
+9. **Lab.** Yes. The lab lets you pick the layer and record the voice right there. When logged in, it syncs to the database. When not logged in, it saves on the phone only.
+
+Still open: Q6 (what ends the scroll, and countdown), Q8 (the stock sayings list).
