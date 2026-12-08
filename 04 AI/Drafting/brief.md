@@ -70,3 +70,9 @@ Generate 2-D drawing assets from the architecture library (Quick Detail details,
 - Carpet: a 10 × 5 ft foot rug (120 × 60 in) that starts at mid-bed (y 66) and runs out past both sides and the foot. Its edge and inner border break where the bed sits on it. The weave covers only the open floor (35 hatch cells).
 - Exported `bed-test-v3-queen.dxf` and its detail JSON in `03 Projects/Drafting/private/bed-test/` (gitignored). V2 and V1 files are kept. Validity passes, linter 100%, DXF reads back with no errors or warnings (82 entities).
 - Assumed, to confirm: the rug size (10 × 5 ft) and the fold position, both read from the sketch and the feedback, not measured.
+
+### 2026-12-08: "Bed test" V4, pillows in landscape (local, not committed)
+
+- Correction: queen pillows lie across the bed, long side across the width, not upright. The V3 pillows were drawn upright.
+- Pillows are now 26 × 20 in each, side by side across the mattress with a 2" gap and 3" at each side.
+- Exported `bed-test-v4-queen.dxf` and its detail JSON in `03 Projects/Drafting/private/bed-test/` (gitignored). Everything else is as V3. Validity passes, linter 100%, DXF reads back with no errors or warnings (82 entities).
