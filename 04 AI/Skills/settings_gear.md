@@ -156,3 +156,28 @@ Run in a headless browser (Chromium at `/opt/pw-browsers/chromium` with `--no-sa
 - Style each link like the option buttons (same padding, border, radius and weight), so it does not look like a separate control.
 - Encode spaces in the path (`01%20Planning/page.html`) and check the target exists before the change is merged.
 - Keep the Show errors toggle last, as before, so a link never sits between an option and its error control.
+
+## 8. Family database, notes and version log (from Listen to Dad, 2026-12-08)
+
+Use these three panels in any family app that talks to the family database. They sit in the drawer in the order in §2: family database under "Other toggles", then Errors, then **Notes for improvement**, then **Version log**.
+
+**Family database panel**
+- A closed `<details>` titled "Family database". It holds the sign-in form (email, password, Sign in) and, once signed in, Sync now, Check database and Sign out. The panel says in plain words whether this is "this device only" or "signed in".
+- Plain fetch with the publishable key only (copy `js/family.js` from `03 Projects/Listen to Dad/`). The password is sent once, is cleared from the field after the attempt, and is never stored. The session token lives in `sessionStorage` (this tab only).
+- A sign-in is linked to one family member by hand (a `<app>_members` row, as in Massage Map and Listen to Dad). A sign-in that is not linked says so in the panel ("Ask Jimmy to link it") and writes nothing.
+- While signed in, people, names and icons come from the family database. The add and remove controls are hidden, and a hint says where the names come from.
+- Sync: upload the local list and this person's recordings, then pull the shared list and everyone's recordings. Sync is disabled until the sign-in is linked.
+- Check database: one line per table, ✅ reachable or ❌ with the error. An empty result with no error usually means row-level security: say so.
+
+**Notes for improvement (panel)**
+- A `<details>` titled "Notes for improvement": a text box, Save note, a filter (Open or All), and the list.
+- Saved on the device first. When signed in, also sent to the family table `gen_notes` (project name in `project`, the screen in `item`, the app version in `version`). The identifier is `<slug>-<time>-<rand>`, so no counter is needed. Mark a note "· sent" in the list only after the database accepts it.
+- Note text is the tester's own words. Never edit an id or a time.
+
+**Version log (panel)**
+- A `<details>` titled "Version log", showing the current version and a list (newest first): version, date, one line of what changed. Keep the list in the app's `js` file, next to `VERSION`, and add a line in the same change that bumps the version.
+
+**Lessons from Listen to Dad**
+- A panel closed by default hides its buttons from the owner and from tests. A test that clicks a hidden control times out, so the test must open the panel first. Open the panel for anything used often.
+- Sign-in belongs in the drawer, never in the play area (see §5).
+- Test the database path against a mocked network (intercept the project's URL), not the live database: sign-in, the names, an upload to the member's own folder, a download of someone else's clip, the check, and a note. Then say the real sign-in was not tried.

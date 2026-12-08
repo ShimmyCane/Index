@@ -1,11 +1,19 @@
-/* Listen to Dad. The grid, the sound booth, the lab and the ⚙️ drawer.
-   Storage: settings and sayings in localStorage; recordings and made default clips in IndexedDB (on this device).
+/* Listen to Dad. The grid, the sound booth, the lab, the family database and the ⚙️ drawer.
+   Storage: settings and sayings in localStorage; notes in localStorage; recordings and made default clips in IndexedDB.
+   Signed in to the family database (js/family.js): people are the family members, sayings and recordings sync.
    Default voice: js/live.js (Kokoro, af_sky, copied from the Voice repo). Its model is downloaded once and kept by the browser. */
 (function () {
   'use strict';
 
-  var VERSION = '0.1.1';
+  var VERSION = '0.2.0';
+  var VERSION_LOG = [
+    { v: '0.2.0', date: '2026-12-08', text: 'Family database: sign-in, sync of people, sayings and recordings; notes for improvement; version log.' },
+    { v: '0.1.2', date: '2026-12-08', text: 'The nine sayings are shown once; lab sayings add tiles.' },
+    { v: '0.1.1', date: '2026-12-08', text: 'Layers are a dot pager beside the profile; tap or swipe.' },
+    { v: '0.1.0', date: '2026-12-08', text: 'First build: grid, layers, people, sound booth, lab, settings drawer. Default voice af_sky.' }
+  ];
   var KEY = 'listenToDad.v1';
+  var NOTES_KEY = 'listenToDad.notes';
   var VOICE = 'af_sky';
   var LAYERS = [
     { id: 'calm', label: '🌼 Calm', speed: 0.9, gain: 0.7 },
@@ -26,6 +34,7 @@
   var PERSON_ICONS = ['🌸', '🦋', '🐸', '🌈', '🐱', '🐶', '🌟', '🍓', '🚀', '🦄'];
 
   var state = load();
+  var notes = loadNotes();
   var DB = null, cur = null, rec = null, recStream = null, recChunks = [], recTarget = null;
   var boothSel = { person: state.current, saying: STOCK[0].id, layer: state.layer };
   var hasClip = {};
@@ -34,6 +43,8 @@
 
   function $(s) { return document.querySelector(s); }
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function fam() { return window.ListenFamily; }
+  function signedIn() { return !!fam() && fam().isMember(); }
 
   function fresh() {
     return { people: [{ id: 'dad', name: 'Dad', icon: '👨' }, { id: 'guest', name: 'Guest', icon: '🙂' }],
@@ -49,19 +60,28 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { showError('Could not save settings: ' + e.message); }
   }
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]') || []; } catch (e) { return []; }
+  }
+  function saveNotes() {
+    try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch (e) { showError('Could not save the note: ' + e.message); }
+  }
 
-  function personOf(id) { return state.people.filter(function (p) { return p.id === id; })[0] || state.people[0]; }
+  // People are the family members when signed in; otherwise the people on this device.
+  function activePeople() { return signedIn() ? fam().members() : state.people; }
+  function personOf(id) { var list = activePeople(); return list.filter(function (p) { return p.id === id; })[0] || list[0] || { id: '', name: '', icon: '🙂' }; }
   function sayingOf(id) { return state.sayings.filter(function (s) { return s.id === id; })[0]; }
   function layerOf(id) { return LAYERS.filter(function (l) { return l.id === id; })[0] || LAYERS[1]; }
   function clipKey(person, saying, layer) { return person + '|' + saying + '|' + layer; }
   function pct(got, all) { return all ? Math.round(100 * got / all) + '%' : ''; }
+  function timeNow() { return new Date().toLocaleTimeString(); }
 
   /* ---------- Errors (bottom of the page, opt-in) ---------- */
   function showError(e) {
     var msg = (e && e.message) || String(e);
     errorCount++;
     var li = document.createElement('li');
-    li.textContent = new Date().toLocaleTimeString() + ' · ' + msg;
+    li.textContent = timeNow() + ' · ' + msg;
     $('#errorList').insertBefore(li, $('#errorList').firstChild);
     updateErrors();
   }
@@ -97,8 +117,12 @@
       t.onabort = function () { reject(t.error || new Error('Save was cancelled.')); };
     });
   }
+  // Runs jobs (functions returning promises) one after another.
+  function serial(jobs) {
+    return jobs.reduce(function (p, job) { return p.then(job); }, Promise.resolve());
+  }
 
-  /* ---------- Grid (scrolls forever) ---------- */
+  /* ---------- Grid (the nine sayings, and any added in the lab) ---------- */
   function cardFor(s) {
     var b = document.createElement('button');
     b.className = 'card';
@@ -111,25 +135,11 @@
     b.addEventListener('click', function () { playSaying(s.id, b); });
     return b;
   }
-  function appendCycle() {
+  function renderGrid() {
     var grid = $('#grid');
+    grid.innerHTML = '';
     state.sayings.forEach(function (s) { grid.appendChild(cardFor(s)); });
     refreshDots();
-  }
-  function renderGrid() {
-    $('#grid').innerHTML = '';
-    appendCycle();
-    appendCycle();
-    fillToSentinel();
-  }
-  // Keep adding cycles of sayings while the bottom of the list is near the screen.
-  function fillToSentinel() {
-    var guard = 0;
-    while (guard++ < 500) {
-      var r = $('#sentinel').getBoundingClientRect();
-      if (r.top > window.innerHeight + 800) break;
-      appendCycle();
-    }
   }
   function refreshDots() {
     if (!DB) return;
@@ -239,7 +249,7 @@
   function renderProfileSheet() {
     var list = $('#profileList');
     list.innerHTML = '';
-    state.people.forEach(function (p) {
+    activePeople().forEach(function (p) {
       var b = document.createElement('button');
       b.className = 'choice';
       b.setAttribute('aria-pressed', String(p.id === state.current));
@@ -257,7 +267,7 @@
   function renderBooth() {
     var people = $('#boothProfiles');
     people.innerHTML = '';
-    state.people.forEach(function (p) {
+    activePeople().forEach(function (p) {
       var b = document.createElement('button');
       b.className = 'choice';
       b.setAttribute('aria-pressed', String(p.id === boothSel.person));
@@ -319,7 +329,14 @@
           .then(function () {
             setBoothStatus('Saved for ' + personOf(t2.p).name + ' ✓');
             refreshDots();
-          }).catch(showError);
+            // Signed in as this person: also send the recording to the family database.
+            if (signedIn() && t2.p === fam().memberId()) {
+              setBoothStatus('Saved for ' + personOf(t2.p).name + ' · sending…');
+              return fam().uploadClip(t2.p, t2.s, t2.l, blob).then(function () {
+                setBoothStatus('Saved for ' + personOf(t2.p).name + ' and sent to the family database ✓');
+              });
+            }
+          }).catch(function (e) { setBoothStatus(''); showError(e); });
       };
       rec.start();
       setBoothRecording(true);
@@ -339,20 +356,29 @@
   function renderPeople() {
     var list = $('#peopleList');
     list.innerHTML = '';
-    state.people.forEach(function (p) {
+    var fromFamily = signedIn();
+    $('#addPerson').hidden = fromFamily;
+    $('#peopleHint').textContent = fromFamily
+      ? 'Names and icons come from the family database. Recordings are kept for each person.'
+      : 'Add a name for each person. Sign in to the family database to use the family names.';
+    activePeople().forEach(function (p) {
       var row = document.createElement('div'); row.className = 'row';
       var ic = document.createElement('span'); ic.textContent = p.icon; ic.style.fontSize = '1.6rem';
       var nm = document.createElement('input'); nm.className = 'pick'; nm.value = p.name; nm.maxLength = 20;
       nm.setAttribute('aria-label', 'Name');
-      nm.addEventListener('change', function () { p.name = nm.value.trim() || p.name; save(); updatePerson(); renderPeople(); });
-      var del = document.createElement('button'); del.className = 'delBtn'; del.textContent = '✕'; del.setAttribute('aria-label', 'Remove ' + p.name);
-      del.addEventListener('click', function () {
-        if (state.people.length <= 1) { showError('Keep at least one person.'); return; }
-        state.people = state.people.filter(function (x) { return x.id !== p.id; });
-        if (state.current === p.id) state.current = state.people[0].id;
-        save(); updatePerson(); renderPeople(); refreshDots();
-      });
-      row.appendChild(ic); row.appendChild(nm); row.appendChild(del);
+      nm.readOnly = fromFamily;
+      row.appendChild(ic); row.appendChild(nm);
+      if (!fromFamily) {
+        nm.addEventListener('change', function () { p.name = nm.value.trim() || p.name; save(); updatePerson(); renderPeople(); });
+        var del = document.createElement('button'); del.className = 'delBtn'; del.textContent = '✕'; del.setAttribute('aria-label', 'Remove ' + p.name);
+        del.addEventListener('click', function () {
+          if (state.people.length <= 1) { showError('Keep at least one person.'); return; }
+          state.people = state.people.filter(function (x) { return x.id !== p.id; });
+          if (state.current === p.id) state.current = state.people[0].id;
+          save(); updatePerson(); renderPeople(); refreshDots();
+        });
+        row.appendChild(del);
+      }
       list.appendChild(row);
     });
   }
@@ -381,13 +407,131 @@
     });
   }
   function saveSayings() {
-    save(); renderSayings(); renderGrid(); refreshDots();
+    save(); renderSayings(); renderGrid();
   }
 
   function updateVoiceState() {
     $('#voiceState').textContent = VoiceLive.ready()
       ? 'Default voice is ready on this device.'
       : 'Not loaded in this session yet. Saved clips still play.';
+  }
+
+  /* ---------- Family database ---------- */
+  function setFamState(text) { $('#famState').textContent = text || ''; }
+  function applyFamily() {
+    var st = fam() ? fam().status() : 'guest';
+    var out = st === 'guest' || st === 'error';
+    $('#famSignedOut').hidden = !out;
+    $('#famSignedIn').hidden = out;
+    if (st === 'member') setFamState('Signed in. Sync keeps the sayings and recordings on the family database.');
+    else if (st === 'not-linked') setFamState(fam().error());
+    else if (st === 'error') setFamState('Could not sign in: ' + fam().error());
+    else setFamState('Not signed in: this device only.');
+    if (st === 'member') {
+      if (!activePeople().some(function (p) { return p.id === state.current; })) {
+        state.current = fam().memberId(); save();
+      }
+      boothSel.person = state.current;
+    }
+    $('#famSync').disabled = st !== 'member';
+    updatePerson(); renderPeople(); refreshDots();
+  }
+  function syncNow() {
+    if (!signedIn()) { showError('Sign in with the family login first.'); return Promise.resolve(); }
+    var me = fam().memberId();
+    setStatus('Syncing…');
+    return fam().pushSayings(state.sayings)
+      .then(function () { return fam().pullSayings(); })
+      .then(function (rows) {
+        if (rows && rows.length) {
+          state.sayings = rows.map(function (r) { return { id: r.id, emoji: r.emoji, text: r.text, stock: !!r.stock }; });
+          save(); renderSayings(); renderGrid();
+        }
+        return fam().clipIndex();
+      })
+      .then(function (index) {
+        var remote = {};
+        index.forEach(function (r) { remote[clipKey(r.member_id, r.saying_id, r.layer)] = true; });
+        return tx('clips', 'readonly', function (st) { return st.getAllKeys(); }).then(function (keys) {
+          // Upload this person's local recordings that the database does not have yet.
+          var up = keys.filter(function (k) { return k.indexOf(me + '|') === 0 && !remote[k]; }).map(function (k) {
+            var parts = k.split('|');
+            return function () {
+              return tx('clips', 'readonly', function (st) { return st.get(k); })
+                .then(function (rec) { return rec && fam().uploadClip(me, parts[1], parts[2], rec.blob); });
+            };
+          });
+          return serial(up).then(function () { return index; });
+        });
+      })
+      .then(function (index) {
+        return tx('clips', 'readonly', function (st) { return st.getAllKeys(); }).then(function (keys) {
+          var have = {};
+          keys.forEach(function (k) { have[k] = true; });
+          // Download recordings from the family database that this device does not have yet.
+          var down = index.filter(function (r) { return !have[clipKey(r.member_id, r.saying_id, r.layer)]; }).map(function (r) {
+            return function () {
+              return fam().downloadClip(r.storage_path).then(function (blob) {
+                return tx('clips', 'readwrite', function (st) { return st.put({ blob: blob, made: Date.now() }, clipKey(r.member_id, r.saying_id, r.layer)); });
+              });
+            };
+          });
+          return serial(down);
+        });
+      })
+      .then(function () { setStatus('Synced ✓ ' + timeNow()); refreshDots(); })
+      .catch(function (e) { setStatus(''); showError(e); });
+  }
+  function checkDb() {
+    var list = $('#famCheckList');
+    list.innerHTML = '';
+    return fam().dbCheck().then(function (rows) {
+      rows.forEach(function (r) {
+        var li = document.createElement('li');
+        li.textContent = (r.ok ? '✅ ' : '❌ ') + r.table + ' · ' + r.message;
+        list.appendChild(li);
+      });
+    });
+  }
+
+  /* ---------- Notes for improvement ---------- */
+  function renderNotes() {
+    var filter = $('#noteFilter').value, list = $('#noteList');
+    list.innerHTML = '';
+    notes.filter(function (n) { return filter === 'all' || n.status === 'open'; })
+      .sort(function (a, b) { return a.at < b.at ? 1 : -1; })
+      .forEach(function (n) {
+        var li = document.createElement('li');
+        var head = (n.status === 'done' ? '✅ ' : '📝 ') + (n.where && n.where.label ? n.where.label + ' · ' : '') +
+          new Date(n.at).toLocaleString() + (n.sent ? ' · sent' : '');
+        li.textContent = head + '\n' + n.text;
+        list.appendChild(li);
+      });
+  }
+  function saveNote() {
+    var box = $('#noteText'), text = box.value.trim();
+    if (!text) return;
+    var p = personOf(state.current);
+    var n = {
+      id: 'n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      at: new Date().toISOString(), status: 'open', text: text, version: VERSION,
+      where: { page: 'index.html', item: 'grid', label: 'Grid · ' + state.layer + ' · ' + p.name }
+    };
+    notes.push(n); saveNotes(); box.value = ''; renderNotes();
+    if (signedIn()) {
+      fam().sendNote(n).then(function () { n.sent = true; saveNotes(); renderNotes(); })
+        .catch(function (e) { showError('Note saved on this device; the family database said: ' + e.message); });
+    }
+  }
+  function renderVersionLog() {
+    $('#verNow').textContent = VERSION;
+    var list = $('#verList');
+    list.innerHTML = '';
+    VERSION_LOG.forEach(function (row) {
+      var li = document.createElement('li');
+      li.textContent = row.v + ' · ' + row.date + ' · ' + row.text;
+      list.appendChild(li);
+    });
   }
 
   /* ---------- Wiring ---------- */
@@ -407,7 +551,10 @@
       }, { passive: true });
     });
     $('#profileBtn').addEventListener('click', function () { renderProfileSheet(); openSheet($('#profileSheet')); });
-    $('#gearBtn').addEventListener('click', function () { renderPeople(); renderSayings(); updateVoiceState(); openSheet($('#drawer')); });
+    $('#gearBtn').addEventListener('click', function () {
+      renderPeople(); renderSayings(); updateVoiceState(); applyFamily(); renderNotes(); renderVersionLog();
+      openSheet($('#drawer'));
+    });
     $('#sheetBg').addEventListener('click', closeAll);
     document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeAll); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
@@ -449,17 +596,40 @@
       tx('defaults', 'readwrite', function (st) { return st.clear(); }).then(function () { setStatus('Default clips cleared.'); }).catch(showError);
     });
     $('#clearClips').addEventListener('click', function () {
-      if (!window.confirm('Delete ALL recordings on this device? This cannot be undone.')) return;
-      tx('clips', 'readwrite', function (st) { return st.clear(); }).then(function () { refreshDots(); setStatus('Recordings deleted.'); }).catch(showError);
+      if (!window.confirm('Delete ALL recordings on this device? Recordings already sent to the family database stay there.')) return;
+      tx('clips', 'readwrite', function (st) { return st.clear(); }).then(function () { refreshDots(); setStatus('Recordings deleted from this device.'); }).catch(showError);
     });
+
+    // Family database
+    $('#famIn').addEventListener('click', function () {
+      var email = $('#famEmail').value.trim(), pw = $('#famPass').value;
+      if (!email || !pw) { showError('Type the family email and password.'); return; }
+      setFamState('Signing in…');
+      fam().signIn(email, pw).then(function () {
+        $('#famPass').value = '';
+        applyFamily();
+      }).catch(function (e) {
+        $('#famPass').value = '';
+        applyFamily();
+        showError(e);
+      });
+    });
+    $('#famOut').addEventListener('click', function () {
+      fam().signOut();
+      if (!state.people.some(function (p) { return p.id === state.current; })) state.current = state.people[0].id;
+      save(); applyFamily(); renderSayings(); renderGrid();
+      setStatus('Signed out. This device only.');
+    });
+    $('#famSync').addEventListener('click', syncNow);
+    $('#famCheck').addEventListener('click', checkDb);
 
     $('#showErrors').addEventListener('change', function (e) {
       state.showErrors = e.target.checked; save(); updateErrors();
     });
 
-    // Grid keeps going: add more sayings as the bottom comes near.
-    window.addEventListener('scroll', fillToSentinel, { passive: true });
-    window.addEventListener('resize', fillToSentinel);
+    // Notes
+    $('#noteSave').addEventListener('click', saveNote);
+    $('#noteFilter').addEventListener('change', renderNotes);
   }
 
   function init() {
@@ -468,7 +638,15 @@
     renderGrid();
     updateErrors();
     wire();
-    openDB().then(function () { refreshDots(); }).catch(function (e) { showError('Could not open saved audio: ' + e.message); });
+    openDB()
+      .then(function () { refreshDots(); })
+      .catch(function (e) { showError('Could not open saved audio: ' + e.message); });
+    if (fam()) {
+      fam().init().then(function () {
+        if (signedIn()) { state.current = fam().memberId(); save(); }
+        updatePerson(); renderGrid(); applyFamily();
+      }).catch(function (e) { showError('Family database: ' + e.message); });
+    }
     window.ListenDad = { version: VERSION };
   }
   init();

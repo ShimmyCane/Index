@@ -1,0 +1,49 @@
+{
+  "project": "Listen to Dad",
+  "database": {
+    "name": "Family",
+    "project_id": "twvqvutrcobedvuhnzxq",
+    "app_slug": "listen-to-dad"
+  },
+  "updated": "2026-12-08",
+  "tables": [
+    {
+      "name": "listen_members",
+      "intent": "Links one family sign-in (auth user) to one family member. Set by hand by the owner; each signed-in person reads only their own link.",
+      "access": "signed-in read (own row only); no client writes",
+      "status": "applied",
+      "applied": "2026-12-08",
+      "rows": 0,
+      "files": ["supabase/001_listen_family.sql", "supabase/test_001_listen_family.sql", "supabase/verify_001_listen_family.sql"]
+    },
+    {
+      "name": "listen_sayings",
+      "intent": "The shared sayings and emojis (stock and lab). Read and written by linked family members; the app pushes its list and removes sayings no longer in it.",
+      "access": "signed-in read and write (linked members)",
+      "status": "applied",
+      "applied": "2026-12-08",
+      "rows": 0,
+      "files": ["supabase/001_listen_family.sql"]
+    },
+    {
+      "name": "listen_clips",
+      "intent": "Index of each family member's recordings (member, saying, layer, storage path). Everyone linked reads all; each member writes only their own rows.",
+      "access": "signed-in read; own rows only for write",
+      "status": "applied",
+      "applied": "2026-12-08",
+      "rows": 0,
+      "files": ["supabase/001_listen_family.sql"]
+    }
+  ],
+  "buckets": [
+    {
+      "name": "listen-clips",
+      "intent": "Private audio of recordings, one folder per family member (member id, then saying, then layer). Read by linked members; written only into the signed-in member's own folder.",
+      "access": "private; signed-in read; own folder for write",
+      "status": "applied",
+      "applied": "2026-12-08"
+    }
+  ],
+  "functions": ["listen_is_member()", "listen_my_member()"],
+  "notes": "Notes for improvement use the shared gen_notes table (project 'Listen to Dad'); identifiers are LD-<time>-<rand>, not the N-0001 sequence, so sending needs no counter. Sayings removed on one device are removed from the database on the next sync. Adding a family sign-in: create the auth user in the dashboard, then insert one listen_members row by hand (user id, family member id). The Family project's family_members table is read by the app to show names."
+}
