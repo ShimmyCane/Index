@@ -6,7 +6,7 @@
 <title>Listen to Dad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=0.1.2">
+<link rel="stylesheet" href="css/style.css?v=0.2.0">
 </head>
 <body>
 
@@ -55,12 +55,14 @@
   <p id="boothStatus" class="status" aria-live="polite"></p>
 </section>
 
-<!-- Settings drawer (⚙️) -->
+<!-- Settings drawer (⚙️). Order: people, sayings, recordings, voice, family database, errors, notes, version. -->
 <section id="drawer" class="sheet big" hidden aria-label="Settings">
   <div class="sheetHead"><h2>⚙️ Settings</h2><button class="closeBtn" data-close aria-label="Close">✕</button></div>
+  <p class="hint">Change who is talking, the sayings, and the recordings here. The grid stays clean.</p>
 
   <details class="panel" open>
     <summary>▾ 🙂 People</summary>
+    <p id="peopleHint" class="hint"></p>
     <div id="peopleList" class="list"></div>
     <form id="addPerson" class="addRow">
       <input id="newPerson" class="pick" placeholder="Name" maxlength="20" aria-label="New person's name">
@@ -79,6 +81,13 @@
     </form>
   </details>
 
+  <details class="panel" open>
+    <summary>▾ 🎙️ Recordings</summary>
+    <p class="hint">Recordings stay on this device. When signed in, Sync sends yours to the family database and brings everyone's down.</p>
+    <button id="openBooth" class="pillBtn">Open the sound booth</button>
+    <button id="clearClips" class="pillBtn ghost">Delete recordings from this device</button>
+  </details>
+
   <details class="panel">
     <summary>▸ 🔊 Voice</summary>
     <p class="hint">The default voice is Kokoro (af_sky), made in this browser. The first load downloads the model once; after that it stays on this device.</p>
@@ -87,16 +96,43 @@
     <button id="clearDefaults" class="pillBtn ghost">Clear made-up default clips</button>
   </details>
 
-  <details class="panel" open>
-    <summary>▾ 🎙️ Recordings</summary>
-    <p class="hint">Recordings are kept on this device only for now.</p>
-    <button id="openBooth" class="pillBtn">Open the sound booth</button>
-    <button id="clearClips" class="pillBtn ghost">Delete all recordings</button>
+  <details class="panel">
+    <summary>▸ 🏠 Family database</summary>
+    <p class="hint">Sign in with the family login. Your sign-in is linked to one family member. Email and password are sent once and not stored on this page.</p>
+    <div id="famSignedOut">
+      <input id="famEmail" class="pick" type="email" autocomplete="username" placeholder="Family email" aria-label="Family email">
+      <input id="famPass" class="pick" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+      <button id="famIn" class="pillBtn" type="button">Sign in</button>
+    </div>
+    <p id="famState" class="hint">Not signed in: this device only.</p>
+    <div id="famSignedIn" hidden>
+      <button id="famSync" class="pillBtn" type="button">Sync now</button>
+      <button id="famCheck" class="pillBtn ghost" type="button">Check database</button>
+      <button id="famOut" class="pillBtn ghost" type="button">Sign out</button>
+      <ul id="famCheckList" class="hint"></ul>
+    </div>
   </details>
 
   <details class="panel">
     <summary>▸ 🐞 Errors</summary>
     <label class="toggle"><input type="checkbox" id="showErrors"> Show errors at the bottom</label>
+  </details>
+
+  <details class="panel">
+    <summary>▸ 📝 Notes for improvement</summary>
+    <p class="hint">Tell Jimmy what would make this better. Saved on this device; sent to the family database when signed in.</p>
+    <textarea id="noteText" class="pick" rows="3" placeholder="What would make this better?" aria-label="Note"></textarea>
+    <div class="addRow">
+      <button id="noteSave" class="pillBtn" type="button">Save note</button>
+      <select id="noteFilter" class="pick" aria-label="Show notes"><option value="open">Open</option><option value="all">All</option></select>
+    </div>
+    <ul id="noteList" class="list"></ul>
+  </details>
+
+  <details class="panel">
+    <summary>▸ 🏷️ Version log</summary>
+    <p class="hint">Version <span id="verNow"></span></p>
+    <ul id="verList" class="hint"></ul>
   </details>
 </section>
 
@@ -106,7 +142,8 @@
   <ul id="errorList"></ul>
 </div>
 
-<script src="js/live.js?v=0.1.2"></script>
-<script src="js/app.js?v=0.1.2"></script>
+<script src="js/live.js?v=0.2.0"></script>
+<script src="js/family.js?v=0.2.0"></script>
+<script src="js/app.js?v=0.2.0"></script>
 </body>
 </html>
