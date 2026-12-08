@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Listen to Dad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=0.1.0">
+</head>
+<body>
+
+<header class="top">
+  <h1>Listen to Dad</h1>
+  <button id="profileBtn" class="profileBtn" aria-label="Switch voice profile">
+    <span id="profileIcon" aria-hidden="true">🙂</span><span id="profileName">Dad</span>
+  </button>
+</header>
+
+<nav class="layers" role="group" aria-label="Voice layer">
+  <button class="layerBtn" data-layer="calm">🌼 Calm</button>
+  <button class="layerBtn" data-layer="firm">🟧 Firm</button>
+  <button class="layerBtn" data-layer="serious">🟥 Serious</button>
+</nav>
+
+<p id="status" class="status" hidden></p>
+
+<main id="grid" class="grid" aria-label="Sayings"></main>
+<div id="sentinel" class="sentinel" aria-hidden="true"></div>
+
+<button id="gearBtn" class="gear" aria-label="Settings">⚙️</button>
+
+<div id="sheetBg" class="sheetBg" hidden></div>
+
+<!-- Profile switcher -->
+<section id="profileSheet" class="sheet" hidden aria-label="Voice profile">
+  <div class="sheetHead"><h2>Whose voice?</h2><button class="closeBtn" data-close aria-label="Close">✕</button></div>
+  <div id="profileList" class="choices"></div>
+</section>
+
+<!-- Sound booth -->
+<section id="booth" class="sheet big" hidden aria-label="Sound booth">
+  <div class="sheetHead"><h2>🎙️ Sound booth</h2><button class="closeBtn" id="boothClose" aria-label="Close booth">✕</button></div>
+  <p class="hint">Pick who, pick the saying and the layer. Tap ● to start, tap ■ to stop.</p>
+  <h3>Who</h3>
+  <div id="boothProfiles" class="choices"></div>
+  <h3>Saying</h3>
+  <select id="boothSaying" class="pick"></select>
+  <h3>Layer</h3>
+  <div id="boothLayers" class="seg"></div>
+  <button id="recBtn" class="recBtn">● Start</button>
+  <div class="boothRow">
+    <button id="boothHear" class="pillBtn">▶ Hear it</button>
+  </div>
+  <p id="boothStatus" class="status" aria-live="polite"></p>
+</section>
+
+<!-- Settings drawer (⚙️) -->
+<section id="drawer" class="sheet big" hidden aria-label="Settings">
+  <div class="sheetHead"><h2>⚙️ Settings</h2><button class="closeBtn" data-close aria-label="Close">✕</button></div>
+
+  <details class="panel" open>
+    <summary>▾ 🙂 People</summary>
+    <div id="peopleList" class="list"></div>
+    <form id="addPerson" class="addRow">
+      <input id="newPerson" class="pick" placeholder="Name" maxlength="20" aria-label="New person's name">
+      <button class="pillBtn" type="submit">Add</button>
+    </form>
+  </details>
+
+  <details class="panel">
+    <summary>▸ 📝 Sayings and lab</summary>
+    <p class="hint">Tweak any saying. Add new ones at the bottom; they appear in the grid and the booth.</p>
+    <div id="sayingList" class="list"></div>
+    <form id="addSaying" class="addRow">
+      <input id="newEmoji" class="emojiIn" maxlength="4" placeholder="🙂" aria-label="Emoji">
+      <input id="newText" class="pick" maxlength="60" placeholder="New saying" aria-label="New saying">
+      <button class="pillBtn" type="submit">Add</button>
+    </form>
+  </details>
+
+  <details class="panel">
+    <summary>▸ 🔊 Voice</summary>
+    <p class="hint">The default voice is Kokoro (af_sky), made in this browser. The first load downloads the model once; after that it stays on this device.</p>
+    <p id="voiceState" class="hint">Not loaded yet.</p>
+    <button id="loadVoice" class="pillBtn">Load the default voice</button>
+    <button id="clearDefaults" class="pillBtn ghost">Clear made-up default clips</button>
+  </details>
+
+  <details class="panel" open>
+    <summary>▾ 🎙️ Recordings</summary>
+    <p class="hint">Recordings are kept on this device only for now.</p>
+    <button id="openBooth" class="pillBtn">Open the sound booth</button>
+    <button id="clearClips" class="pillBtn ghost">Delete all recordings</button>
+  </details>
+
+  <details class="panel">
+    <summary>▸ 🐞 Errors</summary>
+    <label class="toggle"><input type="checkbox" id="showErrors"> Show errors at the bottom</label>
+  </details>
+</section>
+
+<!-- Errors: bottom of the page, only when opted in -->
+<div id="errors" class="errors" hidden>
+  <strong>Errors</strong>
+  <ul id="errorList"></ul>
+</div>
+
+<script src="js/live.js?v=0.1.0"></script>
+<script src="js/app.js?v=0.1.0"></script>
+</body>
+</html>
