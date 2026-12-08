@@ -5,8 +5,9 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.2.0';
+  var VERSION = '0.2.1';
   var VERSION_LOG = [
+    { v: '0.2.1', date: '2026-12-08', text: 'People come from the family database (cached on this device); no adding people in the app.' },
     { v: '0.2.0', date: '2026-12-08', text: 'Family database: sign-in, sync of people, sayings and recordings; notes for improvement; version log.' },
     { v: '0.1.2', date: '2026-12-08', text: 'The nine sayings are shown once; lab sayings add tiles.' },
     { v: '0.1.1', date: '2026-12-08', text: 'Layers are a dot pager beside the profile; tap or swipe.' },
@@ -31,7 +32,7 @@
     { id: 'leave5', emoji: '⏰', text: 'We are leaving in 5 minutes', stock: true },
     { id: 'stop', emoji: '🛑', text: 'Stop and listen', stock: true }
   ];
-  var PERSON_ICONS = ['🌸', '🦋', '🐸', '🌈', '🐱', '🐶', '🌟', '🍓', '🚀', '🦄'];
+  var GUEST = { id: 'guest', name: 'Guest', icon: '🙂' };
 
   var state = load();
   var notes = loadNotes();
@@ -47,13 +48,12 @@
   function signedIn() { return !!fam() && fam().isMember(); }
 
   function fresh() {
-    return { people: [{ id: 'dad', name: 'Dad', icon: '👨' }, { id: 'guest', name: 'Guest', icon: '🙂' }],
-      current: 'dad', layer: 'firm', sayings: STOCK.map(copy), showErrors: false, nextId: 1 };
+    return { current: 'guest', layer: 'firm', sayings: STOCK.map(copy), showErrors: false };
   }
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (s && s.people && s.sayings && s.layer) return s;
+      if (s && s.sayings && s.layer) return s;
     } catch (e) { /* start fresh */ }
     return fresh();
   }
@@ -67,8 +67,8 @@
     try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch (e) { showError('Could not save the note: ' + e.message); }
   }
 
-  // People are the family members when signed in; otherwise the people on this device.
-  function activePeople() { return signedIn() ? fam().members() : state.people; }
+  // People come from the family database (cached on this device): the family members, then Guest. Nobody is added in the app.
+  function activePeople() { return (fam() ? fam().members() : []).concat([GUEST]); }
   function personOf(id) { var list = activePeople(); return list.filter(function (p) { return p.id === id; })[0] || list[0] || { id: '', name: '', icon: '🙂' }; }
   function sayingOf(id) { return state.sayings.filter(function (s) { return s.id === id; })[0]; }
   function layerOf(id) { return LAYERS.filter(function (l) { return l.id === id; })[0] || LAYERS[1]; }
@@ -353,32 +353,20 @@
   }
 
   /* ---------- ⚙️ drawer ---------- */
+  // Read-only: the people come from the family database. Guest is always there.
   function renderPeople() {
     var list = $('#peopleList');
     list.innerHTML = '';
-    var fromFamily = signedIn();
-    $('#addPerson').hidden = fromFamily;
-    $('#peopleHint').textContent = fromFamily
-      ? 'Names and icons come from the family database. Recordings are kept for each person.'
-      : 'Add a name for each person. Sign in to the family database to use the family names.';
+    var members = fam() ? fam().members() : [];
+    $('#peopleHint').textContent = members.length
+      ? 'People come from the family database. Guest is for anyone without a family sign-in.'
+      : 'Sign in to the family database to load the people. Until then, only Guest is here.';
     activePeople().forEach(function (p) {
       var row = document.createElement('div'); row.className = 'row';
       var ic = document.createElement('span'); ic.textContent = p.icon; ic.style.fontSize = '1.6rem';
-      var nm = document.createElement('input'); nm.className = 'pick'; nm.value = p.name; nm.maxLength = 20;
+      var nm = document.createElement('input'); nm.className = 'pick'; nm.value = p.name; nm.readOnly = true;
       nm.setAttribute('aria-label', 'Name');
-      nm.readOnly = fromFamily;
       row.appendChild(ic); row.appendChild(nm);
-      if (!fromFamily) {
-        nm.addEventListener('change', function () { p.name = nm.value.trim() || p.name; save(); updatePerson(); renderPeople(); });
-        var del = document.createElement('button'); del.className = 'delBtn'; del.textContent = '✕'; del.setAttribute('aria-label', 'Remove ' + p.name);
-        del.addEventListener('click', function () {
-          if (state.people.length <= 1) { showError('Keep at least one person.'); return; }
-          state.people = state.people.filter(function (x) { return x.id !== p.id; });
-          if (state.current === p.id) state.current = state.people[0].id;
-          save(); updatePerson(); renderPeople(); refreshDots();
-        });
-        row.appendChild(del);
-      }
       list.appendChild(row);
     });
   }
@@ -428,11 +416,11 @@
     else if (st === 'error') setFamState('Could not sign in: ' + fam().error());
     else setFamState('Not signed in: this device only.');
     if (st === 'member') {
-      if (!activePeople().some(function (p) { return p.id === state.current; })) {
-        state.current = fam().memberId(); save();
-      }
-      boothSel.person = state.current;
     }
+    if (!activePeople().some(function (p) { return p.id === state.current; })) {
+      state.current = st === 'member' ? fam().memberId() : GUEST.id; save();
+    }
+    boothSel.person = state.current;
     $('#famSync').disabled = st !== 'member';
     updatePerson(); renderPeople(); refreshDots();
   }
@@ -569,21 +557,12 @@
     $('#recBtn').addEventListener('click', function () { if (rec) boothStop(); else boothStart(); });
     $('#boothHear').addEventListener('click', boothHear);
 
-    $('#addPerson').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var name = $('#newPerson').value.trim();
-      if (!name) return;
-      var icon = PERSON_ICONS[state.people.length % PERSON_ICONS.length];
-      state.people.push({ id: 'p' + state.nextId++, name: name, icon: icon });
-      $('#newPerson').value = '';
-      save(); renderPeople(); refreshDots();
-    });
     $('#addSaying').addEventListener('submit', function (e) {
       e.preventDefault();
       var text = $('#newText').value.trim();
       if (!text) return;
       var emoji = $('#newEmoji').value.trim() || '⭐';
-      state.sayings.push({ id: 'lab' + state.nextId++, emoji: emoji, text: text, stock: false });
+      state.sayings.push({ id: 'lab' + Date.now().toString(36), emoji: emoji, text: text, stock: false });
       $('#newText').value = ''; $('#newEmoji').value = '';
       saveSayings();
     });
@@ -616,7 +595,6 @@
     });
     $('#famOut').addEventListener('click', function () {
       fam().signOut();
-      if (!state.people.some(function (p) { return p.id === state.current; })) state.current = state.people[0].id;
       save(); applyFamily(); renderSayings(); renderGrid();
       setStatus('Signed out. This device only.');
     });
@@ -646,6 +624,8 @@
         if (signedIn()) { state.current = fam().memberId(); save(); }
         updatePerson(); renderGrid(); applyFamily();
       }).catch(function (e) { showError('Family database: ' + e.message); });
+    } else {
+      updatePerson();
     }
     window.ListenDad = { version: VERSION };
   }

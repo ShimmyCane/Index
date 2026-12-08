@@ -56,3 +56,4 @@ See `convo/convo v0.2.md`.
 - NOT checked: a real family sign-in (no credentials in the container), a real upload from an iPad, and RLS as a signed-in user (the policies were checked in SQL, not by a live signed-in session).
 - Linking a sign-in: create the user in the dashboard, then insert one `listen_members` row by hand (see `database.json`).
 - Not in 0.2.0: the countdown (open), the goal (scroll never ends by design).
+- 0.2.1: people come from the family database (`family_members`), cached on this device so they show when signed out; Guest is always there. The app no longer adds or edits people.

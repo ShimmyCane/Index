@@ -11,7 +11,16 @@
   };
   var SESSION_KEY = 'listenToDad.session';
   var BUCKET = 'listen-clips';
+  var CACHE_KEY = 'listenToDad.members';
   var state = { session: null, memberId: null, members: [], status: 'guest', error: '' };
+
+  // The family list is cached on the device so it still shows when signed out.
+  function readCache() {
+    try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]'); return Array.isArray(c) ? c : []; } catch (e) { return []; }
+  }
+  function writeCache(list) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(list)); } catch (e) { /* storage full or blocked */ }
+  }
 
   function readSession() {
     try { var s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); return s && s.access_token ? s : null; } catch (e) { return null; }
@@ -76,6 +85,7 @@
         return request('GET', '/rest/v1/family_members?select=id,name,avatar&order=display_order.asc,name.asc')
           .then(function (m) {
             state.members = (m || []).map(function (x) { return { id: x.id, name: x.name, icon: x.avatar || '🙂' }; });
+            writeCache(state.members);
           });
       });
   }
@@ -96,6 +106,7 @@
   function init() {
     state.session = readSession();
     if (!state.session) return Promise.resolve();
+    state.members = readCache();
     return loadMember().catch(function (e) { state.status = 'error'; state.error = e.message; });
   }
 
@@ -170,7 +181,8 @@
     status: function () { return state.status; },
     error: function () { return state.error; },
     memberId: function () { return state.memberId; },
-    members: function () { return state.members.slice(); },
+    // Signed in: the family members from the database. Signed out: the last list seen on this device.
+    members: function () { return (state.status === 'member' ? state.members : readCache()).slice(); },
     isMember: function () { return state.status === 'member'; },
     pullSayings: pullSayings, pushSayings: pushSayings,
     clipIndex: clipIndex, uploadClip: uploadClip, downloadClip: downloadClip,
