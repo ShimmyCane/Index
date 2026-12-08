@@ -61,3 +61,12 @@ Generate 2-D drawing assets from the architecture library (Quick Detail details,
 - Read as "ottoman": "little man cat ... a little seat with cushions on top" was taken as an ottoman. Confirm.
 - Assumed, to confirm: the frame and pillow sizes above (standard queen, not measured), and the rug size.
 - Not checked: the diagonal weave in AutoCAD. The hatch is present in the file; its look is the first thing to check when Jimmy opens it.
+
+### 2026-12-08: "Bed test" V3, after review of V2 (local, not committed)
+
+- Feedback on V2: the side tables lost their feel as tables; the folded sheet was lost; the carpet should sit only at the foot of the bed, as in the sketch.
+- Tables: rounded top with a 2" lip, a drawer front with a pull, and a two-part lamp (4.5" shade, 1.8" base).
+- Folded sheet: a turned-back sheet drawn as two soft curves (fold edge and hem, 4.5" apart), running diagonally from the right side at y 36 to the left side at y 50, as in the sketch. The straight duvet line is gone.
+- Carpet: a 10 × 5 ft foot rug (120 × 60 in) that starts at mid-bed (y 66) and runs out past both sides and the foot. Its edge and inner border break where the bed sits on it. The weave covers only the open floor (35 hatch cells).
+- Exported `bed-test-v3-queen.dxf` and its detail JSON in `03 Projects/Drafting/private/bed-test/` (gitignored). V2 and V1 files are kept. Validity passes, linter 100%, DXF reads back with no errors or warnings (82 entities).
+- Assumed, to confirm: the rug size (10 × 5 ft) and the fold position, both read from the sketch and the feedback, not measured.
