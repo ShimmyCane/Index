@@ -30,3 +30,17 @@ Please answer inline under each question. Short answers are fine.
 
 - The Voice repo has a planned database: tables prefixed `voice_`, publishable key only, SQL by hand. This project would have its own `listen_` tables in the same family Supabase project, or share the `voice_` tables if you want one shared family store. Tell me which.
 - The Voice repo's voice-clone skill (Chatterbox, on CPU) could make a clone from a recording. That is a later option, not the first build.
+
+## Round 1: Jimmy's answers
+
+(Recorded by Claude from Jimmy's reply, in his words where possible.)
+
+1. **Who records?** No answer yet. Open, see v0.2.
+2. **Who uses the grid?** No answer yet. Open, see v0.2.
+3. **Layers.** "Sure you can have: firm and serious." Read as yes to three layers, with calm as the first. Confirm in v0.2.
+4. **Login.** The same login as the database. A profile-switch icon in the upper right corner changes the voice profile.
+5. **Storage and recording.** This is a sound booth, not a long recording. Tap to start recording, tap to stop. The booth closes itself after the stop. Where the clips are kept is not answered; see v0.2.
+6. **Default voice.** A child's voice, a girl. Synthetic defaults are on the website. Kokoro has no child voice; see v0.2.
+7. **The goal.** No answer yet. Open, see v0.2.
+8. **Emoji list.** Start with stock sayings first, each with an emoji. A lab option lets Jimmy add new phrases and emojis, and tweak them later from the back.
+9. **Fallback.** No answer yet. Open, see v0.2.
