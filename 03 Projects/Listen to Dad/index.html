@@ -6,22 +6,23 @@
 <title>Listen to Dad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=0.1.0">
+<link rel="stylesheet" href="css/style.css?v=0.1.1">
 </head>
 <body>
 
 <header class="top">
   <h1>Listen to Dad</h1>
+  <div class="hdrRight">
+    <div id="pager" class="pager" role="group" aria-label="Voice layer">
+      <button class="dot" data-layer="calm" aria-label="Calm layer" title="Calm"></button>
+      <button class="dot" data-layer="firm" aria-label="Firm layer" title="Firm"></button>
+      <button class="dot" data-layer="serious" aria-label="Serious layer" title="Serious"></button>
+    </div>
   <button id="profileBtn" class="profileBtn" aria-label="Switch voice profile">
     <span id="profileIcon" aria-hidden="true">🙂</span><span id="profileName">Dad</span>
   </button>
+  </div>
 </header>
-
-<nav class="layers" role="group" aria-label="Voice layer">
-  <button class="layerBtn" data-layer="calm">🌼 Calm</button>
-  <button class="layerBtn" data-layer="firm">🟧 Firm</button>
-  <button class="layerBtn" data-layer="serious">🟥 Serious</button>
-</nav>
 
 <p id="status" class="status" hidden></p>
 
@@ -106,7 +107,7 @@
   <ul id="errorList"></ul>
 </div>
 
-<script src="js/live.js?v=0.1.0"></script>
-<script src="js/app.js?v=0.1.0"></script>
+<script src="js/live.js?v=0.1.1"></script>
+<script src="js/app.js?v=0.1.1"></script>
 </body>
 </html>
