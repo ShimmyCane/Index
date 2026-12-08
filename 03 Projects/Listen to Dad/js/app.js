@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.1.0';
+  var VERSION = '0.1.1';
   var KEY = 'listenToDad.v1';
   var VOICE = 'af_sky';
   var LAYERS = [
@@ -213,9 +213,17 @@
 
   /* ---------- Layers and people (top of the page) ---------- */
   function updateLayers() {
-    document.querySelectorAll('.layerBtn').forEach(function (b) {
+    document.querySelectorAll('#pager .dot').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.layer === state.layer));
     });
+  }
+  function setLayer(id) {
+    state.layer = id; save(); updateLayers(); refreshDots();
+  }
+  function stepLayer(step) {
+    var i = LAYERS.map(function (l) { return l.id; }).indexOf(state.layer);
+    var n = Math.max(0, Math.min(LAYERS.length - 1, i + step));
+    if (n !== i) setLayer(LAYERS[n].id);
   }
   function updatePerson() {
     var p = personOf(state.current);
@@ -384,10 +392,19 @@
 
   /* ---------- Wiring ---------- */
   function wire() {
-    document.querySelectorAll('.layerBtn').forEach(function (b) {
-      b.addEventListener('click', function () {
-        state.layer = b.dataset.layer; save(); updateLayers(); refreshDots();
-      });
+    document.querySelectorAll('#pager .dot').forEach(function (b) {
+      b.addEventListener('click', function () { setLayer(b.dataset.layer); });
+    });
+    // Swipe sideways on the grid or the header to move one layer along the dots.
+    var sx = null, sy = null;
+    [$('#grid'), $('.top')].forEach(function (el) {
+      el.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      el.addEventListener('touchend', function (e) {
+        if (sx === null) return;
+        var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        sx = null;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) stepLayer(dx < 0 ? 1 : -1);
+      }, { passive: true });
     });
     $('#profileBtn').addEventListener('click', function () { renderProfileSheet(); openSheet($('#profileSheet')); });
     $('#gearBtn').addEventListener('click', function () { renderPeople(); renderSayings(); updateVoiceState(); openSheet($('#drawer')); });
