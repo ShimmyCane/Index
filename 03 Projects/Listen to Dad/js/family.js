@@ -73,21 +73,30 @@
   }
 
   /* ---------- Sign-in ---------- */
-  function loadMember() {
-    return request('GET', '/rest/v1/listen_members?select=family_member_id&user_id=eq.' + encodeURIComponent(state.session.user_id))
-      .then(function (rows) {
-        if (!rows || !rows.length) {
-          state.memberId = null; state.members = []; state.status = 'not-linked';
-          state.error = 'This sign-in is not linked to a family member yet. Ask Jimmy to link it.';
-          return;
-        }
-        state.memberId = rows[0].family_member_id; state.status = 'member'; state.error = '';
-        return request('GET', '/rest/v1/family_members?select=id,name,avatar&order=display_order.asc,name.asc')
-          .then(function (m) {
-            state.members = (m || []).map(function (x) { return { id: x.id, name: x.name, icon: x.avatar || '🙂' }; });
-            writeCache(state.members);
-          });
+  // The family members, from the database. Any signed-in person can read them, linked or not.
+  function loadPeople() {
+    return request('GET', '/rest/v1/family_members?select=id,name,avatar&order=display_order.asc,name.asc')
+      .then(function (m) {
+        state.members = (m || []).map(function (x) { return { id: x.id, name: x.name, icon: x.avatar || '🙂' }; });
+        writeCache(state.members);
+        return state.members.slice();
       });
+  }
+  function loadMember() {
+    return loadPeople().catch(function (e) {
+      state.error = 'Could not load people: ' + e.message;
+    }).then(function () {
+      return request('GET', '/rest/v1/listen_members?select=family_member_id&user_id=eq.' + encodeURIComponent(state.session.user_id))
+        .then(function (rows) {
+          if (!rows || !rows.length) {
+            state.memberId = null; state.status = 'not-linked';
+            state.error = 'This sign-in is not linked to a family member yet. Ask Jimmy to link it.';
+            return;
+          }
+          state.memberId = rows[0].family_member_id; state.status = 'member';
+          state.error = '';
+        });
+    });
   }
   function signIn(email, password) {
     state.error = '';
@@ -182,7 +191,9 @@
     error: function () { return state.error; },
     memberId: function () { return state.memberId; },
     // Signed in: the family members from the database. Signed out: the last list seen on this device.
-    members: function () { return (state.status === 'member' ? state.members : readCache()).slice(); },
+    members: function () { return (state.session ? state.members : readCache()).slice(); },
+    loadPeople: loadPeople,
+    hasSession: function () { return !!state.session; },
     isMember: function () { return state.status === 'member'; },
     pullSayings: pullSayings, pushSayings: pushSayings,
     clipIndex: clipIndex, uploadClip: uploadClip, downloadClip: downloadClip,

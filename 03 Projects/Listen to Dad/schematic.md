@@ -57,3 +57,4 @@ See `convo/convo v0.2.md`.
 - Linking a sign-in: create the user in the dashboard, then insert one `listen_members` row by hand (see `database.json`).
 - Not in 0.2.0: the countdown (open), the goal (scroll never ends by design).
 - 0.2.1: people come from the family database (`family_members`), cached on this device so they show when signed out; Guest is always there. The app no longer adds or edits people.
+- 0.2.2: people load on sign-in even when the sign-in is not linked to a family member yet (the family list is readable by any signed-in person). A "Load people from the database" button under People forces a reload and says how many came back. Found on a live sign-in: `listen_members` had no rows, so the sign-in showed only Guest.
