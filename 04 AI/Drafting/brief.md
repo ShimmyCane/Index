@@ -86,3 +86,11 @@ Generate 2-D drawing assets from the architecture library (Quick Detail details,
 - Pillows: queen pillow 20 × 30, standard 20 × 26. V4's 26 × 20 landscape is the standard pillow, which is the right fit for a queen with two pillows.
 - Rug: bedroom rugs are commonly 5×8, 6×9, 8×10 ft. V4's 10 × 5 ft foot rug is a non-standard width; 5×8 (60 × 96) or 6×9 would be more usual.
 - Not applied yet: frame length, ottoman, and rug size. Waiting for Jimmy's go-ahead.
+
+### 2026-12-08: "Bed test" V5, sizes from www.dimensions.com (local, not committed)
+
+- The host is www.dimensions.com (with the S). It was added to the Default environment's allowlist (`www.dimensions.com`, `dimensions.com`). The fetch agent still failed to resolve it, so the pages were read with curl through the proxy.
+- Figures used (dimensions.com element pages): queen bed mattress 60 × 80 in, depth 9–12 in (`/element/queen-beds`); Morrison bedside table 24 × 18 × 22 in (`/element/morrison-bedside-table`); Mimico storage ottoman 50 × 21 × 16 in (`/element/mimico-storage-ottoman`); Jens ottoman 23.5 × 21.5 × 15 in (`/element/jens-ottoman`); armchair-pair layout pairs with an 8 × 5 ft rug (`/element/living-room-layout-armchair-pair`, from search); Floyd platform queen frame 66.5 × 86 in (`/element/floyd-platform-bed`, from search).
+- No pillow page was found on dimensions.com, so the pillows stay at 26 × 20 in (landscape), as V4.
+- Changes in V5: ottoman 50 × 21 in (was 40 × 18), with two cushions 21 × 15 in. Rug 96 × 60 in (5 × 8 ft, was 120 × 60) at the foot of the bed. Tables 24 × 18 in and frame 64 × 86 in unchanged.
+- Exported `bed-test-v5-queen.dxf` and its detail JSON in `03 Projects/Drafting/private/bed-test/` (gitignored). V1–V4 are kept. Validity passes, linter 100%, DXF reads back with no errors or warnings (82 entities).
