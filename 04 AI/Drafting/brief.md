@@ -76,3 +76,13 @@ Generate 2-D drawing assets from the architecture library (Quick Detail details,
 - Correction: queen pillows lie across the bed, long side across the width, not upright. The V3 pillows were drawn upright.
 - Pillows are now 26 × 20 in each, side by side across the mattress with a 2" gap and 3" at each side.
 - Exported `bed-test-v4-queen.dxf` and its detail JSON in `03 Projects/Drafting/private/bed-test/` (gitignored). Everything else is as V3. Validity passes, linter 100%, DXF reads back with no errors or warnings (82 entities).
+
+### 2026-12-08: "Bed test" V4, human-scale check (no new drawing)
+
+- Asked to check human scale against dimensions.com. The host did not resolve from this session (DNS failure), so the check used retailer and buying-guide sources. Nothing was read from dimensions.com itself.
+- Queen: mattress 60 × 80 (matches V4). Frame usually 62–65 × 82–85; V4 frame is 64 × 86, so the length could come down to about 84.
+- Bedside tables: 24 × 18 (V4) sits inside the usual 21–28 wide, 16–20 deep, 24–28 tall. Fits.
+- Ottoman / bench: bench ottomans are usually 43–48 long and 18–20 deep; footstools are about 14–27 wide. V4's 40 × 18 is slightly short for a bench; 44 × 20 would match.
+- Pillows: queen pillow 20 × 30, standard 20 × 26. V4's 26 × 20 landscape is the standard pillow, which is the right fit for a queen with two pillows.
+- Rug: bedroom rugs are commonly 5×8, 6×9, 8×10 ft. V4's 10 × 5 ft foot rug is a non-standard width; 5×8 (60 × 96) or 6×9 would be more usual.
+- Not applied yet: frame length, ottoman, and rug size. Waiting for Jimmy's go-ahead.
