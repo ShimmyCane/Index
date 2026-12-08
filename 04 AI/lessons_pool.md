@@ -377,3 +377,12 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - When two rules disagree, name the later decision and mark the earlier one superseded (marking notes done: preferences section 10).
 - A test or build script may rewrite tracked files (Salmon Leap's version test does). Check `git status` after running tests.
 - On Windows with `core.autocrlf`, a "stale bundle" check can fail on line endings alone. Compare with `--ignore-space-at-eol` before rebuilding.
+
+## From Listen to Dad (2026-12-08)
+
+- **A short objection can hide a bigger point.** "Three dots, so tiles once" meant the layers should not look like repeated tiles. Ask for the screen it describes before rebuilding. _(Listen to Dad)_
+- **Read "forever" against the confirmed decision.** When a new request sounds like it cancels a confirmed decision, state both readings in one line and ask first. Reversing it without asking cost two rounds. _(Listen to Dad)_
+- **Mock the family database at the network layer for the first test.** Intercept the project URL, answer sign-in, the member link, reads and uploads, and check only the signed-in member's own rows are written. Say the real sign-in was not tried. _(Listen to Dad)_
+- **Chromium's fake microphone** (`--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`) lets a recording path be tested headless. Real device still untested. _(Listen to Dad)_
+- **Changing a person's identity changes their keys.** When local profiles become family members, recordings under the old names stop playing. Warn the user before the first sign-in. _(Listen to Dad)_
+- **Stacking on an open draft PR** puts unrelated work in it. Branch from `main` for each separate change. _(Listen to Dad)_
