@@ -23,7 +23,7 @@ Current projects with notes:
 - Cheetah Simulator/: 0.4.0, stages 1 and 2. Nested notes: `V2 Gibbon Swing/`, `V3 Sea Turtle Race/`, `V4 Golden Eagle Dive/` (ideas, nothing built).
 - Massage Map/: dot map on Gray's plates; one family sign-in with an active-person toggle; six family migrations applied; checks at five places. See `Massage Map/brief.md`.
 - Salmon Leap/: V1 to V5 built.
-- Listen to Dad/: idea; planning round 1 waiting on answers. See `Listen to Dad/brief.md`.
+- Listen to Dad/: MVP 0.1.0 built (device storage only). See `Listen to Dad/brief.md`.
 - Drafting/: MVP 0.2; not yet opened in AutoCAD or Revit.
 
 Graduated/ holds: Adventure, Athena's Piano Companion, Better Parenting, Critique Detail, Felix Continents, Felix Gear Wars, Felix Stickers, Generate Clouds, Living Room Scene (removed 2026-11-22; lessons only), Make-3D x Construct (also its scene-craft and model-iteration lessons), Mind Palace, Our Family Compass, Paper Airplanes x A-10 Warthog, QC keynotes, Rhythm Sticks, 中文笔画. Whether each repo holds its own copy has not been checked, so nothing was deleted. Older records still name the old paths (`04 AI/<Project>/`).

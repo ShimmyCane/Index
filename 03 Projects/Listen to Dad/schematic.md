@@ -4,7 +4,7 @@ Track: A, Family play (confirmed in convo v0.1 round 1)
 
 Purpose: A family soundboard where each person's own recorded voice gives short, layered-intensity instructions (brush teeth, go poop, shower, eat your food, "we leave in 10 minutes").
 
-Status: idea
+Status: MVP 0.1.0 (2026-12-08; grid, layers, people, sound booth, lab, ⚙️ drawer; device storage only; Kokoro af_sky default voice not yet heard on a real device)
 
 ## Main pages (proposed)
 
@@ -45,3 +45,10 @@ Status: idea
 ## Open questions
 
 See `convo/convo v0.2.md`.
+
+## Build log
+
+- MVP 0.1.0: `index.html`, `css/style.css`, `js/app.js`, `js/live.js` + `js/live_worker.js` (copied from Voice), `lib/kokoro.web.js` (copied, Apache 2.0).
+- Checked headless at 390, 768 and 1180 px: zero JS errors, no horizontal scroll, grid grows, drawer and people sheet open, layers switch, booth records and saves a clip for the chosen person (fake microphone), made default clip is cached, errors show at the bottom only when opted in.
+- NOT checked: the real Kokoro voice (model download from Hugging Face not tried in the container), a real iPad microphone, and how the endless grid feels on a real device.
+- Not in MVP: database sync and login (family Supabase, `listen_` tables, `database.json`), the goal (scroll never ends by design), countdown (open).

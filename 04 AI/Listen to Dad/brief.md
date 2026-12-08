@@ -1,29 +1,21 @@
 # Listen to Dad: brief
 
-**Status:** idea. Round 1 answered in `03 Projects/Listen to Dad/convo/convo v0.1.md`. Round 2 questions are in `convo v0.2.md`, waiting on Jimmy.
+**Status:** MVP 0.1.0 built (2026-12-08). Device storage only. Not yet tried with the real Kokoro voice or on an iPad.
 
-**Goal:** a family grid of short voice sayings (brush teeth, toilet, shower, eat, leaving soon), each with an emoji and three layers (calm, firm, serious), recorded in each family member's own voice.
+**Goal:** a family grid of short voice sayings (brush teeth, toilet, shower, eat, shoes, bag, leaving soon, stop and listen), each with an emoji and three layers (calm, firm, serious), recorded by each person in their own voice.
 
-**Decided:**
-- Track A, family play.
-- Layers: calm, firm, serious (calm assumed).
-- Login: the same as the family database. Profile-switch icon upper right.
-- Defaults: synthetic voices for everyone; family voices when logged in. Both cached on the device.
-- Sound booth: tap to start, tap to stop, closes after stop.
-- Default voice: a child's voice, a girl. Kokoro has only adult voices, so this needs a choice (convo v0.2 Q2).
-- Stock sayings first, with emojis; a lab to add phrases and emojis; tweak later from ⚙️.
-
-**Round 2 answers (convo v0.2):**
-- Layers confirmed: calm, firm, serious.
-- Default voice for now: Kokoro `af_sky` (female).
-- Clips in a private family database bucket, read only with a family login.
-- Each profile records its own voice; guest profile too; with no login, default voice.
-- Anyone can use the grid after choosing a profile.
-- Booth: tap to start, tap to stop.
+**Decided (convo v0.1 and v0.2):**
+- Track A, family play. Grid never ends (no "we're done", no timer). Nine stock sayings confirmed.
+- Layers: calm, firm, serious. Default voice Kokoro `af_sky`, made in the browser and cached on the device.
+- Sound booth: tap ● to start, tap ■ to stop; closing the booth stops and saves. Each person records their own; a guest can too.
 - Missing clip plays the default voice.
-- Lab: record the layer in place; syncs when logged in, otherwise saved on the phone.
+- Lab: add or edit sayings and emojis, record in place.
+- Storage plan: a private bucket in the family database, read only with a family login. Not built yet.
 
-- The grid never ends: no "we're done" tap, no timer.
-- Stock sayings confirmed (nine, with emojis).
+**Built (MVP 0.1.0):** `index.html`, `css/style.css`, `js/app.js`, copied `js/live.js`, `js/live_worker.js`, `lib/kokoro.web.js`. Settings and sayings in localStorage; recordings and made clips in IndexedDB.
 
-**Open:** whether a countdown shows on the grid.
+**Open:**
+- Database sync and login (family Supabase, `listen_` tables, `database.json`, private bucket).
+- Countdown on the grid (not decided).
+- Child's voice: `af_sky` for now; pitch or a real recording later.
+- Check the real Kokoro voice and a real iPad microphone.

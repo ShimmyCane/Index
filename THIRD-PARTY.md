@@ -28,6 +28,7 @@ This list covers components that passed through the nursery. It does not cover w
 | Stroke data from `hanzi-writer-data` 2.0.1 (Make Me a Hanzi, derived from Arphic fonts) | Arphic Public License | https://github.com/chanind/hanzi-writer-data | The same two projects, subsets only | the same two repos |
 | LXGW WenKai 1.7.0 (font subset) | SIL OFL 1.1 | https://github.com/lxgw/LxgwWenKai | The same two projects, `assets/fonts` | the same two repos |
 | kokoro-js 1.2.1 | Apache-2.0 | https://github.com/hexgrad/kokoro | `Voice/lib` (the bundle includes its own dependencies) | `ShimmyCane/Voice` |
+| kokoro-js 1.2.1 (copy) | Apache-2.0 | https://github.com/hexgrad/kokoro | `Listen to Dad/lib` and `Listen to Dad/js/live.js`, `live_worker.js` (copied from `Voice`) | Nursery |
 | pdf.js (pdfjs-dist) 3.11.174 | Apache-2.0 | https://github.com/mozilla/pdf.js | `QC keynotes/vendor` | `ShimmyCane/QC-keynotes` |
 | pdf-lib 1.17.1 | MIT | https://github.com/Hopding/pdf-lib | `QC keynotes/vendor` | `ShimmyCane/QC-keynotes` |
 | Natural Earth 1:50m land (via `world-atlas` 2.0.2) | Public domain (Natural Earth); `world-atlas` is ISC | https://www.naturalearthdata.com and https://github.com/topojson/world-atlas | `Felix Continents/js/coast.js` | `ShimmyCane/Felix-Continents` |
