@@ -51,3 +51,13 @@ Generate 2-D drawing assets from the architecture library (Quick Detail details,
 - Open: the two boxes at the foot are both labelled FOOT REST. Confirm the second box's identity.
 - Open: the lamp circles are read as lamps on the side tables. Confirm.
 - Rule learned: Apple Pencil input needs intent review, not tracing. Logged in `Drafting/lessons.md` and promoted to `04 AI/lessons_pool.md` (section 1, Process, items 21 and 22).
+
+### 2026-12-08: "Bed test" V2, queen at real size (local, not committed)
+
+- Jimmy asked for V2: a queen bed, a pair of proportioned bedside tables, the foot piece as a small seat with cushions, and a nice carpet. He also said to scale everything up, which settles the unit question from the round above: the drawing is at real size now, not the sketch's stored size.
+- Drawn from intent, not traced. Sizes (real inches): queen frame 64 × 86 with a 6" headboard band, mattress 60 × 80; two pillows 20 × 26; bedside tables 24 × 18 with a 2" inner top and a 10" lamp circle, 6" from the bed; ottoman bench 40 × 18 with two 16 × 14 cushions; rug 144 × 132 (12 × 11 ft) with a 6" inner border.
+- Carpet is a diagonal weave (`diag` pattern, 0.125 paper inch = 0.5 real inch at 3"=1'-0"). The rug is cut on the furniture edges, so 45 hatch cells sit on open floor and none cross furniture.
+- Exported `bed-test-v2-queen.dxf` and its detail JSON in `03 Projects/Drafting/private/bed-test/` (gitignored). V1 files are kept. Validity passes, linter 100%, DXF reads back with no errors or warnings (75 entities: polylines, hatches, text).
+- Read as "ottoman": "little man cat ... a little seat with cushions on top" was taken as an ottoman. Confirm.
+- Assumed, to confirm: the frame and pillow sizes above (standard queen, not measured), and the rug size.
+- Not checked: the diagonal weave in AutoCAD. The hatch is present in the file; its look is the first thing to check when Jimmy opens it.
