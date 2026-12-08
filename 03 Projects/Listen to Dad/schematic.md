@@ -8,11 +8,11 @@ Status: idea
 
 ## Main pages (proposed)
 
-- **Command grid (use mode):** big buttons, one per saying, each with an emoji. Tapping one plays the voice at the chosen layer. The list scrolls down without end until the goal is reached (still open: convo v0.2 Q6).
+- **Command grid (use mode):** big buttons, one per saying, each with an emoji. Tapping one plays the voice at the chosen layer. The list scrolls down without end: no goal, no end tap, no timer.
 - **Voice profile icon (upper right):** switches the voice profile. Logged in, family voices load; otherwise the synthetic defaults (a child's voice, a girl) play.
 - **Sound booth (edit mode, behind ⚙️):** tap to start recording, tap to stop. The booth closes after the stop. Each profile records its own voice; a guest profile can too. Missing clips play the default voice.
 - **Lab (behind ⚙️):** add new phrases and emojis, record the layer in place, and tweak the stock sayings later.
-- **Stock sayings:** a starting set, each with an emoji (list in convo v0.2 Q8).
+- **Stock sayings (confirmed):** nine, each with an emoji (convo v0.2 round 3).
 
 ## Foundation
 

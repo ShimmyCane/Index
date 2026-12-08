@@ -69,3 +69,10 @@ Please answer inline. Options are suggestions; "other" is fine.
 9. **Lab.** Yes. The lab lets you pick the layer and record the voice right there. When logged in, it syncs to the database. When not logged in, it saves on the phone only.
 
 Still open: Q6 (what ends the scroll, and countdown), Q8 (the stock sayings list).
+
+## Round 3: Jimmy's answers
+
+6. **The goal.** No "we're done" tap. The grid goes on forever: no end, no timer that closes it.
+8. **Stock sayings.** Confirmed: the nine sayings as listed (brush your teeth, toilet, shower, eat your food, shoes on, bag, leaving in 10 minutes, leaving in 5 minutes, stop and listen), each with its emoji.
+
+Still open: whether a countdown should show on the grid. The "leaving in 10 / 5 minutes" sayings cover the timing, so this may not be needed.

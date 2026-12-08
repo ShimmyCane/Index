@@ -23,4 +23,7 @@
 - Missing clip plays the default voice.
 - Lab: record the layer in place; syncs when logged in, otherwise saved on the phone.
 
-**Open:** what ends the scroll (and countdown), the stock sayings list.
+- The grid never ends: no "we're done" tap, no timer.
+- Stock sayings confirmed (nine, with emojis).
+
+**Open:** whether a countdown shows on the grid.
