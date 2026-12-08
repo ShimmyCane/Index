@@ -20,7 +20,7 @@
 - **The first build's default voice is adult.** Kokoro has no child voice; `af_sky` is the stand-in and the choice is recorded in the convo, not decided silently.
 
 **Family database**
-- **Check the live tables before choosing a prefix.** The Family project already had `family_members`, `gen_notes` and about 120 registry rows. The new tables used the `listen_` prefix, and the registry check showed none unregistered.
+- **Check the live tables before choosing a prefix.** The Family project already had `family_members`, `gen_notes` and 114 registry rows. The new tables used the `listen_` prefix, and the registry check showed none unregistered.
 - **Link a sign-in to a person by hand.** A `listen_members` row per sign-in keeps self-service sign-up out of the family's data. Document the manual step in `database.json` and the brief.
 - **Changing a profile's identity changes its keys.** When signed in, local profiles give way to family members, so recordings kept under the old local name no longer play. Say so before the first sign-in, not after.
 - **Storage paths carry the format.** A re-recording in a different format (webm then mp4) leaves the old file behind. Known gap; the index row points at the new one.
@@ -36,6 +36,6 @@
 
 **Process**
 - **Commit and push before the stop hook asks.** The hook named the uncommitted files; a clean run was one privacy scan, one commit, one push.
-- **Draft, then ready, then merge only on "merge".** The PR was merged the same minute it was marked ready, so the review was the user's, not the PR's.
+- **Draft, then ready, then merge only on "merge".** Marking a PR ready and merging it are both outward steps; do them only on the user's word, and say which PR.
 - **Stacking on an open draft puts unrelated work in the same PR.** PR #315 now carries the single-showing grid and the family database. Say so in the summary, or branch from `main` for the next change.
 - **Restart the branch from `main` after a merge**, as the git rules say, so each PR holds one change.
