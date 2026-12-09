@@ -2,6 +2,15 @@
 
 Project-specific lessons, newest first. Generic ones go to `04 AI/lessons_pool.md`.
 
+## 2026-12-08 — bed test (Apple Pencil input, labelled draft)
+
+1. **Pen input is a sketch, not a trace.** Apple Pencil strokes carry hand wobble, doubled passes over the same line and stray taps. Tracing them as drawn gave a 93% score with wobbly walls and a two-dot stroke warning. Read each shape for its intent (a bed is a rectangle, a duvet fold is a straight line) and redraw it, then check the redraw against the original.
+2. **Count the duplicates before drawing.** Two outlines for one table or carpet look like two objects. Group strokes by where they sit, then decide which pass is the real one.
+3. **Keep a single-point stroke out of the drawing.** A tap becomes a zero-length line. The clean-lines check flags it, and it adds nothing to the drawing.
+4. **Segment length matters for the clean-lines check.** A 36-segment circle of radius 0.26 in has segments under the 1/64 paper inch limit. Use 24 segments for that radius and the warning goes away.
+5. **Check the file you read after a rename.** A rename left the old DXF in place, and the render was of the old file. Confirm the filename and entity count of the file you are checking, every time an output name changes.
+6. **Flag the unit before drawing.** The stored coordinates make the bed about 3.8 inches wide. Export as stored (real inches, no factor) and ask, rather than rescaling silently.
+
 ## 2026-11-18 — increment 2 (MVP 0.2)
 
 1. **Group 100 subclass markers are not allowed in R12.** The first writer added them to every text and insert entity, which only matters for AC1009. The fix is a guard on the version, and the test for R12 would not have caught it. Check each version's group codes when a branch is shared by both.

@@ -38,3 +38,59 @@ Generate 2-D drawing assets from the architecture library (Quick Detail details,
 2. Increment 2: blocks (`BLOCK` + `INSERT`), line types (`.LIN` text + `LTYPE`), hatch patterns (`.PAT` text + `HATCH`), `dim` lines and text. A test set in `tests/` (synthetic, no real drawings).
 3. Research still open: the Revit family DXF question (does the family editor take DXF), whether Revit loads a `.LIN` file, the 2026 Revit fill-pattern page, DXF `HATCH` pattern group codes, the linetype text syntax.
 4. Parameters for the Revit family export come later (Jimmy: "keep the parser light, expand as needed").
+
+## Round log
+
+### 2026-12-08: "Bed test" drafted and labelled (local, not committed)
+
+- Read the library detail "Bed test" (21 freehand red strokes, tag `make3d`, scale 3"=1'-0") from `sketch_details`, read only. Its items are strokes only, no hatches or notes.
+- Apple Pencil strokes carry hand wobble, doubled outlines and stray dots. Read each one for intent and redraw it as clean geometry: bed rectangle with the headboard at the top, straight duvet fold, two pillows, two side tables with lamp circles, carpet with its top edge only where it shows beside the bed, and two foot boxes. Stray dots dropped.
+- Labelled the copy: title, BED, CARPET, SIDE TABLE (x2), PILLOW (x2), LAMP (x2), FOOT REST (x2), with leader lines. Exported AC1027, 32 entities, all validity checks pass, linter score 100%, DXF reads back with no errors or warnings.
+- Output is in `03 Projects/Drafting/private/bed-test/` (gitignored): the DXF and the labelled detail JSON. Nothing from it is committed.
+- Open: the stored coordinates are in real inches, so the bed reads about 3.8 in wide. The sketch is probably in another unit (feet?) or at another scale. Needs Jimmy's answer before the export is used. Not multiplied by any factor (rule: real inches, no scale on export).
+- Open: the two boxes at the foot are both labelled FOOT REST. Confirm the second box's identity.
+- Open: the lamp circles are read as lamps on the side tables. Confirm.
+- Rule learned: Apple Pencil input needs intent review, not tracing. Logged in `Drafting/lessons.md` and promoted to `04 AI/lessons_pool.md` (section 1, Process, items 21 and 22).
+
+### 2026-12-08: "Bed test" V2, queen at real size (local, not committed)
+
+- Jimmy asked for V2: a queen bed, a pair of proportioned bedside tables, the foot piece as a small seat with cushions, and a nice carpet. He also said to scale everything up, which settles the unit question from the round above: the drawing is at real size now, not the sketch's stored size.
+- Drawn from intent, not traced. Sizes (real inches): queen frame 64 × 86 with a 6" headboard band, mattress 60 × 80; two pillows 20 × 26; bedside tables 24 × 18 with a 2" inner top and a 10" lamp circle, 6" from the bed; ottoman bench 40 × 18 with two 16 × 14 cushions; rug 144 × 132 (12 × 11 ft) with a 6" inner border.
+- Carpet is a diagonal weave (`diag` pattern, 0.125 paper inch = 0.5 real inch at 3"=1'-0"). The rug is cut on the furniture edges, so 45 hatch cells sit on open floor and none cross furniture.
+- Exported `bed-test-v2-queen.dxf` and its detail JSON in `03 Projects/Drafting/private/bed-test/` (gitignored). V1 files are kept. Validity passes, linter 100%, DXF reads back with no errors or warnings (75 entities: polylines, hatches, text).
+- Read as "ottoman": "little man cat ... a little seat with cushions on top" was taken as an ottoman. Confirm.
+- Assumed, to confirm: the frame and pillow sizes above (standard queen, not measured), and the rug size.
+- Not checked: the diagonal weave in AutoCAD. The hatch is present in the file; its look is the first thing to check when Jimmy opens it.
+
+### 2026-12-08: "Bed test" V3, after review of V2 (local, not committed)
+
+- Feedback on V2: the side tables lost their feel as tables; the folded sheet was lost; the carpet should sit only at the foot of the bed, as in the sketch.
+- Tables: rounded top with a 2" lip, a drawer front with a pull, and a two-part lamp (4.5" shade, 1.8" base).
+- Folded sheet: a turned-back sheet drawn as two soft curves (fold edge and hem, 4.5" apart), running diagonally from the right side at y 36 to the left side at y 50, as in the sketch. The straight duvet line is gone.
+- Carpet: a 10 × 5 ft foot rug (120 × 60 in) that starts at mid-bed (y 66) and runs out past both sides and the foot. Its edge and inner border break where the bed sits on it. The weave covers only the open floor (35 hatch cells).
+- Exported `bed-test-v3-queen.dxf` and its detail JSON in `03 Projects/Drafting/private/bed-test/` (gitignored). V2 and V1 files are kept. Validity passes, linter 100%, DXF reads back with no errors or warnings (82 entities).
+- Assumed, to confirm: the rug size (10 × 5 ft) and the fold position, both read from the sketch and the feedback, not measured.
+
+### 2026-12-08: "Bed test" V4, pillows in landscape (local, not committed)
+
+- Correction: queen pillows lie across the bed, long side across the width, not upright. The V3 pillows were drawn upright.
+- Pillows are now 26 × 20 in each, side by side across the mattress with a 2" gap and 3" at each side.
+- Exported `bed-test-v4-queen.dxf` and its detail JSON in `03 Projects/Drafting/private/bed-test/` (gitignored). Everything else is as V3. Validity passes, linter 100%, DXF reads back with no errors or warnings (82 entities).
+
+### 2026-12-08: "Bed test" V4, human-scale check (no new drawing)
+
+- Asked to check human scale against dimensions.com. The host did not resolve from this session (DNS failure), so the check used retailer and buying-guide sources. Nothing was read from dimensions.com itself.
+- Queen: mattress 60 × 80 (matches V4). Frame usually 62–65 × 82–85; V4 frame is 64 × 86, so the length could come down to about 84.
+- Bedside tables: 24 × 18 (V4) sits inside the usual 21–28 wide, 16–20 deep, 24–28 tall. Fits.
+- Ottoman / bench: bench ottomans are usually 43–48 long and 18–20 deep; footstools are about 14–27 wide. V4's 40 × 18 is slightly short for a bench; 44 × 20 would match.
+- Pillows: queen pillow 20 × 30, standard 20 × 26. V4's 26 × 20 landscape is the standard pillow, which is the right fit for a queen with two pillows.
+- Rug: bedroom rugs are commonly 5×8, 6×9, 8×10 ft. V4's 10 × 5 ft foot rug is a non-standard width; 5×8 (60 × 96) or 6×9 would be more usual.
+- Not applied yet: frame length, ottoman, and rug size. Waiting for Jimmy's go-ahead.
+
+### 2026-12-08: "Bed test" V5, sizes from www.dimensions.com (local, not committed)
+
+- The host is www.dimensions.com (with the S). It was added to the Default environment's allowlist (`www.dimensions.com`, `dimensions.com`). The fetch agent still failed to resolve it, so the pages were read with curl through the proxy.
+- Figures used (dimensions.com element pages): queen bed mattress 60 × 80 in, depth 9–12 in (`/element/queen-beds`); Morrison bedside table 24 × 18 × 22 in (`/element/morrison-bedside-table`); Mimico storage ottoman 50 × 21 × 16 in (`/element/mimico-storage-ottoman`); Jens ottoman 23.5 × 21.5 × 15 in (`/element/jens-ottoman`); armchair-pair layout pairs with an 8 × 5 ft rug (`/element/living-room-layout-armchair-pair`, from search); Floyd platform queen frame 66.5 × 86 in (`/element/floyd-platform-bed`, from search).
+- No pillow page was found on dimensions.com, so the pillows stay at 26 × 20 in (landscape), as V4.
+- Changes in V5: ottoman 50 × 21 in (was 40 × 18), with two cushions 21 × 15 in. Rug 96 × 60 in (5 × 8 ft, was 120 × 60) at the foot of the bed. Tables 24 × 18 in and frame 64 × 86 in unchanged.
+- Exported `bed-test-v5-queen.dxf` and its detail JSON in `03 Projects/Drafting/private/bed-test/` (gitignored). V1–V4 are kept. Validity passes, linter 100%, DXF reads back with no errors or warnings (82 entities).
