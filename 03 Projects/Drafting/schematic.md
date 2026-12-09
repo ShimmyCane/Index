@@ -146,3 +146,27 @@ Listed in `convo/convo v0.1.md`:
 7. Linter: confirm the checks and thresholds.
 8. Embedded reader: write a small parser (no library, matches the zero-build rule) or use a vendored library?
 9. Test oracle: is ezdxf (Python, dev only) acceptable for checking our files?
+
+---
+
+## 10. Files and front index (added 2026-12-09)
+
+- `contents.html`: the front index of this project. Built from the folder by `tools/build_contents.js`. The GitHub Action `.github/workflows/drafting-contents.yml` rebuilds it on every change to this folder, so it is never edited by hand. Lists the plans, the app, the notes, the research, the convo and the samples. `private/` is never listed.
+- `research/03 tracing framework.md`: the method for turning a pen sketch into a drawing (group, name, drop duplicates and taps, redraw, check size, label, export, look, record).
+- `plan/`: reviewed plan pages for GitHub Pages (`bed-test-v5.html` so far).
+- `private/` (gitignored): DXF exports and detail JSON from real library details.
+
+## 11. Changes of 2026-12-09 (supersede §6 and the export rule)
+
+- **Library access is back end.** Claude reads `sketch_details` directly and works with the owner across iterations. The page does not search the library, so increment 3 (library search on the page) is replaced by this route. §6's "owner sign-in on the page" no longer applies.
+- **Exports may be committed.** The rule that exports never go into the repo is removed. Privacy still applies: privacy scan before each commit, and personal material stays in `private/`.
+- **Every generation is logged** in `runs.json` with a date, the detail, the number of iterations, a complexity rating and the lessons. This is how later drafting gets faster. Add a run with `tools/log_run.js`.
+
+Complexity levels used in `runs.json` (1 to 5):
+1. One object, no labels or hatch.
+2. A few objects with labels.
+3. A furniture plan or small detail: several objects, a hatch fill, labels, leaders.
+4. A detail or sheet with blocks, dimensions or several views.
+5. A full sheet with many blocks, dimensions, hatches and a 3-D or Revit path.
+
+Iterations count each full pass that produced a new output file (a new version), not each small edit.

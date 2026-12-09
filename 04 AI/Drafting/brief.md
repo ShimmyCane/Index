@@ -94,3 +94,10 @@ Generate 2-D drawing assets from the architecture library (Quick Detail details,
 - No pillow page was found on dimensions.com, so the pillows stay at 26 × 20 in (landscape), as V4.
 - Changes in V5: ottoman 50 × 21 in (was 40 × 18), with two cushions 21 × 15 in. Rug 96 × 60 in (5 × 8 ft, was 120 × 60) at the foot of the bed. Tables 24 × 18 in and frame 64 × 86 in unchanged.
 - Exported `bed-test-v5-queen.dxf` and its detail JSON in `03 Projects/Drafting/private/bed-test/` (gitignored). V1–V4 are kept. Validity passes, linter 100%, DXF reads back with no errors or warnings (82 entities).
+
+### 2026-12-09: how the project fits together, front index, tracing framework
+
+- How it works: the drawing page (`index.html`) loads only the three synthetic samples. Searching the architecture library is increment 3 and is not built. The bed plans were made by scripts: they read the library detail with a direct query, then ran the same pipeline code (`js/pipeline.js`) locally. The DXF and detail JSON stay in `private/`.
+- Front index: `03 Projects/Drafting/contents.html`, built from the folder by `tools/build_contents.js`. A GitHub Action (`.github/workflows/drafting-contents.yml`) rebuilds it on every change, so it is not edited by hand. Static GitHub Pages has no directory listing, so the build step is what makes it automatic.
+- Tracing framework: `03 Projects/Drafting/research/03 tracing framework.md`. Lessons from the rounds stay in `lessons.md`.
+- Not yet run: the Action itself (it has not run on GitHub yet). The generator was run locally and the Drafting tests pass (19 of 19).
