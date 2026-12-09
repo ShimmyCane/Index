@@ -146,3 +146,12 @@ Listed in `convo/convo v0.1.md`:
 7. Linter: confirm the checks and thresholds.
 8. Embedded reader: write a small parser (no library, matches the zero-build rule) or use a vendored library?
 9. Test oracle: is ezdxf (Python, dev only) acceptable for checking our files?
+
+---
+
+## 10. Files and front index (added 2026-12-09)
+
+- `contents.html`: the front index of this project. Built from the folder by `tools/build_contents.js`. The GitHub Action `.github/workflows/drafting-contents.yml` rebuilds it on every change to this folder, so it is never edited by hand. Lists the plans, the app, the notes, the research, the convo and the samples. `private/` is never listed.
+- `research/03 tracing framework.md`: the method for turning a pen sketch into a drawing (group, name, drop duplicates and taps, redraw, check size, label, export, look, record).
+- `plan/`: reviewed plan pages for GitHub Pages (`bed-test-v5.html` so far).
+- `private/` (gitignored): DXF exports and detail JSON from real library details.
