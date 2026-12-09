@@ -1,0 +1,101 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-08",
+      "detail": "Bed test",
+      "library_id": "842142c6-f8ed-471a-b688-eaff5da238c7",
+      "version": "V1",
+      "output": "private/bed-test/bed-test-labelled-draft.dxf",
+      "iterations": 1,
+      "complexity": {
+        "level": 3,
+        "items": 32,
+        "entities": 34,
+        "hatch_cells": 0,
+        "notes": "freehand Apple Pencil strokes, traced as drawn first"
+      },
+      "lessons": [
+        "pen input is intent, not a trace",
+        "check the file after a rename"
+      ],
+      "status": "superseded"
+    },
+    {
+      "date": "2026-12-08",
+      "detail": "Bed test",
+      "library_id": "842142c6-f8ed-471a-b688-eaff5da238c7",
+      "version": "V2",
+      "output": "private/bed-test/bed-test-v2-queen.dxf",
+      "iterations": 2,
+      "complexity": {
+        "level": 3,
+        "items": 74,
+        "entities": 75,
+        "hatch_cells": 45,
+        "notes": "redrawn from intent: queen, bedside tables, ottoman, rug at real size"
+      },
+      "lessons": [
+        "size the drawing to real inches, not the stored coordinates"
+      ],
+      "status": "superseded"
+    },
+    {
+      "date": "2026-12-08",
+      "detail": "Bed test",
+      "library_id": "842142c6-f8ed-471a-b688-eaff5da238c7",
+      "version": "V3",
+      "output": "private/bed-test/bed-test-v3-queen.dxf",
+      "iterations": 3,
+      "complexity": {
+        "level": 3,
+        "items": 81,
+        "entities": 82,
+        "hatch_cells": 35,
+        "notes": "review: tables read as tables, turned-back sheet, foot rug"
+      },
+      "lessons": [
+        "review against the sketch, not only against the rules"
+      ],
+      "status": "superseded"
+    },
+    {
+      "date": "2026-12-08",
+      "detail": "Bed test",
+      "library_id": "842142c6-f8ed-471a-b688-eaff5da238c7",
+      "version": "V4",
+      "output": "private/bed-test/bed-test-v4-queen.dxf",
+      "iterations": 4,
+      "complexity": {
+        "level": 3,
+        "items": 81,
+        "entities": 82,
+        "hatch_cells": 35,
+        "notes": "pillows turned to landscape, corrected by owner"
+      },
+      "lessons": [
+        "check orientation of standard objects against a reference"
+      ],
+      "status": "superseded"
+    },
+    {
+      "date": "2026-12-08",
+      "detail": "Bed test",
+      "library_id": "842142c6-f8ed-471a-b688-eaff5da238c7",
+      "version": "V5",
+      "output": "private/bed-test/bed-test-v5-queen.dxf",
+      "iterations": 5,
+      "complexity": {
+        "level": 3,
+        "items": 81,
+        "entities": 82,
+        "hatch_cells": 35,
+        "notes": "sizes checked against dimensions.com element pages; ottoman 50x21, rug 96x60"
+      },
+      "lessons": [
+        "check sizes against a cited reference page, and say which host it came from"
+      ],
+      "status": "current",
+      "plan_page": "plan/bed-test-v5.html"
+    }
+  ]
+}

@@ -11,9 +11,9 @@ Track: B. Studio design
 - Shared conventions: root `CLAUDE.md` (public repo, privacy)
 
 Rules for this project:
-- Read only from the Architecture project's `sketch_details`. Owner-only policies use `public.platform_is_owner()`, never an email.
-- Exports are downloads only: they stay on the device and are never saved to the repo or a database (convo v0.2, Q14). Real details are read from the library; synthetic samples are the only files in `samples/`.
-- Exception (owner decision, 2026-12-09): the Bed test V5 plan page `plan/bed-test-v5.html` is published on purpose, having been made from a real library detail; the owner accepted that it is a public product. DXF exports and detail JSON still stay in the gitignored `private/`. Any further publication from a real detail needs the same explicit decision, recorded in a convo file.
+- Library access is back end, not the page: Claude reads the Architecture project's `sketch_details` directly and works with the owner over several iterations to generate the DXF. Read only. Owner-only policies use `public.platform_is_owner()`, never an email. The page itself does not search the library.
+- Exports and plans may be committed to the repo (owner decision, 2026-12-09). They still follow the root privacy rules: no personal details, a privacy scan before each commit, and personal material stays in the gitignored `private/` folder. Synthetic samples remain in `samples/`.
+- Every generation is logged in `runs.json` (date, detail, iterations, complexity, output, lessons) with `tools/log_run.js`. Add a run for each new output or plan page.
 - Run: open `index.html` (no server). Tests: `node tests/test_dxf.js`. Optional ezdxf audit (test-only) runs when ezdxf is installed.
 - Code: `js/` (`primitives.js`, `dxf_write.js`, `dxf_read.js`, `linter.js`, `pipeline.js`, `app.js`). Bundled samples in `js/samples.js` (generated from `samples/*.json`), so the page works from `file://`.
 - Units are real inches. Do not multiply by the scale factor on export.

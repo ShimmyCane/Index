@@ -155,3 +155,18 @@ Listed in `convo/convo v0.1.md`:
 - `research/03 tracing framework.md`: the method for turning a pen sketch into a drawing (group, name, drop duplicates and taps, redraw, check size, label, export, look, record).
 - `plan/`: reviewed plan pages for GitHub Pages (`bed-test-v5.html` so far).
 - `private/` (gitignored): DXF exports and detail JSON from real library details.
+
+## 11. Changes of 2026-12-09 (supersede §6 and the export rule)
+
+- **Library access is back end.** Claude reads `sketch_details` directly and works with the owner across iterations. The page does not search the library, so increment 3 (library search on the page) is replaced by this route. §6's "owner sign-in on the page" no longer applies.
+- **Exports may be committed.** The rule that exports never go into the repo is removed. Privacy still applies: privacy scan before each commit, and personal material stays in `private/`.
+- **Every generation is logged** in `runs.json` with a date, the detail, the number of iterations, a complexity rating and the lessons. This is how later drafting gets faster. Add a run with `tools/log_run.js`.
+
+Complexity levels used in `runs.json` (1 to 5):
+1. One object, no labels or hatch.
+2. A few objects with labels.
+3. A furniture plan or small detail: several objects, a hatch fill, labels, leaders.
+4. A detail or sheet with blocks, dimensions or several views.
+5. A full sheet with many blocks, dimensions, hatches and a 3-D or Revit path.
+
+Iterations count each full pass that produced a new output file (a new version), not each small edit.
