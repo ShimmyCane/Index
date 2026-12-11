@@ -27,4 +27,4 @@ Rules
 - Never put a real email, a key, or a child's details in the report.
 
 Report
-- The date, what was checked, the flags, the vet list, the status fixes made, the skill candidates, the lessons library changes (new entries, merges, lessons with no example), and what is waiting for a go-ahead.
+- The date, what was checked, the flags, the vet list, the status fixes made, the skill candidates, the lessons library changes (new entries, merges, changelog entry), and what is waiting for a go-ahead.
