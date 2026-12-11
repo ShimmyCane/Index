@@ -56,6 +56,12 @@
   .ch-static table{width:100%;border-collapse:collapse;font-size:.92rem}
   .ch-static td,.ch-static th{border-top:1px dashed #bbb;padding:6px 6px;text-align:left;vertical-align:top}
   textarea.copy{width:100%;min-height:120px;font:inherit;font-size:.85rem;border:2px solid var(--ink);border-radius:12px;padding:8px}
+  .part{margin:30px 0 6px;padding-top:12px;border-top:4px solid var(--ink)}
+  .part h2{margin:.2em 0;font-size:1.25rem}
+  .toc-part{list-style:none;margin:.6em 0 .1em -1.2em}
+  ul.toc{list-style:none;padding-left:0}
+  ul.toc > li{margin:.25em 0}
+  .ch-title{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:2.5px solid var(--ink)}
   .toc{padding-left:1.3em}
   .toc li{margin:.2em 0}
   .toc ol{margin:.2em 0}
@@ -142,8 +148,6 @@
 
 <div id="slot-toc"></div>
 
-<div id="slot-ch12"></div>
-
 <section class="card" id="review">
   <h2 style="margin-top:0">Your review</h2>
   <p class="plain">Mark a lesson <b>Keep</b> (use it), <b>Park</b> (not now) or <b>Question</b> (unclear). Notes and marks stay in this browser. Then copy the review and paste it into the chat, so Claude can act on it.</p>
@@ -158,39 +162,7 @@
 <div id="slot-vol"></div>
 <div id="slot-log"></div>
 
-<section class="card" id="how">
-  <h2 style="margin-top:0">How Claude uses this book</h2>
-  <ol class="plain">
-    <li>Before a new project, read the chapter for its type, plus <b>How we work</b> and <b>Tools and checks</b>.</li>
-    <li>Follow <b>Current</b> lessons as rules. Treat <b>Superseded</b> ones as history, and check the note for the rule that replaced them.</li>
-    <li><b>Archived</b> lessons come back only when the same tool or version comes back. Check the version first.</li>
-    <li>Each lesson names where it came from. If the source project has changed since, check the project before you rely on it.</li>
-    <li>New lessons are added to the pool first. The monthly checkup rebuilds this book from the pool and lists proposed status changes for Jimmy to approve.</li>
-  </ol>
-</section>
-
-<section class="card">
-  <h2 style="margin-top:0">Working with Jimmy: observations</h2>
-  <p class="meta">My read from the notes, not a verdict. Correct anything that is wrong.</p>
-  <ul class="plain">
-    <li><b>You decide by seeing.</b> Show the result, then decide. Merge when you ask, not before. Small reviewed changes merge the same day.</li>
-    <li><b>Answer pages work for you.</b> Decision rounds with a recommended option and an “Other, in my own words” choice got a clear “I love this approach.” Keep the convo file as the record.</li>
-    <li><b>Plain words and real numbers.</b> A note that says how to read a chart, with the arithmetic, beats a clever label. Say what a result is not, next to it.</li>
-    <li><b>Full first version.</b> When you say “full-fledged”, you mean everything asked in the first build, not a slice. Graphics come first.</li>
-    <li><b>Name the target look before building.</b> When realism is asked, you mean physical, not cartoon. Pastel stays for kids’ games.</li>
-    <li><b>Notes get marked done after a build,</b> not answered one by one. Questions and unbuilt ideas stay in the convo file.</li>
-    <li><b>Ask before reversing a decision.</b> When a request sounds like it cancels something confirmed, name both readings in one line and ask first.</li>
-  </ul>
-  <h3>Things you could consider</h3>
-  <ul class="plain">
-    <li>The open questions in the pool (section 9): should convo files stay public? When a project graduates, what goes with it? Which family data belongs in a private repo?</li>
-    <li>Pick the format for the master book: add tags to each lesson in the pool (the small step), or move it to a searchable file (only worth it once the pool is much longer).</li>
-    <li>Everything on the GitHub Pages site is public, and so is this book. Keep lessons generic: no names, schools, places or family details.</li>
-    <li>When a request is open-ended, one multiple-choice question with the options named usually saves a round.</li>
-    <li>Choose the track (family play or studio) at the start. It changes density, words and the database owner, and changing it later means a rebuild.</li>
-    <li>Check the registry for projects that have graduated but still point at this repo. The monthly checkup catches this if you ask it to.</li>
-  </ul>
-</section>
+<div id="slot-biblio"></div>
 
 <section class="card" id="index-card">
   <h2 style="margin-top:0">Index</h2>
@@ -220,7 +192,7 @@ function counts(ch){ const x = L.filter(l => l[1] === ch.id); return {all:x.leng
 
 function drawBars(){
   const total = Math.max(1, ...CH.map(c => counts(c).all));
-  $('#bars').innerHTML = CH.map(ch => {
+  $('#bars').innerHTML = CH.filter(c => !c.kind).map(ch => {
     const n = counts(ch), w = n.all / total * 100;
     const seg = k => n.all ? (n[k] / n.all * 100) : 0;
     return `<div class="bar-row"><span class="name">${ch.icon} ${esc(ch.name)}</span>
@@ -259,8 +231,25 @@ function drawCounts(){
   $('#rv-counts').textContent = `Keep ${k} · Park ${p} · Question ${q}`;
 }
 
+function trackTable(){
+  return `<div class="tbl"><table><tr><th>Project track</th><th>Chapters to read</th></tr>${DATA.TRACKS.map(([name, chs]) => `<tr><td>${esc(name)}</td><td>${chs.map(id => esc(chName(id))).join(', ')}</td></tr>`).join('')}</table></div>
+  <p class="meta">Each chapter is also a file in <code>04 AI/lessons_index/</code>. The index is small; the full text is read only for the lessons picked.</p>`;
+}
+function textChapter(ch){
+  return `<article class="ch text-ch" id="ch-${ch.id}" style="background:#fff">
+    <div class="ch-title" style="background:${ch.color}"><span style="font-size:1.4rem">${ch.icon}</span><b>Chapter ${chNum(ch)} · ${esc(ch.name)}</b></div>
+    <div class="ch-body">${DATA.TEXT[ch.id]}${ch.id === 'start' ? trackTable() : ''}<p class="meta"><a href="#contents">Back to contents</a></p></div>
+  </article>`;
+}
+
 function drawChapters(){
-  $('#chapters').innerHTML = CH.map(ch => {
+  let html = '', part = null;
+  for (const ch of CH){
+    if (ch.part && ch.part !== part){
+      part = ch.part; const P = DATA.PARTS[part];
+      html += `<div class="part" id="part-${part}"><h2>${esc(P.title)}</h2><p class="plain">${esc(P.intro)}</p></div>`;
+    }
+    if (ch.kind === 'text'){ html += textChapter(ch); continue; }
     const items = L.filter(l => l[1] === ch.id && match(l));
     const open = items.length > 0 && (OPEN.has(ch.id) || q || filt !== 'all' || ch.id === 'fam');
     const rows = items.map(l => {
@@ -272,17 +261,18 @@ function drawChapters(){
         <p>${esc(l[3])}</p>
         <div class="meta">Source: ${esc(l[4])}</div>
         ${l[8] ? `<div class="note">${esc(l[8])}</div>` : ''}
-        ${ex ? `<div class="ex"><b>Example.</b> ${esc(ex.text)}${ex.svg}</div>` : ''}
+        ${ex ? `<div class="ex"><b>Example.</b> ${esc(ex.text)}${ex.svg || ''}</div>` : ''}
         ${revRow(l[0])}
       </div>`;
     }).join('');
-    return `<article class="ch" id="ch-${ch.id}" style="background:${ch.color}0d">
+    html += `<article class="ch" id="ch-${ch.id}" style="background:${ch.color}0d">
       <button class="ch-head" aria-expanded="${open}" data-ch="${ch.id}" style="background:${ch.color}">
         <span style="font-size:1.4rem">${ch.icon}</span><span><b>Chapter ${chNum(ch)} · ${esc(ch.name)}</b><br><span class="meta" style="color:#333">${items.length} lesson${items.length===1?'':'s'}</span></span>
         <span class="mark">${open ? '▾' : '▸'}</span></button>
-      <div class="ch-body ${open ? '' : 'hidden'}" data-body="${ch.id}"><p class="ch-blurb">${esc(ch.blurb)} <a href="#contents">Back to contents</a></p>${rows || '<p class="meta">No lessons match.</p>'}</div>
+      <div class="ch-body ${open ? '' : 'hidden'}" data-body="${ch.id}"><p class="ch-blurb">${esc(ch.blurb || '')} <a href="#contents">Back to contents</a></p>${rows || '<p class="meta">No lessons match.</p>'}</div>
     </article>`;
-  }).join('');
+  }
+  $('#chapters').innerHTML = html;
   drawCounts();
 }
 
@@ -369,46 +359,37 @@ document.addEventListener('input', e => {
 
 drawBars(); drawChapters(); drawIndex();
 
-const inline = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
+function inline(s){ return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>'); }
 
-function chNum(ch){ return CH.indexOf(ch) + 3; }
+function chNum(ch){ return CH.indexOf(ch) + 1; }
+function chName(id){ return (CH.find(c => c.id === id) || {name:id}).name; }
 function renderToc(){
-  const topics = CH.map(ch => `<li><a href="#ch-${ch.id}">Chapter ${chNum(ch)} · ${esc(ch.name)}</a> <span class="meta">(${L.filter(l => l[1] === ch.id).length})</span></li>`).join('');
+  const count = c => L.filter(l => l[1] === c.id).length;
+  const rows = CH.map((ch, i) => {
+    const head = ch.part && (i === 0 || CH[i-1].part !== ch.part) ? `<li class="toc-part"><b>${esc(DATA.PARTS[ch.part].title)}</b></li>` : '';
+    return head + `<li><a href="#ch-${ch.id}">Chapter ${chNum(ch)} · ${esc(ch.name)}</a>${ch.kind ? '' : ` <span class="meta">(${count(ch)})</span>`}</li>`;
+  }).join('');
   $('#slot-toc').innerHTML = `
   <section class="card" id="contents">
     <h2 style="margin-top:0">Contents</h2>
-    <ol class="plain toc">
-      <li><a href="#ch1">Chapter 1 · Start here</a></li>
-      <li><a href="#ch2">Chapter 2 · Bibliography</a></li>
-      <li><a href="#review">Review (keep, park, question)</a></li>
-      ${topics}
-      <li><a href="#vols">Chapter ${CH.length + 3} · Advanced volumes</a>
+    <ul class="plain toc">
+      <li><a href="#review">Your review (keep, park, question)</a></li>
+      ${rows}
+      <li class="toc-part"><b>Part 5 · Advanced volumes</b></li>
+      <li><a href="#vols">Chapter ${CH.length + 1} · Advanced volumes</a>
         <ol class="toc">${DATA.VOL.map((v, i) => `<li><a href="#vol-${i}-card">${esc(v.title)}</a></li>`).join('')}</ol></li>
+      <li class="toc-part"><b>End matter</b></li>
       <li><a href="#log">Update history</a></li>
+      <li><a href="#biblio">Bibliography and credits</a></li>
       <li><a href="#index-card">Index</a></li>
-    </ol>
+    </ul>
     <p class="meta">Tap a chapter to open it. "Back to contents" is at the foot of each chapter.</p>
   </section>`;
 }
-const chName = id => (CH.find(c => c.id === id) || {name:id}).name;
 
 function renderExtra(){
   $('#built').textContent = DATA.BUILT;
   renderToc();
-  const tr = DATA.TRACKS.map(([name, chs]) => `<tr><td>${esc(name)}</td><td>${chs.map(id => esc(chName(id))).join(', ')}</td></tr>`).join('');
-  $('#slot-ch12').innerHTML = `
-  <section class="card ch-static" id="ch1">
-    <h2 style="margin-top:0">Chapter 1: Start here</h2>
-    <p class="plain">Pick the row that matches the new project. Read only those chapters, plus How we work and Tools and checks, which always apply.</p>
-    <div class="tbl"><table><tr><th>Project track</th><th>Chapters to read</th></tr>${tr}</table></div>
-    <p class="meta">Each chapter is also a file in <code>04 AI/lessons_index/</code>. Start there: the index is small, and the full text is only read for the lessons you pick.</p>
-  </section>
-  <section class="card ch-static" id="ch2">
-    <h2 style="margin-top:0">Chapter 2: Bibliography (repos that graduated and kept going)</h2>
-    <p class="plain">These graduated repos still keep lesson notes of their own. The monthly checkup reads them and feeds the advanced volumes below.</p>
-    <div class="tbl"><table><tr>${DATA.BIB.headers.map(h => `<th>${inline(h)}</th>`).join('')}</tr>${DATA.BIB.rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</table></div>
-    ${DATA.BIB.notes.map(n => `<p class="meta">${inline(n)}</p>`).join('')}
-  </section>`;
 
   const vols = DATA.VOL.map((v, i) => {
     const rules = v.sections.map(sec => `<h3>${inline(sec.title)}</h3>` + sec.rules.map(r => `
@@ -430,14 +411,25 @@ function renderExtra(){
       </div></article>`;
   }).join('');
   $('#slot-vol').innerHTML = `
-    <section class="card" id="vols"><h2 style="margin-top:0">Chapter ${CH.length + 3} · Advanced volumes</h2>
-      <p class="plain">The longer rules behind the book, from the four volume files. Each rule has its why, an example where it helps, and its source. Open a volume with ▸.</p></section>
+    <div class="part" id="part-p5"><h2>Part 5 · Advanced volumes</h2><p class="plain">The longer rules behind the book, with their reasons and sources.</p></div>
+    <section class="card" id="vols"><h2 style="margin-top:0">Chapter ${CH.length + 1} · Advanced volumes</h2>
+      <p class="plain">Open a volume with ▸. Each rule has its why, an example where it helps, and its source.</p></section>
     ${vols}`;
 
   $('#slot-log').innerHTML = `
+    <div class="part" id="part-end"><h2>End matter</h2></div>
     <section class="card" id="log"><h2 style="margin-top:0">Update history</h2>
       <p class="meta">From <code>04 AI/lessons_library/CHANGELOG.md</code>. Newest first.</p>
       ${DATA.LOG.map(e => `<div class="les"><h3>${inline(e.title)}</h3><ul class="plain">${e.items.map(it => `<li>${inline(it)}</li>`).join('')}</ul></div>`).join('')}
+    </section>`;
+
+  $('#slot-biblio').innerHTML = `
+    <section class="card" id="biblio"><h2 style="margin-top:0">Bibliography and credits</h2>
+      <p class="plain">The graduated repos that kept going and fed this book. A project that uses a rule from here credits its source; the form is below.</p>
+      <div class="tbl"><table><tr>${DATA.BIB.headers.map(h => `<th>${inline(h)}</th>`).join('')}</tr>${DATA.BIB.rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</table></div>
+      ${DATA.BIB.notes.map(n => `<p class="meta">${inline(n)}</p>`).join('')}
+      <h3>How to credit</h3>
+      ${DATA.BIB.howto}
     </section>`;
 }
 renderExtra();

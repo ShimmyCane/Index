@@ -16,6 +16,15 @@ Format:
 
 ---
 
+## 2026-12-11: book re-ordered into parts, with a profile and a credits section (change, not a checkup)
+
+- Changed: the reading order is now five parts. Part 1 Start here (Start here, Profile, How we work). Part 2 Standards for every project (screens, hosting, data, tools). Part 3 Track one: family play. Part 4 Track two: studio design. Part 5 Advanced volumes. End matter: update history, bibliography and credits, index.
+- Changed: Chapter 2 is now a Profile of how Jimmy works, with things to consider. It was the bibliography before.
+- Changed: the bibliography moved to the end as "Bibliography and credits", with a "How to credit" form for research projects.
+- Changed: the start chapter lists the two tracks. Track one is family play; track two is studio design.
+- Added: `book_front.md`, the text of the first two chapters, edited in Markdown.
+- Commit or PR: `claude/epic-cori-ogcu9j`, PR #324 (draft).
+
 ## 2026-12-11: library hook added to ai-consolidate (change, not a checkup)
 
 - Added: step 9 in `02 Refs/Skills/ai_consolidate.md`, approved by Jimmy. A lesson recorded in a consolidation goes to the pool first, then to the book sources and volumes where it helps. The build runs, and the change is logged here.

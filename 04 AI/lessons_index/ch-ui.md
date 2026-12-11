@@ -1,6 +1,6 @@
-# 🎛️ Pages, layout and the ⚙️ panel
+# 🎛️ Graphic and screen standards
 
-One gear, errors opt-in, layouts that do not jump.
+Pastel and bold, big touch targets, the ⚙️ panel, and layouts that do not jump.
 
 `id` · status · title · tags
 

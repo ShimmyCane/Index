@@ -30,3 +30,13 @@ Increment-Viewer (commit 2026-12-10), Felix-Stickers (2026-12-03), Athena-s-Pian
 2. Add new entries to the matching volume, with the source as `repo:file#number`.
 3. If a repo is Developing and has no lesson file, flag it in the report rather than writing one into its repo.
 4. Read each repo's lesson files from a shallow clone, through read access. Do not push to these repos.
+
+## How to credit
+
+When a project uses a rule or a lesson from this book, credit where it came from. Each research project keeps its own references list, and each entry follows this form:
+
+- The repo and the file, as in the table above, for example `Felix-Gear-Wars: planning/lessons-learned.md (2026-11)`.
+- A byline line for the project's references: `Built with lessons from ShimmyCane/<repo>, <file>, as recorded in the lessons book (<date>).`
+- Credit people by role where they helped, for example "the family", not by name.
+
+Keep a credit even when the lesson was only checked against this book, not copied.

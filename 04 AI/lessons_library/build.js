@@ -21,30 +21,68 @@ const refsPage = path.join(here, '..', '..', '02 Refs', 'lessons_volume.html');
 const indexDir = path.join(aiDir, 'lessons_index');
 
 // ---- structure that is not text: chapters and the track map
+const PARTS = {
+  p1: { title: 'Part 1 · Start here', intro: 'Read these first: what the book is, who it is for, and how projects are made.' },
+  p2: { title: 'Part 2 · Standards for every project', intro: 'Rules that apply to both tracks: screens, hosting, data and tools.' },
+  p3: { title: 'Part 3 · Track one: family play', intro: 'Apps and games for children on an iPad: pastel, big buttons, few words.' },
+  p4: { title: 'Part 4 · Track two: studio design', intro: 'Denser, more formal work: 3-D models, architecture and specifications.' },
+};
+// Chapter order is the reading order. "kind: text" chapters are written in book_front.md.
 const CH = [
-  {id:'fam',  name:'Family and kids’ play apps', icon:'🧸', color:'#ffd6a5', blurb:'iPad play for children: pastel, big buttons, few words.'},
-  {id:'game', name:'Games and simulations',      icon:'🎲', color:'#caffbf', blurb:'Rules kept apart from the screen, balanced and tested without playing.'},
-  {id:'model',name:'3-D, studio and architecture', icon:'🏛️', color:'#9bf6ff', blurb:'Target look first, plan before 3-D, check from several views.'},
-  {id:'learn',name:'Learning and content apps',  icon:'📚', color:'#fdffb6', blurb:'Content apart from the engine; every answer traceable to its source.'},
-  {id:'data', name:'Data, Supabase and privacy', icon:'🔐', color:'#bdb2ff', blurb:'Read the live schema first; owner rules; nothing private in a public repo.'},
-  {id:'host', name:'Hosting, offline and audio', icon:'🌐', color:'#ffadad', blurb:'Pages for what needs a device or a database; offline is not an error.'},
-  {id:'ui',   name:'Pages, layout and the ⚙️ panel', icon:'🎛️', color:'#a0c4ff', blurb:'One gear, errors opt-in, layouts that do not jump.'},
-  {id:'proc', name:'How we work',                icon:'🧭', color:'#ffc6ff', blurb:'Clarify, verify, merge small changes, and say what was not checked.'},
-  {id:'tool', name:'Tools and checks',           icon:'🛠️', color:'#e4f1ee', blurb:'Scripts, headless browsers and sandbox quirks.'}
+  {id:'start',  name:'Start here',                  icon:'🏁', color:'#fff3c4', kind:'text', part:'p1'},
+  {id:'profile',name:'Profile: how Jimmy works',     icon:'👤', color:'#e0f7fa', kind:'text', part:'p1'},
+  {id:'proc',   name:'How we work',                 icon:'🧭', color:'#ffc6ff', part:'p1', blurb:'How a project is made, from a first idea to a merged change: clarify, verify, merge small changes, and say what was not checked.'},
+  {id:'ui',     name:'Graphic and screen standards', icon:'🎛️', color:'#a0c4ff', part:'p2', blurb:'Pastel and bold, big touch targets, the ⚙️ panel, and layouts that do not jump.'},
+  {id:'host',   name:'Hosting, offline and audio',  icon:'🌐', color:'#ffadad', part:'p2', blurb:'GitHub Pages for what needs a device or a database; offline is not an error.'},
+  {id:'data',   name:'Data, Supabase and privacy',  icon:'🔐', color:'#bdb2ff', part:'p2', blurb:'Read the live schema first; owner rules; nothing private in a public repo.'},
+  {id:'tool',   name:'Tools and checks',            icon:'🛠️', color:'#e4f1ee', part:'p2', blurb:'Scripts, headless browsers and sandbox quirks.'},
+  {id:'fam',    name:'Family and kids’ play apps',  icon:'🧸', color:'#ffd6a5', part:'p3', blurb:'iPad play for children: pastel, big buttons, few words.'},
+  {id:'game',   name:'Games and simulations',       icon:'🎲', color:'#caffbf', part:'p3', blurb:'Rules kept apart from the screen, balanced and tested without playing.'},
+  {id:'learn',  name:'Learning and content apps',   icon:'📚', color:'#fdffb6', part:'p3', blurb:'Content apart from the engine; every answer traceable to its source.'},
+  {id:'model',  name:'3-D, studio and architecture', icon:'🏛️', color:'#9bf6ff', part:'p4', blurb:'Target look first, plan before 3-D, check from several views.'},
 ];
 const ST = {c:'Current', s:'Superseded', a:'Archived'};
 const STCODE = {current:'c', superseded:'s', archived:'a'};
 const TRACKS = [
-  ['Family play app for kids (iPad)', ['fam', 'ui', 'host', 'learn']],
-  ['Game or simulation', ['game', 'model', 'ui', 'host']],
-  ['3-D, studio or architecture model', ['model', 'ui', 'host']],
-  ['Learning or content app', ['learn', 'fam', 'ui', 'host']],
-  ['Anything with a database (Supabase)', ['data']],
+  ['Track one: family play app for kids (iPad)', ['fam', 'learn', 'ui', 'host']],
+  ['Track one: kids’ game or simulation', ['game', 'ui', 'host']],
+  ['Track two: studio design (3-D, architecture, specifications)', ['model', 'ui', 'host']],
+  ['Anything with a database (either track)', ['data']],
 ];
 const ALWAYS = ['proc', 'tool'];
+const TEXT_IDS = CH.filter(c => c.kind === 'text').map(c => c.id);
 
 const read = f => fs.readFileSync(f, 'utf8');
 const rel = f => path.relative(path.join(aiDir, '..'), f).split(path.sep).join('/');
+
+// ---- small markdown to html (paragraphs, bullet lists, bold, italics, code)
+function inlineMd(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
+}
+function mdToHtml(lines){
+  const out = []; let para = [], list = null;
+  const flushP = () => { if (para.length){ out.push('<p>' + inlineMd(para.join(' ')) + '</p>'); para = []; } };
+  const flushL = () => { if (list){ out.push('<ul>' + list.map(x => '<li>' + inlineMd(x) + '</li>').join('') + '</ul>'); list = null; } };
+  for (const raw of lines){
+    const l = raw.trim();
+    if (!l){ flushP(); flushL(); continue; }
+    const li = l.match(/^- (.*)$/);
+    if (li){ flushP(); (list = list || []).push(li[1]); continue; }
+    flushL(); para.push(l);
+  }
+  flushP(); flushL();
+  return out.join('\n');
+}
+function sections(md){
+  const out = {}; let key = null;
+  for (const line of md.split('\n')){
+    const h = line.match(/^## (.*)$/);
+    if (h){ key = h[1].trim(); out[key] = []; continue; }
+    if (key) out[key].push(line);
+  }
+  return out;
+}
 
 // ---- parse book_lessons.md
 function parseLessons(){
@@ -144,8 +182,12 @@ function parseChangelog(){
 
 // ---- build
 const { L, EX } = parseLessons();
+const frontSec = sections(read(path.join(here, 'book_front.md')));
+const TEXT = { start: mdToHtml(frontSec['Start here'] || []), profile: mdToHtml(frontSec['Profile'] || []) };
+for (const id of TEXT_IDS) if (!TEXT[id]) throw new Error(`book_front.md has no section for ${id}`);
 const VOL = fs.readdirSync(here).filter(f => /^vol-.*\.md$/.test(f)).sort().map(parseVolume);
 const BIB = parseBibliography();
+BIB.howto = mdToHtml(sections(read(path.join(here, 'bibliography.md')))['How to credit'] || []);
 const LOG = parseChangelog();
 
 // index files in 04 AI/lessons_index
@@ -167,7 +209,7 @@ idx.push('');
 idx.push('## Track to chapters', '', '| Project track | Chapters to read |', '|---|---|');
 for (const [name, chs] of TRACKS) idx.push(`| ${name} | ${chs.concat(ALWAYS).map(id => `\`ch-${id}.md\``).join(', ')} |`);
 idx.push('', '## Chapters', '', '| Chapter | File | Current | Superseded | Archived |', '|---|---|---|---|---|');
-for (const ch of CH){ const n = countsFor(ch); idx.push(`| ${ch.icon} ${ch.name} | \`${fileFor(ch)}\` | ${n.c} | ${n.s} | ${n.a} |`); }
+for (const ch of CH.filter(c => !c.kind)){ const n = countsFor(ch); idx.push(`| ${ch.icon} ${ch.name} | \`${fileFor(ch)}\` | ${n.c} | ${n.s} | ${n.a} |`); }
 idx.push('', '## Advanced volumes', '');
 for (const v of VOL) idx.push(`- \`${v.file}\`: ${v.title} (${v.count} rules)`);
 idx.push('', '## Tags to lesson ids', '');
@@ -177,7 +219,7 @@ for (const t of Object.keys(tags).sort()) idx.push(`- **${t}:** ${tags[t].join('
 idx.push('');
 fs.writeFileSync(path.join(indexDir, 'index.md'), idx.join('\n'));
 
-for (const ch of CH){
+for (const ch of CH.filter(c => !c.kind)){
   const rows = L.filter(l => l[1] === ch.id);
   const lines = [`# ${ch.icon} ${ch.name}`, '', ch.blurb, '', '`id` · status · title · tags', ''];
   for (const l of rows){
@@ -201,7 +243,7 @@ fs.writeFileSync(path.join(indexDir, 'details.md'), det.join('\n'));
 
 // the page in 02 Refs
 const built = new Date().toISOString().slice(0, 10);
-const DATA = { BUILT: built, CH, ST, L, EX, TRACKS, BIB, VOL, LOG };
+const DATA = { BUILT: built, CH, PARTS, ST, L, EX, TRACKS, BIB, VOL, LOG, TEXT };
 const json = JSON.stringify(DATA).replace(/</g, '\\u003c');
 const template = read(path.join(here, 'book_template.html'));
 if (!template.includes('/*__DATA__*/')) throw new Error('template has no /*__DATA__*/ placeholder');

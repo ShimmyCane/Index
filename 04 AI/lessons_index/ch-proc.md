@@ -1,6 +1,6 @@
 # 🧭 How we work
 
-Clarify, verify, merge small changes, and say what was not checked.
+How a project is made, from a first idea to a merged change: clarify, verify, merge small changes, and say what was not checked.
 
 `id` · status · title · tags
 

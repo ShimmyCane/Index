@@ -1,6 +1,6 @@
 # 🌐 Hosting, offline and audio
 
-Pages for what needs a device or a database; offline is not an error.
+GitHub Pages for what needs a device or a database; offline is not an error.
 
 `id` · status · title · tags
 
