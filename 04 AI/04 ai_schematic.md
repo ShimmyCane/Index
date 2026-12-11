@@ -6,7 +6,8 @@ Updated 2026-11-28.
 Layout:
 - 04 ai_schematic.md: this file.
 - lessons_pool.md: lessons learned across seed projects, grouped by topic. Read first.
-- lessons_lifecycle.md: the four stages a lesson moves through (nursery, graduated, master volume, new project) and their gates. Stage 3 (tagged volume) is not built yet.
+- lessons_lifecycle.md: the four stages a lesson moves through (nursery, graduated, master volume, new project) and their gates.
+- lessons_volume.html: the readable master lessons book (chapters, status, index, working-with-Jimmy notes). Linked from the home page ⚙️ panel. Rebuilt by the monthly checkup.
 - patterns.md: reusable patterns and template candidates.
 - ai_task_tracker.md: open work across projects.
 - graduations.md: what left the nursery, and what is still manual.

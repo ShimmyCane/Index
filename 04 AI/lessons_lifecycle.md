@@ -21,7 +21,7 @@ How a lesson moves from a nursery seed to the next project. Four stages, with a 
 |---|---|---|
 | 1. Nursery | Working | `04 AI/<Project>/lessons.md`, `03 Projects/<Project>/` |
 | 2. Graduated | Working, manual | `04 AI/graduations.md`; the project's own repo |
-| 3. Volume | **Not built.** Today's stand-in is `04 AI/lessons_pool.md` (a Markdown file, grouped by topic, not tagged) | `04 AI/lessons_pool.md`, `04 AI/patterns.md` |
+| 3. Volume | **Partly built.** `04 AI/lessons_volume.html` is the readable book, with chapters, status and an index, linked from the home page ⚙️ panel. Its source is still the untagged `04 AI/lessons_pool.md` | `04 AI/lessons_volume.html`, `04 AI/lessons_pool.md`, `04 AI/patterns.md` |
 | 4. New project | Working | `/start-project` reads the pool, then the brief |
 
 ## What would make stage 3 real
