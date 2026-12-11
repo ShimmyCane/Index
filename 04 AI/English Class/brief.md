@@ -52,6 +52,7 @@ A family-track applet for one learner: reading and writing with AI as a diagnost
 - S8 Only the publishable key in browser code: `sb_publishable_...` only.
 - S9 Test security inside a rolled-back transaction: test_001_ec_family.sql, passed before apply.
 - S11 Shared project, prefixed tables, a registered owner: `ec_` prefix and eight registry rows, app `english-class`.
+- Round 2 (convo v0.3): one shared family login is the admin, so the policies allow any linked login and rows carry `member_id`. Recorded in `database.json`.
 - S14 Check the registry convention first: app_table_registry in this project.
 - S17 Let the database refuse everything except named functions: RLS with own-row policies, two security-definer helpers.
 - P1 One gear everywhere, lower right: ⚙️ drawer with sign-in, profile, checks, Show errors.

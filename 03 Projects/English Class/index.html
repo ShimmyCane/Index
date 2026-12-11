@@ -6,7 +6,7 @@
 <title>English Class: Reading and Writing with AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?b=2026-12-11-2">
+<link rel="stylesheet" href="css/style.css?b=2026-12-11-3">
 </head>
 <body>
 
@@ -125,12 +125,18 @@
     <label class="lab" for="password">Password</label><input id="password" type="password" autocomplete="current-password">
     <p class="hint">Sent once to the family login and not stored on this page. The sign-in must be linked to a family member by hand.</p>
     <button class="big" id="signIn">Sign in</button>
+    <div id="memberBox" hidden>
+      <label class="lab" for="memberSelect">Whose record are you working on?</label>
+      <select id="memberSelect"></select>
+      <p class="hint">One shared family login works for everyone. Each person has their own profile and record.</p>
+    </div>
     <button class="big ghost" id="signOut" hidden>Sign out</button>
     <button class="big ghost" id="syncNow" hidden>Send this device's saves to the family database</button>
   </section>
 
   <section class="dsec">
-    <h3>My tutoring profile</h3>
+    <h3>Tutoring profile</h3>
+    <p id="profileFor" class="hint">Choose a family member to see or set their profile.</p>
     <p class="hint">Personal details live in the family database only, never in this repo.</p>
     <label class="lab" for="pBackground">Background for relevant prompts</label><textarea id="pBackground" rows="3" maxlength="4000"></textarea>
     <label class="lab" for="pGoals">Goals, one per line</label><textarea id="pGoals" rows="3"></textarea>
@@ -166,7 +172,7 @@
 
 <footer class="foot">Diagnostic editor, not a ghostwriter. The page does not check spelling or facts about your life.</footer>
 
-<script src="js/content.js?b=2026-12-11-2"></script>
-<script src="js/app.js?b=2026-12-11-2"></script>
+<script src="js/content.js?b=2026-12-11-3"></script>
+<script src="js/app.js?b=2026-12-11-3"></script>
 </body>
 </html>

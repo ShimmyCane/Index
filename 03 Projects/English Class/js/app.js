@@ -6,14 +6,15 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-11-2';
+  var BUILD = '2026-12-11-3';
   var CFG = {
     url: 'https://twvqvutrcobedvuhnzxq.supabase.co',
     key: 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo'
   };
   var C = window.EC_CONTENT;
   var PREFIX = 'ec.v1.';
-  var session = null; // { token, uid, memberId } held in memory only, never stored
+  var session = null; // { token, uid, linked } held in memory only, never stored
+  var members = [];   // family members from the database (names and roles), loaded when signed in
 
   function $(id) { return document.getElementById(id); }
   function nowIso() { return new Date().toISOString(); }
@@ -35,6 +36,9 @@
     return n;
   }
   function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function memberSel() { var s = $('memberSelect'); return s && s.value ? s.value : null; }
+  function memberName(id) { var m = members.filter(function (x) { return x.id === id; })[0]; return m ? m.name : ''; }
+  function canWrite() { return !!(session && session.linked && memberSel()); }
   function msg(id, text, good) {
     var m = $(id); if (!m) return;
     m.textContent = text; m.className = 'msg' + (good ? ' good' : '');
@@ -95,15 +99,16 @@
 
   /* ---------- sign-in: family login, linked to one member by hand ---------- */
   function setAuthUI() {
-    var on = !!(session && session.memberId);
+    var on = canWrite();
     $('deviceNote').textContent = on
       ? 'Signed in. New saves go to the family database; anything saved before signing in is sent with "Send this device’s saves".'
       : 'This device only. Sign in with the family login to keep your record in the family database.';
     $('authStatus').textContent = !session ? 'Not signed in. Saves stay on this device.'
-      : (on ? 'Signed in and linked to a family member.' : 'Signed in, but this login is not linked to a family member yet. Ask the owner to link it.');
+      : (session.linked ? (memberSel() ? 'Signed in. Working on ' + memberName(memberSel()) + '.' : 'Signed in. Choose whose record you are working on below.') : 'Signed in, but this login is not linked yet. Ask the owner to link it.');
     $('signIn').hidden = !!session;
     $('signOut').hidden = !session;
-    $('syncNow').hidden = !on;
+    $('syncNow').hidden = !(session && session.linked);
+    $('memberBox').hidden = !(session && session.linked);
   }
   function signIn() {
     var email = $('email').value.trim();
@@ -119,19 +124,41 @@
       if (!res.ok) { logError('sign-in', 'HTTP ' + res.status); throw new Error('Sign-in did not work. Check the email and password.'); }
       return res.json();
     }).then(function (data) {
-      session = { token: data.access_token, uid: data.user.id, memberId: null };
+      session = { token: data.access_token, uid: data.user.id, linked: false };
       return dbGet('ec_members', '?select=family_member_id&user_id=eq.' + encodeURIComponent(session.uid));
     }).then(function (rows) {
-      if (session && rows && rows.length) session.memberId = rows[0].family_member_id;
+      if (session && rows && rows.length) session.linked = true;
       setAuthUI();
-      if (session && session.memberId) { loadProfile(); loadPlan(); }
+      if (session && session.linked) loadMembers();
     }).catch(function (e) {
       session = null; setAuthUI();
       msg('authStatus', e.message);
       if (!/Sign-in did not work/.test(e.message)) logError('sign-in link', e);
     });
   }
-  function signOut() { session = null; setAuthUI(); }
+  function loadMembers() {
+    return dbGet('family_members', '?select=id,name,role&order=display_order')
+      .then(function (rows) {
+        members = rows;
+        var sel = $('memberSelect'); var keep = load('member', '');
+        clear(sel);
+        sel.appendChild(el('option', { value: '', text: 'Choose a family member' }));
+        rows.forEach(function (m) { sel.appendChild(el('option', { value: m.id, text: m.name + ' (' + m.role + ')' })); });
+        sel.value = rows.some(function (m) { return m.id === keep; }) ? keep : '';
+        setAuthUI(); onMemberChange();
+      })
+      .catch(function (e) { logError('load family members', e); msg('authStatus', 'Could not load the family list.'); });
+  }
+  function onMemberChange() {
+    store('member', memberSel() || '');
+    var id = memberSel();
+    $('profileFor').textContent = id ? 'Profile for ' + memberName(id) + '. Personal details stay in the family database.' : 'Choose a family member to see or set their profile.';
+    if (canWrite()) { loadProfile(); loadPlan(); }
+    else if (id) fillProfileForm(profilesLocal()[id] || {});
+    renderRecord();
+    setAuthUI();
+  }
+  function signOut() { session = null; members = []; clear($('memberSelect')); setAuthUI(); onMemberChange(); }
 
   /* ---------- profile (personal details: database only, never in the repo) ---------- */
   function readProfileForm() {
@@ -148,12 +175,15 @@
     $('gNoRewrite').checked = p.noRewrite !== false;
     $('gStrictLogic').checked = p.strictLogic !== false;
   }
+  function profilesLocal() { return load('profiles', {}); }
   function saveProfile() {
+    var id = memberSel();
+    if (!id) { msg('authStatus', 'Choose a family member first.'); return; }
     var p = readProfileForm();
-    store('profile', p);
-    if (!(session && session.memberId)) { msg('authStatus', 'Profile saved on this device.', true); return; }
+    var all = profilesLocal(); all[id] = p; store('profiles', all);
+    if (!canWrite()) { msg('authStatus', 'Profile saved on this device.', true); return; }
     dbPost('ec_profile', {
-      member_id: session.memberId,
+      member_id: id,
       background_context: p.background || null,
       stated_goals: p.goals,
       voice_descriptors: {},
@@ -164,25 +194,30 @@
       .catch(function (e) { logError('save profile', e); msg('authStatus', 'Profile saved on this device. The database did not take it.'); });
   }
   function loadProfile() {
-    dbGet('ec_profile', '?select=*&member_id=eq.' + session.memberId)
+    var id = memberSel();
+    dbGet('ec_profile', '?select=*&member_id=eq.' + id)
       .then(function (rows) {
-        if (!rows.length) return;
+        if (memberSel() !== id) return;
+        if (!rows.length) { fillProfileForm(profilesLocal()[id] || {}); return; }
         var r = rows[0];
         var p = { background: r.background_context || '', goals: r.stated_goals || [],
                   noRewrite: !r.guardrail_preferences || r.guardrail_preferences.no_rewrites_by_default !== false,
                   strictLogic: !r.guardrail_preferences || r.guardrail_preferences.strict_logic_audit !== false };
-        fillProfileForm(p); store('profile', p);
+        var all = profilesLocal(); all[id] = p; store('profiles', all);
+        fillProfileForm(p);
       })
       .catch(function (e) { logError('load profile', e); });
   }
   function loadPlan() {
-    var box = $('sprintHead');
-    if (!(session && session.memberId)) return;
-    dbGet('ec_plans', '?select=*&member_id=eq.' + session.memberId + '&status=eq.active&order=sprint_number.desc&limit=1')
+    var box = $('sprintHead'); var id = memberSel();
+    var old = $('planNote'); if (old) old.parentNode.removeChild(old);
+    if (!canWrite()) return;
+    dbGet('ec_plans', '?select=*&member_id=eq.' + id + '&status=eq.active&order=sprint_number.desc&limit=1')
       .then(function (rows) {
-        if (!rows.length) return;
+        if (memberSel() !== id || !rows.length) return;
         var p = rows[0];
-        box.appendChild(el('p', { cls: 'how', text: 'Your plan from the family database: sprint ' + p.sprint_number + ', ' + p.theme_title + '. Your targets are shown there, not in this page.' }));
+        var old2 = $('planNote'); if (old2) old2.parentNode.removeChild(old2);
+        box.appendChild(el('p', { id: 'planNote', cls: 'how', text: 'Plan for ' + memberName(id) + ' from the family database: sprint ' + p.sprint_number + ', ' + p.theme_title + '. Targets are kept there, not in this page.' }));
       })
       .catch(function (e) { logError('load plan', e); });
   }
@@ -190,14 +225,14 @@
   /* ---------- saves: device first, then the database when signed in ---------- */
   function saveSubmission(type, ref, promptText, content) {
     var item = { id: uid(), type: type, ref: ref || null, prompt: promptText || '', content: content,
-                 words: words(content), at: nowIso(), synced: false, dbId: null };
+                 words: words(content), at: nowIso(), synced: false, dbId: null, member: memberSel() };
     var list = load('submissions', []); list.unshift(item); store('submissions', list.slice(0, 500));
-    if (!(session && session.memberId)) return Promise.resolve(item);
+    if (!canWrite()) return Promise.resolve(item);
     return pushSubmission(item);
   }
   function pushSubmission(item) {
     return dbPost('ec_submissions', {
-      member_id: session.memberId, submission_type: item.type, prompt_ref: item.ref,
+      member_id: item.member, submission_type: item.type, prompt_ref: item.ref,
       prompt_text: item.prompt ? item.prompt.slice(0, 4000) : null,
       content_text: item.content.slice(0, 40000), word_count: item.words
     }).then(function (rows) {
@@ -208,14 +243,14 @@
   function saveCritique(sub, parsed) {
     var item = { id: uid(), subId: sub.id, core_claim: parsed.core_claim, strengths: parsed.strengths,
                  findings: parsed.findings, logic_notes: parsed.logic_notes,
-                 socratic_questions: parsed.socratic_questions, at: nowIso(), synced: false };
+                 socratic_questions: parsed.socratic_questions, at: nowIso(), synced: false, member: sub.member };
     var list = load('critiques', []); list.unshift(item); store('critiques', list.slice(0, 300));
-    if (!(session && session.memberId && sub.dbId)) return Promise.resolve(item);
+    if (!(canWrite() && sub.dbId)) return Promise.resolve(item);
     return pushCritique(item, sub.dbId);
   }
   function pushCritique(item, dbSubId) {
     return dbPost('ec_critiques', {
-      member_id: session.memberId, submission_id: dbSubId, core_claim: item.core_claim.slice(0, 2000),
+      member_id: item.member, submission_id: dbSubId, core_claim: item.core_claim.slice(0, 2000),
       strengths: item.strengths, findings: item.findings, logic_notes: item.logic_notes,
       socratic_questions: item.socratic_questions, source: 'pasted-ai'
     }).then(function () { patchLocal('critiques', item.id, { synced: true }); item.synced = true; return item; })
@@ -227,19 +262,22 @@
     if (/reading|inference|tone/.test(pattern)) return 'reading';
     return 'prose';
   }
-  function bumpErrors(findings) {
+  function bumpErrors(findings, member) {
     var ledger = load('errors_ledger', {});
+    var mkey = member || 'device';
+    ledger[mkey] = ledger[mkey] || {};
+    var mine = ledger[mkey];
     findings.forEach(function (f) {
       var key = (f.pattern || '').toLowerCase().trim().slice(0, 80);
       if (!key) return;
-      ledger[key] = { count: (ledger[key] ? ledger[key].count : 0) + 1, category: categoryFor(key), last: nowIso() };
+      mine[key] = { count: (mine[key] ? mine[key].count : 0) + 1, category: categoryFor(key), last: nowIso() };
     });
     store('errors_ledger', ledger);
-    if (session && session.memberId) {
-      Object.keys(ledger).forEach(function (key) {
-        var row = ledger[key];
+    if (member && session && session.linked) {
+      Object.keys(mine).forEach(function (key) {
+        var row = mine[key];
         if (!findings.some(function (f) { return (f.pattern || '').toLowerCase().trim().slice(0, 80) === key; })) return;
-        dbPost('ec_errors', { member_id: session.memberId, category: row.category, pattern_name: key,
+        dbPost('ec_errors', { member_id: member, category: row.category, pattern_name: key,
                               occurrence_count: row.count, status: 'active', last_seen: row.last },
                '?on_conflict=member_id,pattern_name', 'resolution=merge-duplicates,return=representation')
           .catch(function (e) { logError('save habit', e); });
@@ -249,11 +287,11 @@
   function saveReading() {
     var t = $('rTitle').value.trim(), a = $('rAuthor').value.trim();
     if (!t || !a) { msg('recentMsg', 'Add a title and an author first.'); return; }
-    var item = { id: uid(), title: t, author: a, focus: $('rFocus').value.trim(), response: $('rResponse').value.trim(), at: nowIso(), synced: false };
+    var item = { id: uid(), title: t, author: a, focus: $('rFocus').value.trim(), response: $('rResponse').value.trim(), at: nowIso(), synced: false, member: memberSel() };
     var list = load('reading', []); list.unshift(item); store('reading', list.slice(0, 200));
     ['rTitle', 'rAuthor', 'rFocus', 'rResponse'].forEach(function (id) { $(id).value = ''; });
-    if (session && session.memberId) {
-      dbPost('ec_reading_log', { member_id: session.memberId, title: t, author: a, genre: null,
+    if (canWrite()) {
+      dbPost('ec_reading_log', { member_id: item.member, title: t, author: a, genre: null,
                                  pedagogical_focus: item.focus || null, user_response: item.response || null })
         .then(function () { patchLocal('reading', item.id, { synced: true }); renderRecord(); })
         .catch(function (e) { logError('save reading', e); renderRecord(); });
@@ -266,15 +304,15 @@
       if (v) { scores[a.id] = Number(v); count++; }
     });
     if (count < 5) { msg('pulseMsg', 'Score at least five lines (close reading is optional for writing drafts).'); return; }
-    var item = { id: uid(), type: $('pulseType').value, scores: scores, summary: $('pulseSummary').value.trim(), at: nowIso(), synced: false };
+    var item = { id: uid(), type: $('pulseType').value, scores: scores, summary: $('pulseSummary').value.trim(), at: nowIso(), synced: false, member: memberSel() };
     var list = load('assessments', []); list.unshift(item); store('assessments', list.slice(0, 100));
     var draft = $('pulseDraft').value.trim();
     var after = draft ? saveSubmission('revision', 'PULSE', 'Check-in draft', draft) : Promise.resolve(null);
     after.then(function () {
-      if (!(session && session.memberId)) { msg('pulseMsg', 'Scores saved on this device.', true); return; }
+      if (!canWrite()) { msg('pulseMsg', 'Scores saved on this device.', true); return; }
       var col = function (id) { return scores[id] != null ? scores[id] : null; };
       return dbPost('ec_assessments', {
-        member_id: session.memberId, assessment_type: item.type,
+        member_id: item.member, assessment_type: item.type,
         score_clarity: col('clarity'), score_syntax_variety: col('syntax_variety'),
         score_logical_rigor: col('logical_rigor'), score_concrete_detail: col('concrete_detail'),
         score_economy: col('economy'), score_close_reading: col('close_reading'),
@@ -283,7 +321,12 @@
     }).catch(function (e) { logError('save scores', e); msg('pulseMsg', 'Scores saved on this device. The database did not take them.'); });
   }
   function syncNow() {
-    if (!(session && session.memberId)) return;
+    if (!canWrite()) return;
+    var me = memberSel();
+    load('submissions', []).forEach(function (x) { if (!x.member && !x.synced) patchLocal('submissions', x.id, { member: me }); });
+    load('critiques', []).forEach(function (x) { if (!x.member && !x.synced) patchLocal('critiques', x.id, { member: me }); });
+    load('assessments', []).forEach(function (x) { if (!x.member && !x.synced) patchLocal('assessments', x.id, { member: me }); });
+    load('reading', []).forEach(function (x) { if (!x.member && !x.synced) patchLocal('reading', x.id, { member: me }); });
     var subs = load('submissions', []).filter(function (s) { return !s.synced; }).reverse();
     var chain = subs.reduce(function (p, s) { return p.then(function () { return pushSubmission(s); }); }, Promise.resolve());
     chain = chain.then(function () {
@@ -297,7 +340,7 @@
       load('assessments', []).filter(function (a) { return !a.synced; }).reverse().forEach(function (a) {
         chain = chain.then(function () {
           var col = function (id) { return a.scores[id] != null ? a.scores[id] : null; };
-          return dbPost('ec_assessments', { member_id: session.memberId, assessment_type: a.type,
+          return dbPost('ec_assessments', { member_id: a.member || me, assessment_type: a.type,
             score_clarity: col('clarity'), score_syntax_variety: col('syntax_variety'), score_logical_rigor: col('logical_rigor'),
             score_concrete_detail: col('concrete_detail'), score_economy: col('economy'), score_close_reading: col('close_reading'),
             qualitative_summary: a.summary || null })
@@ -306,7 +349,7 @@
       });
       load('reading', []).filter(function (r) { return !r.synced; }).reverse().forEach(function (r) {
         chain = chain.then(function () {
-          return dbPost('ec_reading_log', { member_id: session.memberId, title: r.title, author: r.author, genre: null,
+          return dbPost('ec_reading_log', { member_id: r.member || me, title: r.title, author: r.author, genre: null,
             pedagogical_focus: r.focus || null, user_response: r.response || null })
             .then(function () { patchLocal('reading', r.id, { synced: true }); });
         });
@@ -414,7 +457,7 @@
     }, Promise.resolve());
     chain.then(function () {
       renderRecord();
-      msg('intakeMsg', 'Saved ' + jobs.length + ' answers ' + (session && session.memberId ? 'to the family database.' : 'on this device.'), true);
+      msg('intakeMsg', 'Saved ' + jobs.length + ' answers ' + (canWrite() ? 'to the family database.' : 'on this device.'), true);
     });
   }
 
@@ -486,8 +529,8 @@
     out.appendChild(el('p', { cls: 'msg', text: 'Checked. Saving…' }));
     saveSubmission('essay', 'CRIT', 'Draft for a read', draft).then(function (sub) {
       return saveCritique(sub, parsed).then(function (crit) {
-        bumpErrors(parsed.findings);
-        renderCritique(parsed, !!(session && session.memberId && sub.dbId));
+        bumpErrors(parsed.findings, sub.member);
+        renderCritique(parsed, !!(canWrite() && sub.dbId));
         renderRecord();
         return crit;
       });
@@ -577,7 +620,7 @@
       saveSubmission('drill', 'S1-W1', 'Throat-clearing drill', ta.value.trim());
       if (cop.value.trim()) saveSubmission('drill', 'S1-W1-copia', 'Copia: The river flooded the lower road.', cop.value.trim());
       renderRecord();
-      msg('weekMsg', 'Week 1 drill saved ' + (session && session.memberId ? 'to the family database.' : 'on this device.'), true);
+      msg('weekMsg', 'Week 1 drill saved ' + (canWrite() ? 'to the family database.' : 'on this device.'), true);
     });
     body.appendChild(save);
   }
@@ -595,7 +638,7 @@
       if (!ta.value.trim()) return;
       saveSubmission('drill', 'S1-W2', 'Imitation of the model paragraph', ta.value.trim());
       renderRecord();
-      msg('weekMsg', 'Week 2 imitation saved ' + (session && session.memberId ? 'to the family database.' : 'on this device.'), true);
+      msg('weekMsg', 'Week 2 imitation saved ' + (canWrite() ? 'to the family database.' : 'on this device.'), true);
     });
     body.appendChild(save);
   }
@@ -631,7 +674,7 @@
       if (!ta.value.trim()) return;
       saveSubmission('essay', 'S1-W3', w.prompts[chosen], ta.value.trim());
       renderRecord();
-      msg('weekMsg', 'Week 3 piece saved ' + (session && session.memberId ? 'to the family database.' : 'on this device.'), true);
+      msg('weekMsg', 'Week 3 piece saved ' + (canWrite() ? 'to the family database.' : 'on this device.'), true);
     });
     body.appendChild(save);
   }
@@ -671,7 +714,7 @@
       if (!ta.value.trim()) return;
       saveSubmission('revision', 'S1-W4', 'Cut to 75%', ta.value.trim() + (reasons.value.trim() ? '\n\nCut reasons:\n' + reasons.value.trim() : ''));
       renderRecord();
-      msg('weekMsg', 'Week 4 cut saved ' + (session && session.memberId ? 'to the family database.' : 'on this device.'), true);
+      msg('weekMsg', 'Week 4 cut saved ' + (canWrite() ? 'to the family database.' : 'on this device.'), true);
     });
     body.appendChild(save);
   }
@@ -701,13 +744,15 @@
   /* ---------- E: record ---------- */
   function renderRecord() {
     var rec = $('recent'); clear(rec);
-    var subs = load('submissions', []).slice(0, 8);
+    var me = memberSel() || null;
+    var mine = function (x) { return (x.member || null) === me; };
+    var subs = load('submissions', []).filter(mine).slice(0, 8);
     if (!subs.length) rec.appendChild(el('li', { text: 'Nothing saved yet.' }));
     subs.forEach(function (s) {
       rec.appendChild(el('li', { text: (s.at || '').slice(0, 10) + ' · ' + s.type + (s.ref ? ' · ' + s.ref : '') + ' · ' + s.words + ' words · ' + (s.synced ? 'family database' : 'this device') }));
     });
     var led = $('ledger'); clear(led);
-    var ledger = load('errors_ledger', {});
+    var ledger = load('errors_ledger', {})[me || 'device'] || {};
     var keys = Object.keys(ledger).sort(function (a, b) { return ledger[b].count - ledger[a].count; });
     if (!keys.length) led.appendChild(el('li', { text: 'No habits counted yet. They appear after a read is saved.' }));
     keys.slice(0, 8).forEach(function (k) { led.appendChild(el('li', { text: k + ': ' + ledger[k].count + ' (' + ledger[k].category + ')' })); });
@@ -776,7 +821,7 @@
         if (!res.ok) throw new Error('auth health HTTP ' + res.status);
         return dbGet('ec_members', '?select=user_id&limit=1');
       })
-      .then(function () { msg('authStatus', 'Database reachable. ' + (session ? (session.memberId ? 'Linked.' : 'Not linked.') : 'Not signed in.'), true); })
+      .then(function () { msg('authStatus', 'Database reachable. ' + (session ? (session.linked ? 'Linked.' : 'Not linked.') : 'Not signed in.'), true); })
       .catch(function (e) { logError('database check', e); msg('authStatus', 'Could not reach the family database. Saves stay on this device.'); });
   }
 
@@ -798,7 +843,8 @@
       });
     });
     renderPassage(); renderIntakeExtras(); renderSprint(); renderPulse(); renderRecord();
-    var p = load('profile', null); if (p) fillProfileForm(p);
+    $('memberSelect').addEventListener('change', onMemberChange);
+    onMemberChange();
 
     $('saveIntake').addEventListener('click', saveIntake);
     $('copyPrompt').addEventListener('click', function () {
@@ -822,6 +868,7 @@
     $('signOut').addEventListener('click', signOut);
     $('syncNow').addEventListener('click', syncNow);
     $('saveProfile').addEventListener('click', saveProfile);
+    onMemberChange();
     $('noteSave').addEventListener('click', saveNote);
     $('noteFilter').addEventListener('change', renderNotes);
     renderNotes();
