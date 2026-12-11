@@ -1,0 +1,8 @@
+{
+  "note": "Public-domain sources for reading passages. Each entry is checked against its title line before any text is used (see tools/pull_sources.py). Licence: US public domain; check local rules before reuse outside the US.",
+  "sources": [
+    { "id": "austen-pride", "gutenberg": 1342, "title": "Pride and Prejudice", "author": "Jane Austen", "year": 1813, "licence": "Public domain (US)", "kind": "narrative", "level_hint": "adult" },
+    { "id": "doyle-holmes", "gutenberg": 1661, "title": "The Adventures of Sherlock Holmes", "author": "Arthur Conan Doyle", "year": 1892, "licence": "Public domain (US)", "kind": "narrative", "level_hint": "adult" },
+    { "id": "defoe-crusoe", "gutenberg": 521, "title": "Robinson Crusoe", "author": "Daniel Defoe", "year": 1719, "licence": "Public domain (US)", "kind": "narrative", "level_hint": "adult" }
+  ]
+}
