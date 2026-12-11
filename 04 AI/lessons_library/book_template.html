@@ -36,6 +36,11 @@
   .ch-blurb{color:var(--muted);margin:0 0 8px}
   .les{border-top:1.5px dashed #bbb;padding:10px 0}
   .les-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  details.les > summary{cursor:pointer;list-style:none;padding:7px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  details.les > summary::-webkit-details-marker{display:none}
+  details.les > summary::before{content:'▸';width:1em;color:#666}
+  details.les[open] > summary::before{content:'▾'}
+  .les-body{padding:0 0 8px 1.4em}
   .les-id{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
   .les h3{font-size:1rem;margin:.2em 0}
   .les p{margin:.2em 0;font-size:.95rem}
@@ -121,19 +126,12 @@
 </section>
 
 <section class="card plain">
-  <h2 style="margin-top:0">How to read this</h2>
+  <h2 style="margin-top:0">How to use this book</h2>
   <ul>
-    <li><b>Chapters</b> group lessons by how you work: family play apps, games, 3-D and studio work, learning apps, data, hosting, pages, process and tools. Open a chapter with ▸.</li>
-    <li><b>Status</b> tells Claude how far to trust a lesson:
-      <span class="badge b-c">Current</span> a rule to follow;
-      <span class="badge b-s">Superseded</span> replaced by a newer rule (the note says which);
-      <span class="badge b-a">Archived</span> tied to one closed project, kept for search and reuse only when the same tool comes back.</li>
-    <li><b>Dates</b> are when the lesson was first written down, where the source gives one. Blank means undated.</li>
+    <li><b>Quick scan:</b> each lesson is one line. Tap it to open its why, example and source.</li>
+    <li><b>Open or close everything</b> with the buttons under the search box. The contents jumps to any chapter.</li>
+    <li><b>Status:</b> <span class="badge b-c">Current</span> a rule to follow; <span class="badge b-s">Superseded</span> replaced (the note says by what); <span class="badge b-a">Archived</span> kept for reference.</li>
   </ul>
-  <div class="bars" id="bars" aria-label="Lessons per chapter by status"></div>
-  <div class="legend">
-    <span class="badge b-c">Current</span><span class="badge b-s">Superseded</span><span class="badge b-a">Archived</span>
-  </div>
 </section>
 
 <section>
@@ -143,6 +141,8 @@
     <button class="chip" data-st="c" aria-pressed="false">Current only</button>
     <button class="chip" data-st="s" aria-pressed="false">Superseded</button>
     <button class="chip" data-st="a" aria-pressed="false">Archived</button>
+    <button class="chip" id="open-all">Open all lessons</button>
+    <button class="chip" id="close-all">Close all</button>
   </div>
 </section>
 
@@ -255,15 +255,16 @@ function drawChapters(){
     const rows = items.map(l => {
       const ex = EX[l[0]];
       return `
-      <div class="les" id="l-${l[0]}">
-        <div class="les-top"><span class="les-id">${l[0]}</span>${badge(l[6])}${l[5] ? `<span class="meta">${esc(l[5])}</span>` : ''}</div>
-        <h3>${esc(l[2])}</h3>
-        <p>${esc(l[3])}</p>
-        <div class="meta">Source: ${esc(l[4])}</div>
-        ${l[8] ? `<div class="note">${esc(l[8])}</div>` : ''}
-        ${ex ? `<div class="ex"><b>Example.</b> ${esc(ex.text)}${ex.svg || ''}</div>` : ''}
-        ${revRow(l[0])}
-      </div>`;
+      <details class="les" id="l-${l[0]}">
+        <summary><span class="les-id">${l[0]}</span> ${badge(l[6])} <b>${esc(l[2])}</b></summary>
+        <div class="les-body">
+          <p>${esc(l[3])}</p>
+          <div class="meta">Source: ${esc(l[4])}${l[5] ? ' · ' + esc(l[5]) : ''}</div>
+          ${l[8] ? `<div class="note">${esc(l[8])}</div>` : ''}
+          ${ex ? `<div class="ex"><b>Example.</b> ${esc(ex.text)}${ex.svg || ''}</div>` : ''}
+          ${revRow(l[0])}
+        </div>
+      </details>`;
     }).join('');
     html += `<article class="ch" id="ch-${ch.id}" style="background:${ch.color}0d">
       <button class="ch-head" aria-expanded="${open}" data-ch="${ch.id}" style="background:${ch.color}">
@@ -340,10 +341,20 @@ document.addEventListener('click', e => {
     if (confirm('Clear all Keep, Park, Question marks and notes in this browser?')) { REV = {}; saveRev(); drawChapters(); $('#rv-text').classList.add('hidden'); }
     return;
   }
+  if (e.target.id === 'open-all' || e.target.id === 'close-all') {
+    const on = e.target.id === 'open-all';
+    document.querySelectorAll('details.les').forEach(d => d.open = on);
+    if (on) document.querySelectorAll('[data-body]').forEach(b => { b.classList.remove('hidden'); OPEN.add(b.dataset.body); });
+    else { document.querySelectorAll('[data-body]').forEach(b => b.classList.add('hidden')); OPEN.clear(); }
+    document.querySelectorAll('.ch-head .mark').forEach(m => m.textContent = on ? '▾' : '▸');
+    document.querySelectorAll('.ch-head').forEach(h => h.setAttribute('aria-expanded', String(on)));
+    return;
+  }
   const go = e.target.closest('[data-go]');
   if (go) {
     const l = byId[go.dataset.go];
     const body = document.querySelector(`[data-body="${l[1]}"]`);
+    const det = document.getElementById('l-' + go.dataset.go); if (det) det.open = true;
     if (body && body.classList.contains('hidden')) { OPEN.add(l[1]); body.classList.remove('hidden'); body.previousElementSibling.setAttribute('aria-expanded','true'); body.previousElementSibling.querySelector('.mark').textContent='▾'; }
   }
 });
@@ -357,7 +368,7 @@ document.addEventListener('input', e => {
   saveRev(); drawCounts();
 });
 
-drawBars(); drawChapters(); drawIndex();
+drawChapters(); drawIndex();
 
 function inline(s){ return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>'); }
 
@@ -393,14 +404,16 @@ function renderExtra(){
 
   const vols = DATA.VOL.map((v, i) => {
     const rules = v.sections.map(sec => `<h3>${inline(sec.title)}</h3>` + sec.rules.map(r => `
-      <div class="les">
-        <div class="les-top"><span class="les-id">${r.n}</span></div>
-        <p><b>${inline(r.title)}</b>${r.text ? ' ' + inline(r.text) : ''}</p>
-        ${r.why ? `<p class="meta"><b>Why:</b> ${inline(r.why)}</p>` : ''}
-        ${r.example ? `<div class="ex"><b>Example.</b> ${inline(r.example)}</div>` : ''}
-        ${r.graphic ? `<p class="meta"><b>Graphic:</b> ${inline(r.graphic)}</p>` : ''}
-        ${r.source ? `<div class="meta">Source: ${inline(r.source)}</div>` : ''}
-      </div>`).join('')).join('');
+      <details class="les">
+        <summary><span class="les-id">${r.n}</span> <b>${inline(r.title)}</b></summary>
+        <div class="les-body">
+          ${r.text ? `<p>${inline(r.text)}</p>` : ''}
+          ${r.why ? `<p class="meta"><b>Why:</b> ${inline(r.why)}</p>` : ''}
+          ${r.example ? `<div class="ex"><b>Example.</b> ${inline(r.example)}</div>` : ''}
+          ${r.graphic ? `<p class="meta"><b>Graphic:</b> ${inline(r.graphic)}</p>` : ''}
+          ${r.source ? `<div class="meta">Source: ${inline(r.source)}</div>` : ''}
+        </div>
+      </details>`).join('')).join('');
     return `<article class="ch" id="vol-${i}-card" style="background:#fff">
       <button class="ch-head" aria-expanded="false" data-ch="vol-${i}" style="background:#f3efe6">
         <span><b>${esc(v.title)}</b><br><span class="meta" style="color:#333">${v.count} rules · ${esc(v.file)}</span></span>

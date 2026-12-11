@@ -14,6 +14,15 @@ Read the book in this order:
 - **Part 5** holds the advanced volumes, which have the longer rules and their reasons.
 - The end of the book has the update history, the bibliography and credits, and the index.
 
+**Creating a project, in order.** Use this as the checklist. Each step points to the chapter that holds the rules.
+
+1. **Pick the track** (below). Then read the standards in Part 2 that apply to every project.
+2. **Read your track's chapters** (Part 3 or Part 4). Skim the titles; open only the lessons that match the project.
+3. **Plan from the rules.** Clarify the questions first (How we work), and name the target look before building.
+4. **Build in small merged steps** (How we work, then Graphic and screen standards, Hosting, Data).
+5. **Check before saying done** (Tools and checks): zero errors, no sideways scroll, the real numbers on screen, and say what was not tested.
+6. **Record what you learned** in the project's lessons, and let `/ai-consolidate` decide what goes into the book.
+
 **Choosing a track.** Every project starts on one of two tracks:
 
 - **Track one: family play.** Apps and games for children on an iPad. Simple and graphic, short on words, with everything secondary behind the ⚙️ panel.

@@ -16,6 +16,14 @@ Format:
 
 ---
 
+## 2026-12-11: book made into a quick reference (change, not a checkup)
+
+- Changed: the lesson bar chart is gone. Balance by category was not the point.
+- Changed: each lesson is one line; tap it to open its why, example and source. Open all and Close all sit under the search box.
+- Added: "Creating a project, in order" in Chapter 1, a six-step checklist that points to the chapters.
+- Changed: index links open the lesson they point to.
+- Commit or PR: `claude/epic-cori-ogcu9j`, PR #324 (draft).
+
 ## 2026-12-11: book re-ordered into parts, with a profile and a credits section (change, not a checkup)
 
 - Changed: the reading order is now five parts. Part 1 Start here (Start here, Profile, How we work). Part 2 Standards for every project (screens, hosting, data, tools). Part 3 Track one: family play. Part 4 Track two: studio design. Part 5 Advanced volumes. End matter: update history, bibliography and credits, index.
