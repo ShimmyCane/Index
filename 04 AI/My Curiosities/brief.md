@@ -1,0 +1,38 @@
+# My Curiosities: brief
+
+**Status:** MVP 0.1.0 (2026-12-11). `index.html`: intake, Today prompt, one room with topics, capstone and memories, ⚙️ settings. Device storage only. Smoke-tested headless at phone (390) and iPad (820) widths: no JavaScript errors, no sideways scroll, full run through intake, prompt, topic and pinned memory. Not yet tried on a real iPad or by a child. Home page tile added (standing exception, first build).
+
+**Built on the recommended answers (convo v0.2):** the user said to continue with the recommendations. So Q1 a, Q2 a, Q3 a, Q5 a are in the MVP. Q4 (first topic) is not chosen: the room starts empty.
+
+**Goal:** a family learning framework. A mind map of rooms that each person fills with what they know and what they are curious about. A tutor, tuned to each profile, finds where each person is and helps populate the rooms. Each person has a research folder the tutor keeps up. Capstone projects (real, physical, dated efforts) are the main reward. Lessons are planned together, with LLMs helping to create them.
+
+**Track:** A, proposed (family play, iPad-first). To confirm in `convo/convo v0.1.md` (Q0).
+
+**Related:** the user's mind map repo (their own learning preferences and how they organise things). Possible link later; not part of the seed.
+
+**Decided (convo v0.1, answered 2026-12-11):**
+- Track A confirmed. First user is the parent; a child second, once the first room works.
+- Research folder holds topics. Each person's interpretation of a topic lives in the database under their profile; only relevant topics are linked.
+- Capstone: a tangible deliverable (performance, presentation, object, piece of work, music, lesson) that can hold a memory. Not a problem set, not abstract.
+- Rooms are co-created by the person and the tutor, and can move as interests grow and fade.
+- Tutor: try first, except when the child is really frustrated. Wrong scores may show; be kind and gentle when that fits. Role: kind, responsible, caring; nurture and guide, not mastery.
+- Test first with the parent as the only candidate; widen the age groups later.
+- MVP: one room, one profile, one capstone, no AI calls, device storage. Other family repos are referenced, not merged.
+
+**Round 2 (2026-12-11, convo v0.2):**
+- Q2 first step: Claude decides. Draft: an eight-question intake, then one prompt at a time, at most two a day. Confirm in v0.2 Q1.
+- Q4 profile storage: the family Supabase project, with a family sign-in. Claude builds it (after v0.2 is answered).
+- Q5 AI calls: none in the browser. Claude Code runs from the back end, after a batch of lessons and recorded answers; it updates the profile and plans the next prompts and lessons. Pattern taken from Adventure's storyteller (waiting turns, run log, planned outlines) and Test Bank (question bank separate from the knowledge map).
+- Draft tables (all `planned`): profiles, profile_topics, topics, rooms, capstones, prompts, responses, runs, rules. Prefix to be chosen with the registry.
+
+**Open:** v0.2 Q1 to Q5 (intake, fields, answer method, first topic, run schedule).
+
+**Open:** all of convo v0.1, Q0 to Q11.
+
+**Next step:** user answers convo v0.1. Then write the answers into the convo (answer page or inline), update the schematic, and plan the database if profiles need one.
+
+**Privacy:** the user's first message named family members and an event. None of that is in the repo. Only general descriptions are kept.
+
+## Lessons to apply
+
+See `03 Projects/My Curiosities/schematic.md`, section "Lessons to apply". The list there is the same as this brief's list. Chosen from chapters: family play app, learning and content apps, how we work, tools and checks, graphic and screen standards, hosting, and data.

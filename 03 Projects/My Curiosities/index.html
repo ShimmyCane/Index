@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Curiosities</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Patrick+Hand&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2540;--paper:#fbf6ea;--sun:#ffc83d;--sage:#b9d9b0;--peach:#ffd2b8;--mint:#c4ecd9;--coral:#ff9a8b;--line:3px solid #2b2540}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Quicksand,system-ui,sans-serif;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(circle,rgba(43,37,64,.09) 2px,transparent 2.5px);background-size:22px 22px;min-height:100vh;padding:12px 12px 130px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none !important}
+main{max-width:620px;margin:0 auto}
+h1{font-family:Orbitron,system-ui,sans-serif;font-size:clamp(20px,4.5vw,30px);margin:0}
+h2{font-family:'Patrick Hand',system-ui,sans-serif;font-size:24px;margin:0 0 8px}
+h3{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 6px}
+.pill{background:var(--mint);border:2.5px solid var(--ink);border-radius:999px 14px 999px 14px;padding:4px 12px;font-weight:700;font-size:14px}
+.panel{background:#fffdf7;border:var(--line);border-radius:18px 26px 18px 22px;box-shadow:0 4px 0 var(--ink);margin:12px 0;overflow:hidden}
+.panelHead{width:100%;min-height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;border:0;background:var(--sun);font:700 20px 'Patrick Hand',system-ui,sans-serif;color:var(--ink);text-align:left}
+.panelIcon{font-size:22px}
+.panelTitle{flex:1}
+.panelMark{font-size:18px}
+.panelBody{padding:12px 14px 16px}
+.big{min-height:56px;padding:0 20px;border:var(--line);border-radius:16px 22px 16px 20px;background:var(--peach);box-shadow:0 4px 0 var(--ink);font-weight:700;font-size:18px}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.big.ghost{background:#fff}
+.big.danger{background:var(--coral)}
+.small{min-height:44px;min-width:44px;padding:0 10px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.opt{min-height:56px;padding:0 16px;border:var(--line);border-radius:16px 22px 16px 20px;background:#fff;box-shadow:0 4px 0 var(--ink);font-weight:700;font-size:17px}
+.opt[aria-pressed="true"]{background:var(--sage)}
+.scale{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.dot{width:56px;height:56px;border-radius:50%;border:var(--line);background:#fff;font-weight:700;font-size:18px}
+.dot[aria-pressed="true"]{background:var(--sun)}
+.field{display:grid;gap:6px;margin:12px 0;font-weight:700;border:0;padding:0}
+input,textarea{font:inherit;font-size:17px;min-height:48px;padding:8px 12px;border:var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:90px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:12px}
+.row input{flex:1;min-width:0;width:auto}
+.check{display:flex;gap:10px;align-items:center;min-height:48px;font-weight:700}
+.check input{width:24px;height:24px;min-height:0;flex:none}
+.q{font-family:'Patrick Hand',system-ui,sans-serif;font-size:25px;margin:10px 0 4px}
+.why,.note,.step{font-size:15px;opacity:.85;margin:6px 0}
+.flash{background:var(--coral);border:var(--line);border-radius:12px;padding:8px 12px;font-weight:700}
+.topics,.mems{padding:0;margin:0}
+.topic,.mem{list-style:none;border:2.5px dashed var(--ink);border-radius:14px;padding:10px;margin:10px 0;background:#fff}
+.topicHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{background:var(--peach);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:14px}
+.gear{position:fixed;right:14px;bottom:14px;width:68px;height:68px;border-radius:50%;border:var(--line);background:var(--sun);box-shadow:0 4px 0 var(--ink);font-size:30px;z-index:5}
+.drawer{position:fixed;right:10px;bottom:94px;left:10px;max-width:460px;margin-left:auto;background:#fffdf7;border:var(--line);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:14px;z-index:6;max-height:70vh;overflow:auto}
+#errors{margin-top:24px;border:var(--line);border-radius:14px;background:#fff0ec;padding:10px 14px}
+#errors ul{margin:6px 0;padding-left:20px;font-size:14px}
+@media(min-width:900px){main{max-width:720px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>My Curiosities</h1>
+    <span class="pill" id="status">Intake</span>
+  </header>
+  <div id="app"></div>
+  <section id="errors" hidden aria-live="polite"></section>
+</main>
+
+<button id="gearBtn" class="gear" type="button" data-action="gear-open" aria-label="Settings" aria-controls="gear">⚙️</button>
+<div id="gear" class="drawer" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var BUILD = 'MVP 0.1.0 (2026-12-11)';
+  var KEY = 'mc.v1', PKEY = 'mc.panels', SKEY = 'mc.settings', NKEY = 'mc.notes';
+  var VERSION = '0.1.0';
+
+  // Intake: the eight questions from convo v0.2 (recommended set).
+  var INTAKE = [
+    { id: 'curious', q: 'What are you curious about right now? (up to three)', multi: true,
+      opts: ['Nature', 'Numbers', 'Words', 'Making things', 'Music', 'Machines', 'People and stories'] },
+    { id: 'hard', q: 'When something is hard, I...', opts: ['Try again', 'Ask for help', 'Stop for now', 'Look it up', 'Do something else'] },
+    { id: 'learn', q: 'I learn best by...', opts: ['Watching', 'Reading', 'Making', 'Talking', 'Practising'] },
+    { id: 'stop', q: 'What makes me stop?', opts: ['Too long', 'Too hard', 'Too easy', 'Being watched'] },
+    { id: 'proud', q: 'Something I made or did that I am proud of', opts: [] },
+    { id: 'try', q: 'I would like to try...', opts: ['A performance', 'A presentation', 'An object', 'A piece of music', 'A lesson'] },
+    { id: 'month', q: 'By the end of the month I would like to know...', opts: [] },
+    { id: 'never', q: 'Anything this app should never do?', opts: [], optional: true }
+  ];
+
+  // Prompts: one at a time, never a score, always a kind "why". Shown in rotation.
+  var PROMPTS = [
+    { id: 'p-look', q: 'What would you like to look at closely today?', why: 'Starts from what you chose as curious.', opts: ['Something alive', 'Something that moves', 'Something made by hand', 'Something with numbers'] },
+    { id: 'p-explain', q: 'If you had to explain one thing you learned this week, which would you pick?', why: 'Explaining it in your own words shows what you know.', opts: ['A fact', 'A how', 'A why'] },
+    { id: 'p-next', q: 'What would you like to try next?', why: 'The tutor plans the next step from your answer.', opts: ['Something easier', 'Something new', 'Something I got stuck on'] },
+    { id: 'p-share', q: 'Who would you like to show what you made?', why: 'Sharing makes a memory. This is not a test.', opts: ['Someone in the family', 'A friend', 'Nobody yet'] }
+  ];
+
+  var KINDS = ['A performance', 'A presentation', 'An object', 'A piece of music', 'A lesson', 'Something else'];
+  var MAX_PROMPTS_PER_DAY = 2;
+
+  var errors = [];
+  var settings = loadJSON(SKEY, { showErrors: false });
+  var panels = loadJSON(PKEY, {});
+  var S = load();
+  var notes = loadJSON(NKEY, []);
+  if (!Array.isArray(notes)) notes = [];
+  var step = 0, flash = '', gearOpen = false, erasePending = false, gearMsg = '', exportText = '';
+  var noteDraft = '', noteFilter = 'open', lastWhere = { item: '', label: '' };
+
+  // ---------- storage (every access guarded; the page works if storage is blocked) ----------
+  function loadJSON(k, d) {
+    try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : d; }
+    catch (e) { logError(e); return d; }
+  }
+  function fresh() {
+    return {
+      profile: { name: '', done: false, intake: {} },
+      rooms: { name: 'My first room', topics: [] },
+      capstones: [],
+      draft: { kind: '', name: '', date: '', memory: '', topics: [] },
+      responses: [],
+      promptLog: {}
+    };
+  }
+  function load() {
+    var v = loadJSON(KEY, null);
+    if (!v) return fresh();
+    var f = fresh();
+    for (var k in f) { if (!(k in v)) v[k] = f[k]; }
+    return v;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { logError(e); } }
+  function savePanels() { try { localStorage.setItem(PKEY, JSON.stringify(panels)); } catch (e) { logError(e); } }
+  function saveSettings() { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) { logError(e); } }
+  function saveNotes() { try { localStorage.setItem(NKEY, JSON.stringify(notes)); } catch (e) { logError(e); } }
+
+  // ---------- errors: logged always, shown only when Show errors is on ----------
+  function logError(e) {
+    errors.push(new Date().toLocaleTimeString() + ' ' + (e && e.message ? e.message : String(e)));
+    if (errors.length > 20) errors.shift();
+    renderErrors();
+  }
+  window.addEventListener('error', function (ev) { logError(ev.message || 'error'); });
+
+  // ---------- helpers ----------
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function find(list, id) {
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i]; }
+    return null;
+  }
+  function today() {
+    var d = new Date(), m = String(d.getMonth() + 1), day = String(d.getDate());
+    return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (day.length < 2 ? '0' + day : day);
+  }
+  function uid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function isOpen(id) {
+    if (id in panels) return !!panels[id];
+    if (id === 'intake') return !S.profile.done;
+    if (id === 'today') return true; // the main action stays open
+    return window.innerWidth >= 700; // Track A: other panels collapsed on a small screen
+  }
+  function panel(id, icon, title, body) {
+    var open = isOpen(id);
+    return '<section class="panel" data-panel="' + id + '">' +
+      '<button class="panelHead" type="button" data-action="toggle" data-id="' + id + '" aria-expanded="' + open + '">' +
+      '<span class="panelIcon">' + icon + '</span><span class="panelTitle">' + title + '</span>' +
+      '<span class="panelMark">' + (open ? '▾' : '▸') + '</span></button>' +
+      '<div class="panelBody"' + (open ? '' : ' hidden') + '>' + body + '</div></section>';
+  }
+
+  // ---------- intake ----------
+  function intakeBody() {
+    if (S.profile.done) {
+      return '<p class="note">Thank you. Your intake is saved on this device.</p>' +
+        '<button class="big ghost" type="button" data-action="intake-restart">Start the intake again</button>';
+    }
+    var q = INTAKE[step];
+    var a = S.profile.intake[q.id] || { picks: [], other: '' };
+    var h = '<p class="step">Question ' + (step + 1) + ' of ' + INTAKE.length + '</p>';
+    if (step === 0) {
+      h += '<label class="field">First name <input data-bind="name" maxlength="30" autocomplete="off" value="' + esc(S.profile.name) + '"></label>';
+    }
+    h += '<h3 class="q">' + esc(q.q) + '</h3>';
+    if (q.opts.length) {
+      h += '<div class="opts">' + q.opts.map(function (o) {
+        var on = a.picks.indexOf(o) > -1;
+        return '<button class="opt" type="button" aria-pressed="' + on + '" data-action="pick" data-q="' + q.id + '" data-val="' + esc(o) + '">' + esc(o) + '</button>';
+      }).join('') + '</div>';
+    }
+    h += '<label class="field">' + (q.opts.length ? 'Or in my own words' : 'Answer in your own words') +
+      ' <input data-bind="intake-other" data-q="' + q.id + '" maxlength="200" autocomplete="off" value="' + esc(a.other) + '"></label>';
+    if (flash) h += '<p class="flash" role="alert">' + esc(flash) + '</p>';
+    h += '<div class="row"><button class="big ghost" type="button" data-action="back"' + (step === 0 ? ' disabled' : '') + '>Back</button>' +
+      '<button class="big" type="button" data-action="next">' + (step === INTAKE.length - 1 ? 'Finish' : 'Next') + '</button></div>';
+    return h;
+  }
+  function pick(qid, val) {
+    var q = find(INTAKE, qid);
+    var a = S.profile.intake[qid] || (S.profile.intake[qid] = { picks: [], other: '' });
+    if (q.multi) {
+      var i = a.picks.indexOf(val);
+      if (i > -1) a.picks.splice(i, 1);
+      else if (a.picks.length < 3) a.picks.push(val);
+    } else {
+      a.picks = [val];
+    }
+    flash = '';
+    save(); render();
+  }
+  function next() {
+    var q = INTAKE[step];
+    if (step === 0 && !S.profile.name.trim()) { flash = 'Please add a first name to start.'; return render(); }
+    var a = S.profile.intake[q.id];
+    var answered = a && (a.picks.length || (a.other || '').trim());
+    if (!answered && !q.optional) { flash = 'Pick one, or write it in your own words.'; return render(); }
+    flash = '';
+    if (step < INTAKE.length - 1) { step++; }
+    else { S.profile.done = true; panels.intake = false; savePanels(); save(); }
+    save(); render();
+  }
+
+  // ---------- today: one prompt at a time, two a day at most, "Not now" stops for today ----------
+  function todayBody() {
+    var log = S.promptLog[today()] || { count: 0, stopped: false };
+    if (log.stopped || log.count >= MAX_PROMPTS_PER_DAY) {
+      return '<p class="note">That is enough for today. Come back tomorrow.</p>';
+    }
+    var p = PROMPTS[S.responses.length % PROMPTS.length];
+    return '<h3 class="q">' + esc(p.q) + '</h3><p class="why">' + esc(p.why) + '</p>' +
+      '<div class="opts">' + p.opts.map(function (o) {
+        return '<button class="opt" type="button" data-action="answer" data-p="' + p.id + '" data-val="' + esc(o) + '">' + esc(o) + '</button>';
+      }).join('') + '</div>' +
+      '<label class="field">Or in my own words <input id="prompt-other" maxlength="200" autocomplete="off"></label>' +
+      '<div class="row"><button class="big ghost" type="button" data-action="notnow">Not now</button>' +
+      '<button class="big" type="button" data-action="answer-other" data-p="' + p.id + '">Send</button></div>';
+  }
+  function answer(pid, val, other) {
+    var d = today();
+    var log = S.promptLog[d] || (S.promptLog[d] = { count: 0, stopped: false });
+    S.responses.push({ at: new Date().toISOString(), prompt: pid, answer: val || '', other: other || '' });
+    log.count++;
+    save(); render();
+  }
+
+  // ---------- room: topics with interest 1 to 5 and a lens ----------
+  function roomBody() {
+    var r = S.rooms;
+    var h = '<label class="field">Room name <input data-bind="room-name" maxlength="40" autocomplete="off" value="' + esc(r.name) + '"></label>';
+    h += '<ul class="topics">';
+    if (!r.topics.length) h += '<li class="note">No topics yet. Add one below.</li>';
+    r.topics.forEach(function (t) {
+      h += '<li class="topic"><div class="topicHead"><strong>' + esc(t.name) + '</strong>' +
+        '<button class="small" type="button" data-action="rm-topic" data-id="' + t.id + '" aria-label="Remove ' + esc(t.name) + '">✕</button></div>' +
+        '<div class="scale" role="group" aria-label="Interest, 1 to 5">' + [1, 2, 3, 4, 5].map(function (n) {
+          return '<button class="dot" type="button" aria-pressed="' + (t.interest === n) + '" data-action="interest" data-id="' + t.id + '" data-val="' + n + '">' + n + '</button>';
+        }).join('') + '</div>' +
+        '<label class="field">Lens <input data-bind="lens" data-id="' + t.id + '" maxlength="60" autocomplete="off" placeholder="for example: through motion" value="' + esc(t.lens) + '"></label></li>';
+    });
+    h += '</ul><div class="row"><input id="new-topic" maxlength="60" placeholder="New topic" aria-label="New topic" autocomplete="off">' +
+      '<button class="big" type="button" data-action="add-topic">Add</button></div>';
+    return h;
+  }
+
+  // ---------- capstone: a physical deliverable, pinned as a memory ----------
+  function capBody() {
+    var d = S.draft;
+    var h = '<p class="why">A capstone is something you can hold, show or perform. Pin it as a memory.</p><div class="opts">' +
+      KINDS.map(function (k) {
+        return '<button class="opt" type="button" aria-pressed="' + (d.kind === k) + '" data-action="draft-kind" data-val="' + esc(k) + '">' + esc(k) + '</button>';
+      }).join('') + '</div>';
+    h += '<label class="field">Name <input data-bind="draft-name" maxlength="60" autocomplete="off" value="' + esc(d.name) + '"></label>';
+    h += '<label class="field">Date (optional) <input type="date" data-bind="draft-date" value="' + esc(d.date) + '"></label>';
+    h += '<label class="field">Memory <textarea data-bind="draft-memory" maxlength="500">' + esc(d.memory) + '</textarea></label>';
+    if (S.rooms.topics.length) {
+      h += '<fieldset class="field"><legend>Topics it uses</legend>' + S.rooms.topics.map(function (t) {
+        return '<label class="check"><input type="checkbox" data-bind="draft-topic" data-id="' + t.id + '"' +
+          (d.topics.indexOf(t.id) > -1 ? ' checked' : '') + '> ' + esc(t.name) + '</label>';
+      }).join('') + '</fieldset>';
+    }
+    if (flash) h += '<p class="flash" role="alert">' + esc(flash) + '</p>';
+    h += '<button class="big" type="button" data-action="pin">Pin this memory</button>';
+    return h;
+  }
+  function pin() {
+    var d = S.draft;
+    if (!d.kind || !d.name.trim()) { flash = 'Choose a kind and give it a name.'; return render(); }
+    flash = '';
+    S.capstones.push({ id: uid(), kind: d.kind, name: d.name.trim(), date: d.date, memory: d.memory.trim(), topics: d.topics.slice() });
+    S.draft = { kind: '', name: '', date: '', memory: '', topics: [] };
+    save(); render();
+  }
+  function memBody() {
+    if (!S.capstones.length) return '<p class="note">Pinned memories show here.</p>';
+    return '<ul class="mems">' + S.capstones.map(function (c) {
+      var names = c.topics.map(function (id) { var t = find(S.rooms.topics, id); return t ? t.name : ''; }).filter(Boolean);
+      return '<li class="mem"><strong>' + esc(c.name) + '</strong> <span class="tag">' + esc(c.kind) + '</span>' +
+        (c.date ? ' <span class="tag">' + esc(c.date) + '</span>' : '') +
+        (c.memory ? '<p>' + esc(c.memory) + '</p>' : '') +
+        (names.length ? '<p class="why">Topics: ' + esc(names.join(', ')) + '</p>' : '') +
+        '<button class="small" type="button" data-action="rm-cap" data-id="' + c.id + '">Remove</button></li>';
+    }).join('') + '</ul>';
+  }
+
+  // ---------- notes for improvement (device only; each note keeps the panel it was about) ----------
+  function notesHtml() {
+    var list = notes.filter(function (n) { return noteFilter === 'all' || n.status === noteFilter; });
+    return '<h3>Notes for improvement</h3>' +
+      '<label class="field">What would make this better? <textarea data-bind="note-text" maxlength="500">' + esc(noteDraft) + '</textarea></label>' +
+      '<div class="row"><button class="big" type="button" data-action="note-save">Save note</button>' +
+      '<select data-bind="note-filter" aria-label="Show notes" style="min-height:48px;border:var(--line);border-radius:12px;font:inherit;padding:0 8px">' +
+      ['open', 'done', 'archived', 'all'].map(function (f) {
+        return '<option value="' + f + '"' + (noteFilter === f ? ' selected' : '') + '>' + f[0].toUpperCase() + f.slice(1) + '</option>';
+      }).join('') + '</select></div>' +
+      '<ul class="topics">' + (list.length ? list.map(function (n) {
+        var btns = [['open', 'Reopen'], ['done', 'Mark done'], ['archived', 'Archive']].filter(function (b) { return b[0] !== n.status; });
+        return '<li class="topic"><p class="why"><strong>' + esc(n.who || 'Not set') + '</strong> · ' + esc(n.date || n.at.slice(0, 10)) +
+          ' · <span class="tag">' + esc(n.status) + '</span> · ' + esc(n.where.label || 'Whole page') + '</p>' +
+          '<p>' + esc(n.text) + '</p><div class="row">' + btns.map(function (b) {
+            return '<button class="small" type="button" data-action="note-set" data-id="' + n.id + '" data-val="' + b[0] + '">' + b[1] + '</button>';
+          }).join('') + '</div></li>';
+      }).join('') : '<li class="note">No notes here yet.</li>') + '</ul>';
+  }
+  function saveNote() {
+    var text = (noteDraft || '').trim();
+    if (!text) { gearMsg = 'Write a note first.'; return renderGear(); }
+    notes.unshift({
+      id: 'n-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      at: new Date().toISOString(), date: today(), who: S.profile.name.trim() || 'Not set',
+      status: 'open', text: text.slice(0, 500),
+      where: { page: 'index.html', item: lastWhere.item, label: lastWhere.label },
+      version: VERSION
+    });
+    noteDraft = ''; gearMsg = 'Note saved on this device.';
+    saveNotes(); renderGear();
+  }
+
+  // ---------- render ----------
+  function render() {
+    var app = document.getElementById('app');
+    document.getElementById('status').textContent = S.profile.done ? 'Ready' : 'Intake';
+    var html = panel('intake', '📝', 'Intake', intakeBody());
+    if (S.profile.done) html += panel('today', '🌱', 'Today', todayBody());
+    html += panel('room', '🏠', esc(S.rooms.name), roomBody());
+    html += panel('capture', '🎁', 'Capstone', capBody());
+    html += panel('memories', '📌', 'Memories', memBody());
+    app.innerHTML = html;
+    renderGear();
+    renderErrors();
+  }
+  function renderErrors() {
+    var box = document.getElementById('errors');
+    if (!box) return;
+    box.hidden = !settings.showErrors;
+    box.innerHTML = '<h2>Errors</h2>' + (errors.length
+      ? '<ul>' + errors.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+      : '<p class="note">No errors.</p>');
+  }
+  function renderGear() {
+    var g = document.getElementById('gear');
+    g.hidden = !gearOpen;
+    g.innerHTML = '<h2>Settings</h2>' +
+      '<label class="check"><input type="checkbox" data-bind="show-errors"' + (settings.showErrors ? ' checked' : '') + '> Show errors</label>' +
+      '<div class="row"><button class="big ghost" type="button" data-action="check">Check storage</button>' +
+      '<button class="big ghost" type="button" data-action="export">Export data</button></div>' +
+      '<p class="note" role="status">' + esc(gearMsg) + '</p>' +
+      (exportText ? '<textarea readonly rows="6" aria-label="Exported data">' + esc(exportText) + '</textarea>' : '') +
+      notesHtml() +
+      '<div class="row"><button class="big danger" type="button" data-action="erase">' +
+      (erasePending ? 'Tap again to erase this device' : 'Erase this device') + '</button></div>' +
+      '<p class="why">' + esc(BUILD) + '</p>' +
+      '<div class="row"><button class="big ghost" type="button" data-action="gear-close">Close</button></div>';
+  }
+
+  // ---------- events ----------
+  // Remember which panel the tester touched, so a note can point to it.
+  document.addEventListener('pointerdown', function (e) {
+    var p = e.target.closest ? e.target.closest('[data-panel]') : null;
+    if (p) lastWhere = { item: p.getAttribute('data-panel'), label: p.querySelector('.panelTitle').textContent };
+  }, true);
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+    var id = el.getAttribute('data-id');
+    var val = el.getAttribute('data-val');
+    if (a === 'toggle') { panels[id] = !isOpen(id); savePanels(); return render(); }
+    if (a === 'pick') return pick(el.getAttribute('data-q'), val);
+    if (a === 'next') return next();
+    if (a === 'back') { if (step > 0) { step--; flash = ''; render(); } return; }
+    if (a === 'intake-restart') { S.profile.done = false; S.profile.intake = {}; step = 0; flash = ''; save(); return render(); }
+    if (a === 'answer') return answer(el.getAttribute('data-p'), val, '');
+    if (a === 'answer-other') {
+      var txt = (document.getElementById('prompt-other').value || '').trim();
+      if (txt) answer(el.getAttribute('data-p'), '', txt.slice(0, 200));
+      return;
+    }
+    if (a === 'notnow') {
+      var lg = S.promptLog[today()] || (S.promptLog[today()] = { count: 0, stopped: false });
+      lg.stopped = true; save(); return render();
+    }
+    if (a === 'interest') {
+      var t = find(S.rooms.topics, id);
+      if (t) { t.interest = Number(val); save(); render(); }
+      return;
+    }
+    if (a === 'add-topic') {
+      var nm = (document.getElementById('new-topic').value || '').trim().slice(0, 60);
+      if (nm) { S.rooms.topics.push({ id: uid(), name: nm, interest: 0, lens: '' }); save(); render(); }
+      return;
+    }
+    if (a === 'rm-topic') {
+      S.rooms.topics = S.rooms.topics.filter(function (t) { return t.id !== id; });
+      S.draft.topics = S.draft.topics.filter(function (x) { return x !== id; });
+      save(); return render();
+    }
+    if (a === 'draft-kind') { S.draft.kind = val; save(); return render(); }
+    if (a === 'pin') return pin();
+    if (a === 'rm-cap') { S.capstones = S.capstones.filter(function (c) { return c.id !== id; }); save(); return render(); }
+    if (a === 'gear-open') { gearOpen = true; gearMsg = ''; exportText = ''; return renderGear(); }
+    if (a === 'gear-close') { gearOpen = false; erasePending = false; return renderGear(); }
+    if (a === 'check') {
+      try { localStorage.setItem('mc.check', '1'); gearMsg = localStorage.getItem('mc.check') === '1' ? 'Storage works on this device.' : 'Storage did not save.'; }
+      catch (err) { gearMsg = 'Storage is blocked on this device.'; logError(err); }
+      return renderGear();
+    }
+    if (a === 'export') { exportText = JSON.stringify({ data: S, notes: notes }, null, 2); gearMsg = 'Copy the text below to keep a backup.'; return renderGear(); }
+    if (a === 'erase') {
+      if (!erasePending) { erasePending = true; return renderGear(); }
+      S = fresh(); notes = []; step = 0; flash = ''; erasePending = false; gearOpen = false; noteDraft = '';
+      save(); saveNotes(); render(); return renderGear();
+    }
+    if (a === 'note-save') return saveNote();
+    if (a === 'note-set') {
+      var nt = find(notes, id);
+      if (nt && ['open', 'done', 'archived'].indexOf(val) > -1) { nt.status = val; saveNotes(); renderGear(); }
+      return;
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    var k = el.getAttribute('data-bind');
+    if (!k) return;
+    var v = el.type === 'checkbox' ? el.checked : el.value;
+    if (k === 'show-errors') { settings.showErrors = !!v; saveSettings(); return renderErrors(); }
+    if (k === 'note-text') { noteDraft = String(v); return; }
+    if (k === 'note-filter') { noteFilter = ['open', 'done', 'archived', 'all'].indexOf(v) > -1 ? v : 'open'; return renderGear(); }
+    if (k === 'name') S.profile.name = String(v).trim().slice(0, 30);
+    else if (k === 'intake-other') {
+      var qid = el.getAttribute('data-q');
+      var a = S.profile.intake[qid] || (S.profile.intake[qid] = { picks: [], other: '' });
+      a.other = String(v).slice(0, 200);
+    }
+    else if (k === 'room-name') { S.rooms.name = String(v).trim().slice(0, 40) || 'My room'; render(); }
+    else if (k === 'lens') { var t = find(S.rooms.topics, el.getAttribute('data-id')); if (t) t.lens = String(v).slice(0, 60); }
+    else if (k === 'draft-name') S.draft.name = String(v).slice(0, 60);
+    else if (k === 'draft-date') S.draft.date = String(v);
+    else if (k === 'draft-memory') S.draft.memory = String(v).slice(0, 500);
+    else if (k === 'draft-topic') {
+      var tid = el.getAttribute('data-id'), i = S.draft.topics.indexOf(tid);
+      if (v && i < 0) S.draft.topics.push(tid);
+      if (!v && i > -1) S.draft.topics.splice(i, 1);
+    }
+    else return;
+    save();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
