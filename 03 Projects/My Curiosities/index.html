@@ -312,17 +312,21 @@ textarea{min-height:90px}
 
   // ---------- notes for improvement (device only; each note keeps the panel it was about) ----------
   function notesHtml() {
-    var list = notes.filter(function (n) { return noteFilter === 'all' || n.status === 'open'; });
+    var list = notes.filter(function (n) { return noteFilter === 'all' || n.status === noteFilter; });
     return '<h3>Notes for improvement</h3>' +
       '<label class="field">What would make this better? <textarea data-bind="note-text" maxlength="500">' + esc(noteDraft) + '</textarea></label>' +
       '<div class="row"><button class="big" type="button" data-action="note-save">Save note</button>' +
       '<select data-bind="note-filter" aria-label="Show notes" style="min-height:48px;border:var(--line);border-radius:12px;font:inherit;padding:0 8px">' +
-      '<option value="open"' + (noteFilter === 'open' ? ' selected' : '') + '>Open</option>' +
-      '<option value="all"' + (noteFilter === 'all' ? ' selected' : '') + '>All</option></select></div>' +
+      ['open', 'done', 'archived', 'all'].map(function (f) {
+        return '<option value="' + f + '"' + (noteFilter === f ? ' selected' : '') + '>' + f[0].toUpperCase() + f.slice(1) + '</option>';
+      }).join('') + '</select></div>' +
       '<ul class="topics">' + (list.length ? list.map(function (n) {
-        return '<li class="topic"><p class="why">' + esc(n.where.label || 'Whole page') + ' · ' + esc(new Date(n.at).toLocaleString()) + ' · ' + esc(n.status) + '</p>' +
-          '<p>' + esc(n.text) + '</p><button class="small" type="button" data-action="note-done" data-id="' + n.id + '">' +
-          (n.status === 'open' ? 'Mark done' : 'Reopen') + '</button></li>';
+        var btns = [['open', 'Reopen'], ['done', 'Mark done'], ['archived', 'Archive']].filter(function (b) { return b[0] !== n.status; });
+        return '<li class="topic"><p class="why"><strong>' + esc(n.who || 'Not set') + '</strong> · ' + esc(n.date || n.at.slice(0, 10)) +
+          ' · <span class="tag">' + esc(n.status) + '</span> · ' + esc(n.where.label || 'Whole page') + '</p>' +
+          '<p>' + esc(n.text) + '</p><div class="row">' + btns.map(function (b) {
+            return '<button class="small" type="button" data-action="note-set" data-id="' + n.id + '" data-val="' + b[0] + '">' + b[1] + '</button>';
+          }).join('') + '</div></li>';
       }).join('') : '<li class="note">No notes here yet.</li>') + '</ul>';
   }
   function saveNote() {
@@ -330,7 +334,8 @@ textarea{min-height:90px}
     if (!text) { gearMsg = 'Write a note first.'; return renderGear(); }
     notes.unshift({
       id: 'n-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
-      at: new Date().toISOString(), status: 'open', text: text.slice(0, 500),
+      at: new Date().toISOString(), date: today(), who: S.profile.name.trim() || 'Not set',
+      status: 'open', text: text.slice(0, 500),
       where: { page: 'index.html', item: lastWhere.item, label: lastWhere.label },
       version: VERSION
     });
@@ -435,9 +440,9 @@ textarea{min-height:90px}
       save(); saveNotes(); render(); return renderGear();
     }
     if (a === 'note-save') return saveNote();
-    if (a === 'note-done') {
+    if (a === 'note-set') {
       var nt = find(notes, id);
-      if (nt) { nt.status = nt.status === 'open' ? 'done' : 'open'; saveNotes(); renderGear(); }
+      if (nt && ['open', 'done', 'archived'].indexOf(val) > -1) { nt.status = val; saveNotes(); renderGear(); }
       return;
     }
   });
@@ -449,7 +454,7 @@ textarea{min-height:90px}
     var v = el.type === 'checkbox' ? el.checked : el.value;
     if (k === 'show-errors') { settings.showErrors = !!v; saveSettings(); return renderErrors(); }
     if (k === 'note-text') { noteDraft = String(v); return; }
-    if (k === 'note-filter') { noteFilter = v === 'all' ? 'all' : 'open'; return renderGear(); }
+    if (k === 'note-filter') { noteFilter = ['open', 'done', 'archived', 'all'].indexOf(v) > -1 ? v : 'open'; return renderGear(); }
     if (k === 'name') S.profile.name = String(v).trim().slice(0, 30);
     else if (k === 'intake-other') {
       var qid = el.getAttribute('data-q');
