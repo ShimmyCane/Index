@@ -17,6 +17,7 @@ This repository is GPL-3.0 (`LICENSE`). Third-party files keep their own licence
 | Folder | Purpose | Who edits |
 |---|---|---|
 | `02 Refs/` | Human-curated skills (`Skills/`) and workflow notes (`Workflow/`). Source of truth for skills. | Jimmy. Claude edits **only when asked** |
+| `02 Refs/lessons_volume.html` | The lessons book, for Jimmy to read and comment on. **Generated** by `04 AI/lessons_library/build.js` from the Markdown in `04 AI/lessons_library/`. Claude rebuilds it (with the build script) and never edits it by hand. | Generated. Edit the Markdown sources, not the page |
 | `03 Projects/<Project>/` | Nursery projects: code, `schematic.md` (design), `convo/` (Q&A history), `CLAUDE.md` (pointer) | Claude + Jimmy |
 | `04 AI/` | Claude's working folder: `lessons_pool.md` (consolidated lessons), `patterns.md`, preferences, tools notes, per-project `brief.md` + `lessons.md` | Claude |
 | `03 Projects/Index/` | Not a nursery seed: the styles and scripts of the home page (root `index.html`) | Same rule as `index.html` |
