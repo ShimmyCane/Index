@@ -6,14 +6,14 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-11-3';
+  var BUILD = '2026-12-11-4';
   var CFG = {
     url: 'https://twvqvutrcobedvuhnzxq.supabase.co',
     key: 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo'
   };
   var C = window.EC_CONTENT;
   var PREFIX = 'ec.v1.';
-  var session = null; // { token, uid, linked } held in memory only, never stored
+  var session = null; // { token, uid, linked, authorId } held in memory only, never stored
   var members = [];   // family members from the database (names and roles), loaded when signed in
 
   function $(id) { return document.getElementById(id); }
@@ -127,7 +127,7 @@
       session = { token: data.access_token, uid: data.user.id, linked: false };
       return dbGet('ec_members', '?select=family_member_id&user_id=eq.' + encodeURIComponent(session.uid));
     }).then(function (rows) {
-      if (session && rows && rows.length) session.linked = true;
+      if (session && rows && rows.length) { session.linked = true; session.authorId = rows[0].family_member_id; }
       setAuthUI();
       if (session && session.linked) loadMembers();
     }).catch(function (e) {
@@ -361,9 +361,29 @@
 
   /* ---------- panels: collapsible, remember state per device (P17, P20) ---------- */
   var lastItem = { id: 'home', label: 'Home' };
+  var lastPos = { panel: 'Home', ref: '', label: 'Home' };
+  function setPos(panelId, ref, text) {
+    var panel = $(panelId);
+    var title = panel ? panel.querySelector('.phead span').textContent : 'Home';
+    var bits = [title];
+    if (text) bits.push(text);
+    lastPos = { panel: title, ref: ref || '', label: bits.join(' \u00b7 ') };
+    var n = $('notePos'); if (n) n.textContent = lastPos.label + (lastPos.ref ? ' (' + lastPos.ref + ')' : '');
+  }
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    var panel = t.closest && t.closest('.panel');
+    if (!panel) return;
+    var week = t.closest('.week');
+    var q = t.closest('[data-ref]:not(.panel)');
+    var text = week ? week.querySelector('.phead span').textContent
+      : (q && q.querySelector('p') ? q.querySelector('p').textContent.slice(0, 70) : '');
+    var ref = (q && q.getAttribute('data-ref')) || (week ? week.getAttribute('data-ref') : '') || '';
+    setPos(panel.id, ref, text);
+  });
   function setPanel(id, open) {
     var panel = $(id); if (!panel) return;
-    if (open) lastItem = { id: id, label: panel.querySelector('.phead span').textContent };
+    if (open) { lastItem = { id: id, label: panel.querySelector('.phead span').textContent }; setPos(id, '', ''); }
     var btn = panel.querySelector('.phead'), body = panel.querySelector('.pbody');
     body.hidden = !open;
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -384,7 +404,7 @@
     reveal.className = 'segment';
     reveal.style.marginTop = '6px';
     reveal.addEventListener('click', function () { notes.hidden = !notes.hidden; reveal.textContent = notes.hidden ? 'Show notes' : 'Hide notes'; });
-    return el('div', { cls: 'q' }, [el('p', { text: q.prompt }), ta, reveal, notes]);
+    return el('div', { cls: 'q', attrs: { 'data-ref': q.id } }, [el('p', { text: q.prompt }), ta, reveal, notes]);
   }
   function renderPassage() {
     var passages = C.intake.passages;
@@ -413,7 +433,7 @@
     }
     ta.addEventListener('input', upd);
     cb.appendChild(el('p', { cls: 'how', text: cold.text }));
-    cb.appendChild(ta); cb.appendChild(count); upd();
+    ta.setAttribute('data-ref', cold.id); cb.appendChild(ta); cb.appendChild(count); upd();
 
     var lc = C.intake.logic_check;
     var lb = $('logicBox'); clear(lb);
@@ -425,14 +445,14 @@
     var ln = el('div', { cls: 'notes', hidden: true }, [el('b', { text: 'Notes:' })].concat(lc.answer_notes.map(function (n) { return el('p', { text: '• ' + n }); })));
     var lr = el('button', { cls: 'segment', text: 'Show notes', attrs: { type: 'button' } });
     lr.addEventListener('click', function () { ln.hidden = !ln.hidden; lr.textContent = ln.hidden ? 'Show notes' : 'Hide notes'; });
-    lb.appendChild(lta); lb.appendChild(lr); lb.appendChild(ln);
+    lta.setAttribute('data-ref', lc.id); lb.appendChild(lta); lb.appendChild(lr); lb.appendChild(ln);
 
     var tb = $('tasteBox'); clear(tb);
     C.intake.taste_inventory.forEach(function (t) {
       var ta2 = el('textarea', { id: 'ans-' + t.id, rows: 2, placeholder: 'Your answer' });
       ta2.value = answers[t.id] || '';
       ta2.addEventListener('input', function () { setAnswer(t.id, ta2.value); });
-      tb.appendChild(el('div', { cls: 'q' }, [el('p', { text: t.prompt }), ta2]));
+      tb.appendChild(el('div', { cls: 'q', attrs: { 'data-ref': t.id } }, [el('p', { text: t.prompt }), ta2]));
     });
   }
   function saveIntake() {
@@ -572,11 +592,12 @@
     return { flags: flags, longs: longs, per100: n ? ((total + longs) / n) * 100 : 0, words: n };
   }
   function weekBlock(w) {
-    var box = el('div', { cls: 'week' });
+    var box = el('div', { cls: 'week', attrs: { 'data-ref': 'S1-W' + w.week } });
     var body = el('div', { cls: 'wbody' });
     body.hidden = true;
     var head = el('button', { cls: 'phead', attrs: { type: 'button', 'aria-expanded': 'false' } }, [el('span', { text: 'Week ' + w.week + ' · ' + w.title }), el('span', { cls: 'mark', text: '▸' })]);
     head.addEventListener('click', function () {
+      setPos('panelC', 'S1-W' + w.week, w.title);
       body.hidden = !body.hidden;
       head.setAttribute('aria-expanded', body.hidden ? 'false' : 'true');
       head.querySelector('.mark').textContent = body.hidden ? '▸' : '▾';
@@ -770,7 +791,7 @@
       var doneBtn = el('button', { cls: 'segment', text: n.status === 'open' ? 'Mark done' : 'Reopen', attrs: { type: 'button' } });
       doneBtn.addEventListener('click', function () { setNoteStatus(n.id, n.status === 'open' ? 'done' : 'open'); });
       list.appendChild(el('li', null, [
-        el('b', { text: n.where + ' · ' + (n.at || '').slice(0, 10) + ' · ' + n.status }),
+        el('b', { text: (n.scope === 'framework' ? 'Framework' : (n.learnerName || 'No learner')) + ' · ' + (n.where || '') + ' · ' + (n.at || '').slice(0, 10) + ' · ' + n.status + (n.authorName ? ' · by ' + n.authorName : '') }),
         el('p', { text: n.text }), doneBtn
       ]));
     });
@@ -788,23 +809,38 @@
         .catch(function (e) { logError('note status', e); });
     }
   }
+  function noteLearner() { var id = memberSel(); return id ? { id: id, name: memberName(id) } : null; }
+  function noteAuthor() {
+    if (!(session && session.linked && session.authorId)) return null;
+    return { id: session.authorId, name: memberName(session.authorId) };
+  }
   function saveNote() {
     var text = $('noteText').value.trim();
     if (!text) { msg('noteMsg', 'Write the note first.'); return; }
-    var note = { id: noteId(), at: nowIso(), status: 'open', text: text,
-                 where: lastItem.label, item: lastItem.id, version: BUILD, synced: false };
+    var scope = $('noteScope').value === 'framework' ? 'framework' : 'learner';
+    var learner = scope === 'learner' ? noteLearner() : null;
+    if (scope === 'learner' && !learner) { msg('noteMsg', 'Choose whose record this note is about, or pick Whole framework.'); return; }
+    var author = noteAuthor();
+    var note = { id: noteId(), at: nowIso(), status: 'open', text: text, scope: scope,
+                 learner: learner ? learner.id : null, learnerName: learner ? learner.name : '',
+                 author: author ? author.id : null, authorName: author ? author.name : '',
+                 panel: lastPos.panel, ref: lastPos.ref, where: lastPos.label, version: BUILD, synced: false };
     var notes = load('notes', []); notes.unshift(note); store('notes', notes.slice(0, 300));
     $('noteText').value = '';
     renderNotes();
-    if (!session) { msg('noteMsg', 'Saved on this device.', true); return; }
+    if (!session || !session.linked) { msg('noteMsg', 'Saved on this device.', true); return; }
     fetch(CFG.url + '/rest/v1/gen_notes', {
       method: 'POST', headers: headers('return=minimal'),
-      body: JSON.stringify([{ identifier: note.id, project: 'English Class', sub_project: lastItem.id,
-        status: 'open', description: text.slice(0, 2000), item: note.where.slice(0, 200), identifiers: {},
+      body: JSON.stringify([{ identifier: note.id, project: 'English Class', sub_project: scope,
+        status: 'open', description: text.slice(0, 2000), item: note.where.slice(0, 200),
+        identifiers: { learner_id: note.learner, learner_name: note.learnerName,
+                       author_id: note.author, author_name: note.authorName,
+                       panel: note.panel, lesson_ref: note.ref, scope: scope, build: BUILD },
         version: BUILD, noted_at: note.at }])
     }).then(function (res) {
       if (!res.ok) return dbFail(res, 'gen_notes');
       patchLocal('notes', note.id, { synced: true });
+      renderNotes();
       msg('noteMsg', 'Saved, and sent to the family notes list.', true);
     }).catch(function (e) { logError('save note', e); msg('noteMsg', 'Saved on this device. The family list did not take it.'); });
   }

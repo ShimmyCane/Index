@@ -6,7 +6,7 @@
 <title>English Class: Reading and Writing with AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?b=2026-12-11-3">
+<link rel="stylesheet" href="css/style.css?b=2026-12-11-4">
 </head>
 <body>
 
@@ -30,7 +30,7 @@
 <main>
 
   <!-- Panel A: intake -->
-  <section class="panel" id="panelA">
+  <section class="panel" id="panelA" data-ref="A">
     <button class="phead" aria-expanded="false" aria-controls="panelA-body"><span>📖 A. Start here</span><span class="mark">▸</span></button>
     <div id="panelA-body" class="pbody" hidden>
       <p class="how"><b>How to read this:</b> Answer in your own words first. The notes open after you answer each question, so you can compare.</p>
@@ -48,7 +48,7 @@
   </section>
 
   <!-- Panel B: critique -->
-  <section class="panel" id="panelB">
+  <section class="panel" id="panelB" data-ref="B">
     <button class="phead" aria-expanded="false" aria-controls="panelB-body"><span>🔍 B. Get a read</span><span class="mark">▸</span></button>
     <div id="panelB-body" class="pbody" hidden>
       <p class="how"><b>How to read this:</b> Copy the prompt into any AI chat, paste your draft in, then paste the JSON reply back here. The page checks it and refuses any reply that rewrites your sentences.</p>
@@ -64,7 +64,7 @@
   </section>
 
   <!-- Panel C: sprint -->
-  <section class="panel" id="panelC">
+  <section class="panel" id="panelC" data-ref="C">
     <button class="phead" aria-expanded="false" aria-controls="panelC-body"><span>🧩 C. This sprint</span><span class="mark">▸</span></button>
     <div id="panelC-body" class="pbody" hidden>
       <div id="sprintHead"></div>
@@ -73,7 +73,7 @@
   </section>
 
   <!-- Panel D: pulse -->
-  <section class="panel" id="panelD">
+  <section class="panel" id="panelD" data-ref="D">
     <button class="phead" aria-expanded="false" aria-controls="panelD-body"><span>📊 D. Check-in</span><span class="mark">▸</span></button>
     <div id="panelD-body" class="pbody" hidden>
       <p class="how"><b>How to read this:</b> Score the draft on each line from 1 to 10. The anchors in the brackets say what a 1, a 5 and a 10 look like.</p>
@@ -94,7 +94,7 @@
   </section>
 
   <!-- Panel E: record -->
-  <section class="panel" id="panelE">
+  <section class="panel" id="panelE" data-ref="E">
     <button class="phead" aria-expanded="false" aria-controls="panelE-body"><span>📚 My record</span><span class="mark">▸</span></button>
     <div id="panelE-body" class="pbody" hidden>
       <h3>Reading log</h3>
@@ -148,6 +148,12 @@
   <section class="dsec">
     <h3>Notes for improvement</h3>
     <p class="hint">Saved on this device. Signed in, they also go to the shared family notes list. Do not write personal details or your writing here.</p>
+    <p class="hint"><b>Where:</b> <span id="notePos">Home</span></p>
+    <label class="lab" for="noteScope">Who does this note apply to?</label>
+    <select id="noteScope">
+      <option value="learner">This learner (the person chosen above)</option>
+      <option value="framework">Whole framework (applies to every learner)</option>
+    </select>
     <label class="lab" for="noteText">What would make this better?</label>
     <textarea id="noteText" rows="3" maxlength="2000"></textarea>
     <button class="big" id="noteSave">Save note</button>
@@ -172,7 +178,7 @@
 
 <footer class="foot">Diagnostic editor, not a ghostwriter. The page does not check spelling or facts about your life.</footer>
 
-<script src="js/content.js?b=2026-12-11-3"></script>
-<script src="js/app.js?b=2026-12-11-3"></script>
+<script src="js/content.js?b=2026-12-11-4"></script>
+<script src="js/app.js?b=2026-12-11-4"></script>
 </body>
 </html>
