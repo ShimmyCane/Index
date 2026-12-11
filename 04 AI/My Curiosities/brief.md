@@ -17,7 +17,13 @@
 - Test first with the parent as the only candidate; widen the age groups later.
 - MVP: one room, one profile, one capstone, no AI calls, device storage. Other family repos are referenced, not merged.
 
-**Open (for convo v0.2):** Q2 "a quick survey" (what it asks); Q4 profile storage (not answered); Q5 confirm the "Yes" (written against option c).
+**Round 2 (2026-12-11, convo v0.2):**
+- Q2 first step: Claude decides. Draft: an eight-question intake, then one prompt at a time, at most two a day. Confirm in v0.2 Q1.
+- Q4 profile storage: the family Supabase project, with a family sign-in. Claude builds it (after v0.2 is answered).
+- Q5 AI calls: none in the browser. Claude Code runs from the back end, after a batch of lessons and recorded answers; it updates the profile and plans the next prompts and lessons. Pattern taken from Adventure's storyteller (waiting turns, run log, planned outlines) and Test Bank (question bank separate from the knowledge map).
+- Draft tables (all `planned`): profiles, profile_topics, topics, rooms, capstones, prompts, responses, runs, rules. Prefix to be chosen with the registry.
+
+**Open:** v0.2 Q1 to Q5 (intake, fields, answer method, first topic, run schedule).
 
 **Open:** all of convo v0.1, Q0 to Q11.
 
