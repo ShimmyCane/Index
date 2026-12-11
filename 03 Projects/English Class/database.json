@@ -102,10 +102,46 @@
         "supabase/001_ec_family.sql",
         "supabase/002_ec_admin_login.sql"
       ]
+    },
+    {
+      "name": "ec_work",
+      "intent": "Index of photos of handwritten or printed work, per family member. Files in private bucket ec-work. Any linked family login reads and writes.",
+      "access": "any linked family login (one shared login)",
+      "status": "applied",
+      "applied": "2026-12-11",
+      "rows": 0,
+      "files": [
+        "supabase/003_ec_work_milestones.sql"
+      ]
+    },
+    {
+      "name": "ec_milestones",
+      "intent": "Milestone snapshots per family member (scores, objectives, summary, links to submissions and work), kept before older history is compacted. Any linked family login reads and writes.",
+      "access": "any linked family login (one shared login)",
+      "status": "applied",
+      "applied": "2026-12-11",
+      "rows": 0,
+      "files": [
+        "supabase/003_ec_work_milestones.sql"
+      ]
     }
   ],
   "functions": [
     "ec_is_member()"
   ],
-  "notes": "Round 1: 001 applied after test_001 (rolled back). Round 2: 002 applied after test_002 (rolled back): one shared family login is an admin for every family member, so every ec_ table allows any linked login (ec_is_member()), and each row names its family member (member_id). ec_my_member() dropped. Verified: rls 8, policies 8, family policies 7, own-row policies 0, registry 8. Sign-in links: ec_members rows are set by hand. family_members has no RLS and anon can read it (not this project's table; flagged to the owner)."
+  "notes": "Round 1: 001 applied after test_001 (rolled back). Round 2: 002 applied after test_002 (rolled back): one shared family login is an admin for every family member, so every ec_ table allows any linked login (ec_is_member()), and each row names its family member (member_id). ec_my_member() dropped. Verified: rls 8, policies 8, family policies 7, own-row policies 0, registry 8. Sign-in links: ec_members rows are set by hand. family_members has no RLS and anon can read it (not this project's table; flagged to the owner). Round 3 (003): ec_work, ec_milestones and private bucket ec-work applied after test_003 (rolled back). Verified: rls 2, policies 2, bucket private, registry 2, anon blocked. The applet does not upload photos or save milestones yet.",
+  "storage": [
+    {
+      "bucket": "ec-work",
+      "private": true,
+      "size_limit_bytes": 8388608,
+      "mime": [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ],
+      "folder": "one per family member (member_id)",
+      "status": "applied"
+    }
+  ]
 }
