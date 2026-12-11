@@ -2,11 +2,13 @@
 
 Tagline: Reading and Writing with AI
 
-Track: (to be decided in convo v0.1; neither Track A nor Track B fits cleanly yet)
+Track: A (family play), decided in convo v0.2
+
+Database: Family project (`twvqvutrcobedvuhnzxq`), tables `ec_*`, see `database.json`. Personal record and tutoring plan live there; generic lessons, worksheets and research live in the repo.
 
 Purpose: A local-first apprenticeship engine that builds reading comprehension, written craft, logical rigor and literary voice, as a diagnostic editor rather than a ghostwriter.
 
-Status: idea
+Status: MVP (build 2026-12-11-1; family device test not yet done)
 
 ---
 
@@ -231,7 +233,14 @@ To ensure any LLM session immediately understands the learner without re-reading
 
 ---
 
-## 8. Open Questions (from planning)
-* Track: A, B, or a third track for personal learning? (see convo v0.1)
-* Database: device-only first (Phase 1 is local SQLite), or Supabase from Phase 3? 
-* Interactive page: is there a feedback-notes box in the first build?
+## 8. MVP as built (2026-12-11)
+
+- **Modules:** A (intake: two passages, cold sample, logic check, taste inventory), B (critique by paste loop, no AI key in the page), C (sprint 1, four weeks, local throat-clearing detector), D (rubric check-in), record (submissions, habits, reading log).
+- **Where things live:** the applet and content in the repo (`index.html`, `css/`, `js/`, `content/lessons.json`, `tools/build_content.py`); the learner's record in the Family database (`ec_*`).
+- **Lessons to apply:** see `04 AI/English Class/brief.md`.
+- **Feedback notes:** planned, not built (family `gen_notes` table).
+
+## 9. Open Questions (from planning)
+* Track: decided A (convo v0.2).
+* Database: decided Family project from the start (convo v0.2). The local SQLite applet in Phase 1 is not built; the page uses the family database when signed in.
+* Feedback notes box: wanted (convo v0.2), not yet built. See convo v0.2 open questions.

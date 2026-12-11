@@ -1,0 +1,21 @@
+{
+  "project": "English Class",
+  "database": {
+    "name": "Family",
+    "project_id": "twvqvutrcobedvuhnzxq",
+    "app_slug": "english-class"
+  },
+  "updated": "2026-12-11",
+  "tables": [
+    { "name": "ec_members", "intent": "Links one family sign-in to one family member. Set by hand; each signed-in person reads only their own link.", "access": "owner write | own link read", "status": "applied", "applied": "2026-12-11", "rows": 0, "files": ["supabase/001_ec_family.sql"] },
+    { "name": "ec_profile", "intent": "The learner's private tutoring profile (background, goals, guardrails). Written and read by the learner only.", "access": "own rows only", "status": "applied", "applied": "2026-12-11", "rows": 0, "files": ["supabase/001_ec_family.sql"] },
+    { "name": "ec_plans", "intent": "The learner's sprint plans, pointing at repo lesson ids. Written by the learner or the tutor role; read by the learner.", "access": "own rows only", "status": "applied", "applied": "2026-12-11", "rows": 0, "files": ["supabase/001_ec_family.sql"] },
+    { "name": "ec_submissions", "intent": "The learner's writing, drills and intake answers. Written and read by the learner.", "access": "own rows only", "status": "applied", "applied": "2026-12-11", "rows": 0, "files": ["supabase/001_ec_family.sql"] },
+    { "name": "ec_critiques", "intent": "Critiques of a submission, pasted from an AI chat and validated in the page. Written and read by the learner.", "access": "own rows only", "status": "applied", "applied": "2026-12-11", "rows": 0, "files": ["supabase/001_ec_family.sql"] },
+    { "name": "ec_errors", "intent": "Recurring prose, structure, logic and reading habits with counts. Written and read by the learner.", "access": "own rows only", "status": "applied", "applied": "2026-12-11", "rows": 0, "files": ["supabase/001_ec_family.sql"] },
+    { "name": "ec_assessments", "intent": "Baseline and check-in scores on six rubric axes. Written and read by the learner.", "access": "own rows only", "status": "applied", "applied": "2026-12-11", "rows": 0, "files": ["supabase/001_ec_family.sql"] },
+    { "name": "ec_reading_log", "intent": "The learner's reading log and reading notes. Written and read by the learner.", "access": "own rows only", "status": "applied", "applied": "2026-12-11", "rows": 0, "files": ["supabase/001_ec_family.sql"] }
+  ],
+  "functions": ["ec_is_member()", "ec_my_member()"],
+  "notes": "Rolled-back test passed (supabase/test_001_ec_family.sql) before apply_migration as english_class_family. Verify read back: rls 8, policies 8, registry 8, anon blocked. No rows yet: the family sign-in is not linked to a member until the owner inserts ec_members by hand. Generic lesson content is in the repo (content/lessons.json), not in these tables."
+}
