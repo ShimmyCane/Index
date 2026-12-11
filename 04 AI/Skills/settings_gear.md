@@ -144,6 +144,7 @@ Run in a headless browser (Chromium at `/opt/pw-browsers/chromium` with `--no-sa
 - The gear does not cover a control or chip at 390 × 844, 768 × 1024 and 1180 × 820.
 - Print preview hides the gear and the drawer.
 - Database apps: "Check database" lists each table; a signed-out run says "this device only", not an error.
+- Version log: the newest line matches `VERSION` and the `?b=` labels, and the bump is in the same commit as the change.
 
 ## Sources (pattern learned in)
 - Adventure: ⚙️ with page links, Show errors, Check database, Sign out. `js/common.js` `buildChrome()`.
@@ -176,6 +177,9 @@ Use these three panels in any family app that talks to the family database. They
 
 **Version log (panel)**
 - A `<details>` titled "Version log", showing the current version and a list (newest first): version, date, one line of what changed. Keep the list in the app's `js` file, next to `VERSION`, and add a line in the same change that bumps the version.
+- **Every merge bumps the version.** Any pull request that changes what the app does (code, styles, content, data rules) adds one line to the log and bumps `VERSION` and the `?b=` label on the page's CSS and script links in the same commit. Docs-only and skill-only changes do not bump it.
+- The version in the panel, the `?b=` labels and the log's newest line must match. Check all three before the PR is marked ready.
+- Each log line says what the person can now see or do, in plain words, not the commit title.
 
 **Lessons from Listen to Dad**
 - A panel closed by default hides its buttons from the owner and from tests. A test that clicks a hidden control times out, so the test must open the panel first. Open the panel for anything used often.
