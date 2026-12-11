@@ -6,7 +6,7 @@ How the lessons are stored, read and kept up to date. Start with the lessons boo
 
 | Layer | File | Read it when |
 |---|---|---|
-| 1. Book (page) | `02 Refs/lessons_volume.html` (generated) | You want to read, filter, keep, park or question lessons, and comment on them |
+| 1. Book (page) | `02 Refs/lessons_volume.html` (generated) | You want to read, filter, keep, park or question lessons, and comment on them. It is laid out like a book: contents, numbered chapters, index |
 | Source | `book_lessons.md`, `vol-*.md`, `bibliography.md`, `CHANGELOG.md`, `graphics/` | Claude keeps these up to date; the book is rebuilt from them |
 | Changelog | `CHANGELOG.md` | You want to know when the book or the library last changed, and what changed |
 | 2. Bibliography | `bibliography.md` | You want to know which graduated repos feed the book, and when they last changed |

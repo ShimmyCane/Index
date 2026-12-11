@@ -56,6 +56,11 @@
   .ch-static table{width:100%;border-collapse:collapse;font-size:.92rem}
   .ch-static td,.ch-static th{border-top:1px dashed #bbb;padding:6px 6px;text-align:left;vertical-align:top}
   textarea.copy{width:100%;min-height:120px;font:inherit;font-size:.85rem;border:2px solid var(--ink);border-radius:12px;padding:8px}
+  .toc{padding-left:1.3em}
+  .toc li{margin:.2em 0}
+  .toc ol{margin:.2em 0}
+  .idx-letter{font-size:1.1rem;margin:.9em 0 .2em;border-bottom:2px solid var(--ink)}
+  html{scroll-behavior:smooth}
   .tbl{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
   .tbl table{width:100%;min-width:520px;border-collapse:collapse;font-size:.9rem}
   .tbl td,.tbl th{border-top:1px dashed #bbb;padding:6px;text-align:left;vertical-align:top}
@@ -135,6 +140,8 @@
   </div>
 </section>
 
+<div id="slot-toc"></div>
+
 <div id="slot-ch12"></div>
 
 <section class="card" id="review">
@@ -151,7 +158,7 @@
 <div id="slot-vol"></div>
 <div id="slot-log"></div>
 
-<section class="card">
+<section class="card" id="how">
   <h2 style="margin-top:0">How Claude uses this book</h2>
   <ol class="plain">
     <li>Before a new project, read the chapter for its type, plus <b>How we work</b> and <b>Tools and checks</b>.</li>
@@ -185,7 +192,7 @@
   </ul>
 </section>
 
-<section class="card">
+<section class="card" id="index-card">
   <h2 style="margin-top:0">Index</h2>
   <p class="meta">Keywords to lesson ids. Tap an id to find it in its chapter.</p>
   <div class="idx" id="index"></div>
@@ -269,11 +276,11 @@ function drawChapters(){
         ${revRow(l[0])}
       </div>`;
     }).join('');
-    return `<article class="ch" style="background:${ch.color}0d">
+    return `<article class="ch" id="ch-${ch.id}" style="background:${ch.color}0d">
       <button class="ch-head" aria-expanded="${open}" data-ch="${ch.id}" style="background:${ch.color}">
-        <span style="font-size:1.4rem">${ch.icon}</span><span><b>${esc(ch.name)}</b><br><span class="meta" style="color:#333">${items.length} lesson${items.length===1?'':'s'}</span></span>
+        <span style="font-size:1.4rem">${ch.icon}</span><span><b>Chapter ${chNum(ch)} · ${esc(ch.name)}</b><br><span class="meta" style="color:#333">${items.length} lesson${items.length===1?'':'s'}</span></span>
         <span class="mark">${open ? '▾' : '▸'}</span></button>
-      <div class="ch-body ${open ? '' : 'hidden'}" data-body="${ch.id}"><p class="ch-blurb">${esc(ch.blurb)}</p>${rows || '<p class="meta">No lessons match.</p>'}</div>
+      <div class="ch-body ${open ? '' : 'hidden'}" data-body="${ch.id}"><p class="ch-blurb">${esc(ch.blurb)} <a href="#contents">Back to contents</a></p>${rows || '<p class="meta">No lessons match.</p>'}</div>
     </article>`;
   }).join('');
   drawCounts();
@@ -289,8 +296,12 @@ function reviewText(){
 function drawIndex(){
   const map = {};
   L.forEach(l => l[7].forEach(t => (map[t] = map[t] || []).push(l[0])));
-  $('#index').innerHTML = Object.keys(map).sort().map(t =>
-    `<div><span class="tag">${esc(t)}</span>: ${map[t].map(id => `<a href="#l-${id}" data-go="${id}">${id}</a>`).join(', ')}</div>`).join('');
+  const keys = Object.keys(map).sort();
+  let letter = '';
+  $('#index').innerHTML = keys.map(t => {
+    const head = t[0].toUpperCase() !== letter ? (letter = t[0].toUpperCase(), `<h3 class="idx-letter">${esc(letter)}</h3>`) : '';
+    return `${head}<div><span class="tag">${esc(t)}</span>: ${map[t].map(id => `<a href="#l-${id}" data-go="${id}">${id}</a>`).join(', ')}</div>`;
+  }).join('');
   const r = L.filter(l => l[6] !== 'c');
   $('#retired').innerHTML = r.length ? r.map(l => `<div class="les"><span class="les-id">${l[0]}</span> ${badge(l[6])} ${esc(l[2])}${l[8] ? `<div class="note">${esc(l[8])}</div>` : ''}</div>`).join('') : '<p class="meta">None.</p>';
 }
@@ -310,6 +321,15 @@ document.addEventListener('click', e => {
     filt = chip.dataset.st;
     document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
     drawChapters();
+  }
+  const tl = e.target.closest('a[href^="#ch-"]');
+  if (tl) {
+    const cid = tl.getAttribute('href').slice(4);
+    const body = document.querySelector(`[data-body="${cid}"]`);
+    if (body && body.classList.contains('hidden')) {
+      OPEN.add(cid); body.classList.remove('hidden');
+      const h = body.previousElementSibling; h.setAttribute('aria-expanded','true'); h.querySelector('.mark').textContent='▾';
+    }
   }
   const rb = e.target.closest('[data-r]');
   if (rb) {
@@ -350,10 +370,31 @@ document.addEventListener('input', e => {
 drawBars(); drawChapters(); drawIndex();
 
 const inline = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
+
+function chNum(ch){ return CH.indexOf(ch) + 3; }
+function renderToc(){
+  const topics = CH.map(ch => `<li><a href="#ch-${ch.id}">Chapter ${chNum(ch)} · ${esc(ch.name)}</a> <span class="meta">(${L.filter(l => l[1] === ch.id).length})</span></li>`).join('');
+  $('#slot-toc').innerHTML = `
+  <section class="card" id="contents">
+    <h2 style="margin-top:0">Contents</h2>
+    <ol class="plain toc">
+      <li><a href="#ch1">Chapter 1 · Start here</a></li>
+      <li><a href="#ch2">Chapter 2 · Bibliography</a></li>
+      <li><a href="#review">Review (keep, park, question)</a></li>
+      ${topics}
+      <li><a href="#vols">Chapter ${CH.length + 3} · Advanced volumes</a>
+        <ol class="toc">${DATA.VOL.map((v, i) => `<li><a href="#vol-${i}-card">${esc(v.title)}</a></li>`).join('')}</ol></li>
+      <li><a href="#log">Update history</a></li>
+      <li><a href="#index-card">Index</a></li>
+    </ol>
+    <p class="meta">Tap a chapter to open it. "Back to contents" is at the foot of each chapter.</p>
+  </section>`;
+}
 const chName = id => (CH.find(c => c.id === id) || {name:id}).name;
 
 function renderExtra(){
   $('#built').textContent = DATA.BUILT;
+  renderToc();
   const tr = DATA.TRACKS.map(([name, chs]) => `<tr><td>${esc(name)}</td><td>${chs.map(id => esc(chName(id))).join(', ')}</td></tr>`).join('');
   $('#slot-ch12').innerHTML = `
   <section class="card ch-static" id="ch1">
@@ -379,7 +420,7 @@ function renderExtra(){
         ${r.graphic ? `<p class="meta"><b>Graphic:</b> ${inline(r.graphic)}</p>` : ''}
         ${r.source ? `<div class="meta">Source: ${inline(r.source)}</div>` : ''}
       </div>`).join('')).join('');
-    return `<article class="ch" style="background:#fff">
+    return `<article class="ch" id="vol-${i}-card" style="background:#fff">
       <button class="ch-head" aria-expanded="false" data-ch="vol-${i}" style="background:#f3efe6">
         <span><b>${esc(v.title)}</b><br><span class="meta" style="color:#333">${v.count} rules · ${esc(v.file)}</span></span>
         <span class="mark">▸</span></button>
@@ -389,12 +430,12 @@ function renderExtra(){
       </div></article>`;
   }).join('');
   $('#slot-vol').innerHTML = `
-    <section class="card"><h2 style="margin-top:0">Advanced volumes</h2>
+    <section class="card" id="vols"><h2 style="margin-top:0">Chapter ${CH.length + 3} · Advanced volumes</h2>
       <p class="plain">The longer rules behind the book, from the four volume files. Each rule has its why, an example where it helps, and its source. Open a volume with ▸.</p></section>
     ${vols}`;
 
   $('#slot-log').innerHTML = `
-    <section class="card"><h2 style="margin-top:0">Update history</h2>
+    <section class="card" id="log"><h2 style="margin-top:0">Update history</h2>
       <p class="meta">From <code>04 AI/lessons_library/CHANGELOG.md</code>. Newest first.</p>
       ${DATA.LOG.map(e => `<div class="les"><h3>${inline(e.title)}</h3><ul class="plain">${e.items.map(it => `<li>${inline(it)}</li>`).join('')}</ul></div>`).join('')}
     </section>`;

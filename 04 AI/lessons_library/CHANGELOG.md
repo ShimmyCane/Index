@@ -16,6 +16,15 @@ Format:
 
 ---
 
+## 2026-12-11: book laid out as a wiki-style book (change, not a checkup)
+
+- Added: a Contents block at the top, with each chapter, the advanced volumes and the index as links.
+- Changed: chapters are numbered (Chapter 3 onward) with a "Back to contents" link at the foot of each. A contents link opens its chapter.
+- Changed: the index is grouped by letter, with links to each lesson.
+- Checked: no script errors and no sideways scroll at phone or tablet width. Contents links open the right chapter. The review panel still works.
+- Confirmed: no active creative lessons-learned skill exists. `gather-story-lessons-learned`, `update-lessons-learned` and `consolidate-knowledge` are deprecated. `ai-consolidate` is the only live one.
+- Commit or PR: `claude/epic-cori-ogcu9j`, PR #324 (draft).
+
 ## 2026-12-11: book moved to 02 Refs and built from Markdown (change, not a checkup)
 
 - Changed: the lessons book is now `02 Refs/lessons_volume.html`, so it can be reviewed and commented on without touching 04 AI. Its source is Markdown here: `book_lessons.md`, the four volume files, `bibliography.md`, and this changelog.
