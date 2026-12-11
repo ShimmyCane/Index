@@ -20,3 +20,9 @@ Rules kept apart from the screen, balanced and tested without playing.
 - **G14** A soft mode changes how a true thing is told, never the thing · learning, honesty
 - **G15** Model the simulation alone, then add damping · simulation
 - **G16** Adaptive for a child · games, kids
+- **A1** Measure balance with a bot before you tune · balance, testing, bot
+- **A2** Trace one fight, then thin the defence · balance, layout
+- **A3** Clamp a meal rule both ways · balance, rules
+- **A4** A size rescale must cover every table · balance, sizes
+- **A5** A narrow band needs the spawner to aim for it · spawner, balance
+- **A6** Keep the old rule when the new one loses structure · physics, measurement, lessons

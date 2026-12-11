@@ -18,3 +18,7 @@ Scripts, headless browsers and sandbox quirks.
 - **T12** Test touch with real touch events · touch, testing
 - **T13** Subset an offline font, and keep its licence · fonts, licence
 - **T14** Local Postgres 16 tests a Supabase chain · supabase, testing
+- **A10** Put the build number on every script link · builds, cache, device
+- **A11** Compare pixels with and without the answer · testing, pixels
+- **A12** Run a positive control on every detector · testing, detectors
+- **A13** A big response can break a test route · testing, hosting

@@ -16,3 +16,6 @@ Pages for what needs a device or a database; offline is not an error.
 - **H10** Music input: switch off echo cancelling, noise suppression and auto gain · audio, mic
 - **H11** One microphone request per visit · mic, permissions
 - **H12** Test audio seeking with a Range server · audio, testing
+- **A23** A shared page must be self-contained · hosting, pages, data
+- **A24** Count the requests a page makes · performance, pages
+- **A25** Test a hosted model with local copies · audio, testing

@@ -21,3 +21,4 @@ Read the live schema first; owner rules; nothing private in a public repo.
 - **S15** (Superseded) Choose a manual SQL paste for the database change · supabase, paste
 - **S16** A migration call can time out without applying anything · supabase
 - **S17** Let the database refuse everything except named functions · supabase, auth
+- **A22** Read the constraints before you write a script · supabase, constraints

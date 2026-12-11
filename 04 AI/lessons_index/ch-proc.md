@@ -26,3 +26,7 @@ Clarify, verify, merge small changes, and say what was not checked.
 - **W20** Feedback as numbered wishes and bugs, one convo file per round · feedback, convo
 - **W21** Versioned convo files, never compacted · convo, process
 - **W22** (Superseded) Consolidate with /update-lessons-learned · skills
+- **A14** “Merged” does not mean “on main” · merge, git
+- **A15** After a rename, search for the old word · rename, search
+- **A16** Run a publish alone, then regenerate · publish, process
+- **A17** Re-run a check on the current main before you report a bug · merge, testing

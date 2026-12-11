@@ -798,3 +798,128 @@ Status: Current · Chapter: tool · Date: undated · Source: Chinese Character S
 Status: Current · Chapter: tool · Date: undated · Source: Adventure
 
 Use stub anon and authenticated roles and an auth.uid() function, in a throwaway folder.
+
+### A1 Measure balance with a bot before you tune
+Status: Current · Chapter: game · Date: 2026-11-21 · Source: Fishes balance lab; Paper Airplanes round 26
+
+Play whole games headless with novice, average and expert bots. Count run length, seconds per level and what took the lives. Try a change with one override first.
+
+### A2 Trace one fight, then thin the defence
+Status: Current · Chapter: game · Date: 2026-12-04 · Source: Paper Airplanes round 26
+
+Sample unit positions over time before changing numbers. Removing two bunkers and a searchlight moved a level from no wins to most wins; adding units did less.
+
+### A3 Clamp a meal rule both ways
+Status: Current · Chapter: game · Date: 2026-11-21 · Source: Fishes balance lab
+
+A minimum with no maximum let one big fish give two levels. Clamp the gain at both ends.
+
+### A4 A size rescale must cover every table
+Status: Current · Chapter: game · Date: 2026-11-21 · Source: Fishes balance lab
+
+Tripling the start size without the species sizes left nothing in the sea big enough to eat or fear from level 13. Probe a late level after any size change.
+
+### A5 A narrow band needs the spawner to aim for it
+Status: Current · Chapter: game · Date: 2026-11-21 · Source: Fishes balance lab
+
+"Eat only fish 80 to 87% of your size" left the spawner with nothing to spawn. Pick with tolerance, then size the fish into its band.
+
+### A6 Keep the old rule when the new one loses structure
+Status: Current · Chapter: game · Date: 2026-11-25 · Source: Generate Clouds research notes
+
+A physically better cloud light flattened every cloud. Keep the old rule and write down why: tried, kept, here is the result.
+
+### A7 Put a new material in the version’s own header
+Status: Current · Chapter: model · Date: 2026-11-02 · Source: Make 3D Earth dot map V21
+
+Adding a sea material to the shared list changed the history of 25 older scenes, though their geometry was the same.
+
+### A8 Pick the camera where the room is open
+Status: Current · Chapter: model · Date: 2026-11-02 · Source: Make 3D second look
+
+Put the camera at the open end of a room, not outside the far wall, so the layout reads at once.
+
+### A9 Measure a coverage share before you judge by eye
+Status: Current · Chapter: model · Date: 2026-11-02 · Source: Make 3D shaders round
+
+Boxes of latitude and longitude covered 55% of the sphere; real land is about 29%. Count the share first.
+
+### A10 Put the build number on every script link
+Status: Current · Chapter: tool · Date: 2026-11-05 · Source: Fishes working process
+
+A bug the tests could not reproduce was an old file on the device. Add ?b=<build> to each script and style link and show the build on screen.
+
+### A11 Compare pixels with and without the answer
+Status: Current · Chapter: tool · Date: 2026-10-28 · Source: Felix Maze rounds 4 and 5
+
+Geometry missed a layering bug that pixels caught: an answer drawn over a bridge it passes under.
+
+### A12 Run a positive control on every detector
+Status: Current · Chapter: tool · Date: undated · Source: Voice lessons 18
+
+A detector that reported nothing also reported nothing on slowed speech. Test it on a known-bad input first.
+
+### A13 A big response can break a test route
+Status: Current · Chapter: tool · Date: undated · Source: Voice lessons 7 and 8
+
+A 92 MB body cannot go through a test route. Answer with a redirect to a local server, and mark any rebuilt file unverified.
+
+### A14 “Merged” does not mean “on main”
+Status: Current · Chapter: proc · Date: 2026-11 · Source: Felix Gear Wars planning, lesson 1
+
+Three PRs reported as merged were not on main; a later merge brought in 57 files. Compare the branch with origin/main before you say it landed.
+
+### A15 After a rename, search for the old word
+Status: Current · Chapter: proc · Date: 2026-11 · Source: Felix Gear Wars planning, lesson 4
+
+“Book 2” still showed in game messages after the books became campaigns. Grep for the old word and fix the strings the player sees.
+
+### A16 Run a publish alone, then regenerate
+Status: Current · Chapter: proc · Date: 2026-12-02 · Source: Felix Gear Wars Book 4, lesson 11
+
+A chained command stopped after the publish, and the rest never ran. Publish, check, then regenerate.
+
+### A17 Re-run a check on the current main before you report a bug
+Status: Current · Chapter: proc · Date: 2026-11-05 · Source: Fishes working process
+
+Two false alarms came from a build that was out of date. Fetch, then reproduce on the current main.
+
+### A18 Every mechanic needs a story reason
+Status: Current · Chapter: learn · Date: 2026-11 · Source: Felix Gear Wars Book 1, lesson 5
+
+Test: remove the game mechanic. If the scene still makes sense, it was story; if not, the mechanic was leaking into the book.
+
+### A19 Work backwards from a funnel
+Status: Current · Chapter: learn · Date: 2026-12-02 · Source: Felix Gear Wars Book 4, lesson 7
+
+Set the share of readers you want at the rare ending, then each step’s pass rate. Multiplied exits made a rare ending fall below 1%.
+
+### A20 A choice should change what happens
+Status: Current · Chapter: learn · Date: 2026-12-02 · Source: Felix Gear Wars Book 4, lesson 13
+
+Two buttons leading to the same page with different words are one choice. Give each a consequence page, or merge them.
+
+### A21 Grow, cut hard, grow again
+Status: Current · Chapter: learn · Date: 2026-11 · Source: Felix Gear Wars Book 2, what worked 4
+
+Full scenes, then a cut of about 30%, then only what the cut showed was missing. The cut found 15 seams.
+
+### A22 Read the constraints before you write a script
+Status: Current · Chapter: data · Date: 2026-11-21 · Source: Paper Airplanes round 13
+
+A registry column accepted only two values; reading the constraint first saved a failed script.
+
+### A23 A shared page must be self-contained
+Status: Current · Chapter: host · Date: 2026-12-02 · Source: Felix Gear Wars Book 4, lesson 12
+
+A page that fetched its own data file worked on a local server and failed for readers on the published link. Inline the data, or test the published link.
+
+### A24 Count the requests a page makes
+Status: Current · Chapter: host · Date: 2026-11-05 · Source: Make 3D split the front page
+
+The screen looked ready in 0.2 s while a 37 MB script loaded behind it. Count the requests, not the look.
+
+### A25 Test a hosted model with local copies
+Status: Current · Chapter: host · Date: undated · Source: Voice lessons 8
+
+Redirect the model’s files to local copies, and mark any rebuilt file as unverified in the report.

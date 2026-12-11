@@ -21,3 +21,7 @@ Content apart from the engine; every answer traceable to its source.
 - **L15** Scores that all read the same are useless · generation
 - **L16** Only link a video that a search returned · content, links
 - **L17** Family details are a device setting, never content · privacy, content
+- **A18** Every mechanic needs a story reason · story, mechanics
+- **A19** Work backwards from a funnel · story, branching, funnel
+- **A20** A choice should change what happens · story, choices
+- **A21** Grow, cut hard, grow again · story, cutting, draft

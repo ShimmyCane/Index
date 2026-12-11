@@ -30,3 +30,6 @@ Target look first, plan before 3-D, check from several views.
 - **D24** Extruding a plan is still a box · 3d, design
 - **D25** Test a group’s spread, not only its centre path · 3d, testing
 - **D26** (Archived) Three.js r128 vendored for one world · 3d, vendor
+- **A7** Put a new material in the version’s own header · versions, 3d
+- **A8** Pick the camera where the room is open · 3d, review
+- **A9** Measure a coverage share before you judge by eye · 3d, maps, measurement
