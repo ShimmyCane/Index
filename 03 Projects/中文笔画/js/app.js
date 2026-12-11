@@ -130,7 +130,7 @@ function ensureWriter() {
   T.writerCh = T.item.ch;
 }
 
-function say(t) { $('message').textContent = t; }
+function say(t) { $('message').textContent = (window.I18n ? I18n.tr(t) : t); }
 
 function renderDots(box = $('strokeDots'), big = false) {
   box.classList.toggle('big', big);
@@ -193,7 +193,7 @@ function finish() {
   best[T.item.ch] = Math.max(best[T.item.ch] || 0, stars);
   save('stars', best);
   renderDots(); renderPicker(); renderTotals();
-  $('doneTitle').textContent = stars === 3 ? '筆順全對！' : '寫完了！';
+  $('doneTitle').textContent = window.I18n ? I18n.tr(stars === 3 ? '筆順全對！' : '寫完了！') : (stars === 3 ? '筆順全對！' : '寫完了！');
   $('doneStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
   $('doneText').textContent = T.revealed
     ? `這個字看了答案，再寫一次，下次會更好。`
