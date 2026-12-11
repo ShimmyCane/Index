@@ -39,6 +39,9 @@ def main():
                     fail(f"{q['id']} is missing {k}")
             if q["trace"] not in p["text"]:
                 fail(f"{q['id']}: trace is not an exact part of {p['id']}")
+        for b in p.get("band_for", ["older", "adult"]):
+            if b not in ("little", "early", "older", "adult"):
+                fail(f"{p['id']} has unknown band {b}")
         if sorted(seen) != sorted(skills):
             fail(f"{p['id']} must have one question per skill: {sorted(skills)}")
     dup = sorted({i for i in ids if ids.count(i) > 1})

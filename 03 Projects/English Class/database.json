@@ -130,7 +130,7 @@
   "functions": [
     "ec_is_member()"
   ],
-  "notes": "Round 1: 001 applied after test_001 (rolled back). Round 2: 002 applied after test_002 (rolled back): one shared family login is an admin for every family member, so every ec_ table allows any linked login (ec_is_member()), and each row names its family member (member_id). ec_my_member() dropped. Verified: rls 8, policies 8, family policies 7, own-row policies 0, registry 8. Sign-in links: ec_members rows are set by hand. family_members has no RLS and anon can read it (not this project's table; flagged to the owner). Round 3 (003): ec_work, ec_milestones and private bucket ec-work applied after test_003 (rolled back). Verified: rls 2, policies 2, bucket private, registry 2, anon blocked. The applet does not upload photos or save milestones yet. Content (not in the database): content/passages_v1.json (12 public-domain passages, 48 questions with checked quotes) and content/curriculum.json (9 objectives with measures and re-teach schedule). The learner's status against each objective is stored in ec_milestones and ec_assessments. Round 4 (004): ec_members primary key is now (user_id, family_member_id); the one family login is linked to every family member (guarded: exactly one account). Applied after test_004 (rolled back). Verified: links 4, members 4.",
+  "notes": "Round 1: 001 applied after test_001 (rolled back). Round 2: 002 applied after test_002 (rolled back): one shared family login is an admin for every family member, so every ec_ table allows any linked login (ec_is_member()), and each row names its family member (member_id). ec_my_member() dropped. Verified: rls 8, policies 8, family policies 7, own-row policies 0, registry 8. Sign-in links: ec_members rows are set by hand. family_members has no RLS and anon can read it (not this project's table; flagged to the owner). Round 3 (003): ec_work, ec_milestones and private bucket ec-work applied after test_003 (rolled back). Verified: rls 2, policies 2, bucket private, registry 2, anon blocked. The applet does not upload photos or save milestones yet. Content (not in the database): content/passages_v1.json (12 public-domain passages, 48 questions with checked quotes) and content/curriculum.json (9 objectives with measures and re-teach schedule). The learner's status against each objective is stored in ec_milestones and ec_assessments. Round 4 (004): ec_members primary key is now (user_id, family_member_id); the one family login is linked to every family member (guarded: exactly one account). Applied after test_004 (rolled back). Verified: links 4, members 4. Round 5 (005): ec_profile gains age and band; view ec_people (family_members joined to ec_profile, security invoker, authenticated read only) is what the app reads for profiles. Applied after test_005 (rolled back). Verified: profile cols 2, people rows 4, members 4, anon blocked.",
   "storage": [
     {
       "bucket": "ec-work",
@@ -143,6 +143,18 @@
       ],
       "folder": "one per family member (member_id)",
       "status": "applied"
+    }
+  ],
+  "views": [
+    {
+      "name": "ec_people",
+      "intent": "Profile per family member: name, role, age, band, goals. The app reads this, not a copy.",
+      "access": "authenticated read",
+      "status": "applied",
+      "applied": "2026-12-11",
+      "files": [
+        "supabase/005_ec_people.sql"
+      ]
     }
   ]
 }
