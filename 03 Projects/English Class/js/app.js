@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-11-8';
+  var BUILD = '2026-12-11-9';
   var CFG = {
     url: 'https://twvqvutrcobedvuhnzxq.supabase.co',
     key: 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo'
@@ -123,6 +123,7 @@
       return res.json();
     }).then(function (data) {
       session = { token: data.access_token, uid: data.user.id, linked: false };
+      store('session', { refresh: data.refresh_token, uid: data.user.id });
       return dbGet('ec_members', '?select=family_member_id&user_id=eq.' + encodeURIComponent(session.uid));
     }).then(function (rows) {
       if (session && rows && rows.length) { session.linked = true; session.authorId = rows[0].family_member_id; }
@@ -158,7 +159,32 @@
     renderHome();
     autoSync();
   }
-  function signOut() { session = null; members = []; clear($('memberSelect')); setAuthUI(); onMemberChange(); }
+  function signOut() { session = null; members = []; store('session', null); clear($('memberSelect')); setAuthUI(); onMemberChange(); }
+  /* Keep the family sign-in on this device (approved by Jimmy): a refresh token in device storage, renewed on load and every 50 minutes. */
+  function refreshSession(onDone) {
+    var saved = load('session', null);
+    if (!saved || !saved.refresh) { if (onDone) onDone(); return; }
+    fetch(CFG.url + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: saved.refresh })
+    }).then(function (res) {
+      if (!res.ok) { store('session', null); throw new Error('refresh HTTP ' + res.status); }
+      return res.json();
+    }).then(function (data) {
+      session = { token: data.access_token, uid: data.user.id, linked: false };
+      store('session', { refresh: data.refresh_token, uid: data.user.id });
+      return dbGet('ec_members', '?select=family_member_id&user_id=eq.' + encodeURIComponent(session.uid));
+    }).then(function (rows) {
+      if (session && rows && rows.length) { session.linked = true; session.authorId = rows[0].family_member_id; }
+      setAuthUI();
+      if (session && session.linked) loadMembers();
+      if (onDone) onDone();
+    }).catch(function (e) {
+      session = null; setAuthUI();
+      logError('restore sign-in', e);
+      if (onDone) onDone();
+    });
+  }
 
   /* ---------- profile (personal details: database only, never in the repo) ---------- */
   function readProfileForm() {
@@ -1004,6 +1030,8 @@
     renderPassage(); renderIntakeExtras(); renderSprint(); renderPulse(); renderRecord();
     $('memberSelect').addEventListener('change', onMemberChange);
     window.addEventListener('online', autoSync);
+    refreshSession();
+    setInterval(function () { if (session) refreshSession(); }, 50 * 60 * 1000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) autoSync(); });
     $('whoChip').addEventListener('click', function () { openDrawer(true); if ($('memberBox').hidden === false) $('memberSelect').focus(); });
     $('wNameNext').addEventListener('click', function () {
