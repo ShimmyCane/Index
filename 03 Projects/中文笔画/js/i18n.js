@@ -65,6 +65,9 @@
     '這台裝置只存在這裡。登入後才會檢查家庭資料庫。': 'This device only. Sign in to check the family database.',
     '已登入': 'Signed in',
     '好！': 'Good!',
+    '💡 看，這是': '💡 Look, this is',
+    '🙋 這是': '🙋 This is',
+    '🙋 這一筆叫': '🙋 This stroke is called',
     '不對哦': 'Not quite',
   };
   var lang = 'zh';
@@ -74,7 +77,7 @@
   function tr(text) {
     if (lang !== 'en' || !text) return text;
     // Stroke-number messages: 第 N 筆, 下一筆是第 N 筆, 好！ ...
-    text = text.replace(/第 (\d+) 筆/g, 'stroke $1').replace(/下一筆是stroke/g, 'next is stroke').replace(/該寫stroke/g, 'write stroke')
+    text = text.replace(/第 (\d+) 筆/g, 'stroke $1').replace(/這是stroke/g, 'this is stroke').replace(/下一筆是stroke/g, 'next is stroke').replace(/該寫stroke/g, 'write stroke')
       .replace(/不對哦，現在該寫/g, 'Not quite. Now write ').replace(/好！下一筆是/g, 'Good! Next is ');
     var k = text.trim();
     return EN[k] !== undefined ? text.replace(k, EN[k]) : text;
