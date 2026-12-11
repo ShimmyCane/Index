@@ -1,16 +1,24 @@
 # Nursery task tracker
 
-Open work across the nursery. Project to-do lists stay in each project (`03 Projects/<Project>/todo.md`). Updated 2026-11-28. Earlier entries are in git history.
+Open work across the nursery. Project to-do lists stay in each project (`03 Projects/<Project>/todo.md`). Updated 2026-12-11. Earlier entries are in git history.
 
 ## Waiting on Jimmy
 
-- [ ] **⚙️ label:** rename "Reorder & favourites" to "Sort Nursery by visits"? It does not control Reorder or the hearts.
-- [ ] **Home page:** review the new Polygonal Masonry, Bauhaus and map colouring; confirm QC keynotes under Architecture.
-- [ ] **Felix-Continents licence:** no `LICENSE` file answered at the live site root on 2026-11-25, and the project carries GPL-3.0 data. Check the repo.
-- [ ] **2026-11-25 graduations:** finish the records in `graduations.md` (README, stand-alone `CLAUDE.md`, AI notes in the repo, database registry).
-- [ ] **Workflow questions:** see the notes under "Workflow conflicts" below.
-- [ ] **PR #102** Version log panel inside the settings button: still open (checked 2026-11-25).
-- [ ] **Cheetah Simulator:** the page's `VERSION` constant reads 0.2.0; the notes say 0.4.0.
+- [ ] **Supabase, Architecture:** dashboard, Authentication, then Sign In / Providers, then Email. Turn off "allow new users to sign up". Save.
+- [ ] **Supabase, Family:** same setting as above (Authentication, Sign In / Providers, Email). Turn off "allow new users to sign up". Save.
+- [ ] **Supabase, both projects:** Authentication, then Attack protection or Password security. Turn on leaked-password protection. Save.
+- [ ] **Clean-up go-ahead:** the `/clean-up-databases` report lists candidate tables and rows to remove. Nothing is dropped until Jimmy says so.
+
+## Database clean-up (added 2026-12-11)
+
+Run with `/clean-up-databases`. Report: `01 Planning/clean_up_<date>.md` once run.
+
+- [ ] **Register tables (Architecture):** `app_table_registry` has 3 rows; about 40 tables are unregistered. Review each repo's requirements first, then insert rows. Same check for Family (`storytime_*` and `storytime_ai_key` are unregistered).
+- [ ] **Architecture: sign-in and request screens:** each app still needs the "user not found" and "Register" steps (`04 AI/Supabase/access/README.md`), one app at a time.
+- [ ] **Privacy (public repos):** Speech-Therapy (age and daily time), Learning-Kangaroo (grade levels), Map-Photos (campus walk), Adventure (family story content). Proposal_Drafter (private): check for client material. Keep first names only.
+- [ ] **Status fixes:** What to Cook, Better Parenting, Our Family Compass, Make 3D, Speech Therapy. Change only the status line.
+- [ ] **Helper function exposure (Family and Architecture):** `family_role()` is now closed to anonymous visitors. Signed-in access to the policy helpers stays because the policies use them.
+- [ ] **Shimmy Specs:** token checks tested and passing on 2026-12-11; re-test after any change to its `ss_*` functions.
 
 ## Workflow conflicts (found 2026-11-25, not changed)
 
