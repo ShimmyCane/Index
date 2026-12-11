@@ -33,6 +33,11 @@ Rules marked *(unverified)* were not tested in a browser or on a device.
 - **A graphic only when it helps.** Add a small diagram, chart or table only when the lesson is about a sequence, a flow, a layout, a choice, or a number over time. A rule like "keep the old rule when the new one loses" needs no picture. "Three merged PRs were not on main" does: a flow shows where the work went missing.
 - **A "how to read this" line** goes with any graphic that has more than one part.
 
+## Entry points
+
+- **`/ai-consolidate`** (step 9 of `02 Refs/Skills/ai_consolidate.md`): when a project round records a lesson that others should read, add it to the book sources, rebuild, and log it.
+- **`/monthly-checkup`** (step 10 of `04 AI/Skills/monthly_checkup.md`): pull new lessons from the graduated repos, merge repeats, rebuild, and log it.
+
 ## Monthly checkup (what it does here)
 
 The checkup, in `04 AI/Skills/monthly_checkup.md` step 10, works through these in order:

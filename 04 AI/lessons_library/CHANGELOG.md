@@ -16,6 +16,12 @@ Format:
 
 ---
 
+## 2026-12-11: library hook added to ai-consolidate (change, not a checkup)
+
+- Added: step 9 in `02 Refs/Skills/ai_consolidate.md`, approved by Jimmy. A lesson recorded in a consolidation goes to the pool first, then to the book sources and volumes where it helps. The build runs, and the change is logged here.
+- Changed: the library README lists the two entry points, `/ai-consolidate` and `/monthly-checkup`.
+- Commit or PR: `claude/epic-cori-ogcu9j`, PR #324 (draft).
+
 ## 2026-12-11: book laid out as a wiki-style book (change, not a checkup)
 
 - Added: a Contents block at the top, with each chapter, the advanced volumes and the index as links.
