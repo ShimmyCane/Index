@@ -151,3 +151,30 @@ textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
 .foot { text-align: center; font-size: .95rem; opacity: .8; padding: 10px 16px 0; }
 
 [hidden] { display: none !important; }
+
+/* Profile chip (upper right), welcome, today */
+.chip {
+  min-height: 52px; max-width: 46vw; padding: 8px 14px; border: var(--line); border-radius: 18px 12px 20px 14px;
+  background: var(--sun); box-shadow: 0 3px 0 var(--ink); font-family: 'Patrick Hand', cursive; font-size: 1.2rem;
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.blurb { font-size: 1.15rem; line-height: 1.5; max-width: 62ch; margin: 8px 0 16px; }
+.welcome, .today {
+  max-width: 960px; margin: 10px auto; padding: 16px 18px; background: #fff;
+  border: var(--line); border-radius: 22px 16px 24px 16px; box-shadow: var(--shadow);
+}
+.welcome, .today { position: relative; z-index: 1; }
+.welcome h2, .today h2 { margin: 0 0 10px; font-size: 1.8rem; }
+.welcome input[type="text"] { font-size: 1.3rem; min-height: 60px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; }
+.choices button, .qchoice {
+  min-height: 64px; border: var(--line); border-radius: 18px; background: var(--paper);
+  box-shadow: 0 3px 0 var(--ink); font-family: 'Patrick Hand', cursive; font-size: 1.35rem; cursor: pointer;
+}
+.choices button[aria-pressed="true"], .qchoice[aria-pressed="true"] { background: var(--mint); }
+.qchoice { margin: 4px 6px 4px 0; padding: 0 14px; }
+.more { max-width: 960px; margin: 12px auto; padding: 0 16px; }
+.more summary { min-height: 56px; display: flex; align-items: center; font-family: 'Patrick Hand', cursive; font-size: 1.4rem; cursor: pointer; }
+body.band-little { font-size: 1.15rem; }
+body.band-little .hint, body.band-little .how { display: none; }
+.welcome[hidden], .today[hidden], .wstep[hidden] { display: none !important; }

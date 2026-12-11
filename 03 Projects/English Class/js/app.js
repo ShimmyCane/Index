@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-11-4';
+  var BUILD = '2026-12-11-7';
   var CFG = {
     url: 'https://twvqvutrcobedvuhnzxq.supabase.co',
     key: 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo'
@@ -100,9 +100,7 @@
   /* ---------- sign-in: family login, linked to one member by hand ---------- */
   function setAuthUI() {
     var on = canWrite();
-    $('deviceNote').textContent = on
-      ? 'Signed in. New saves go to the family database; anything saved before signing in is sent with "Send this device’s saves".'
-      : 'This device only. Sign in with the family login to keep your record in the family database.';
+    $('deviceNote').textContent = on ? 'Signed in: saved to the family database.' : 'This device only.';
     $('authStatus').textContent = !session ? 'Not signed in. Saves stay on this device.'
       : (session.linked ? (memberSel() ? 'Signed in. Working on ' + memberName(memberSel()) + '.' : 'Signed in. Choose whose record you are working on below.') : 'Signed in, but this login is not linked yet. Ask the owner to link it.');
     $('signIn').hidden = !!session;
@@ -157,6 +155,7 @@
     else if (id) fillProfileForm(profilesLocal()[id] || {});
     renderRecord();
     setAuthUI();
+    renderHome();
   }
   function signOut() { session = null; members = []; clear($('memberSelect')); setAuthUI(); onMemberChange(); }
 
@@ -392,32 +391,44 @@
   }
 
   /* ---------- A: intake ---------- */
-  var passageIndex = 0;
+  var PASSAGES = (window.EC_PASSAGES && window.EC_PASSAGES.passages) || C.intake.passages;
+  var passageIndex = load('passageIdx', 0);
+  if (passageIndex >= PASSAGES.length) passageIndex = 0;
   var answers = load('intakeAnswers', {});
   function setAnswer(key, val) { answers[key] = val; store('intakeAnswers', answers); }
   function questionBlock(q) {
     var ta = el('textarea', { id: 'ans-' + q.id, rows: 3, value: answers[q.id] || '' , placeholder: 'Your answer'});
     ta.value = answers[q.id] || '';
     ta.addEventListener('input', function () { setAnswer(q.id, ta.value); });
-    var notes = el('div', { cls: 'notes', hidden: true }, [el('b', { text: 'Notes: ' }), q.key, el('br'), el('i', { text: q.why })]);
+    var noteKids = [el('b', { text: 'Answer: ' }), q.key];
+    if (q.trace) noteKids.push(el('p', { text: 'Look at the text: “' + q.trace + '”' }));
+    if (q.why) noteKids.push(el('p', { cls: 'hint', text: q.why }));
+    var notes = el('div', { cls: 'notes', hidden: true }, noteKids);
     var reveal = el('button', { cls: 'segment', text: 'Show notes', attrs: { type: 'button' } });
     reveal.className = 'segment';
     reveal.style.marginTop = '6px';
     reveal.addEventListener('click', function () { notes.hidden = !notes.hidden; reveal.textContent = notes.hidden ? 'Show notes' : 'Hide notes'; });
     return el('div', { cls: 'q', attrs: { 'data-ref': q.id } }, [el('p', { text: q.prompt }), ta, reveal, notes]);
   }
+  function goPassage(i) {
+    passageIndex = (i + PASSAGES.length) % PASSAGES.length;
+    store('passageIdx', passageIndex);
+    renderPassage();
+  }
   function renderPassage() {
-    var passages = C.intake.passages;
-    var p = passages[passageIndex];
+    var p = PASSAGES[passageIndex];
     var box = $('passageBox'); clear(box);
+    box.appendChild(el('p', { cls: 'hint', text: (p.title || 'Passage') + (p.author ? ', ' + p.author : '') + (p.year ? ' (' + p.year + ')' : '') + '. Public domain.' }));
     box.appendChild(el('p', { cls: 'passage', text: p.text }));
     p.questions.forEach(function (q) { box.appendChild(questionBlock(q)); });
     var tabs = $('passageTabs'); clear(tabs);
-    passages.forEach(function (pp, i) {
-      var b = el('button', { text: 'Passage ' + (i + 1) + ' · ' + pp.kind, attrs: { type: 'button', 'aria-pressed': i === passageIndex ? 'true' : 'false' } });
-      b.addEventListener('click', function () { passageIndex = i; renderPassage(); });
-      tabs.appendChild(b);
-    });
+    var prev = el('button', { text: '‹ Previous', attrs: { type: 'button' } });
+    var next = el('button', { text: 'Next ›', attrs: { type: 'button' } });
+    prev.addEventListener('click', function () { goPassage(passageIndex - 1); });
+    next.addEventListener('click', function () { goPassage(passageIndex + 1); });
+    tabs.appendChild(prev);
+    tabs.appendChild(el('span', { cls: 'count', text: '  Passage ' + (passageIndex + 1) + ' of ' + PASSAGES.length + '  ' }));
+    tabs.appendChild(next);
   }
   function renderIntakeExtras() {
     var cold = C.intake.cold_prompt;
@@ -457,7 +468,7 @@
   }
   function saveIntake() {
     var jobs = [];
-    C.intake.passages.forEach(function (p) {
+    PASSAGES.forEach(function (p) {
       p.questions.forEach(function (q) {
         var a = (answers[q.id] || '').trim();
         if (a) jobs.push({ ref: q.id, prompt: q.prompt, content: a });
@@ -845,6 +856,94 @@
     }).catch(function (e) { logError('save note', e); msg('noteMsg', 'Saved on this device. The family list did not take it.'); });
   }
 
+
+  /* ---------- who is learning: a profile per person, age band, get to know you ---------- */
+  var BAND_LABEL = { little: 'Little learner', early: 'Early reader', older: 'Junior', adult: 'Adult' };
+  var WQ = [
+    { key: 'likes', q: 'Do you like stories?', opts: ['Yes', 'Sometimes', 'Not yet'] },
+    { key: 'feel', q: 'How does reading feel?', opts: ['Easy', 'Okay', 'Hard'] },
+    { key: 'goal', q: 'What do you want to get better at?', opts: ['Reading', 'Writing', 'Both'] }
+  ];
+  var wAnswers = {};
+  var wAge = null;
+  function personKey() { return memberSel() || 'device'; }
+  function people() { return load('people', {}); }
+  function getPerson() { return people()[personKey()] || null; }
+  function savePerson(p) { var all = people(); all[personKey()] = p; store('people', all); }
+  function bandFor(age) {
+    age = Number(age);
+    if (age <= 6) return 'little';
+    if (age <= 9) return 'early';
+    if (age <= 12) return 'older';
+    return 'adult';
+  }
+  function renderChip() {
+    var p = getPerson() || {};
+    var name = (canWrite() && memberSel()) ? memberName(memberSel()) : (p.name || '');
+    $('whoChip').textContent = name ? name + (p.band ? ' · ' + BAND_LABEL[p.band] : '') : 'Who is learning?';
+  }
+  function showWelcomeStep(n) {
+    ['wStep1', 'wStep2', 'wStep3'].forEach(function (id, i) { $(id).hidden = (i + 1) !== n; });
+  }
+  function renderAges() {
+    var box = $('wAge'); clear(box);
+    [4, 5, 6, 7, 8, 9, 10, 11, 12, 13].forEach(function (a) {
+      var label = a === 13 ? '13 or older' : String(a);
+      var b = el('button', { text: label, attrs: { type: 'button', 'aria-pressed': wAge === a ? 'true' : 'false' } });
+      b.addEventListener('click', function () { wAge = a; renderAges(); showWelcomeStep(3); });
+      box.appendChild(b);
+    });
+  }
+  function renderQs() {
+    var box = $('wQs'); clear(box);
+    WQ.forEach(function (item) {
+      var row = el('div', { cls: 'q' }, [el('p', { text: item.q })]);
+      item.opts.forEach(function (o) {
+        var b = el('button', { cls: 'qchoice', text: o, attrs: { type: 'button', 'aria-pressed': wAnswers[item.key] === o ? 'true' : 'false' } });
+        b.addEventListener('click', function () { wAnswers[item.key] = o; renderQs(); });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    });
+  }
+  function renderWelcome() {
+    $('welcome').hidden = false; $('today').hidden = true; $('moreParts').hidden = true;
+    var skipName = !!(canWrite() && memberSel());
+    if (skipName) { wAge = null; wAnswers = {}; showWelcomeStep(2); }
+    else { $('wName').value = ''; showWelcomeStep(1); }
+    renderAges(); renderQs();
+  }
+  function finishWelcome() {
+    var name = (canWrite() && memberSel()) ? memberName(memberSel()) : $('wName').value.trim();
+    if (!name || wAge === null) { msg('wMsg', 'Please tell us your name and age first.'); return; }
+    var p = { name: name, age: wAge, band: bandFor(wAge), answers: wAnswers, onboarded: true, at: nowIso() };
+    savePerson(p);
+    renderHome();
+  }
+  function renderHome() {
+    renderChip();
+    var p = getPerson();
+    if (!p || !p.onboarded) { renderWelcome(); return; }
+    $('welcome').hidden = true; $('today').hidden = false;
+    document.body.className = 'band-' + p.band;
+    var open = p.band === 'older' || p.band === 'adult';
+    $('todayHello').textContent = 'Hi, ' + p.name + '!';
+    $('todayText').textContent = open ? 'Let’s start with one short reading. It takes about ten minutes.' : '';
+    $('todayBtn').hidden = !open;
+    $('soon').hidden = open;
+    $('moreParts').hidden = !open;
+    $('moreParts').open = false;
+  }
+  function startToday() {
+    setPanel('panelA', true);
+    $('panelA').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function newPerson() {
+    var all = people(); delete all[personKey()]; store('people', all);
+    openDrawer(false);
+    renderHome();
+  }
+
   /* ---------- settings drawer ---------- */
   function openDrawer(open) {
     $('drawer').hidden = !open; $('sheetBg').hidden = !open;
@@ -864,7 +963,7 @@
   /* ---------- wire up ---------- */
   function init() {
     $('buildLabel').textContent = BUILD;
-    $('contentLabel').textContent = 'v' + C.version + ', ' + C.intake.passages.length + ' passages, ' + C.sprint1.weeks.length + ' sprint weeks';
+    $('contentLabel').textContent = 'v' + C.version + ', ' + PASSAGES.length + ' passages, ' + C.sprint1.weeks.length + ' sprint weeks';
     var state = load('panels', {});
     ['panelA', 'panelB', 'panelC', 'panelD', 'panelE'].forEach(function (id) {
       var btn = document.querySelector('#' + id + ' .phead');
@@ -880,6 +979,16 @@
     });
     renderPassage(); renderIntakeExtras(); renderSprint(); renderPulse(); renderRecord();
     $('memberSelect').addEventListener('change', onMemberChange);
+    $('whoChip').addEventListener('click', function () { openDrawer(true); if ($('memberBox').hidden === false) $('memberSelect').focus(); });
+    $('wNameNext').addEventListener('click', function () {
+      var n = $('wName').value.trim();
+      if (!n) { msg('wMsg', 'Please type your first name.'); return; }
+      showWelcomeStep(2);
+    });
+    $('wDone').addEventListener('click', finishWelcome);
+    $('todayBtn').addEventListener('click', startToday);
+    $('newPerson').addEventListener('click', newPerson);
+    renderHome();
     onMemberChange();
 
     $('saveIntake').addEventListener('click', saveIntake);
