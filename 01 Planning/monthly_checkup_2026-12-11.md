@@ -67,3 +67,43 @@ Nursery statuses checked against their schematics:
 5. Decide the 🚩 PRIVACY items in the public repos (flag 5).
 6. Go-ahead for the first batch of repo status fixes.
 7. Go-ahead to commit and merge this report and the vet list.
+
+## Update: repo sizes and skill fixes (same day)
+
+### Fixes made to the monthly checkup skill
+- **Same-day reports:** a second run on the same day now appends a dated "Update" section instead of overwriting the report (`04 AI/Skills/monthly_checkup.md`, step 8).
+- **Folder map:** `01 Planning/` added to the root `CLAUDE.md` folder map.
+- **Live tables:** steps 1 and 2 now point at `04 AI/Supabase/` for the live table list.
+- **GitHub checks:** the skill now says to use `gh api` (the GitHub MCP server failed to connect this session).
+- **Repo sizes:** new step 11 (below). Its tools live in `04 AI/Skills/monthly_checkup/` so the next run does not depend on scratch files.
+
+### Repo sizes: baseline snapshot
+- **Files:** `01 Planning/repo_sizes_2026-12-11.html` (interactive treemap: click a repo to open it, use the buttons to go back), `01 Planning/repo_sizes_2026-12-11.json` (full data), `01 Planning/repo_sizes_history.csv` (one row per repo per check-up, for tracking growth).
+- **Measured:** 48 repos linked from the home page, all cloned (47 public, 1 private). Working tree only, `.git` excluded. MB here means 1,048,576 bytes.
+- **Total:** 1,258 MB.
+- **Top five:**
+
+| Repo | Size | Share | Files |
+|---|---|---|---|
+| Felix-Gear-Wars | 679 MB | 54% | 13,109 |
+| Make-3D | 170 MB | 13% | 844 |
+| Test-Bank | 91 MB | 7.2% | 83 |
+| Coins | 88 MB | 7.0% | 130 |
+| Detail-Library | 39 MB | 3.1% | 248 |
+
+- **Biggest folders:** Felix-Gear-Wars/`audio` 433 MB, `planning` 114 MB, `assets` 82 MB. Make-3D/`models` 60 MB, `js` 36 MB, `V2` 30 MB, `V1` 28 MB. Test-Bank/`CASp` 91 MB. Coins/`Archive` 60 MB.
+- **Change since last snapshot:** none. This is the first snapshot, so it is the baseline for growth.
+
+### Flags (flag, do not fix)
+- 🚩 **Size:** Felix-Gear-Wars is about half of all linked repos, mostly audio (433 MB). Its `.git` is 379 MB even in a shallow clone, so the real history may be much larger. A full history check is needed before the next run.
+- 🚩 **Versions:** Make-3D has `V1/` and `V2/` folders (58 MB together). CLAUDE.md says no copy folders unless Jimmy asks. Waiting for Jimmy's go-ahead to remove or archive them.
+- 🚩 **Privacy:** Proposal_Drafter is private. Its folder names are hidden in the snapshot (size and file count only), because the Index repo is public.
+
+### Notes
+- The earlier "not checked this run (repos not in the container)" list is now out of date. The clones exist, so the next full run can check those repos.
+- The snapshot is uncommitted. It needs `privacy_scan.sh --staged` before any commit.
+
+### Waiting for Jimmy (added)
+8. Go-ahead to commit and merge the skill changes, the CLAUDE.md row, the tools in `04 AI/Skills/monthly_checkup/`, and the repo size snapshot.
+9. Decide on Make-3D `V1/` and `V2/`.
+10. Go-ahead for a full-history check on Felix-Gear-Wars.

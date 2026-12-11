@@ -22,6 +22,7 @@ This repository is GPL-3.0 (`LICENSE`). Third-party files keep their own licence
 | `04 AI/` | Claude's working folder: `lessons_pool.md` (consolidated lessons), `patterns.md`, preferences, tools notes, per-project `brief.md` + `lessons.md` | Claude |
 | `03 Projects/Index/` | Not a nursery seed: the styles and scripts of the home page (root `index.html`) | Same rule as `index.html` |
 | `.claude/skills/` | Thin wrappers pointing to `02 Refs/Skills/*.md`, so skills run as `/name` | Claude, when a skill is added in 02 |
+| `01 Planning/` | Dated check-up reports (`monthly_checkup_<date>.md`) and repo size snapshots (`repo_sizes_*`, `repo_sizes_history.csv`) | Claude, via `/monthly-checkup` |
 
 `readme.md` is human-only. Never edit it.
 

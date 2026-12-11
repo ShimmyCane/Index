@@ -1,0 +1,6264 @@
+{
+ "date": "2026-12-11",
+ "measure": "working tree, excluding .git; bytes on disk, apparent size",
+ "repo_count": 48,
+ "total_bytes": 1319122251,
+ "repos": [
+  {
+   "name": "Felix-Gear-Wars",
+   "size": 711813523,
+   "files": 13109,
+   "top_folders": 16,
+   "last_commit": "2026-12-11",
+   "git_bytes": 396928022,
+   "children": [
+    {
+     "name": "audio",
+     "size": 453771509,
+     "files": 1898,
+     "children": [
+      {
+       "name": "lore",
+       "size": 437952641,
+       "files": 1430
+      },
+      {
+       "name": "(files here)",
+       "size": 15818868,
+       "files": 468
+      }
+     ]
+    },
+    {
+     "name": "planning",
+     "size": 119041876,
+     "files": 188,
+     "children": [
+      {
+       "name": "campaign4",
+       "size": 99548307,
+       "files": 109
+      },
+      {
+       "name": "campaign23",
+       "size": 18371428,
+       "files": 44
+      },
+      {
+       "name": "world",
+       "size": 592111,
+       "files": 10
+      },
+      {
+       "name": "schematics",
+       "size": 485972,
+       "files": 19
+      },
+      {
+       "name": "books",
+       "size": 35992,
+       "files": 2
+      },
+      {
+       "name": "(files here)",
+       "size": 5062,
+       "files": 2
+      },
+      {
+       "name": "battle-maps",
+       "size": 3004,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "assets",
+     "size": 85514695,
+     "files": 431,
+     "children": [
+      {
+       "name": "viewer",
+       "size": 53503209,
+       "files": 201
+      },
+      {
+       "name": "hires",
+       "size": 29647680,
+       "files": 149
+      },
+      {
+       "name": "specs",
+       "size": 1223307,
+       "files": 28
+      },
+      {
+       "name": "(files here)",
+       "size": 452185,
+       "files": 4
+      },
+      {
+       "name": "gallery",
+       "size": 422768,
+       "files": 25
+      },
+      {
+       "name": "variants",
+       "size": 265546,
+       "files": 24
+      }
+     ]
+    },
+    {
+     "name": "lore",
+     "size": 25591104,
+     "files": 10389,
+     "children": [
+      {
+       "name": "books",
+       "size": 25568818,
+       "files": 10384
+      },
+      {
+       "name": "(files here)",
+       "size": 18314,
+       "files": 3
+      },
+      {
+       "name": "drafts",
+       "size": 3972,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 16889306,
+     "files": 19,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 16889306,
+       "files": 19
+      }
+     ]
+    },
+    {
+     "name": "research",
+     "size": 9325247,
+     "files": 44,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 9303557,
+       "files": 38
+      },
+      {
+       "name": "tactics",
+       "size": 19201,
+       "files": 5
+      },
+      {
+       "name": "study-sheet",
+       "size": 2489,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 1344258,
+     "files": 93,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 1213274,
+       "files": 87
+      },
+      {
+       "name": "cyoa",
+       "size": 130984,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 190715,
+     "files": 11,
+     "children": []
+    },
+    {
+     "name": ".claude",
+     "size": 61170,
+     "files": 11,
+     "children": [
+      {
+       "name": "skills",
+       "size": 59343,
+       "files": 9
+      },
+      {
+       "name": "hooks",
+       "size": 1582,
+       "files": 1
+      },
+      {
+       "name": "(files here)",
+       "size": 245,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "creative",
+     "size": 21886,
+     "files": 8,
+     "children": [
+      {
+       "name": "art",
+       "size": 8196,
+       "files": 2
+      },
+      {
+       "name": "schematics",
+       "size": 6816,
+       "files": 2
+      },
+      {
+       "name": "music",
+       "size": 5163,
+       "files": 2
+      },
+      {
+       "name": "inspirations",
+       "size": 1093,
+       "files": 1
+      },
+      {
+       "name": "(files here)",
+       "size": 618,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 20249,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 20249,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 11518,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 11518,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "tests",
+     "size": 11302,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 11302,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 10226,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 10226,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "long-term",
+     "size": 3561,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 3561,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "design",
+     "size": 3508,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 3508,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": ".github",
+     "size": 1393,
+     "files": 1,
+     "children": [
+      {
+       "name": "workflows",
+       "size": 1393,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Make-3D",
+   "size": 178023749,
+   "files": 844,
+   "top_folders": 15,
+   "last_commit": "2026-11-17",
+   "git_bytes": 26749696,
+   "children": [
+    {
+     "name": "models",
+     "size": 60709340,
+     "files": 501,
+     "children": [
+      {
+       "name": "habitat-aquarium-v07",
+       "size": 2643665,
+       "files": 3
+      },
+      {
+       "name": "habitat-aquarium-v06",
+       "size": 2402555,
+       "files": 3
+      },
+      {
+       "name": "habitat-aquarium-v07-cutaway",
+       "size": 2388590,
+       "files": 3
+      },
+      {
+       "name": "habitat-aquarium-v05",
+       "size": 2159785,
+       "files": 3
+      },
+      {
+       "name": "habitat-aquarium-v04",
+       "size": 2087684,
+       "files": 3
+      },
+      {
+       "name": "solar-system-v08",
+       "size": 1933540,
+       "files": 3
+      },
+      {
+       "name": "galaxy-sun-v10",
+       "size": 1850539,
+       "files": 3
+      },
+      {
+       "name": "galaxy-sun-v09",
+       "size": 1848647,
+       "files": 3
+      },
+      {
+       "name": "solar-system-v07",
+       "size": 1591229,
+       "files": 3
+      },
+      {
+       "name": "aquarium-v06",
+       "size": 1445471,
+       "files": 3
+      },
+      {
+       "name": "cornice-v04",
+       "size": 1332962,
+       "files": 2
+      },
+      {
+       "name": "aquarium-v05",
+       "size": 1288001,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v22",
+       "size": 1272475,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v23",
+       "size": 1158227,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v21",
+       "size": 1082403,
+       "files": 3
+      },
+      {
+       "name": "solar-system-v06",
+       "size": 1031618,
+       "files": 3
+      },
+      {
+       "name": "habitat-aquarium-v03",
+       "size": 1017499,
+       "files": 3
+      },
+      {
+       "name": "hawk-v07",
+       "size": 867194,
+       "files": 3
+      },
+      {
+       "name": "galaxy-sun-v05",
+       "size": 832138,
+       "files": 3
+      },
+      {
+       "name": "galaxy-sun-v08",
+       "size": 831890,
+       "files": 3
+      },
+      {
+       "name": "galaxy-sun-v06",
+       "size": 831174,
+       "files": 3
+      },
+      {
+       "name": "galaxy-sun-v07",
+       "size": 831148,
+       "files": 3
+      },
+      {
+       "name": "solar-system-v05",
+       "size": 815745,
+       "files": 3
+      },
+      {
+       "name": "solar-system-v04",
+       "size": 807612,
+       "files": 3
+      },
+      {
+       "name": "solar-system-v03",
+       "size": 803288,
+       "files": 2
+      },
+      {
+       "name": "solar-system-v02",
+       "size": 778796,
+       "files": 2
+      },
+      {
+       "name": "habitat-aquarium-v02",
+       "size": 677323,
+       "files": 2
+      },
+      {
+       "name": "aquarium-v04",
+       "size": 668307,
+       "files": 3
+      },
+      {
+       "name": "galaxy-sun-v04",
+       "size": 640213,
+       "files": 3
+      },
+      {
+       "name": "solar-system-v01",
+       "size": 628884,
+       "files": 2
+      },
+      {
+       "name": "planet-earth-v10",
+       "size": 456126,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v09",
+       "size": 428459,
+       "files": 3
+      },
+      {
+       "name": "robot-loop-v10",
+       "size": 428356,
+       "files": 3
+      },
+      {
+       "name": "adventure-park-v16",
+       "size": 421219,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v08",
+       "size": 420073,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v07",
+       "size": 416914,
+       "files": 3
+      },
+      {
+       "name": "robot-loop-v12",
+       "size": 415316,
+       "files": 3
+      },
+      {
+       "name": "hawk-v06",
+       "size": 402673,
+       "files": 3
+      },
+      {
+       "name": "robot-loop-v09",
+       "size": 397126,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v06",
+       "size": 394843,
+       "files": 3
+      },
+      {
+       "name": "galaxy-sun-v03",
+       "size": 391731,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v05",
+       "size": 389708,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v04",
+       "size": 386606,
+       "files": 3
+      },
+      {
+       "name": "robot-loop-v08",
+       "size": 384410,
+       "files": 3
+      },
+      {
+       "name": "robot-loop-v06",
+       "size": 374286,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v03",
+       "size": 361862,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v02",
+       "size": 359860,
+       "files": 3
+      },
+      {
+       "name": "hawk-v05",
+       "size": 349757,
+       "files": 2
+      },
+      {
+       "name": "adventure-park-v15",
+       "size": 345147,
+       "files": 3
+      },
+      {
+       "name": "hawk-v04",
+       "size": 342031,
+       "files": 2
+      },
+      {
+       "name": "adventure-park-v14",
+       "size": 334748,
+       "files": 3
+      },
+      {
+       "name": "robot-loop-v11",
+       "size": 314303,
+       "files": 3
+      },
+      {
+       "name": "galaxy-sun-v02",
+       "size": 309448,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v20",
+       "size": 303484,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v19",
+       "size": 301407,
+       "files": 3
+      },
+      {
+       "name": "robot-loop-v07",
+       "size": 290805,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v18",
+       "size": 290447,
+       "files": 3
+      },
+      {
+       "name": "habitat-aquarium-v01",
+       "size": 287043,
+       "files": 2
+      },
+      {
+       "name": "adventure-park-v13",
+       "size": 283935,
+       "files": 3
+      },
+      {
+       "name": "aquarium-v03",
+       "size": 273019,
+       "files": 3
+      },
+      {
+       "name": "cornice-v03",
+       "size": 272544,
+       "files": 2
+      },
+      {
+       "name": "adventure-park-v12",
+       "size": 254434,
+       "files": 3
+      },
+      {
+       "name": "living-room-v2-5",
+       "size": 241769,
+       "files": 2
+      },
+      {
+       "name": "living-room-v2-4",
+       "size": 240827,
+       "files": 2
+      },
+      {
+       "name": "living-room-v16",
+       "size": 239962,
+       "files": 2
+      },
+      {
+       "name": "living-room-v2-2",
+       "size": 234142,
+       "files": 2
+      },
+      {
+       "name": "living-room-v2-3",
+       "size": 233906,
+       "files": 2
+      },
+      {
+       "name": "living-room-v2-1",
+       "size": 232295,
+       "files": 2
+      },
+      {
+       "name": "adventure-park-v11",
+       "size": 231222,
+       "files": 2
+      },
+      {
+       "name": "outdoor-table-v2",
+       "size": 230261,
+       "files": 2
+      },
+      {
+       "name": "galaxy-sun-v01",
+       "size": 222912,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v17",
+       "size": 216475,
+       "files": 3
+      },
+      {
+       "name": "aquarium-v02",
+       "size": 215956,
+       "files": 3
+      },
+      {
+       "name": "adventure-park-v10",
+       "size": 215110,
+       "files": 2
+      },
+      {
+       "name": "planet-earth-v16",
+       "size": 205919,
+       "files": 3
+      },
+      {
+       "name": "adventure-park-v09",
+       "size": 204396,
+       "files": 2
+      },
+      {
+       "name": "planet-earth-v15",
+       "size": 198499,
+       "files": 3
+      },
+      {
+       "name": "planet-earth-v14",
+       "size": 193837,
+       "files": 3
+      },
+      {
+       "name": "adventure-park-v08",
+       "size": 190188,
+       "files": 2
+      },
+      {
+       "name": "robot-loop-v05",
+       "size": 186663,
+       "files": 3
+      },
+      {
+       "name": "living-room-v15",
+       "size": 185626,
+       "files": 2
+      },
+      {
+       "name": "planet-earth-v13",
+       "size": 181621,
+       "files": 3
+      },
+      {
+       "name": "living-room-v10",
+       "size": 173723,
+       "files": 2
+      },
+      {
+       "name": "living-room-v09",
+       "size": 165624,
+       "files": 2
+      },
+      {
+       "name": "living-room-v14",
+       "size": 163618,
+       "files": 2
+      },
+      {
+       "name": "living-room-v08",
+       "size": 162041,
+       "files": 2
+      },
+      {
+       "name": "living-room-v07",
+       "size": 160838,
+       "files": 2
+      },
+      {
+       "name": "adventure-park-v07",
+       "size": 156411,
+       "files": 2
+      },
+      {
+       "name": "living-room-v06",
+       "size": 149247,
+       "files": 2
+      },
+      {
+       "name": "adventure-park-v06",
+       "size": 146113,
+       "files": 2
+      },
+      {
+       "name": "living-room-v05",
+       "size": 143547,
+       "files": 2
+      },
+      {
+       "name": "planet-earth-v12",
+       "size": 142631,
+       "files": 3
+      },
+      {
+       "name": "adventure-park-v05",
+       "size": 140000,
+       "files": 2
+      },
+      {
+       "name": "planet-earth-v11",
+       "size": 126123,
+       "files": 3
+      },
+      {
+       "name": "living-room-v04",
+       "size": 125639,
+       "files": 2
+      },
+      {
+       "name": "aquarium-v01",
+       "size": 121143,
+       "files": 2
+      },
+      {
+       "name": "cornice-v02",
+       "size": 112457,
+       "files": 2
+      },
+      {
+       "name": "living-room-v13",
+       "size": 111778,
+       "files": 2
+      },
+      {
+       "name": "living-room-v12",
+       "size": 102677,
+       "files": 2
+      },
+      {
+       "name": "living-room-v03",
+       "size": 100851,
+       "files": 2
+      },
+      {
+       "name": "robot-loop-v04",
+       "size": 98160,
+       "files": 3
+      },
+      {
+       "name": "robot-loop-v03",
+       "size": 94526,
+       "files": 3
+      },
+      {
+       "name": "robot-loop-v02",
+       "size": 91694,
+       "files": 3
+      },
+      {
+       "name": "adventure-park-v04",
+       "size": 87536,
+       "files": 2
+      },
+      {
+       "name": "drafting-table-v07",
+       "size": 86833,
+       "files": 3
+      },
+      {
+       "name": "kitchen-mockup-v11",
+       "size": 85597,
+       "files": 2
+      },
+      {
+       "name": "drafting-table-v06",
+       "size": 84082,
+       "files": 3
+      },
+      {
+       "name": "living-room-v11",
+       "size": 82851,
+       "files": 2
+      },
+      {
+       "name": "kitchen-mockup-v10",
+       "size": 81327,
+       "files": 2
+      },
+      {
+       "name": "drafting-table-v05",
+       "size": 80035,
+       "files": 3
+      },
+      {
+       "name": "adventure-park-v03",
+       "size": 76219,
+       "files": 2
+      },
+      {
+       "name": "drafting-table-v04",
+       "size": 73390,
+       "files": 3
+      },
+      {
+       "name": "kitchen-mockup-v09",
+       "size": 71793,
+       "files": 2
+      },
+      {
+       "name": "adventure-park-v02",
+       "size": 69273,
+       "files": 2
+      },
+      {
+       "name": "kitchen-mockup-v08",
+       "size": 68830,
+       "files": 2
+      },
+      {
+       "name": "planet-mercury-v06",
+       "size": 63642,
+       "files": 3
+      },
+      {
+       "name": "kitchen-mockup-v07",
+       "size": 62932,
+       "files": 2
+      },
+      {
+       "name": "robot-banana",
+       "size": 62851,
+       "files": 3
+      },
+      {
+       "name": "drafting-table-v03",
+       "size": 62485,
+       "files": 2
+      },
+      {
+       "name": "kitchen-mockup-v06",
+       "size": 62030,
+       "files": 2
+      },
+      {
+       "name": "adventure-park-v01",
+       "size": 62004,
+       "files": 2
+      },
+      {
+       "name": "planet-mercury-v05",
+       "size": 60806,
+       "files": 3
+      },
+      {
+       "name": "kitchen-mockup-v05",
+       "size": 57252,
+       "files": 2
+      },
+      {
+       "name": "drafting-table-v02",
+       "size": 54612,
+       "files": 2
+      },
+      {
+       "name": "planet-mars-v06",
+       "size": 53387,
+       "files": 3
+      },
+      {
+       "name": "living-room-v02",
+       "size": 52727,
+       "files": 2
+      },
+      {
+       "name": "planet-mercury-v04",
+       "size": 51548,
+       "files": 3
+      },
+      {
+       "name": "planet-neptune-v06",
+       "size": 51373,
+       "files": 3
+      },
+      {
+       "name": "kitchen-mockup-v04",
+       "size": 47697,
+       "files": 2
+      },
+      {
+       "name": "planet-pluto-v06",
+       "size": 47013,
+       "files": 3
+      },
+      {
+       "name": "planet-pluto-v05",
+       "size": 47013,
+       "files": 3
+      },
+      {
+       "name": "planet-jupiter-v05",
+       "size": 46839,
+       "files": 3
+      },
+      {
+       "name": "planet-jupiter-v06",
+       "size": 46839,
+       "files": 3
+      },
+      {
+       "name": "planet-uranus-v06",
+       "size": 45806,
+       "files": 3
+      },
+      {
+       "name": "planet-neptune-v05",
+       "size": 45729,
+       "files": 3
+      },
+      {
+       "name": "planet-saturn-v06",
+       "size": 45343,
+       "files": 3
+      },
+      {
+       "name": "honda-crv-test-v05",
+       "size": 45119,
+       "files": 2
+      },
+      {
+       "name": "planet-saturn-v05",
+       "size": 44368,
+       "files": 3
+      },
+      {
+       "name": "planet-mars-v05",
+       "size": 44167,
+       "files": 3
+      },
+      {
+       "name": "planet-jupiter-v03",
+       "size": 43973,
+       "files": 3
+      },
+      {
+       "name": "planet-jupiter-v04",
+       "size": 42797,
+       "files": 3
+      },
+      {
+       "name": "planet-saturn-v03",
+       "size": 42461,
+       "files": 3
+      },
+      {
+       "name": "planet-saturn-v04",
+       "size": 42346,
+       "files": 3
+      },
+      {
+       "name": "planet-uranus-v05",
+       "size": 42082,
+       "files": 3
+      },
+      {
+       "name": "living-room-v01",
+       "size": 41841,
+       "files": 2
+      },
+      {
+       "name": "drafting-table-v01",
+       "size": 39652,
+       "files": 2
+      },
+      {
+       "name": "planet-pluto-v04",
+       "size": 39532,
+       "files": 3
+      },
+      {
+       "name": "planet-saturn-v02",
+       "size": 39466,
+       "files": 3
+      },
+      {
+       "name": "planet-uranus-v04",
+       "size": 39290,
+       "files": 3
+      },
+      {
+       "name": "planet-neptune-v04",
+       "size": 39023,
+       "files": 3
+      },
+      {
+       "name": "planet-jupiter-v02",
+       "size": 38855,
+       "files": 3
+      },
+      {
+       "name": "planet-mars-v04",
+       "size": 38707,
+       "files": 3
+      },
+      {
+       "name": "honda-crv-test-v04",
+       "size": 38278,
+       "files": 2
+      },
+      {
+       "name": "planet-neptune-v03",
+       "size": 38189,
+       "files": 3
+      },
+      {
+       "name": "planet-mercury-v03",
+       "size": 37160,
+       "files": 3
+      },
+      {
+       "name": "planet-venus-v06",
+       "size": 36921,
+       "files": 3
+      },
+      {
+       "name": "cornice-v01",
+       "size": 36234,
+       "files": 2
+      },
+      {
+       "name": "planet-uranus-v03",
+       "size": 32280,
+       "files": 3
+      },
+      {
+       "name": "planet-neptune-v02",
+       "size": 31366,
+       "files": 3
+      },
+      {
+       "name": "planet-venus-v05",
+       "size": 31365,
+       "files": 3
+      },
+      {
+       "name": "planet-venus-v04",
+       "size": 31365,
+       "files": 3
+      },
+      {
+       "name": "kitchen-mockup-v03",
+       "size": 31291,
+       "files": 2
+      },
+      {
+       "name": "honda-crv-test-v03",
+       "size": 29506,
+       "files": 2
+      },
+      {
+       "name": "planet-uranus-v02",
+       "size": 29369,
+       "files": 3
+      },
+      {
+       "name": "planet-mercury-v02",
+       "size": 28691,
+       "files": 3
+      },
+      {
+       "name": "planet-mars-v03",
+       "size": 28624,
+       "files": 3
+      },
+      {
+       "name": "kitchen",
+       "size": 27851,
+       "files": 2
+      },
+      {
+       "name": "hawk-v03",
+       "size": 27120,
+       "files": 2
+      },
+      {
+       "name": "planet-pluto-v03",
+       "size": 26998,
+       "files": 3
+      },
+      {
+       "name": "planet-jupiter",
+       "size": 26768,
+       "files": 3
+      },
+      {
+       "name": "planet-venus-v03",
+       "size": 26323,
+       "files": 3
+      },
+      {
+       "name": "(files here)",
+       "size": 26171,
+       "files": 1
+      },
+      {
+       "name": "outdoor-table",
+       "size": 25164,
+       "files": 2
+      },
+      {
+       "name": "planet-saturn",
+       "size": 24576,
+       "files": 3
+      },
+      {
+       "name": "planet-venus-v02",
+       "size": 24303,
+       "files": 3
+      },
+      {
+       "name": "planet-mars-v02",
+       "size": 24050,
+       "files": 3
+      },
+      {
+       "name": "garden-planter",
+       "size": 22871,
+       "files": 2
+      },
+      {
+       "name": "kitchen-mockup-v02",
+       "size": 22533,
+       "files": 2
+      },
+      {
+       "name": "planet-pluto-v02",
+       "size": 22377,
+       "files": 3
+      },
+      {
+       "name": "planet-neptune",
+       "size": 18754,
+       "files": 3
+      },
+      {
+       "name": "hawk-v02",
+       "size": 16267,
+       "files": 2
+      },
+      {
+       "name": "honda-crv-test-v02",
+       "size": 14873,
+       "files": 2
+      },
+      {
+       "name": "planet-uranus",
+       "size": 14744,
+       "files": 3
+      },
+      {
+       "name": "planet-mars",
+       "size": 14437,
+       "files": 3
+      },
+      {
+       "name": "hawk-v01",
+       "size": 12807,
+       "files": 2
+      },
+      {
+       "name": "planet-earth",
+       "size": 12448,
+       "files": 3
+      },
+      {
+       "name": "kitchen-mockup-v01",
+       "size": 11818,
+       "files": 2
+      },
+      {
+       "name": "planet-pluto",
+       "size": 11699,
+       "files": 3
+      },
+      {
+       "name": "honda-crv-test-v01",
+       "size": 10908,
+       "files": 2
+      },
+      {
+       "name": "planet-venus",
+       "size": 10633,
+       "files": 3
+      },
+      {
+       "name": "planet-mercury",
+       "size": 9686,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 37657053,
+     "files": 23,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 37445533,
+       "files": 2
+      },
+      {
+       "name": "core",
+       "size": 101357,
+       "files": 16
+      },
+      {
+       "name": "ui",
+       "size": 68729,
+       "files": 3
+      },
+      {
+       "name": "viewer",
+       "size": 34481,
+       "files": 1
+      },
+      {
+       "name": "cloud",
+       "size": 6953,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "V2",
+     "size": 31328260,
+     "files": 27,
+     "children": [
+      {
+       "name": "js",
+       "size": 30517927,
+       "files": 19
+      },
+      {
+       "name": "vendor",
+       "size": 783156,
+       "files": 6
+      },
+      {
+       "name": "(files here)",
+       "size": 14565,
+       "files": 1
+      },
+      {
+       "name": "css",
+       "size": 12612,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "V1",
+     "size": 29073202,
+     "files": 24,
+     "children": [
+      {
+       "name": "js",
+       "size": 28264140,
+       "files": 16
+      },
+      {
+       "name": "vendor",
+       "size": 783156,
+       "files": 6
+      },
+      {
+       "name": "(files here)",
+       "size": 13294,
+       "files": 1
+      },
+      {
+       "name": "css",
+       "size": 12612,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "renders",
+     "size": 17041394,
+     "files": 130,
+     "children": [
+      {
+       "name": "planets",
+       "size": 4623827,
+       "files": 40
+      },
+      {
+       "name": "habitat_aquarium",
+       "size": 2981030,
+       "files": 9
+      },
+      {
+       "name": "earth",
+       "size": 2618271,
+       "files": 22
+      },
+      {
+       "name": "hawk",
+       "size": 1278744,
+       "files": 10
+      },
+      {
+       "name": "adventure_park",
+       "size": 1159684,
+       "files": 10
+      },
+      {
+       "name": "aquarium",
+       "size": 983494,
+       "files": 7
+      },
+      {
+       "name": "solar-system",
+       "size": 778661,
+       "files": 8
+      },
+      {
+       "name": "robot-loop",
+       "size": 742843,
+       "files": 7
+      },
+      {
+       "name": "adventure_park_compact",
+       "size": 731952,
+       "files": 5
+      },
+      {
+       "name": "cornice",
+       "size": 674509,
+       "files": 7
+      },
+      {
+       "name": "honda-crv-test",
+       "size": 468379,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "vendor",
+     "size": 783156,
+     "files": 6,
+     "children": [
+      {
+       "name": "three",
+       "size": 671145,
+       "files": 3
+      },
+      {
+       "name": "supabase",
+       "size": 112011,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 642787,
+     "files": 37,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 642787,
+       "files": 37
+      }
+     ]
+    },
+    {
+     "name": "drawings",
+     "size": 318155,
+     "files": 28,
+     "children": [
+      {
+       "name": "v2-5",
+       "size": 86892,
+       "files": 6
+      },
+      {
+       "name": "v16",
+       "size": 86059,
+       "files": 6
+      },
+      {
+       "name": "v2-1",
+       "size": 82540,
+       "files": 6
+      },
+      {
+       "name": "v10",
+       "size": 32859,
+       "files": 5
+      },
+      {
+       "name": "v15",
+       "size": 29805,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "tests",
+     "size": 153398,
+     "files": 25,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 153398,
+       "files": 25
+      }
+     ]
+    },
+    {
+     "name": "04 AI",
+     "size": 125807,
+     "files": 15,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 93102,
+       "files": 4
+      },
+      {
+       "name": "research",
+       "size": 32705,
+       "files": 11
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 119968,
+     "files": 7,
+     "children": []
+    },
+    {
+     "name": "convo",
+     "size": 34161,
+     "files": 7,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 34161,
+       "files": 7
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 18818,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 18818,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 8640,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 8640,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "worlds",
+     "size": 6727,
+     "files": 9,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6727,
+       "files": 9
+      }
+     ]
+    },
+    {
+     "name": ".claude",
+     "size": 2883,
+     "files": 1,
+     "children": [
+      {
+       "name": "skills",
+       "size": 2883,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Test-Bank",
+   "size": 95528232,
+   "files": 83,
+   "top_folders": 6,
+   "last_commit": "2026-10-19",
+   "git_bytes": 14802541,
+   "children": [
+    {
+     "name": "CASp",
+     "size": 94897788,
+     "files": 51,
+     "children": [
+      {
+       "name": "Archive",
+       "size": 93839716,
+       "files": 31
+      },
+      {
+       "name": "CASp Test",
+       "size": 872187,
+       "files": 11
+      },
+      {
+       "name": "(files here)",
+       "size": 185885,
+       "files": 9
+      }
+     ]
+    },
+    {
+     "name": "Sky",
+     "size": 341214,
+     "files": 10,
+     "children": [
+      {
+       "name": "Test Bank",
+       "size": 241110,
+       "files": 8
+      },
+      {
+       "name": "(files here)",
+       "size": 100104,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 127815,
+     "files": 5,
+     "children": []
+    },
+    {
+     "name": "Reader Level Test",
+     "size": 90054,
+     "files": 8,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 90054,
+       "files": 8
+      }
+     ]
+    },
+    {
+     "name": "Archive",
+     "size": 47815,
+     "files": 3,
+     "children": [
+      {
+       "name": "V1",
+       "size": 47815,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "Trivia",
+     "size": 12220,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 12220,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "Chinese",
+     "size": 11326,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 11326,
+       "files": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Coins",
+   "size": 92847533,
+   "files": 130,
+   "top_folders": 4,
+   "last_commit": "2026-10-08",
+   "git_bytes": 17568885,
+   "children": [
+    {
+     "name": "Archive",
+     "size": 62000302,
+     "files": 96,
+     "children": [
+      {
+       "name": "V4",
+       "size": 30876072,
+       "files": 36
+      },
+      {
+       "name": "V5",
+       "size": 30874643,
+       "files": 35
+      },
+      {
+       "name": "V3 - love this",
+       "size": 106822,
+       "files": 12
+      },
+      {
+       "name": "V2",
+       "size": 74411,
+       "files": 9
+      },
+      {
+       "name": "V1",
+       "size": 68354,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "assets",
+     "size": 30756845,
+     "files": 24,
+     "children": [
+      {
+       "name": "images",
+       "size": 17480097,
+       "files": 12
+      },
+      {
+       "name": "raw",
+       "size": 13276748,
+       "files": 12
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 77130,
+     "files": 7,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 77130,
+       "files": 7
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 10439,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 10439,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 2817,
+     "files": 2,
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "Detail-Library",
+   "size": 41422444,
+   "files": 248,
+   "top_folders": 10,
+   "last_commit": "2026-11-12",
+   "git_bytes": 15980306,
+   "children": [
+    {
+     "name": "Archive",
+     "size": 15852627,
+     "files": 71,
+     "children": [
+      {
+       "name": "V2 - front end works",
+       "size": 15845146,
+       "files": 65
+      },
+      {
+       "name": "V1 - intial attempt",
+       "size": 7481,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "V3 - both works",
+     "size": 12642397,
+     "files": 57,
+     "children": [
+      {
+       "name": "images",
+       "size": 12618266,
+       "files": 47
+      },
+      {
+       "name": "(files here)",
+       "size": 20801,
+       "files": 6
+      },
+      {
+       "name": "backend",
+       "size": 2225,
+       "files": 3
+      },
+      {
+       "name": "frontend",
+       "size": 1105,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "images",
+     "size": 12624907,
+     "files": 79,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 9573324,
+       "files": 26
+      },
+      {
+       "name": "round 2",
+       "size": 2476860,
+       "files": 11
+      },
+      {
+       "name": "raw",
+       "size": 574723,
+       "files": 42
+      }
+     ]
+    },
+    {
+     "name": "reference",
+     "size": 153813,
+     "files": 19,
+     "children": [
+      {
+       "name": "csi",
+       "size": 109045,
+       "files": 16
+      },
+      {
+       "name": "research",
+       "size": 28364,
+       "files": 2
+      },
+      {
+       "name": "(files here)",
+       "size": 16404,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 123364,
+     "files": 14,
+     "children": []
+    },
+    {
+     "name": "sources",
+     "size": 8517,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 8517,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "docs",
+     "size": 6683,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6683,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "data",
+     "size": 5125,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 5125,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "backend",
+     "size": 2225,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 2225,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 1681,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 1681,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "frontend",
+     "size": 1105,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 1105,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Voice",
+   "size": 37312669,
+   "files": 141,
+   "top_folders": 9,
+   "last_commit": "2026-12-01",
+   "git_bytes": 28923041,
+   "children": [
+    {
+     "name": "audio",
+     "size": 34578606,
+     "files": 38,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 34578606,
+       "files": 38
+      }
+     ]
+    },
+    {
+     "name": "lib",
+     "size": 2146503,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 2146503,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "stories",
+     "size": 429670,
+     "files": 74,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 429670,
+       "files": 74
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 55717,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 55717,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 39835,
+     "files": 8,
+     "children": []
+    },
+    {
+     "name": "tools",
+     "size": 19330,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 19330,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 15934,
+     "files": 7,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 15934,
+       "files": 7
+      }
+     ]
+    },
+    {
+     "name": "notes",
+     "size": 12287,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 12287,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 11302,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 11302,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": ".claude",
+     "size": 3485,
+     "files": 1,
+     "children": [
+      {
+       "name": "skills",
+       "size": 3485,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Quick-Detail",
+   "size": 34149937,
+   "files": 396,
+   "top_folders": 8,
+   "last_commit": "2026-12-10",
+   "git_bytes": 20928078,
+   "children": [
+    {
+     "name": "docs",
+     "size": 30485773,
+     "files": 212,
+     "children": [
+      {
+       "name": "rand-hall",
+       "size": 14878406,
+       "files": 39
+      },
+      {
+       "name": "caam",
+       "size": 11022255,
+       "files": 31
+      },
+      {
+       "name": "hatch",
+       "size": 2058396,
+       "files": 10
+      },
+      {
+       "name": "examples",
+       "size": 1624684,
+       "files": 66
+      },
+      {
+       "name": "code-map",
+       "size": 519133,
+       "files": 48
+      },
+      {
+       "name": "torrance-cac",
+       "size": 225401,
+       "files": 3
+      },
+      {
+       "name": "(files here)",
+       "size": 129519,
+       "files": 11
+      },
+      {
+       "name": "lucas-museum",
+       "size": 21119,
+       "files": 3
+      },
+      {
+       "name": "replay",
+       "size": 6860,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "research",
+     "size": 1721039,
+     "files": 17,
+     "children": [
+      {
+       "name": "detail",
+       "size": 1721039,
+       "files": 17
+      }
+     ]
+    },
+    {
+     "name": "history",
+     "size": 993607,
+     "files": 50,
+     "children": [
+      {
+       "name": "screenshots",
+       "size": 439201,
+       "files": 13
+      },
+      {
+       "name": "v4",
+       "size": 332111,
+       "files": 17
+      },
+      {
+       "name": "v1",
+       "size": 186709,
+       "files": 15
+      },
+      {
+       "name": "v2",
+       "size": 35586,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "sketch",
+     "size": 515085,
+     "files": 61,
+     "children": [
+      {
+       "name": "app",
+       "size": 262595,
+       "files": 24
+      },
+      {
+       "name": "(files here)",
+       "size": 201863,
+       "files": 21
+      },
+      {
+       "name": "css",
+       "size": 47514,
+       "files": 8
+      },
+      {
+       "name": "icons",
+       "size": 3113,
+       "files": 8
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 185847,
+     "files": 14,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 147611,
+       "files": 8
+      },
+      {
+       "name": "generator",
+       "size": 26820,
+       "files": 4
+      },
+      {
+       "name": "library",
+       "size": 6751,
+       "files": 1
+      },
+      {
+       "name": "replay",
+       "size": 4665,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "tests",
+     "size": 155935,
+     "files": 25,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 155935,
+       "files": 25
+      }
+     ]
+    },
+    {
+     "name": ".claude",
+     "size": 57460,
+     "files": 10,
+     "children": [
+      {
+       "name": "skills",
+       "size": 57460,
+       "files": 10
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 34074,
+     "files": 6,
+     "children": []
+    },
+    {
+     "name": ".github",
+     "size": 1117,
+     "files": 1,
+     "children": [
+      {
+       "name": "workflows",
+       "size": 1117,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Increment-Viewer",
+   "size": 34076167,
+   "files": 187,
+   "top_folders": 5,
+   "last_commit": "2026-12-10",
+   "git_bytes": 28587987,
+   "children": [
+    {
+     "name": "research",
+     "size": 24190860,
+     "files": 86,
+     "children": [
+      {
+       "name": "lucas-museum",
+       "size": 24190860,
+       "files": 86
+      }
+     ]
+    },
+    {
+     "name": "renders",
+     "size": 9705233,
+     "files": 69,
+     "children": [
+      {
+       "name": "lucas_v3",
+       "size": 3447534,
+       "files": 10
+      },
+      {
+       "name": "visualize_image",
+       "size": 2373355,
+       "files": 21
+      },
+      {
+       "name": "lucas_v2",
+       "size": 1681713,
+       "files": 10
+      },
+      {
+       "name": "lucas_qd_v3",
+       "size": 1263413,
+       "files": 6
+      },
+      {
+       "name": "lucas_qd_v4",
+       "size": 422601,
+       "files": 1
+      },
+      {
+       "name": "growth",
+       "size": 278053,
+       "files": 10
+      },
+      {
+       "name": "paper_again",
+       "size": 234705,
+       "files": 10
+      },
+      {
+       "name": "lucas_elevation",
+       "size": 3859,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "data",
+     "size": 140935,
+     "files": 23,
+     "children": [
+      {
+       "name": "imported",
+       "size": 95770,
+       "files": 14
+      },
+      {
+       "name": "archive",
+       "size": 45165,
+       "files": 9
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 33295,
+     "files": 7,
+     "children": []
+    },
+    {
+     "name": ".claude",
+     "size": 3770,
+     "files": 1,
+     "children": [
+      {
+       "name": "skills",
+       "size": 3770,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "04 AI",
+     "size": 2074,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 2074,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Felix-Stickers",
+   "size": 27285524,
+   "files": 218,
+   "top_folders": 8,
+   "last_commit": "2026-12-03",
+   "git_bytes": 27177535,
+   "children": [
+    {
+     "name": "art",
+     "size": 16980040,
+     "files": 164,
+     "children": [
+      {
+       "name": "sheets",
+       "size": 14120611,
+       "files": 145
+      },
+      {
+       "name": "(files here)",
+       "size": 1577535,
+       "files": 10
+      },
+      {
+       "name": "placed",
+       "size": 1281894,
+       "files": 9
+      }
+     ]
+    },
+    {
+     "name": "planning",
+     "size": 10069648,
+     "files": 10,
+     "children": [
+      {
+       "name": "input",
+       "size": 10067263,
+       "files": 9
+      },
+      {
+       "name": "(files here)",
+       "size": 2385,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 106645,
+     "files": 13,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 64106,
+       "files": 5
+      },
+      {
+       "name": "sheets",
+       "size": 42539,
+       "files": 8
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 44794,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 44794,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 29763,
+     "files": 5,
+     "children": []
+    },
+    {
+     "name": "convo",
+     "size": 29105,
+     "files": 15,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 29105,
+       "files": 15
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 12312,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 12312,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": ".claude",
+     "size": 7725,
+     "files": 1,
+     "children": [
+      {
+       "name": "skills",
+       "size": 7725,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 5492,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 5492,
+       "files": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Snake-Cube",
+   "size": 12981856,
+   "files": 65,
+   "top_folders": 5,
+   "last_commit": "2026-11-25",
+   "git_bytes": 8589060,
+   "children": [
+    {
+     "name": "assets",
+     "size": 7978696,
+     "files": 10,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 4949319,
+       "files": 6
+      },
+      {
+       "name": "new",
+       "size": 3029377,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "music",
+     "size": 4289211,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 4289211,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 283765,
+     "files": 14,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 283765,
+       "files": 14
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 276255,
+     "files": 11,
+     "children": []
+    },
+    {
+     "name": "snake2",
+     "size": 138477,
+     "files": 25,
+     "children": [
+      {
+       "name": "js",
+       "size": 64788,
+       "files": 13
+      },
+      {
+       "name": "(files here)",
+       "size": 33853,
+       "files": 3
+      },
+      {
+       "name": "tests",
+       "size": 32136,
+       "files": 8
+      },
+      {
+       "name": "css",
+       "size": 7700,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 15452,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 15452,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Map-Photos",
+   "size": 10818777,
+   "files": 49,
+   "top_folders": 5,
+   "last_commit": "2026-12-08",
+   "git_bytes": 5231897,
+   "children": [
+    {
+     "name": "sample-project",
+     "size": 6668832,
+     "files": 16,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 5186081,
+       "files": 7
+      },
+      {
+       "name": "photos",
+       "size": 1482751,
+       "files": 9
+      }
+     ]
+    },
+    {
+     "name": "libs",
+     "size": 3552041,
+     "files": 13,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 3545538,
+       "files": 8
+      },
+      {
+       "name": "images",
+       "size": 6503,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "archive-draft",
+     "size": 337573,
+     "files": 11,
+     "children": [
+      {
+       "name": "fonts",
+       "size": 327772,
+       "files": 9
+      },
+      {
+       "name": "(files here)",
+       "size": 9801,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 250101,
+     "files": 6,
+     "children": []
+    },
+    {
+     "name": "templates",
+     "size": 8429,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 8429,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 1801,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 1801,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Shimmy-Splat-Scan",
+   "size": 5755152,
+   "files": 146,
+   "top_folders": 11,
+   "last_commit": "2026-12-11",
+   "git_bytes": 2139144,
+   "children": [
+    {
+     "name": "web",
+     "size": 3625636,
+     "files": 21,
+     "children": [
+      {
+       "name": "vendor",
+       "size": 3473075,
+       "files": 5
+      },
+      {
+       "name": "(files here)",
+       "size": 152561,
+       "files": 16
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 1336236,
+     "files": 30,
+     "children": [
+      {
+       "name": "markers",
+       "size": 1244809,
+       "files": 14
+      },
+      {
+       "name": "(files here)",
+       "size": 66046,
+       "files": 8
+      },
+      {
+       "name": "lichtfeld",
+       "size": 13325,
+       "files": 4
+      },
+      {
+       "name": "gsplat",
+       "size": 12056,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "docs",
+     "size": 265449,
+     "files": 6,
+     "children": [
+      {
+       "name": "previews",
+       "size": 251560,
+       "files": 2
+      },
+      {
+       "name": "(files here)",
+       "size": 13889,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "ios",
+     "size": 165018,
+     "files": 30,
+     "children": [
+      {
+       "name": "MakeScan",
+       "size": 158439,
+       "files": 27
+      },
+      {
+       "name": "(files here)",
+       "size": 6579,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 125111,
+     "files": 8,
+     "children": []
+    },
+    {
+     "name": "tests",
+     "size": 105425,
+     "files": 17,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 104650,
+       "files": 16
+      },
+      {
+       "name": "lib",
+       "size": 775,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "research",
+     "size": 49527,
+     "files": 16,
+     "children": [
+      {
+       "name": "splat",
+       "size": 25937,
+       "files": 11
+      },
+      {
+       "name": "(files here)",
+       "size": 23590,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 31845,
+     "files": 11,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 31845,
+       "files": 11
+      }
+     ]
+    },
+    {
+     "name": "ai",
+     "size": 26803,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 26803,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "spec",
+     "size": 12386,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 12386,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "processing",
+     "size": 10256,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 10256,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": ".github",
+     "size": 1460,
+     "files": 1,
+     "children": [
+      {
+       "name": "workflows",
+       "size": 1460,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Adventure",
+   "size": 4083851,
+   "files": 71,
+   "top_folders": 10,
+   "last_commit": "2026-11-18",
+   "git_bytes": 3564543,
+   "children": [
+    {
+     "name": "audio",
+     "size": 3693432,
+     "files": 24,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 2159085,
+       "files": 1
+      },
+      {
+       "name": "samples",
+       "size": 1534347,
+       "files": 23
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 82373,
+     "files": 8,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 82373,
+       "files": 8
+      }
+     ]
+    },
+    {
+     "name": "world",
+     "size": 82072,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 82072,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 60028,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 60028,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 57154,
+     "files": 13,
+     "children": []
+    },
+    {
+     "name": "lib",
+     "size": 38421,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 38421,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "story",
+     "size": 18457,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 18457,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 17253,
+     "files": 5,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 17253,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "research",
+     "size": 16082,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 16082,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 11308,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 11308,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "data",
+     "size": 7271,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 7271,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Felix-Continents",
+   "size": 2999980,
+   "files": 18,
+   "top_folders": 3,
+   "last_commit": "2026-11-25",
+   "git_bytes": 1019695,
+   "children": [
+    {
+     "name": "js",
+     "size": 2874703,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 2874703,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 112198,
+     "files": 7,
+     "children": []
+    },
+    {
+     "name": "convo",
+     "size": 9030,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 9030,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 4049,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 4049,
+       "files": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Learning-Kangaroo",
+   "size": 2868368,
+   "files": 65,
+   "top_folders": 9,
+   "last_commit": "2026-12-06",
+   "git_bytes": 757008,
+   "children": [
+    {
+     "name": "drills",
+     "size": 1975530,
+     "files": 13,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 1975530,
+       "files": 13
+      }
+     ]
+    },
+    {
+     "name": "data",
+     "size": 470445,
+     "files": 9,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 470445,
+       "files": 9
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 234026,
+     "files": 11,
+     "children": [
+      {
+       "name": "overlay",
+       "size": 198635,
+       "files": 5
+      },
+      {
+       "name": "(files here)",
+       "size": 35391,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 70445,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 70445,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 67073,
+     "files": 13,
+     "children": []
+    },
+    {
+     "name": "research",
+     "size": 28564,
+     "files": 5,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 28564,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 9489,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 9489,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 8241,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 8241,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "04 AI",
+     "size": 2920,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 2920,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 1635,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 1635,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Make-3D-x-Construct",
+   "size": 2568378,
+   "files": 82,
+   "top_folders": 12,
+   "last_commit": "2026-11-25",
+   "git_bytes": 390190,
+   "children": [
+    {
+     "name": "archive",
+     "size": 1154501,
+     "files": 35,
+     "children": [
+      {
+       "name": "Oklahoma diorama V1",
+       "size": 1154501,
+       "files": 35
+      }
+     ]
+    },
+    {
+     "name": "vendor",
+     "size": 783156,
+     "files": 6,
+     "children": [
+      {
+       "name": "three",
+       "size": 671145,
+       "files": 3
+      },
+      {
+       "name": "supabase",
+       "size": 112011,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "samples",
+     "size": 228344,
+     "files": 2,
+     "children": [
+      {
+       "name": "plains-diorama",
+       "size": 228344,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 225365,
+     "files": 10,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 153856,
+       "files": 2
+      },
+      {
+       "name": "core",
+       "size": 42894,
+       "files": 4
+      },
+      {
+       "name": "viewer",
+       "size": 15791,
+       "files": 1
+      },
+      {
+       "name": "ui",
+       "size": 6581,
+       "files": 1
+      },
+      {
+       "name": "cloud",
+       "size": 4138,
+       "files": 1
+      },
+      {
+       "name": "library",
+       "size": 2105,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 61945,
+     "files": 6,
+     "children": []
+    },
+    {
+     "name": "tests",
+     "size": 30611,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 30611,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 26752,
+     "files": 7,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 26752,
+       "files": 7
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 25187,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 25187,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "research",
+     "size": 14618,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 14618,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 6796,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6796,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "exhibit",
+     "size": 5580,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 5580,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 5227,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 5227,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "worlds",
+     "size": 296,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 296,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "How-Far-Is-It",
+   "size": 2536060,
+   "files": 30,
+   "top_folders": 1,
+   "last_commit": "2026-10-10",
+   "git_bytes": 2467886,
+   "children": [
+    {
+     "name": "assets",
+     "size": 2425565,
+     "files": 20,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 2425565,
+       "files": 20
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 110495,
+     "files": 10,
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "Growth",
+   "size": 2532933,
+   "files": 56,
+   "top_folders": 10,
+   "last_commit": "2026-11-03",
+   "git_bytes": 876059,
+   "children": [
+    {
+     "name": "Paper Again",
+     "size": 1436347,
+     "files": 24,
+     "children": [
+      {
+       "name": "vendor",
+       "size": 670965,
+       "files": 2
+      },
+      {
+       "name": "data",
+       "size": 465278,
+       "files": 1
+      },
+      {
+       "name": "renders",
+       "size": 234705,
+       "files": 10
+      },
+      {
+       "name": "js",
+       "size": 34660,
+       "files": 2
+      },
+      {
+       "name": "(files here)",
+       "size": 15326,
+       "files": 3
+      },
+      {
+       "name": "04 AI",
+       "size": 9405,
+       "files": 3
+      },
+      {
+       "name": "tests",
+       "size": 2563,
+       "files": 1
+      },
+      {
+       "name": "convo",
+       "size": 1971,
+       "files": 1
+      },
+      {
+       "name": "tools",
+       "size": 1474,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "vendor",
+     "size": 670965,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 670965,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "renders",
+     "size": 278053,
+     "files": 10,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 278053,
+       "files": 10
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 63282,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 63282,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 30757,
+     "files": 5,
+     "children": []
+    },
+    {
+     "name": "worlds",
+     "size": 18306,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 18306,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "tests",
+     "size": 8690,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 8690,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 8228,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 8228,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 7894,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 7894,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "04 AI",
+     "size": 5834,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 5834,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 4577,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 4577,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Athena-s-world",
+   "size": 2365760,
+   "files": 69,
+   "top_folders": 8,
+   "last_commit": "2026-11-24",
+   "git_bytes": 1412773,
+   "children": [
+    {
+     "name": "audio",
+     "size": 1093137,
+     "files": 37,
+     "children": [
+      {
+       "name": "jobs",
+       "size": 1093137,
+       "files": 37
+      }
+     ]
+    },
+    {
+     "name": "lib",
+     "size": 604526,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 604526,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 365554,
+     "files": 8,
+     "children": []
+    },
+    {
+     "name": "bank",
+     "size": 165315,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 165315,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "v1",
+     "size": 93443,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 93443,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 20643,
+     "files": 10,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 20643,
+       "files": 10
+      }
+     ]
+    },
+    {
+     "name": "mockups",
+     "size": 9555,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 9555,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 6890,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6890,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 6697,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6697,
+       "files": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "QC-keynotes",
+   "size": 2078899,
+   "files": 29,
+   "top_folders": 6,
+   "last_commit": "2026-11-25",
+   "git_bytes": 676545,
+   "children": [
+    {
+     "name": "vendor",
+     "size": 1932687,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 1932687,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 59869,
+     "files": 7,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 59869,
+       "files": 7
+      }
+     ]
+    },
+    {
+     "name": "test",
+     "size": 36469,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 36469,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 30088,
+     "files": 3,
+     "children": []
+    },
+    {
+     "name": "samples",
+     "size": 8239,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 8239,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 8084,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 8084,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 3463,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 3463,
+       "files": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Paper-Airplanes-x-A-10-Warthog",
+   "size": 1938115,
+   "files": 159,
+   "top_folders": 10,
+   "last_commit": "2026-12-07",
+   "git_bytes": 487586,
+   "children": [
+    {
+     "name": "v2",
+     "size": 522691,
+     "files": 45,
+     "children": [
+      {
+       "name": "js",
+       "size": 209397,
+       "files": 1
+      },
+      {
+       "name": "src",
+       "size": 193657,
+       "files": 12
+      },
+      {
+       "name": "convo",
+       "size": 36966,
+       "files": 19
+      },
+      {
+       "name": "(files here)",
+       "size": 28593,
+       "files": 7
+      },
+      {
+       "name": "tools",
+       "size": 24524,
+       "files": 1
+      },
+      {
+       "name": "04 AI",
+       "size": 13431,
+       "files": 2
+      },
+      {
+       "name": "css",
+       "size": 11932,
+       "files": 1
+      },
+      {
+       "name": "supabase",
+       "size": 4191,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 380838,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 380838,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "v1",
+     "size": 379597,
+     "files": 44,
+     "children": [
+      {
+       "name": "js",
+       "size": 148972,
+       "files": 1
+      },
+      {
+       "name": "src",
+       "size": 138707,
+       "files": 17
+      },
+      {
+       "name": "convo",
+       "size": 28926,
+       "files": 15
+      },
+      {
+       "name": "(files here)",
+       "size": 25235,
+       "files": 7
+      },
+      {
+       "name": "tools",
+       "size": 22048,
+       "files": 1
+      },
+      {
+       "name": "css",
+       "size": 11895,
+       "files": 1
+      },
+      {
+       "name": "supabase",
+       "size": 3814,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "src",
+     "size": 361556,
+     "files": 16,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 336606,
+       "files": 15
+      },
+      {
+       "name": "assets",
+       "size": 24950,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 76525,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 76525,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 73659,
+     "files": 30,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 73659,
+       "files": 30
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 50031,
+     "files": 8,
+     "children": []
+    },
+    {
+     "name": "04 AI",
+     "size": 43404,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 43404,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "research",
+     "size": 30190,
+     "files": 8,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 16181,
+       "files": 3
+      },
+      {
+       "name": "landscape",
+       "size": 14009,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 15433,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 15433,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 4191,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 4191,
+       "files": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Generate-Clouds",
+   "size": 1868562,
+   "files": 114,
+   "top_folders": 7,
+   "last_commit": "2026-12-11",
+   "git_bytes": 830140,
+   "children": [
+    {
+     "name": "js",
+     "size": 1386428,
+     "files": 32,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 680887,
+       "files": 24
+      },
+      {
+       "name": "vendor",
+       "size": 604526,
+       "files": 2
+      },
+      {
+       "name": "phenomena",
+       "size": 101015,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "research",
+     "size": 323611,
+     "files": 51,
+     "children": [
+      {
+       "name": "moon",
+       "size": 67614,
+       "files": 6
+      },
+      {
+       "name": "lightning",
+       "size": 53998,
+       "files": 6
+      },
+      {
+       "name": "(files here)",
+       "size": 46079,
+       "files": 7
+      },
+      {
+       "name": "fog",
+       "size": 41231,
+       "files": 5
+      },
+      {
+       "name": "twilight",
+       "size": 35147,
+       "files": 5
+      },
+      {
+       "name": "crepuscular-rays",
+       "size": 27304,
+       "files": 5
+      },
+      {
+       "name": "rainbow",
+       "size": 25939,
+       "files": 8
+      },
+      {
+       "name": "rain",
+       "size": 16957,
+       "files": 6
+      },
+      {
+       "name": "clouds",
+       "size": 7843,
+       "files": 2
+      },
+      {
+       "name": "air",
+       "size": 1499,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 65370,
+     "files": 20,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 65370,
+       "files": 20
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 62613,
+     "files": 4,
+     "children": []
+    },
+    {
+     "name": "css",
+     "size": 13552,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 13552,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 6992,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6992,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": ".claude",
+     "size": 6489,
+     "files": 1,
+     "children": [
+      {
+       "name": "skills",
+       "size": 6489,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 3507,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 3507,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Expansion-Wars",
+   "size": 1284276,
+   "files": 155,
+   "top_folders": 8,
+   "last_commit": "2026-11-09",
+   "git_bytes": 421748,
+   "children": [
+    {
+     "name": "archive",
+     "size": 650813,
+     "files": 39,
+     "children": [
+      {
+       "name": "unit-scale",
+       "size": 222171,
+       "files": 13
+      },
+      {
+       "name": "country-scale",
+       "size": 206816,
+       "files": 9
+      },
+      {
+       "name": "province-scale",
+       "size": 110467,
+       "files": 8
+      },
+      {
+       "name": "v1",
+       "size": 109884,
+       "files": 8
+      },
+      {
+       "name": "(files here)",
+       "size": 1475,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "combined",
+     "size": 442991,
+     "files": 74,
+     "children": [
+      {
+       "name": "js",
+       "size": 315102,
+       "files": 61
+      },
+      {
+       "name": "tests",
+       "size": 90516,
+       "files": 5
+      },
+      {
+       "name": "(files here)",
+       "size": 24211,
+       "files": 4
+      },
+      {
+       "name": "css",
+       "size": 13162,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 96642,
+     "files": 21,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 96642,
+       "files": 21
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 44611,
+     "files": 4,
+     "children": []
+    },
+    {
+     "name": "supabase",
+     "size": 23046,
+     "files": 8,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 23046,
+       "files": 8
+      }
+     ]
+    },
+    {
+     "name": "shared",
+     "size": 10175,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 10175,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "04 AI",
+     "size": 7599,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 7599,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "recent",
+     "size": 5678,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 5678,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "scores",
+     "size": 2721,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 2721,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Speech-Therapy",
+   "size": 1194512,
+   "files": 36,
+   "top_folders": 7,
+   "last_commit": "2026-11-21",
+   "git_bytes": 340096,
+   "children": [
+    {
+     "name": "vendor",
+     "size": 728469,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 728469,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "app",
+     "size": 178773,
+     "files": 10,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 178773,
+       "files": 10
+      }
+     ]
+    },
+    {
+     "name": "v2",
+     "size": 136809,
+     "files": 9,
+     "children": [
+      {
+       "name": "app",
+       "size": 135096,
+       "files": 8
+      },
+      {
+       "name": "(files here)",
+       "size": 1713,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "v1",
+     "size": 95467,
+     "files": 6,
+     "children": [
+      {
+       "name": "public",
+       "size": 81305,
+       "files": 5
+      },
+      {
+       "name": "(files here)",
+       "size": 14162,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 20698,
+     "files": 3,
+     "children": []
+    },
+    {
+     "name": "supabase",
+     "size": 15044,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 15044,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "tests",
+     "size": 11987,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 11987,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "research_approach",
+     "size": 7265,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 7265,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Proposal_Drafter",
+   "size": 1053389,
+   "files": 91,
+   "top_folders": 10,
+   "last_commit": "2026-12-11",
+   "git_bytes": 810384,
+   "children": [],
+   "private_detail_hidden": true
+  },
+  {
+   "name": "Mind-Palace",
+   "size": 1013309,
+   "files": 41,
+   "top_folders": 5,
+   "last_commit": "2026-11-25",
+   "git_bytes": 318104,
+   "children": [
+    {
+     "name": "js",
+     "size": 838359,
+     "files": 16,
+     "children": [
+      {
+       "name": "vendor",
+       "size": 604526,
+       "files": 2
+      },
+      {
+       "name": "(files here)",
+       "size": 233833,
+       "files": 14
+      }
+     ]
+    },
+    {
+     "name": "godot",
+     "size": 96097,
+     "files": 12,
+     "children": [
+      {
+       "name": "scripts",
+       "size": 49561,
+       "files": 5
+      },
+      {
+       "name": "data",
+       "size": 38841,
+       "files": 2
+      },
+      {
+       "name": "(files here)",
+       "size": 6601,
+       "files": 4
+      },
+      {
+       "name": "shaders",
+       "size": 1094,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 36332,
+     "files": 5,
+     "children": []
+    },
+    {
+     "name": "convo",
+     "size": 22544,
+     "files": 5,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 22544,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 15595,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 15595,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 4382,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 4382,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Chinese-Character-Sudoku",
+   "size": 927436,
+   "files": 26,
+   "top_folders": 5,
+   "last_commit": "2026-11-12",
+   "git_bytes": 468654,
+   "children": [
+    {
+     "name": "assets",
+     "size": 766011,
+     "files": 7,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 660602,
+       "files": 5
+      },
+      {
+       "name": "fonts",
+       "size": 105409,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 95664,
+     "files": 5,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 57617,
+       "files": 3
+      },
+      {
+       "name": "vendor",
+       "size": 38047,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 18173,
+     "files": 3,
+     "children": []
+    },
+    {
+     "name": "convo",
+     "size": 17823,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 17823,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 15842,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 15842,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 13923,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 13923,
+       "files": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Felix-Maze",
+   "size": 780202,
+   "files": 79,
+   "top_folders": 9,
+   "last_commit": "2026-11-09",
+   "git_bytes": 293314,
+   "children": [
+    {
+     "name": "tools",
+     "size": 219580,
+     "files": 24,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 123389,
+       "files": 19
+      },
+      {
+       "name": "plans",
+       "size": 96191,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 186885,
+     "files": 11,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 186885,
+       "files": 11
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 177567,
+     "files": 22,
+     "children": []
+    },
+    {
+     "name": "data",
+     "size": 111807,
+     "files": 5,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 111807,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "research",
+     "size": 35577,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 35577,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 19306,
+     "files": 5,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 19306,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "04 AI",
+     "size": 13526,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 13526,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 8560,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 8560,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 6622,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6622,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "briefs",
+     "size": 772,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 772,
+       "files": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Critique-Detail",
+   "size": 703288,
+   "files": 103,
+   "top_folders": 9,
+   "last_commit": "2026-11-18",
+   "git_bytes": 437337,
+   "children": [
+    {
+     "name": "library",
+     "size": 181402,
+     "files": 11,
+     "children": [
+      {
+       "name": "good_details",
+       "size": 179745,
+       "files": 8
+      },
+      {
+       "name": "(files here)",
+       "size": 1271,
+       "files": 1
+      },
+      {
+       "name": "office_typical_details",
+       "size": 252,
+       "files": 1
+      },
+      {
+       "name": "manufacturer_standards",
+       "size": 134,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "outputs",
+     "size": 130104,
+     "files": 6,
+     "children": [
+      {
+       "name": "markups",
+       "size": 99198,
+       "files": 2
+      },
+      {
+       "name": "reports",
+       "size": 30906,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 128074,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 128074,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "inputs",
+     "size": 84745,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 84745,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "schemas",
+     "size": 63568,
+     "files": 59,
+     "children": [
+      {
+       "name": "div_07_thermal_moisture",
+       "size": 22081,
+       "files": 16
+      },
+      {
+       "name": "div_08_openings",
+       "size": 13061,
+       "files": 10
+      },
+      {
+       "name": "div_09_finishes",
+       "size": 7424,
+       "files": 6
+      },
+      {
+       "name": "div_05_metals",
+       "size": 5649,
+       "files": 5
+      },
+      {
+       "name": "div_04_masonry",
+       "size": 3788,
+       "files": 5
+      },
+      {
+       "name": "div_06_wood_plastics_composites",
+       "size": 3369,
+       "files": 4
+      },
+      {
+       "name": "div_03_concrete",
+       "size": 3016,
+       "files": 3
+      },
+      {
+       "name": "div_10_specialties",
+       "size": 2922,
+       "files": 4
+      },
+      {
+       "name": "(files here)",
+       "size": 793,
+       "files": 2
+      },
+      {
+       "name": "div_32_exterior_improvements",
+       "size": 775,
+       "files": 2
+      },
+      {
+       "name": "div_14_conveying",
+       "size": 352,
+       "files": 1
+      },
+      {
+       "name": "div_12_furnishings",
+       "size": 338,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 59313,
+     "files": 8,
+     "children": []
+    },
+    {
+     "name": "supabase",
+     "size": 25741,
+     "files": 7,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 25741,
+       "files": 7
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 12282,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 12282,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 11116,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 11116,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 6943,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6943,
+       "files": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Fishes",
+   "size": 516352,
+   "files": 34,
+   "top_folders": 7,
+   "last_commit": "2026-11-21",
+   "git_bytes": 201941,
+   "children": [
+    {
+     "name": "js",
+     "size": 311659,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 311659,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 81798,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 81798,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 53616,
+     "files": 6,
+     "children": []
+    },
+    {
+     "name": "04 AI",
+     "size": 19762,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 19762,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": ".claude",
+     "size": 16706,
+     "files": 5,
+     "children": [
+      {
+       "name": "skills",
+       "size": 16706,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 15482,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 15482,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 10732,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 10732,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 6597,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6597,
+       "files": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Moment",
+   "size": 371442,
+   "files": 30,
+   "top_folders": 5,
+   "last_commit": "2026-11-08",
+   "git_bytes": 131761,
+   "children": [
+    {
+     "name": "sql",
+     "size": 141692,
+     "files": 9,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 141692,
+       "files": 9
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 103926,
+     "files": 11,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 103926,
+       "files": 11
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 64425,
+     "files": 7,
+     "children": []
+    },
+    {
+     "name": "css",
+     "size": 33450,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 33450,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "data",
+     "size": 23455,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 23455,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "admin",
+     "size": 4494,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 4494,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "What-to-Cook",
+   "size": 351598,
+   "files": 45,
+   "top_folders": 4,
+   "last_commit": "2026-11-23",
+   "git_bytes": 137492,
+   "children": [
+    {
+     "name": "(root files)",
+     "size": 177562,
+     "files": 12,
+     "children": []
+    },
+    {
+     "name": "js",
+     "size": 105760,
+     "files": 16,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 105760,
+       "files": 16
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 33234,
+     "files": 7,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 30025,
+       "files": 6
+      },
+      {
+       "name": "archive",
+       "size": 3209,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 31371,
+     "files": 9,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 31371,
+       "files": 9
+      }
+     ]
+    },
+    {
+     "name": ".claude",
+     "size": 3671,
+     "files": 1,
+     "children": [
+      {
+       "name": "skills",
+       "size": 3671,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rhythm-Sticks",
+   "size": 346314,
+   "files": 44,
+   "top_folders": 4,
+   "last_commit": "2026-11-21",
+   "git_bytes": 162885,
+   "children": [
+    {
+     "name": "js",
+     "size": 226082,
+     "files": 21,
+     "children": [
+      {
+       "name": "modes",
+       "size": 151941,
+       "files": 12
+      },
+      {
+       "name": "(files here)",
+       "size": 74141,
+       "files": 9
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 63530,
+     "files": 14,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 63530,
+       "files": 14
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 45223,
+     "files": 5,
+     "children": []
+    },
+    {
+     "name": "css",
+     "size": 7487,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 7487,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 3992,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 3992,
+       "files": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Roman-Numerals",
+   "size": 335324,
+   "files": 35,
+   "top_folders": 3,
+   "last_commit": "2026-11-10",
+   "git_bytes": 146452,
+   "children": [
+    {
+     "name": "(root files)",
+     "size": 258076,
+     "files": 12,
+     "children": []
+    },
+    {
+     "name": "convo",
+     "size": 49457,
+     "files": 17,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 49457,
+       "files": 17
+      }
+     ]
+    },
+    {
+     "name": "tests",
+     "size": 20225,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 20225,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "looks",
+     "size": 7566,
+     "files": 5,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 7566,
+       "files": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Learning-to-Draw",
+   "size": 326015,
+   "files": 53,
+   "top_folders": 9,
+   "last_commit": "2026-12-07",
+   "git_bytes": 155257,
+   "children": [
+    {
+     "name": "visualize-image",
+     "size": 147052,
+     "files": 28,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 46389,
+       "files": 11
+      },
+      {
+       "name": "js",
+       "size": 43368,
+       "files": 4
+      },
+      {
+       "name": "data",
+       "size": 21286,
+       "files": 3
+      },
+      {
+       "name": "archive",
+       "size": 18538,
+       "files": 4
+      },
+      {
+       "name": "css",
+       "size": 7935,
+       "files": 1
+      },
+      {
+       "name": "04 AI",
+       "size": 4654,
+       "files": 2
+      },
+      {
+       "name": "convo",
+       "size": 2578,
+       "files": 1
+      },
+      {
+       "name": "research",
+       "size": 2304,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 88454,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 88454,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 34822,
+     "files": 10,
+     "children": []
+    },
+    {
+     "name": "data",
+     "size": 23164,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 23164,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 7935,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 7935,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 6980,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6980,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "research",
+     "size": 6597,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6597,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "tools",
+     "size": 5621,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 5621,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "04 AI",
+     "size": 3171,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 3171,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 2219,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 2219,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Bar-Glide",
+   "size": 268535,
+   "files": 26,
+   "top_folders": 5,
+   "last_commit": "2026-11-21",
+   "git_bytes": 93494,
+   "children": [
+    {
+     "name": "v1",
+     "size": 103345,
+     "files": 7,
+     "children": [
+      {
+       "name": "js",
+       "size": 86598,
+       "files": 5
+      },
+      {
+       "name": "(files here)",
+       "size": 9034,
+       "files": 1
+      },
+      {
+       "name": "css",
+       "size": 7713,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 96340,
+     "files": 5,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 96340,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 42681,
+     "files": 5,
+     "children": []
+    },
+    {
+     "name": "convo",
+     "size": 11966,
+     "files": 5,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 11966,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 7713,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 7713,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 6490,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6490,
+       "files": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Family-Habits",
+   "size": 262742,
+   "files": 18,
+   "top_folders": 2,
+   "last_commit": "2026-12-03",
+   "git_bytes": 98932,
+   "children": [
+    {
+     "name": "(root files)",
+     "size": 224036,
+     "files": 7,
+     "children": []
+    },
+    {
+     "name": "supabase",
+     "size": 35888,
+     "files": 10,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 35888,
+       "files": 10
+      }
+     ]
+    },
+    {
+     "name": ".claude",
+     "size": 2818,
+     "files": 1,
+     "children": [
+      {
+       "name": "skills",
+       "size": 2818,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Athena-s-Piano-Companion",
+   "size": 247656,
+   "files": 46,
+   "top_folders": 4,
+   "last_commit": "2026-11-25",
+   "git_bytes": 124280,
+   "children": [
+    {
+     "name": "js",
+     "size": 141274,
+     "files": 20,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 141274,
+       "files": 20
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 30737,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 30737,
+       "files": 6
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 29928,
+     "files": 9,
+     "children": []
+    },
+    {
+     "name": "css",
+     "size": 24003,
+     "files": 5,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 24003,
+       "files": 5
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 21714,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 21714,
+       "files": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Better-Parenting",
+   "size": 209589,
+   "files": 17,
+   "top_folders": 6,
+   "last_commit": "2026-11-18",
+   "git_bytes": 108045,
+   "children": [
+    {
+     "name": "data",
+     "size": 124163,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 124163,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "js",
+     "size": 43181,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 43181,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 15735,
+     "files": 4,
+     "children": []
+    },
+    {
+     "name": "css",
+     "size": 10787,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 10787,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 9736,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 9736,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "research",
+     "size": 3834,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 3834,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 2153,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 2153,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Exponents",
+   "size": 193723,
+   "files": 5,
+   "top_folders": 0,
+   "last_commit": "2026-10-27",
+   "git_bytes": 93050,
+   "children": [
+    {
+     "name": "(root files)",
+     "size": 193723,
+     "files": 5,
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "Chinese-Character-Strokes",
+   "size": 165386,
+   "files": 27,
+   "top_folders": 7,
+   "last_commit": "2026-11-18",
+   "git_bytes": 102660,
+   "children": [
+    {
+     "name": "js",
+     "size": 63155,
+     "files": 5,
+     "children": [
+      {
+       "name": "vendor",
+       "size": 38047,
+       "files": 2
+      },
+      {
+       "name": "(files here)",
+       "size": 25108,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "data",
+     "size": 32817,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 32817,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "assets",
+     "size": 20687,
+     "files": 4,
+     "children": [
+      {
+       "name": "fonts",
+       "size": 12745,
+       "files": 2
+      },
+      {
+       "name": "(files here)",
+       "size": 7942,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 17437,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 17437,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 13937,
+     "files": 4,
+     "children": []
+    },
+    {
+     "name": "tools",
+     "size": 7003,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 7003,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 6265,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6265,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 4085,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 4085,
+       "files": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Our-Family-Compass",
+   "size": 158689,
+   "files": 17,
+   "top_folders": 6,
+   "last_commit": "2026-11-18",
+   "git_bytes": 87142,
+   "children": [
+    {
+     "name": "js",
+     "size": 48038,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 48038,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 33440,
+     "files": 5,
+     "children": []
+    },
+    {
+     "name": "data",
+     "size": 24120,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 24120,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 16320,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 16320,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "research",
+     "size": 13253,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 13253,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 12601,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 12601,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 10917,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 10917,
+       "files": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Felix-Checkers",
+   "size": 152769,
+   "files": 15,
+   "top_folders": 1,
+   "last_commit": "2026-11-02",
+   "git_bytes": 60736,
+   "children": [
+    {
+     "name": "(root files)",
+     "size": 97826,
+     "files": 9,
+     "children": []
+    },
+    {
+     "name": "V1",
+     "size": 54943,
+     "files": 6,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 54943,
+       "files": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "StoryTime",
+   "size": 146851,
+   "files": 32,
+   "top_folders": 5,
+   "last_commit": "2026-10-25",
+   "git_bytes": 92109,
+   "children": [
+    {
+     "name": "js",
+     "size": 57790,
+     "files": 16,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 57790,
+       "files": 16
+      }
+     ]
+    },
+    {
+     "name": "data",
+     "size": 38609,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 38609,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 20477,
+     "files": 4,
+     "children": []
+    },
+    {
+     "name": "css",
+     "size": 14717,
+     "files": 4,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 14717,
+       "files": 4
+      }
+     ]
+    },
+    {
+     "name": "supabase",
+     "size": 9221,
+     "files": 3,
+     "children": [
+      {
+       "name": "functions",
+       "size": 5072,
+       "files": 1
+      },
+      {
+       "name": "(files here)",
+       "size": 4149,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "convo",
+     "size": 6037,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 6037,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Multiply",
+   "size": 78819,
+   "files": 3,
+   "top_folders": 0,
+   "last_commit": "2026-10-26",
+   "git_bytes": 53973,
+   "children": [
+    {
+     "name": "(root files)",
+     "size": 78819,
+     "files": 3,
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "Row-Boat",
+   "size": 69093,
+   "files": 9,
+   "top_folders": 4,
+   "last_commit": "2026-10-24",
+   "git_bytes": 54119,
+   "children": [
+    {
+     "name": "js",
+     "size": 30273,
+     "files": 2,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 30273,
+       "files": 2
+      }
+     ]
+    },
+    {
+     "name": "css",
+     "size": 20386,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 20386,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 8706,
+     "files": 4,
+     "children": []
+    },
+    {
+     "name": ".claude",
+     "size": 7238,
+     "files": 1,
+     "children": [
+      {
+       "name": "lessons-learned",
+       "size": 7238,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "tests",
+     "size": 2490,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 2490,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Primes",
+   "size": 64956,
+   "files": 5,
+   "top_folders": 0,
+   "last_commit": "2026-10-10",
+   "git_bytes": 47180,
+   "children": [
+    {
+     "name": "(root files)",
+     "size": 64956,
+     "files": 5,
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "Allowances",
+   "size": 43517,
+   "files": 8,
+   "top_folders": 4,
+   "last_commit": "2026-11-02",
+   "git_bytes": 46761,
+   "children": [
+    {
+     "name": "public",
+     "size": 25822,
+     "files": 3,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 25822,
+       "files": 3
+      }
+     ]
+    },
+    {
+     "name": "(root files)",
+     "size": 12388,
+     "files": 2,
+     "children": []
+    },
+    {
+     "name": "supabase",
+     "size": 3637,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 3637,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": "Archive",
+     "size": 965,
+     "files": 1,
+     "children": [
+      {
+       "name": "(files here)",
+       "size": 965,
+       "files": 1
+      }
+     ]
+    },
+    {
+     "name": ".github",
+     "size": 705,
+     "files": 1,
+     "children": [
+      {
+       "name": "workflows",
+       "size": 705,
+       "files": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
