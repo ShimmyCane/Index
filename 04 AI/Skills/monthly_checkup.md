@@ -19,7 +19,7 @@ Steps
 7. **Vet list.** Add anything not critical to the vet list, with a date to revisit.
 8. **Write the report** in `01 Planning/monthly_checkup_<date>.md`, plain words, and put a link on the home page ⚙️ panel only if Jimmy asks.
 9. **Merge small changes** the same day (lesson 16 in the lessons pool), so Jimmy sees them on the Pages site.
-10. **Lessons library.** Follow `04 AI/lessons_library/README.md`: read `bibliography.md`, pull new entries from each graduated repo that is Developing or Quiet, add them to the matching `vol-*.md` with an example and a source, and merge rules that repeat across repos. Then update `04 AI/lessons_volume.html` (new Current lessons, Bibliography chapter counts). Propose status changes; apply them only after Jimmy approves. Run `node "04 AI/lessons_index/build.js"`. Check the book's home-page link. Report: new entries per volume, merges, lessons with no example yet, and the lesson count.
+10. **Lessons library.** Follow `04 AI/lessons_library/README.md`: read `bibliography.md`, pull new entries from each graduated repo that is Developing or Quiet, add them to the matching `vol-*.md` with an example and a source, and merge rules that repeat across repos. Then update `04 AI/lessons_library/book_lessons.md` (the book source; the page in `02 Refs/lessons_volume.html` is generated) (new Current lessons, Bibliography chapter counts). Propose status changes; apply them only after Jimmy approves. Run `node "04 AI/lessons_library/build.js"`. Check the book's home-page link. Report: new entries per volume, merges, lessons with no example yet, and the lesson count.
 
 Rules
 - Flags are written literally: 🚩 SECURITY or 🚩 PRIVACY.
