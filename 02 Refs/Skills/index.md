@@ -11,7 +11,7 @@ Every other active file here is the real thing. Claude edits it only when Jimmy 
 
 ---
 
-## Active skills (23)
+## Active skills (24)
 
 ### Start and design (7)
 - **start_project**: mechanical setup of a new seed (folders, `CLAUDE.md`, schematic scaffold, empty convo). Planning follows `02 Refs/Workflow/new project workflow.md`.
@@ -21,6 +21,9 @@ Every other active file here is the real thing. Claude edits it only when Jimmy 
 - **settings_gear** *(working copy)*: one ⚙️ button and drawer, opt-in errors at the bottom, database check.
 - **game_controls** *(working copy)*: centre-relative drag or lower-left joystick, action buttons lower right.
 - **research_topic**: research at a chosen depth (eli5, 101 to 501), saved in the project's research folder.
+
+### Data safety (1)
+- **super_bass_writes**: ask once per session before writing to the Super Bass table; ask again for every delete, drop or truncate.
 
 ### Code and quality (5)
 - **summarize_code** *(working copy)*: `<file>_summary.html` with architecture, table of contents and tweakable variables.
