@@ -19,7 +19,7 @@ Steps
 7. **Vet list.** Add anything not critical to the vet list, with a date to revisit.
 8. **Write the report** in `01 Planning/monthly_checkup_<date>.md`, plain words, and put a link on the home page ⚙️ panel only if Jimmy asks.
 9. **Merge small changes** the same day (lesson 16 in the lessons pool), so Jimmy sees them on the Pages site.
-10. **Rebuild the lessons book.** Re-read `04 AI/lessons_pool.md` and `04 AI/patterns.md`. Update `04 AI/lessons_volume.html`: add new lessons, and list proposed status changes (Current, Superseded, Archived) with the reason. Apply the status changes only after Jimmy approves. Check that the book's home-page link still works. Note the lesson count in the report.
+10. **Rebuild the lessons book.** Re-read `04 AI/lessons_pool.md` and `04 AI/patterns.md`. Update `04 AI/lessons_volume.html`: add new lessons, and list proposed status changes (Current, Superseded, Archived) with the reason. Apply the status changes only after Jimmy approves. Then run `node "04 AI/lessons_index/build.js"` to regenerate the index files that `/start-project` reads. Check that the book's home-page link still works. Note the lesson count in the report.
 
 Rules
 - Flags are written literally: 🚩 SECURITY or 🚩 PRIVACY.
