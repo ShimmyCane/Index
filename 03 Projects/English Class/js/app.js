@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-11-7';
+  var BUILD = '2026-12-11-9';
   var CFG = {
     url: 'https://twvqvutrcobedvuhnzxq.supabase.co',
     key: 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo'
@@ -123,6 +123,7 @@
       return res.json();
     }).then(function (data) {
       session = { token: data.access_token, uid: data.user.id, linked: false };
+      store('session', { refresh: data.refresh_token, uid: data.user.id });
       return dbGet('ec_members', '?select=family_member_id&user_id=eq.' + encodeURIComponent(session.uid));
     }).then(function (rows) {
       if (session && rows && rows.length) { session.linked = true; session.authorId = rows[0].family_member_id; }
@@ -143,7 +144,7 @@
         sel.appendChild(el('option', { value: '', text: 'Choose a family member' }));
         rows.forEach(function (m) { sel.appendChild(el('option', { value: m.id, text: m.name + ' (' + m.role + ')' })); });
         sel.value = rows.some(function (m) { return m.id === keep; }) ? keep : '';
-        setAuthUI(); onMemberChange();
+        setAuthUI(); onMemberChange(); autoSync();
       })
       .catch(function (e) { logError('load family members', e); msg('authStatus', 'Could not load the family list.'); });
   }
@@ -156,8 +157,34 @@
     renderRecord();
     setAuthUI();
     renderHome();
+    autoSync();
   }
-  function signOut() { session = null; members = []; clear($('memberSelect')); setAuthUI(); onMemberChange(); }
+  function signOut() { session = null; members = []; store('session', null); clear($('memberSelect')); setAuthUI(); onMemberChange(); }
+  /* Keep the family sign-in on this device (approved by Jimmy): a refresh token in device storage, renewed on load and every 50 minutes. */
+  function refreshSession(onDone) {
+    var saved = load('session', null);
+    if (!saved || !saved.refresh) { if (onDone) onDone(); return; }
+    fetch(CFG.url + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: saved.refresh })
+    }).then(function (res) {
+      if (!res.ok) { store('session', null); throw new Error('refresh HTTP ' + res.status); }
+      return res.json();
+    }).then(function (data) {
+      session = { token: data.access_token, uid: data.user.id, linked: false };
+      store('session', { refresh: data.refresh_token, uid: data.user.id });
+      return dbGet('ec_members', '?select=family_member_id&user_id=eq.' + encodeURIComponent(session.uid));
+    }).then(function (rows) {
+      if (session && rows && rows.length) { session.linked = true; session.authorId = rows[0].family_member_id; }
+      setAuthUI();
+      if (session && session.linked) loadMembers();
+      if (onDone) onDone();
+    }).catch(function (e) {
+      session = null; setAuthUI();
+      logError('restore sign-in', e);
+      if (onDone) onDone();
+    });
+  }
 
   /* ---------- profile (personal details: database only, never in the repo) ---------- */
   function readProfileForm() {
@@ -319,44 +346,77 @@
       }).then(function () { patchLocal('assessments', item.id, { synced: true }); msg('pulseMsg', 'Scores saved to the family database.', true); });
     }).catch(function (e) { logError('save scores', e); msg('pulseMsg', 'Scores saved on this device. The database did not take them.'); });
   }
-  function syncNow() {
-    if (!canWrite()) return;
+  /* ---------- sync: automatic once signed in and a learner is chosen; the button is a fallback ---------- */
+  var syncing = false;
+  var syncAgain = false;
+  function pushNote(n) {
+    var scope = n.scope === 'framework' ? 'framework' : 'learner';
+    return fetch(CFG.url + '/rest/v1/gen_notes', {
+      method: 'POST', headers: headers('return=minimal'),
+      body: JSON.stringify([{ identifier: n.id, project: 'English Class', sub_project: scope,
+        status: n.status || 'open', description: (n.text || '').slice(0, 2000), item: (n.where || '').slice(0, 200),
+        identifiers: { learner_id: n.learner || null, learner_name: n.learnerName || '',
+                       author_id: n.author || null, author_name: n.authorName || '',
+                       panel: n.panel || '', lesson_ref: n.ref || '', scope: scope, build: n.version || BUILD },
+        version: n.version || BUILD, noted_at: n.at }])
+    }).then(function (res) {
+      if (!res.ok) return dbFail(res, 'gen_notes');
+      patchLocal('notes', n.id, { synced: true });
+    });
+  }
+  function syncNow(quiet) {
+    if (!(session && session.linked)) return Promise.resolve();
+    if (syncing) { syncAgain = true; return Promise.resolve(); }
+    syncing = true;
     var me = memberSel();
-    load('submissions', []).forEach(function (x) { if (!x.member && !x.synced) patchLocal('submissions', x.id, { member: me }); });
-    load('critiques', []).forEach(function (x) { if (!x.member && !x.synced) patchLocal('critiques', x.id, { member: me }); });
-    load('assessments', []).forEach(function (x) { if (!x.member && !x.synced) patchLocal('assessments', x.id, { member: me }); });
-    load('reading', []).forEach(function (x) { if (!x.member && !x.synced) patchLocal('reading', x.id, { member: me }); });
-    var subs = load('submissions', []).filter(function (s) { return !s.synced; }).reverse();
-    var chain = subs.reduce(function (p, s) { return p.then(function () { return pushSubmission(s); }); }, Promise.resolve());
-    chain = chain.then(function () {
-      var subsNow = load('submissions', []);
-      load('critiques', []).filter(function (c) { return !c.synced; }).reverse().forEach(function (c) {
-        var sub = subsNow.filter(function (s) { return s.id === c.subId; })[0];
-        if (sub && sub.dbId) chain = chain.then(function () { return pushCritique(c, sub.dbId); });
+    var waiting = 0;
+    // Saves with no learner chosen stay on the device: the page does not guess whose they are.
+    ['submissions', 'critiques', 'assessments', 'reading'].forEach(function (k) {
+      load(k, []).forEach(function (x) { if (!x.synced && !x.member) waiting++; });
+    });
+    var chain = Promise.resolve();
+    load('notes', []).filter(function (n) { return !n.synced && (n.scope === 'framework' || n.learner); })
+      .reverse().forEach(function (n) { chain = chain.then(function () { return pushNote(n); }); });
+    if (me) {
+      load('submissions', []).filter(function (x) { return !x.synced && x.member === me; }).reverse()
+        .forEach(function (x) { chain = chain.then(function () { return pushSubmission(x); }); });
+      chain = chain.then(function () {
+        var subsNow = load('submissions', []);
+        load('critiques', []).filter(function (c) { return !c.synced && c.member === me; }).reverse().forEach(function (c) {
+          var sub = subsNow.filter(function (x) { return x.id === c.subId; })[0];
+          if (sub && sub.dbId) chain = chain.then(function () { return pushCritique(c, sub.dbId); });
+        });
       });
-      return chain;
-    }).then(function () {
-      load('assessments', []).filter(function (a) { return !a.synced; }).reverse().forEach(function (a) {
+      load('assessments', []).filter(function (a) { return !a.synced && a.member === me; }).reverse().forEach(function (a) {
         chain = chain.then(function () {
           var col = function (id) { return a.scores[id] != null ? a.scores[id] : null; };
-          return dbPost('ec_assessments', { member_id: a.member || me, assessment_type: a.type,
+          return dbPost('ec_assessments', { member_id: me, assessment_type: a.type,
             score_clarity: col('clarity'), score_syntax_variety: col('syntax_variety'), score_logical_rigor: col('logical_rigor'),
             score_concrete_detail: col('concrete_detail'), score_economy: col('economy'), score_close_reading: col('close_reading'),
             qualitative_summary: a.summary || null })
             .then(function () { patchLocal('assessments', a.id, { synced: true }); });
         });
       });
-      load('reading', []).filter(function (r) { return !r.synced; }).reverse().forEach(function (r) {
+      load('reading', []).filter(function (r) { return !r.synced && r.member === me; }).reverse().forEach(function (r) {
         chain = chain.then(function () {
-          return dbPost('ec_reading_log', { member_id: r.member || me, title: r.title, author: r.author, genre: null,
+          return dbPost('ec_reading_log', { member_id: me, title: r.title, author: r.author, genre: null,
             pedagogical_focus: r.focus || null, user_response: r.response || null })
             .then(function () { patchLocal('reading', r.id, { synced: true }); });
         });
       });
-      return chain;
-    }).then(function () { renderRecord(); msg('authStatus', 'Saves sent to the family database.', true); })
-      .catch(function (e) { logError('sync', e); msg('authStatus', 'Some saves did not go. They stay on this device and will be sent next time.'); });
+    }
+    return chain.then(function () {
+      syncing = false;
+      renderRecord(); renderNotes();
+      if (!quiet) msg('authStatus', waiting ? 'Sent. ' + waiting + ' saves wait until a learner is chosen.' : 'Everything is in the family database.', true);
+      if (syncAgain) { syncAgain = false; return syncNow(true); }
+    }).catch(function (e) {
+      syncing = false;
+      logError('sync', e);
+      if (!quiet) msg('authStatus', 'Some saves did not go. They stay on this device and will be sent next time.');
+    });
   }
+  function autoSync() { if (session && session.linked) syncNow(true); }
 
   /* ---------- panels: collapsible, remember state per device (P17, P20) ---------- */
   var lastItem = { id: 'home', label: 'Home' };
@@ -840,17 +900,7 @@
     $('noteText').value = '';
     renderNotes();
     if (!session || !session.linked) { msg('noteMsg', 'Saved on this device.', true); return; }
-    fetch(CFG.url + '/rest/v1/gen_notes', {
-      method: 'POST', headers: headers('return=minimal'),
-      body: JSON.stringify([{ identifier: note.id, project: 'English Class', sub_project: scope,
-        status: 'open', description: text.slice(0, 2000), item: note.where.slice(0, 200),
-        identifiers: { learner_id: note.learner, learner_name: note.learnerName,
-                       author_id: note.author, author_name: note.authorName,
-                       panel: note.panel, lesson_ref: note.ref, scope: scope, build: BUILD },
-        version: BUILD, noted_at: note.at }])
-    }).then(function (res) {
-      if (!res.ok) return dbFail(res, 'gen_notes');
-      patchLocal('notes', note.id, { synced: true });
+    pushNote(note).then(function () {
       renderNotes();
       msg('noteMsg', 'Saved, and sent to the family notes list.', true);
     }).catch(function (e) { logError('save note', e); msg('noteMsg', 'Saved on this device. The family list did not take it.'); });
@@ -979,6 +1029,10 @@
     });
     renderPassage(); renderIntakeExtras(); renderSprint(); renderPulse(); renderRecord();
     $('memberSelect').addEventListener('change', onMemberChange);
+    window.addEventListener('online', autoSync);
+    refreshSession();
+    setInterval(function () { if (session) refreshSession(); }, 50 * 60 * 1000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) autoSync(); });
     $('whoChip').addEventListener('click', function () { openDrawer(true); if ($('memberBox').hidden === false) $('memberSelect').focus(); });
     $('wNameNext').addEventListener('click', function () {
       var n = $('wName').value.trim();
@@ -1011,7 +1065,7 @@
     $('sheetBg').addEventListener('click', function () { openDrawer(false); });
     $('signIn').addEventListener('click', signIn);
     $('signOut').addEventListener('click', signOut);
-    $('syncNow').addEventListener('click', syncNow);
+    $('syncNow').addEventListener('click', function () { syncNow(false); });
     $('saveProfile').addEventListener('click', saveProfile);
     onMemberChange();
     $('noteSave').addEventListener('click', saveNote);
