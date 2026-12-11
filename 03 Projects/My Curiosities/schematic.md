@@ -1,0 +1,85 @@
+# My Curiosities
+
+Track: A. Family play (proposed; confirm in `convo/convo v0.1.md`)
+
+Purpose: a family learning framework: a mind map of rooms that each person fills with what they are curious about, with a tutor that keeps a research folder for each person, so each child is met where they are and can explore further.
+
+Status: idea
+
+## Who it is for
+
+- Each family member has a profile: the parent, each child, and the family as a whole.
+- The tutor is tuned to each profile. It tracks where a person is, what they are ready for next, and where the weak spots are.
+- The parent builds the framework, plans lessons, and uses the research folder.
+
+## Core ideas (from the start of the project, to be tested in convo v0.1)
+
+- **Rooms:** a mind map with rooms. A room holds topics, and each topic holds what a person has learned or is exploring.
+- **Tutor:** finds the gaps, suggests the next step, and helps fill rooms with material.
+- **Research folder:** one per person and per topic. Holds sources, questions to explore, teaching ideas and practice notes.
+- **Capstone projects:** real, physical, dated efforts (for example, a bake sale) that tie the rooms together. Planning them takes real effort, so the app helps identify possibilities and steps.
+- **Lessons:** planned together, with help from LLMs, and kept as content apart from the engine.
+- **Points and worksheets:** not important for now.
+
+## Main pages
+
+Not designed yet. Decided in convo v0.1.
+
+## Database plan
+
+Not decided. Likely the Family project with a family sign-in, once profiles exist (see convo v0.1). Create `database.json` only when a table is planned.
+
+## Feedback plan
+
+Not decided. Add the notes box in ⚙️ with the first runnable page.
+
+## Controls plan
+
+Not applicable yet.
+
+## Palette & defaults
+
+Track A defaults: the Family Habits look (Quicksand, Orbitron, Patrick Hand; ink, paper and sun palette; offset shadows; asymmetric radii; polka dots). Large touch targets. Everything secondary in ⚙️ (lower right).
+
+## Privacy
+
+- Family details (names beyond first names, ages, school, health, photos) are never committed to this public repo. They live as device settings or in a `private/` folder.
+- Profiles are device settings, never content (lesson L17).
+
+## Lessons to apply
+
+Chosen on 2026-12-11 from the lessons index (tracks: family play app, plus the database chapter).
+
+- **W1** Clarify before building: convo v0.1 holds the questions. No build until they are answered.
+- **W7** Set the track first: Track A, proposed, to be confirmed.
+- **W3** Ask "What should never happen in this tool?": asked as a question in convo v0.1.
+- **W12** Keep the seed small: the first version is one room, one profile and one capstone.
+- **W13** Lessons from past work, never the past work: only general lessons go into the repo.
+- **L1** Keep content separate from the engine: rooms and lessons are JSON data beside a generic engine.
+- **L3** Every answer key traces to its passage: each research source is written down with the material it supports.
+- **L16** Only link a video that a search returned.
+- **L17** Family details are a device setting, never content.
+- **L8** Answer pages beat inline answers for decision rounds: use the answer page for the round after v0.1.
+- **F7** Do not spoil the answer in the prompt: the tutor waits for the child's reasoning before it gives the answer.
+- **F1** Keep frequent actions in fixed spots.
+- **F2** Undo is a core mechanic.
+- **F3** Explain in plain words, with the real numbers.
+- **F6** Fewer, distinct options; cut what was dropped.
+- **F11** Reuse the Family Habits look.
+- **F12** Light pastels, bold borders, tactile depth.
+- **P1** One gear everywhere, lower right.
+- **P2** Errors are opt-in, at the bottom, behind ⚙️.
+- **P17** Collapsible panels keep the header visible.
+- **H1** GitHub Pages for anything that needs a device or a database.
+- **H2** Offline-first when data is remote.
+- **H3** Offline is not an error.
+- **H4** Keep AI keys out of the browser: the tutor's model calls run server-side or through a copy-and-paste loop, never with a key in the page.
+- **S3** Enable row-level security in the same step as the table.
+- **S5** Never a sign-in email in a public migration.
+- **S8** Only the publishable key goes in browser code.
+- **S11** Shared project, prefixed tables, a registered owner.
+- **W2** Verify on the real thing before calling it done (including phone width, P8).
+
+## Open questions
+
+Listed in `convo/convo v0.1.md`.
