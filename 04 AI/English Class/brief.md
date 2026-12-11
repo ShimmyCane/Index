@@ -9,7 +9,7 @@ A family-track applet for one learner: reading and writing with AI as a diagnost
 - Track A (family play), Family database. Answers in `convo/convo v0.2.md`.
 - No AI key in the page (H4). The critique step is a paste loop: the page builds a prompt, the user runs it in any AI chat, and the page checks the reply and refuses any that rewrite text.
 - The page is classic scripts and a bundled content file, so it works from file:// (H6, A23). Content is built by `tools/build_content.py`, which refuses bad content.
-- Feedback notes box is in the family `gen_notes` table, not built yet (next step).
+- Feedback notes box is built (⚙️ drawer): saved on the device, and sent to the shared family `gen_notes` table when signed in. Identifier `EC-…`, project `English Class`.
 
 ## Lessons to apply
 - F1 Keep frequent actions in fixed spots: four module cards at the top, ⚙️ fixed lower right.
@@ -25,15 +25,15 @@ A family-track applet for one learner: reading and writing with AI as a diagnost
 - L4 Short, separate passages: two passages, four questions each.
 - L5 Keep questions apart from the knowledge map: stable ids (P1-Q1, S1-W2).
 - L8 Answer pages beat inline answers for decision rounds: used for the convo rounds where the user answers inline (noted).
-- L9 Feedback marked done, not deleted: applies when feedback notes are built.
-- L10 Feedback notes belong on the item: applies when feedback notes are built.
+- L9 Feedback marked done, not deleted: notes are marked done, never deleted.
+- L10 Feedback notes belong on the item: each note stores the panel it was written in.
 - L17 Family details are a device setting, never content: the profile is in the database and the Settings drawer, and the repo holds nothing personal.
 - W1 Clarify before building: convo v0.1 asked seven questions; answers recorded in v0.2.
 - W2 Verify on the real thing: rolled-back SQL test on the live Family project; headless smoke test at 390 and 768 px.
 - W3 "What should never happen": a learner's details or emails in the repo; a rewritten sentence passed as feedback; AI keys in the page.
 - W7 Set the track first: Track A, chosen in convo v0.2.
 - W13 Lessons from past work, never the past work: nothing from other projects' data is in this repo.
-- W20 Feedback as numbered wishes and bugs: applies when feedback notes are built.
+- W20 Feedback as numbered wishes and bugs: notes carry an identifier and a status (open or done).
 - W21 Versioned convo files: `convo v0.1.md` kept; answers in `convo v0.2.md`.
 - H1 GitHub Pages for what needs a device or a database: the page is on Pages; the database is the Family project.
 - H2 Offline-first when data is remote: saves go to the device first; the database is used when signed in.
@@ -66,7 +66,7 @@ A family-track applet for one learner: reading and writing with AI as a diagnost
 - A24 Count the requests a page makes: the page makes no requests until a save or sign-in; fonts are the only outside requests.
 
 ## Open
-- Feedback notes box (`gen_notes`) not built yet.
+- Feedback notes: the family `gen_notes` table is readable by every signed-in family member, so notes must not hold personal details (said in the drawer).
 - Error ledger counts are per device; across devices they would need a merge (noted in code).
 - Week 2 model paragraph and passages are original text, not from published sources.
 - The family sign-in link must be inserted by hand (`ec_members`) before any row can be written.

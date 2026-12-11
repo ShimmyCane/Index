@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-11-1';
+  var BUILD = '2026-12-11-2';
   var CFG = {
     url: 'https://twvqvutrcobedvuhnzxq.supabase.co',
     key: 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo'
@@ -317,8 +317,10 @@
   }
 
   /* ---------- panels: collapsible, remember state per device (P17, P20) ---------- */
+  var lastItem = { id: 'home', label: 'Home' };
   function setPanel(id, open) {
     var panel = $(id); if (!panel) return;
+    if (open) lastItem = { id: id, label: panel.querySelector('.phead span').textContent };
     var btn = panel.querySelector('.phead'), body = panel.querySelector('.pbody');
     body.hidden = !open;
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -711,6 +713,57 @@
     keys.slice(0, 8).forEach(function (k) { led.appendChild(el('li', { text: k + ': ' + ledger[k].count + ' (' + ledger[k].category + ')' })); });
   }
 
+
+  /* ---------- Notes for improvement (local first; shared family table gen_notes when signed in) ---------- */
+  function noteId() { return 'EC-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(); }
+  function renderNotes() {
+    var list = $('noteList'); clear(list);
+    var filter = $('noteFilter').value;
+    var notes = load('notes', []).filter(function (n) { return filter === 'all' || n.status === 'open'; });
+    if (!notes.length) list.appendChild(el('li', { text: filter === 'all' ? 'No notes yet.' : 'No open notes.' }));
+    notes.slice(0, 50).forEach(function (n) {
+      var doneBtn = el('button', { cls: 'segment', text: n.status === 'open' ? 'Mark done' : 'Reopen', attrs: { type: 'button' } });
+      doneBtn.addEventListener('click', function () { setNoteStatus(n.id, n.status === 'open' ? 'done' : 'open'); });
+      list.appendChild(el('li', null, [
+        el('b', { text: n.where + ' · ' + (n.at || '').slice(0, 10) + ' · ' + n.status }),
+        el('p', { text: n.text }), doneBtn
+      ]));
+    });
+  }
+  function setNoteStatus(id, status) {
+    var notes = load('notes', []);
+    notes.forEach(function (n) { if (n.id === id) n.status = status; });
+    store('notes', notes);
+    renderNotes();
+    var n = notes.filter(function (x) { return x.id === id; })[0];
+    if (n && n.synced && session) {
+      fetch(CFG.url + '/rest/v1/gen_notes?identifier=eq.' + encodeURIComponent(id), {
+        method: 'PATCH', headers: headers('return=minimal'), body: JSON.stringify({ status: status })
+      }).then(function (res) { if (!res.ok) return dbFail(res, 'gen_notes'); })
+        .catch(function (e) { logError('note status', e); });
+    }
+  }
+  function saveNote() {
+    var text = $('noteText').value.trim();
+    if (!text) { msg('noteMsg', 'Write the note first.'); return; }
+    var note = { id: noteId(), at: nowIso(), status: 'open', text: text,
+                 where: lastItem.label, item: lastItem.id, version: BUILD, synced: false };
+    var notes = load('notes', []); notes.unshift(note); store('notes', notes.slice(0, 300));
+    $('noteText').value = '';
+    renderNotes();
+    if (!session) { msg('noteMsg', 'Saved on this device.', true); return; }
+    fetch(CFG.url + '/rest/v1/gen_notes', {
+      method: 'POST', headers: headers('return=minimal'),
+      body: JSON.stringify([{ identifier: note.id, project: 'English Class', sub_project: lastItem.id,
+        status: 'open', description: text.slice(0, 2000), item: note.where.slice(0, 200), identifiers: {},
+        version: BUILD, noted_at: note.at }])
+    }).then(function (res) {
+      if (!res.ok) return dbFail(res, 'gen_notes');
+      patchLocal('notes', note.id, { synced: true });
+      msg('noteMsg', 'Saved, and sent to the family notes list.', true);
+    }).catch(function (e) { logError('save note', e); msg('noteMsg', 'Saved on this device. The family list did not take it.'); });
+  }
+
   /* ---------- settings drawer ---------- */
   function openDrawer(open) {
     $('drawer').hidden = !open; $('sheetBg').hidden = !open;
@@ -769,6 +822,9 @@
     $('signOut').addEventListener('click', signOut);
     $('syncNow').addEventListener('click', syncNow);
     $('saveProfile').addEventListener('click', saveProfile);
+    $('noteSave').addEventListener('click', saveNote);
+    $('noteFilter').addEventListener('change', renderNotes);
+    renderNotes();
     $('dbCheck').addEventListener('click', dbCheck);
     $('showErrors').checked = !!state.showErrors;
     $('showErrors').addEventListener('change', function () {

@@ -6,7 +6,7 @@
 <title>English Class: Reading and Writing with AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?b=2026-12-11-1">
+<link rel="stylesheet" href="css/style.css?b=2026-12-11-2">
 </head>
 <body>
 
@@ -140,6 +140,18 @@
   </section>
 
   <section class="dsec">
+    <h3>Notes for improvement</h3>
+    <p class="hint">Saved on this device. Signed in, they also go to the shared family notes list. Do not write personal details or your writing here.</p>
+    <label class="lab" for="noteText">What would make this better?</label>
+    <textarea id="noteText" rows="3" maxlength="2000"></textarea>
+    <button class="big" id="noteSave">Save note</button>
+    <label class="lab" for="noteFilter">Show</label>
+    <select id="noteFilter"><option value="open">Open</option><option value="all">All</option></select>
+    <ul id="noteList" class="list"></ul>
+    <p id="noteMsg" class="msg" aria-live="polite"></p>
+  </section>
+
+  <section class="dsec">
     <h3>Checks</h3>
     <button class="big ghost" id="dbCheck">Database check</button>
     <label class="check"><input type="checkbox" id="showErrors"> Show errors (at the bottom of the page)</label>
@@ -154,7 +166,7 @@
 
 <footer class="foot">Diagnostic editor, not a ghostwriter. The page does not check spelling or facts about your life.</footer>
 
-<script src="js/content.js?b=2026-12-11-1"></script>
-<script src="js/app.js?b=2026-12-11-1"></script>
+<script src="js/content.js?b=2026-12-11-2"></script>
+<script src="js/app.js?b=2026-12-11-2"></script>
 </body>
 </html>

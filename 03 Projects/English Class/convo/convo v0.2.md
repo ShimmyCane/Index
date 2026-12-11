@@ -22,6 +22,6 @@ Answers to convo v0.1 (given inline by Jimmy on 2026-12-11), recorded here. v0.1
 - Home page tile added (standing exception of `/start-project`).
 
 ## Open questions for next round
-1. Feedback notes box: build now with `/feedback-notes` (the notes go to the family `gen_notes` table), or after the first family test?
+1. Feedback notes box: built in build 2026-12-11-2 (device first, family `gen_notes` when signed in).
 2. Sign-in link: which family login should be linked to the learner's `ec_members` row? (Set by hand, not in the repo.)
 3. Should the tutor role (a second family login, a parent) see the learner's submissions? Currently the learner only.
