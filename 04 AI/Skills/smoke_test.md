@@ -34,6 +34,13 @@ Steps
 9. **Contrast (added 2026-11-22, from tastemaker's WCAG check).** For each text element, read its computed colour and the background behind it (walk up to the first non-transparent background). Compute the WCAG contrast ratio. Required: 4.5:1 for text under 24 px, 3:1 for large text (24 px, or 18.66 px bold) and for icons and control borders. Run it in light and in dark mode (`prefers-color-scheme` and `data-theme`). Report every pair that fails, with the element selector. This is a calculation, not taste: a palette that passes can still look poor, so say that.
 10. **Control states (added 2026-11-22, from dembrandt's six-state list).** For each main button, check six states: rest, hover, active, focus (keyboard or `:focus-visible`), disabled, and loading if the control triggers work. Each state must look different, and disabled must not be clickable. Check the focus ring is visible on the pastel background. Touch devices have no hover, so judge hover only on desktop.
 
+11. **Lessons to apply (added 2026-12-11, with the lessons index).** If the project's `schematic.md` has a "Lessons to apply" section, check each id listed there:
+   - Read the one-line rule for the id from `04 AI/<Project>/brief.md`, then its full text with `grep -A4 "^### <ID> " "04 AI/lessons_index/details.md"`.
+   - Turn the rule into one assertion or one visual check, and run it in the steps above. Examples: a phone-width check for a layout lesson, a zero-error check for a logging lesson, a rolled-back test for a database rule.
+   - Record each id in the report as one of: **passed**, **failed** (with the element or output), or **not applicable** (with the reason). A lesson with no reason to skip is not "not applicable".
+   - An id with no check is a gap to report, not a pass.
+   The lessons section of the report is a table: id, check, result.
+
 Gotchas (from the Playwright note and past runs)
 - `selectOption` and `click` wait for visibility. A control inside a closed drawer times out: open the drawer first, or set the value with `page.evaluate`.
 - Some emoji do not render headless (⏸ shows as a box). Use inline SVG for any icon that must read on every device.
