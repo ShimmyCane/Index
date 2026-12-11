@@ -1,6 +1,8 @@
 # My Curiosities: brief
 
-**Status:** idea (2026-12-11). Seeded with folders, schematic and convo v0.1. Nothing built.
+**Status:** MVP 0.1.0 (2026-12-11). `index.html`: intake, Today prompt, one room with topics, capstone and memories, ⚙️ settings. Device storage only. Smoke-tested headless at phone (390) and iPad (820) widths: no JavaScript errors, no sideways scroll, full run through intake, prompt, topic and pinned memory. Not yet tried on a real iPad or by a child. Home page tile added (standing exception, first build).
+
+**Built on the recommended answers (convo v0.2):** the user said to continue with the recommendations. So Q1 a, Q2 a, Q3 a, Q5 a are in the MVP. Q4 (first topic) is not chosen: the room starts empty.
 
 **Goal:** a family learning framework. A mind map of rooms that each person fills with what they know and what they are curious about. A tutor, tuned to each profile, finds where each person is and helps populate the rooms. Each person has a research folder the tutor keeps up. Capstone projects (real, physical, dated efforts) are the main reward. Lessons are planned together, with LLMs helping to create them.
 

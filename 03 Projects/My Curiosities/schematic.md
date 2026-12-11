@@ -1,10 +1,10 @@
 # My Curiosities
 
-Track: A. Family play (proposed; confirm in `convo/convo v0.1.md`)
+Track: A. Family play (confirmed in `convo/convo v0.1.md`, Q0)
 
 Purpose: a family learning framework: a mind map of rooms that each person fills with what they are curious about, with a tutor that keeps a research folder for each person, so each child is met where they are and can explore further.
 
-Status: idea
+Status: MVP 0.1.0 (2026-12-11; device storage only; `index.html`). Not yet tried on an iPad or with a child.
 
 ## Who it is for
 
@@ -24,19 +24,27 @@ Status: idea
 
 ## Main pages
 
-Not designed yet. Decided in convo v0.1.
+One page, `index.html`, built from the recommendations in convo v0.2:
+- **Intake** (panel): first name, then eight questions (what I am curious about, what I do when it is hard, how I learn, what makes me stop, something I am proud of, what I would like to try, what I would like to know by the month's end, what it should never do). Each has options and "in my own words".
+- **Today** (open by default): one prompt at a time, with a kind "why". At most two a day. "Not now" stops it for the day. No scores.
+- **Room** (collapsed on a phone): rename the room; add topics; interest 1 to 5 and a lens per topic.
+- **Capstone** (collapsed on a phone): kind, name, date (optional), memory, topics used. Pin it.
+- **Memories** (collapsed on a phone): pinned capstones; remove.
+- **⚙️** (lower right): Show errors (opt-in, at the bottom), check storage, export the data as text, erase this device (tap twice), build number.
+
+Not built yet: more than one room, more than one profile, the tutor run, rules, and sign-in.
 
 ## Database plan
 
-Not decided. Likely the Family project with a family sign-in, once profiles exist (see convo v0.1). Create `database.json` only when a table is planned.
+Decided in convo v0.2 (Q4: the family database, built by Claude). Tables are drafted as `planned` in `database.json` (prefix `mc_`, Family project). Not applied. Applied after the MVP has been tried on a device, with the family sign-in. Row-level security in the same step as each table.
 
 ## Feedback plan
 
-Not decided. Add the notes box in ⚙️ with the first runnable page.
+Not yet. Add the notes box in ⚙️ (`/feedback-notes`) once the MVP is tried on a device.
 
 ## Controls plan
 
-Not applicable yet.
+Not applicable: no movement, steering or aiming.
 
 ## Palette & defaults
 
@@ -83,4 +91,4 @@ Chosen on 2026-12-11 from the lessons index (tracks: family play app, plus the d
 
 ## Open questions
 
-Listed in `convo/convo v0.1.md`.
+In `convo/convo v0.2.md`: Q1 (intake and prompt pace), Q2 (profile fields), Q3 (answer method), Q4 (first topic, not yet chosen), Q5 (run schedule). The MVP uses the recommended answers to each: an eight-question intake, two prompts a day at most, taps first, no topic chosen yet, and a run once a day plus by hand.

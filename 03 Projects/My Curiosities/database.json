@@ -1,0 +1,19 @@
+{
+  "project": "My Curiosities",
+  "database": "Family (twvqvutrcobedvuhnzxq)",
+  "prefix": "mc_",
+  "status": "planned",
+  "note": "Planned from convo v0.2. Not applied. The MVP is device-only (convo v0.1 Q10); these tables come with the family sign-in step. Confirm the prefix against the registry before applying.",
+  "tables": [
+    { "name": "mc_profiles", "intent": "One row per person (parent or child): first name, role, optional age band, what makes them stop, current rooms. Read and written by that person; a parent sees all.", "status": "planned" },
+    { "name": "mc_topics", "intent": "Shared knowledge map: stable topic ids and names, like the Test Bank knowledge map. Holds no per-person notes.", "status": "planned" },
+    { "name": "mc_profile_topics", "intent": "One row per person and topic: interest 1 to 5, tutor's view of understanding (a range), the lens, notes.", "status": "planned" },
+    { "name": "mc_rooms", "intent": "Rooms with a name and the people in them. Rooms move as interests change.", "status": "planned" },
+    { "name": "mc_room_topics", "intent": "Which topics sit in which room.", "status": "planned" },
+    { "name": "mc_capstones", "intent": "Pinned memories: kind (performance, presentation, object, piece of music, lesson, other), name, date, memory note, topics used.", "status": "planned" },
+    { "name": "mc_prompts", "intent": "Async questions for a profile: text, options, why, kind hint, status planned, sent, answered or skipped.", "status": "planned" },
+    { "name": "mc_responses", "intent": "What a person answered, as written, with the time. Read by the tutor run.", "status": "planned" },
+    { "name": "mc_runs", "intent": "Each Claude Code run: status and a short note, so a failed run shows as resting, as in Adventure's adv_runs.", "status": "planned" },
+    { "name": "mc_rules", "intent": "Entries the tutor reads first, for example: try before the answer unless frustrated; wrong scores can show, kindly.", "status": "planned" }
+  ]
+}
