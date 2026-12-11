@@ -85,7 +85,39 @@ What I understood from your first message, so you can correct it:
 
 ## Answers
 
-(Answers to be copied here from the reply, with the date. Each answer stays exactly as written.)
+Answered 2026-12-11. Wording kept as written. Where an answer differs from the suggestion, the note after it says what that changes.
+
+- **Q0 Track:** Yes (Track A).
+- **Q1 Who uses it first:** Yes (you first, a child second, once the first room works).
+- **Q2 First thing a person does:** Other: "Answer a quick survey"
+  - *Differs from the suggestion.* A survey is not one of options a to c. Clarify what the survey asks (see the open questions below).
+- **Q3 How the tutor learns where each person is:** Other: "All of the above"
+  - *Differs.* Covers a, b and c: a short check-in, watching exercise answers, and notes after each session.
+- **Q4 Where profiles and progress live:** not answered in this round.
+- **Q5 Where the AI calls run:** "Yes" (written against option c, "Direct from the page").
+  - *Unclear.* The suggestion was a (paste-and-check, no key). The "Yes" sits against c, which was marked not recommended, so it may be a yes to the suggestion. Confirm. No AI key goes in the browser either way (lesson H4).
+- **Q6 What a research folder holds:** Other: "The research folder actually just holds topics. The database should organize individual preferences and how they interpret those topics in other words two people can like the color red but as their experiences differ, maybe one is about motion and the other is about paints the research folder it gets grown out, but only the relevant folders gets pointed to the database under the profile."
+  - *Differs.* The research folder is a store of topics, not sources and notes. Each person's interpretation of a topic lives in the database under their profile. Topics grow out of the folder, and only the relevant ones are linked from a profile.
+- **Q7 What a capstone looks like:** Other: "A physical deliverable it could be a performance a presentation an object, a piece of work, a piece of music a lesson. It should be something that we can pin memories too. It's not going to be a series of problems. It's not going to be something abstract."
+  - *Differs.* A capstone is not limited to a dated event. It is a tangible deliverable (performance, presentation, object, piece of work, music, lesson) that can hold a memory. It is not a set of problems and not abstract.
+- **Q8 Rooms:** b, with a tutor: "A tutor and the person who works together to create their own rooms and as interest interests develop and wane rooms can be shifted around too I'm sure."
+  - *Differs.* Rooms are co-created by the person and the tutor, and they can be moved as interests grow and fade.
+- **Q9 What should never happen:**
+  - a) Family details leave the device or reach a public page: Yes.
+  - b) The tutor gives the answer before the child tries: "If the child is really frustrated, that's OK"
+    - *Differs.* The rule is "try first", except when the child is really frustrated.
+  - c) A wrong answer shows as a failure or a score: "You are dealing with humans. Sometimes you need to show a wrong scores. Sometimes you need to be kind and gentle. For sure, the research folder should have a lot on just proper teaching, proper mentoring, proper coaching, proper parenting"
+    - *Differs.* Wrong scores may be shown, and the tutor should be kind and gentle when that fits. The research folder holds teaching, mentoring, coaching and parenting material.
+  - Other: "Your role will always be kind, responsible and caring. You are not expected to be able to teach anyone mastery, but rather to nurture and guide. We will first test with myself as the candidate and once I'm more comfortable, we can expand the age groups."
+- **Q10 First version (MVP):** "Ok" (accepts the suggestion: one room, one profile, one capstone, no AI calls, device storage only; then the family database).
+- **Q11 Existing repos:** Other: "This is a framework it is an MVP for now. It is absolutely OK to just reference them. You are free to steal and borrow things from them, but you know that it's likely they will be progressing quicker as their purpose are much more focused."
+  - *Close to a.* Keep the other repos separate and reference them. Borrowing ideas is allowed.
+
+**Open after these answers** (to settle in convo v0.2):
+1. Q2: what does "a quick survey" ask, and when is it shown?
+2. Q4: profiles and progress: device, family database, or both? Not answered.
+3. Q5: confirm the "Yes" (the suggested option a, or option c).
+4. Q6 and Q7: whether a profile links to topics only, and the data shape for a profile's interpretation of a topic.
 
 ## Notes for Claude (not questions)
 

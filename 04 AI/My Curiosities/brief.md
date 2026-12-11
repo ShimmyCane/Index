@@ -8,7 +8,16 @@
 
 **Related:** the user's mind map repo (their own learning preferences and how they organise things). Possible link later; not part of the seed.
 
-**Decided:** nothing yet. Waiting on convo v0.1.
+**Decided (convo v0.1, answered 2026-12-11):**
+- Track A confirmed. First user is the parent; a child second, once the first room works.
+- Research folder holds topics. Each person's interpretation of a topic lives in the database under their profile; only relevant topics are linked.
+- Capstone: a tangible deliverable (performance, presentation, object, piece of work, music, lesson) that can hold a memory. Not a problem set, not abstract.
+- Rooms are co-created by the person and the tutor, and can move as interests grow and fade.
+- Tutor: try first, except when the child is really frustrated. Wrong scores may show; be kind and gentle when that fits. Role: kind, responsible, caring; nurture and guide, not mastery.
+- Test first with the parent as the only candidate; widen the age groups later.
+- MVP: one room, one profile, one capstone, no AI calls, device storage. Other family repos are referenced, not merged.
+
+**Open (for convo v0.2):** Q2 "a quick survey" (what it asks); Q4 profile storage (not answered); Q5 confirm the "Yes" (written against option c).
 
 **Open:** all of convo v0.1, Q0 to Q11.
 

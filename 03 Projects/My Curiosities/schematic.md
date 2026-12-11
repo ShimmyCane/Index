@@ -16,8 +16,9 @@ Status: idea
 
 - **Rooms:** a mind map with rooms. A room holds topics, and each topic holds what a person has learned or is exploring.
 - **Tutor:** finds the gaps, suggests the next step, and helps fill rooms with material.
-- **Research folder:** one per person and per topic. Holds sources, questions to explore, teaching ideas and practice notes.
-- **Capstone projects:** real, physical, dated efforts (for example, a bake sale) that tie the rooms together. Planning them takes real effort, so the app helps identify possibilities and steps.
+- **Research folder:** holds topics, grown over time. Each person's interpretation of a topic lives in the database under their profile; only the relevant topics are linked from a profile. Includes teaching, mentoring, coaching and parenting material.
+- **Capstone projects:** a tangible deliverable (performance, presentation, object, piece of work, music, lesson) that can hold a memory. Not a problem set, not abstract. Planning one takes real effort, so the app helps identify possibilities and steps.
+- **Rooms:** co-created by the person and the tutor, and movable as interests grow and fade.
 - **Lessons:** planned together, with help from LLMs, and kept as content apart from the engine.
 - **Points and worksheets:** not important for now.
 
