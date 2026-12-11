@@ -6,7 +6,7 @@
 <title>English Class: Reading and Writing with AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?b=2026-12-11-4">
+<link rel="stylesheet" href="css/style.css?b=2026-12-11-6">
 </head>
 <body>
 
@@ -15,10 +15,39 @@
     <h1>English Class</h1>
     <p class="tagline">Reading and Writing with AI</p>
   </div>
-  <button id="gearBtn" class="gear" aria-label="Settings and family sign-in" aria-controls="drawer" aria-expanded="false">⚙️</button>
+  <button id="whoChip" class="chip" type="button" aria-label="Who is learning">Who is learning?</button>
 </header>
 
-<p id="deviceNote" class="deviceNote">This device only. Sign in with the family login to keep your record in the family database.</p>
+<p id="deviceNote" class="deviceNote">This device only.</p>
+
+<section id="welcome" class="welcome" hidden>
+  <p class="blurb">This page helps you get better at reading and writing. It asks a few questions first, then gives you short things to try. Answers stay on this device unless you sign in.</p>
+  <div id="wStep1" class="wstep" hidden>
+    <h2>Hi! What is your name?</h2>
+    <input id="wName" type="text" maxlength="40" placeholder="First name" autocomplete="given-name">
+    <button class="big" id="wNameNext" type="button">Next</button>
+    <p id="wMsg" class="msg" aria-live="polite"></p>
+  </div>
+  <div id="wStep2" class="wstep" hidden>
+    <h2>How old are you?</h2>
+    <div id="wAge" class="choices"></div>
+  </div>
+  <div id="wStep3" class="wstep" hidden>
+    <h2>Three quick questions</h2>
+    <div id="wQs"></div>
+    <button class="big" id="wDone" type="button">Done</button>
+  </div>
+</section>
+
+<section id="today" class="today" hidden>
+  <h2 id="todayHello">Hi!</h2>
+  <p id="todayText" class="blurb"></p>
+  <button class="big" id="todayBtn" type="button">Start</button>
+  <p id="soon" class="blurb" hidden>Reading for this age is being prepared. Nothing is missing from your record.</p>
+</section>
+
+<details id="moreParts" class="more">
+<summary>All parts</summary>
 
 <nav class="home" aria-label="Modules">
   <button class="card" data-open="panelA" aria-controls="panelA"><span class="emo">📖</span><b>A. Start here</b><small>Read two passages and write a short sample</small></button>
@@ -26,6 +55,7 @@
   <button class="card" data-open="panelC" aria-controls="panelC"><span class="emo">🧩</span><b>C. This sprint</b><small>Four weeks, one skill at a time</small></button>
   <button class="card" data-open="panelD" aria-controls="panelD"><span class="emo">📊</span><b>D. Check-in</b><small>Score a draft on the rubric</small></button>
 </nav>
+</details>
 
 <main>
 
@@ -113,6 +143,8 @@
 
 </main>
 
+<button id="gearBtn" class="gear" aria-label="Settings and family sign-in" aria-controls="drawer" aria-expanded="false">⚙️</button>
+
 <!-- Settings drawer (⚙️) -->
 <div id="sheetBg" class="sheetBg" hidden></div>
 <aside id="drawer" class="drawer" hidden aria-label="Settings">
@@ -165,6 +197,7 @@
 
   <section class="dsec">
     <h3>Checks</h3>
+    <button class="big ghost" id="newPerson">Get to know someone new</button>
     <button class="big ghost" id="dbCheck">Database check</button>
     <label class="check"><input type="checkbox" id="showErrors"> Show errors (at the bottom of the page)</label>
     <p class="hint">Build <span id="buildLabel"></span>. Content: <span id="contentLabel"></span>.</p>
@@ -178,7 +211,7 @@
 
 <footer class="foot">Diagnostic editor, not a ghostwriter. The page does not check spelling or facts about your life.</footer>
 
-<script src="js/content.js?b=2026-12-11-4"></script>
-<script src="js/app.js?b=2026-12-11-4"></script>
+<script src="js/content.js?b=2026-12-11-6"></script>
+<script src="js/app.js?b=2026-12-11-6"></script>
 </body>
 </html>
