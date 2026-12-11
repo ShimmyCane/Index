@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-11-9';
+  var BUILD = '2026-12-11-11';
   var CFG = {
     url: 'https://twvqvutrcobedvuhnzxq.supabase.co',
     key: 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo'
@@ -136,7 +136,10 @@
     });
   }
   function loadMembers() {
-    return dbGet('family_members', '?select=id,name,role&order=display_order')
+    return dbGet('ec_people', '?select=member_id,name,role,age,band&order=display_order')
+      .then(function (rs) {
+        return rs.map(function (r) { return { id: r.member_id, name: r.name, role: r.role, age: r.age, band: r.band }; });
+      })
       .then(function (rows) {
         members = rows;
         var sel = $('memberSelect'); var keep = load('member', '');
@@ -144,7 +147,7 @@
         sel.appendChild(el('option', { value: '', text: 'Choose a family member' }));
         rows.forEach(function (m) { sel.appendChild(el('option', { value: m.id, text: m.name + ' (' + m.role + ')' })); });
         sel.value = rows.some(function (m) { return m.id === keep; }) ? keep : '';
-        setAuthUI(); onMemberChange(); autoSync();
+        setAuthUI(); onMemberChange(); autoSync(); loadRemoteNotes();
       })
       .catch(function (e) { logError('load family members', e); msg('authStatus', 'Could not load the family list.'); });
   }
@@ -152,7 +155,7 @@
     store('member', memberSel() || '');
     var id = memberSel();
     $('profileFor').textContent = id ? 'Profile for ' + memberName(id) + '. Personal details stay in the family database.' : 'Choose a family member to see or set their profile.';
-    if (canWrite()) { loadProfile(); loadPlan(); }
+    if (canWrite()) { loadProfile(); loadPlan(); loadPersonFromDb(); loadRemoteNotes(); }
     else if (id) fillProfileForm(profilesLocal()[id] || {});
     renderRecord();
     setAuthUI();
@@ -451,9 +454,13 @@
   }
 
   /* ---------- A: intake ---------- */
-  var PASSAGES = (window.EC_PASSAGES && window.EC_PASSAGES.passages) || C.intake.passages;
+  var ALL_PASSAGES = (window.EC_PASSAGES && window.EC_PASSAGES.passages) || C.intake.passages;
+  function currentBand() { var p = getPerson(); return p && p.band ? p.band : 'adult'; }
+  function curPassages() {
+    var b = currentBand();
+    return ALL_PASSAGES.filter(function (x) { return (x.band_for || ['older', 'adult']).indexOf(b) >= 0; });
+  }
   var passageIndex = load('passageIdx', 0);
-  if (passageIndex >= PASSAGES.length) passageIndex = 0;
   var answers = load('intakeAnswers', {});
   function setAnswer(key, val) { answers[key] = val; store('intakeAnswers', answers); }
   function questionBlock(q) {
@@ -471,12 +478,16 @@
     return el('div', { cls: 'q', attrs: { 'data-ref': q.id } }, [el('p', { text: q.prompt }), ta, reveal, notes]);
   }
   function goPassage(i) {
-    passageIndex = (i + PASSAGES.length) % PASSAGES.length;
+    var n = curPassages().length || 1;
+    passageIndex = (i + n) % n;
     store('passageIdx', passageIndex);
     renderPassage();
   }
   function renderPassage() {
-    var p = PASSAGES[passageIndex];
+    var list = curPassages();
+    if (!list.length) { $('passageBox').textContent = 'Reading for this age is being prepared.'; $('passageTabs').textContent = ''; return; }
+    if (passageIndex >= list.length) passageIndex = 0;
+    var p = list[passageIndex];
     var box = $('passageBox'); clear(box);
     box.appendChild(el('p', { cls: 'hint', text: (p.title || 'Passage') + (p.author ? ', ' + p.author : '') + (p.year ? ' (' + p.year + ')' : '') + '. Public domain.' }));
     box.appendChild(el('p', { cls: 'passage', text: p.text }));
@@ -487,7 +498,7 @@
     prev.addEventListener('click', function () { goPassage(passageIndex - 1); });
     next.addEventListener('click', function () { goPassage(passageIndex + 1); });
     tabs.appendChild(prev);
-    tabs.appendChild(el('span', { cls: 'count', text: '  Passage ' + (passageIndex + 1) + ' of ' + PASSAGES.length + '  ' }));
+    tabs.appendChild(el('span', { cls: 'count', text: '  Passage ' + (passageIndex + 1) + ' of ' + list.length + '  ' }));
     tabs.appendChild(next);
   }
   function renderIntakeExtras() {
@@ -528,7 +539,7 @@
   }
   function saveIntake() {
     var jobs = [];
-    PASSAGES.forEach(function (p) {
+    curPassages().forEach(function (p) {
       p.questions.forEach(function (q) {
         var a = (answers[q.id] || '').trim();
         if (a) jobs.push({ ref: q.id, prompt: q.prompt, content: a });
@@ -704,8 +715,7 @@
     var cop = el('textarea', { rows: 3, placeholder: 'Copia: five versions of "The river flooded the lower road."' });
     cop.value = load('w1copia', '');
     cop.addEventListener('input', function () { store('w1copia', cop.value); });
-    body.appendChild(el('label', { cls: 'lab', text: 'Copia drill (one line per version)' }));
-    body.appendChild(cop);
+    body.appendChild(el('details', { cls: 'more' }, [el('summary', { text: 'Optional: copia drill' }), cop]));
     var save = el('button', { cls: 'big', text: 'Save week 1 drill', attrs: { type: 'button' } });
     save.addEventListener('click', function () {
       if (!ta.value.trim()) return;
@@ -800,7 +810,7 @@
     reasons.value = load('w4reasons', '');
     reasons.addEventListener('input', function () { store('w4reasons', reasons.value); });
     body.appendChild(ta); body.appendChild(count);
-    body.appendChild(el('label', { cls: 'lab', text: 'Why each cut went' })); body.appendChild(reasons);
+    body.appendChild(el('details', { cls: 'more' }, [el('summary', { text: 'Optional: why each cut went' }), reasons]));
     var save = el('button', { cls: 'big', text: 'Save week 4 cut', attrs: { type: 'button' } });
     save.addEventListener('click', function () {
       if (!ta.value.trim()) return;
@@ -812,7 +822,7 @@
   }
   function renderSprint() {
     var head = $('sprintHead'); clear(head);
-    head.appendChild(el('p', { cls: 'how', text: 'Sprint 1 · ' + C.sprint1.theme + '. Method: ' + C.sprint1.method + '.' }));
+    head.appendChild(el('p', { cls: 'how', text: 'Sprint 1 · ' + C.sprint1.theme + '. Do one week at a time.' }));
     head.appendChild(el('p', { id: 'weekMsg', cls: 'msg' }));
     var wk = $('weeks'); clear(wk);
     C.sprint1.weeks.forEach(function (w) { wk.appendChild(weekBlock(w)); });
@@ -853,10 +863,41 @@
 
   /* ---------- Notes for improvement (local first; shared family table gen_notes when signed in) ---------- */
   function noteId() { return 'EC-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 5).toUpperCase(); }
+  var remoteNotes = [];
+  function loadRemoteNotes() {
+    if (!(session && session.linked)) return Promise.resolve();
+    return dbGet('gen_notes', '?select=identifier,sub_project,status,description,identifiers,item,noted_at&project=eq.' + encodeURIComponent('English Class') + '&order=noted_at.desc&limit=200')
+      .then(function (rows) { remoteNotes = rows; renderNotes(); })
+      .catch(function (e) { logError('load notes', e); });
+  }
+  function remoteFor(id) {
+    return remoteNotes.filter(function (r) {
+      var ids = r.identifiers || {};
+      return r.sub_project === 'framework' || !id || ids.learner_id === id;
+    });
+  }
+  function setRemoteStatus(identifier, status) {
+    fetch(CFG.url + '/rest/v1/gen_notes?identifier=eq.' + encodeURIComponent(identifier), {
+      method: 'PATCH', headers: headers('return=minimal'), body: JSON.stringify({ status: status })
+    }).then(function (res) { if (!res.ok) return dbFail(res, 'gen_notes'); loadRemoteNotes(); })
+      .catch(function (e) { logError('note status', e); });
+  }
   function renderNotes() {
     var list = $('noteList'); clear(list);
     var filter = $('noteFilter').value;
-    var notes = load('notes', []).filter(function (n) { return filter === 'all' || n.status === 'open'; });
+    var remote = remoteFor(memberSel()).filter(function (r) { return filter === 'all' || r.status === 'open'; });
+    remote.slice(0, 50).forEach(function (r) {
+      var ids = r.identifiers || {};
+      var doneBtn = el('button', { cls: 'segment', text: r.status === 'open' ? 'Mark done' : 'Reopen', attrs: { type: 'button' } });
+      doneBtn.addEventListener('click', function () { setRemoteStatus(r.identifier, r.status === 'open' ? 'done' : 'open'); });
+      list.appendChild(el('li', null, [
+        el('b', { text: 'Family list · ' + (r.sub_project === 'framework' ? 'Framework' : (ids.learner_name || 'Learner')) + ' · ' + (ids.panel || r.item || '') + ' · ' + (r.noted_at || '').slice(0, 10) + ' · ' + r.status }),
+        el('p', { text: r.description }), doneBtn
+      ]));
+    });
+    var remoteIds = remoteNotes.map(function (r) { return r.identifier; });
+    var notes = load('notes', []).filter(function (n) { return remoteIds.indexOf(n.id) < 0; })
+      .filter(function (n) { return filter === 'all' || n.status === 'open'; });
     if (!notes.length) list.appendChild(el('li', { text: filter === 'all' ? 'No notes yet.' : 'No open notes.' }));
     notes.slice(0, 50).forEach(function (n) {
       var doneBtn = el('button', { cls: 'segment', text: n.status === 'open' ? 'Mark done' : 'Reopen', attrs: { type: 'button' } });
@@ -901,6 +942,7 @@
     renderNotes();
     if (!session || !session.linked) { msg('noteMsg', 'Saved on this device.', true); return; }
     pushNote(note).then(function () {
+      loadRemoteNotes();
       renderNotes();
       msg('noteMsg', 'Saved, and sent to the family notes list.', true);
     }).catch(function (e) { logError('save note', e); msg('noteMsg', 'Saved on this device. The family list did not take it.'); });
@@ -963,11 +1005,24 @@
     else { $('wName').value = ''; showWelcomeStep(1); }
     renderAges(); renderQs();
   }
+  function loadPersonFromDb() {
+    var id = memberSel();
+    if (!id || getPerson()) return;
+    var m = members.filter(function (x) { return x.id === id; })[0];
+    if (!m || !m.band) return;
+    savePerson({ name: m.name, age: m.age, band: m.band, answers: {}, onboarded: true, at: nowIso() });
+    renderHome();
+  }
   function finishWelcome() {
     var name = (canWrite() && memberSel()) ? memberName(memberSel()) : $('wName').value.trim();
     if (!name || wAge === null) { msg('wMsg', 'Please tell us your name and age first.'); return; }
     var p = { name: name, age: wAge, band: bandFor(wAge), answers: wAnswers, onboarded: true, at: nowIso() };
     savePerson(p);
+    if (canWrite()) {
+      dbPost('ec_profile', { member_id: memberSel(), age: wAge, band: p.band, updated_at: nowIso() },
+             '?on_conflict=member_id', 'resolution=merge-duplicates,return=representation')
+        .catch(function (e) { logError('save age band', e); });
+    }
     renderHome();
   }
   function renderHome() {
@@ -976,12 +1031,12 @@
     if (!p || !p.onboarded) { renderWelcome(); return; }
     $('welcome').hidden = true; $('today').hidden = false;
     document.body.className = 'band-' + p.band;
-    var open = p.band === 'older' || p.band === 'adult';
+    var open = p.band !== 'little';
     $('todayHello').textContent = 'Hi, ' + p.name + '!';
     $('todayText').textContent = open ? 'Let’s start with one short reading. It takes about ten minutes.' : '';
     $('todayBtn').hidden = !open;
     $('soon').hidden = open;
-    $('moreParts').hidden = !open;
+    $('moreParts').hidden = !(p.band === 'older' || p.band === 'adult');
     $('moreParts').open = false;
   }
   function startToday() {
@@ -1013,7 +1068,7 @@
   /* ---------- wire up ---------- */
   function init() {
     $('buildLabel').textContent = BUILD;
-    $('contentLabel').textContent = 'v' + C.version + ', ' + PASSAGES.length + ' passages, ' + C.sprint1.weeks.length + ' sprint weeks';
+    $('contentLabel').textContent = 'v' + C.version + ', ' + ALL_PASSAGES.length + ' passages, ' + C.sprint1.weeks.length + ' sprint weeks';
     var state = load('panels', {});
     ['panelA', 'panelB', 'panelC', 'panelD', 'panelE'].forEach(function (id) {
       var btn = document.querySelector('#' + id + ' .phead');
