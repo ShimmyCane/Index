@@ -16,6 +16,12 @@ Format:
 
 ---
 
+## 2026-12-11: principles chapter added (change, not a checkup)
+
+- Added: Chapter 3, "Our principles". Eleven opinions drawn from several projects, each with the lessons behind it, plus open tensions. Lessons are now the evidence behind the principles.
+- Changed: Chapter 1 and the checklist point to the principles. Every lesson ID cited is checked at build time.
+- Commit or PR: `claude/epic-cori-ogcu9j`, PR #324 (draft).
+
 ## 2026-12-11: book made into a quick reference (change, not a checkup)
 
 - Changed: the lesson bar chart is gone. Balance by category was not the point.

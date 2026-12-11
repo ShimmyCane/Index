@@ -31,6 +31,7 @@ const PARTS = {
 const CH = [
   {id:'start',  name:'Start here',                  icon:'🏁', color:'#fff3c4', kind:'text', part:'p1'},
   {id:'profile',name:'Profile: how Jimmy works',     icon:'👤', color:'#e0f7fa', kind:'text', part:'p1'},
+  {id:'principles', name:'Our principles',            icon:'🧩', color:'#fff0d6', kind:'text', part:'p1'},
   {id:'proc',   name:'How we work',                 icon:'🧭', color:'#ffc6ff', part:'p1', blurb:'How a project is made, from a first idea to a merged change: clarify, verify, merge small changes, and say what was not checked.'},
   {id:'ui',     name:'Graphic and screen standards', icon:'🎛️', color:'#a0c4ff', part:'p2', blurb:'Pastel and bold, big touch targets, the ⚙️ panel, and layouts that do not jump.'},
   {id:'host',   name:'Hosting, offline and audio',  icon:'🌐', color:'#ffadad', part:'p2', blurb:'GitHub Pages for what needs a device or a database; offline is not an error.'},
@@ -184,6 +185,31 @@ function parseChangelog(){
 const { L, EX } = parseLessons();
 const frontSec = sections(read(path.join(here, 'book_front.md')));
 const TEXT = { start: mdToHtml(frontSec['Start here'] || []), profile: mdToHtml(frontSec['Profile'] || []) };
+
+// principles: each opinion, with the lessons behind it (checked against the lesson list)
+{
+  const pmd = read(path.join(here, 'book_principles.md'));
+  const plines = pmd.split('\n');
+  const firstH2 = plines.findIndex(l => l.startsWith('## '));
+  const intro = plines.slice(0, firstH2).filter(l => !l.startsWith('# ') && !l.startsWith('The build turns'));
+  const psec = sections(pmd);
+  const known = new Set(L.map(l => l[0]));
+  let html = mdToHtml(intro);
+  for (const [title, body] of Object.entries(psec)){
+    if (title === 'Open tensions') continue;
+    const ids = [];
+    const text = body.filter(line => {
+      const m = line.match(/^\*\*Lessons behind it:\*\*\s*(.*)$/);
+      if (m){ m[1].split(',').map(x => x.trim()).filter(Boolean).forEach(x => ids.push(x)); return false; }
+      return true;
+    });
+    for (const id of ids) if (!known.has(id)) throw new Error(`book_principles.md: "${title}" cites unknown lesson ${id}`);
+    html += `<div class="principle"><h3>${inlineMd(title)}</h3>${mdToHtml(text)}` +
+      `<p class="meta">Lessons behind it: ${ids.map(id => `<a href="#l-${id}" data-go="${id}">${id}</a>`).join(', ')}</p></div>`;
+  }
+  html += `<h3>Open tensions</h3>${mdToHtml(psec['Open tensions'] || [])}`;
+  TEXT.principles = html;
+}
 for (const id of TEXT_IDS) if (!TEXT[id]) throw new Error(`book_front.md has no section for ${id}`);
 const VOL = fs.readdirSync(here).filter(f => /^vol-.*\.md$/.test(f)).sort().map(parseVolume);
 const BIB = parseBibliography();

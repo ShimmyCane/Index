@@ -8,7 +8,7 @@ This book holds what we have learned while making projects: what worked, what br
 
 Read the book in this order:
 
-- **Part 1** (this chapter, the profile and how we work) explains the book and the way projects are made.
+- **Part 1** explains the book: this chapter, the profile, our principles, and how we work.
 - **Part 2** holds the standards that apply to every project: screens, hosting, data and tools.
 - **Parts 3 and 4** are the two tracks. Pick one for each new project, then read its chapters.
 - **Part 5** holds the advanced volumes, which have the longer rules and their reasons.
@@ -18,7 +18,7 @@ Read the book in this order:
 
 1. **Pick the track** (below). Then read the standards in Part 2 that apply to every project.
 2. **Read your track's chapters** (Part 3 or Part 4). Skim the titles; open only the lessons that match the project.
-3. **Plan from the rules.** Clarify the questions first (How we work), and name the target look before building.
+3. **Plan from the principles** (Chapter 3). Clarify the questions first, and name the target look before building.
 4. **Build in small merged steps** (How we work, then Graphic and screen standards, Hosting, Data).
 5. **Check before saying done** (Tools and checks): zero errors, no sideways scroll, the real numbers on screen, and say what was not tested.
 6. **Record what you learned** in the project's lessons, and let `/ai-consolidate` decide what goes into the book.
