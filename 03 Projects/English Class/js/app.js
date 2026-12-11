@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-11-11';
+  var BUILD = '2026-12-11-12';
   var CFG = {
     url: 'https://twvqvutrcobedvuhnzxq.supabase.co',
     key: 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo'
@@ -870,10 +870,12 @@
       .then(function (rows) { remoteNotes = rows; renderNotes(); })
       .catch(function (e) { logError('load notes', e); });
   }
-  function remoteFor(id) {
-    return remoteNotes.filter(function (r) {
-      var ids = r.identifiers || {};
-      return r.sub_project === 'framework' || !id || ids.learner_id === id;
+  /* The family log shows everyone's notes (open first, then done), not only one learner's. */
+  function remoteFor() {
+    return remoteNotes.slice().sort(function (a, b) {
+      var ao = a.status === 'open' ? 0 : 1, bo = b.status === 'open' ? 0 : 1;
+      if (ao !== bo) return ao - bo;
+      return (b.noted_at || '') < (a.noted_at || '') ? -1 : 1;
     });
   }
   function setRemoteStatus(identifier, status) {
@@ -885,13 +887,13 @@
   function renderNotes() {
     var list = $('noteList'); clear(list);
     var filter = $('noteFilter').value;
-    var remote = remoteFor(memberSel()).filter(function (r) { return filter === 'all' || r.status === 'open'; });
+    var remote = remoteFor().filter(function (r) { return filter === 'all' || r.status === 'open'; });
     remote.slice(0, 50).forEach(function (r) {
       var ids = r.identifiers || {};
       var doneBtn = el('button', { cls: 'segment', text: r.status === 'open' ? 'Mark done' : 'Reopen', attrs: { type: 'button' } });
       doneBtn.addEventListener('click', function () { setRemoteStatus(r.identifier, r.status === 'open' ? 'done' : 'open'); });
       list.appendChild(el('li', null, [
-        el('b', { text: 'Family list · ' + (r.sub_project === 'framework' ? 'Framework' : (ids.learner_name || 'Learner')) + ' · ' + (ids.panel || r.item || '') + ' · ' + (r.noted_at || '').slice(0, 10) + ' · ' + r.status }),
+        el('b', { text: (r.status === 'open' ? 'Request' : 'Done') + ' · ' + (r.sub_project === 'framework' ? 'Framework' : (ids.learner_name || 'Learner')) + (ids.author_name ? ' · by ' + ids.author_name : '') + ' · ' + (ids.panel || r.item || '') + ' · ' + (r.noted_at || '').slice(0, 10) }),
         el('p', { text: r.description }), doneBtn
       ]));
     });
