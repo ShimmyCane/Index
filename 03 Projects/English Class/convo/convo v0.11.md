@@ -18,3 +18,8 @@ Jimmy: the upper right corner should show the profile of who is learning. The pa
 - Reading content for little and early learners does not exist yet. It needs its own source pull and review, not adult texts simplified by hand.
 - The three quick questions are saved but do not yet change the lesson.
 - The family profile (signed in) takes the name from the family list; the age band for a family member is still set on the device.
+
+## Build 2026-12-11-7
+- The reading panel now uses the twelve checked passages (`js/passages.js`). Previous and Next move between them; the choice is kept on the device. Each passage names its source and says it is public domain.
+- Each question's answer note shows the answer and the sentence to look at. The answer stays hidden until the learner asks for it.
+- Saved intake answers are keyed by the new question ids.

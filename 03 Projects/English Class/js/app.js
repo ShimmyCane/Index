@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-11-6';
+  var BUILD = '2026-12-11-7';
   var CFG = {
     url: 'https://twvqvutrcobedvuhnzxq.supabase.co',
     key: 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo'
@@ -391,32 +391,44 @@
   }
 
   /* ---------- A: intake ---------- */
-  var passageIndex = 0;
+  var PASSAGES = (window.EC_PASSAGES && window.EC_PASSAGES.passages) || C.intake.passages;
+  var passageIndex = load('passageIdx', 0);
+  if (passageIndex >= PASSAGES.length) passageIndex = 0;
   var answers = load('intakeAnswers', {});
   function setAnswer(key, val) { answers[key] = val; store('intakeAnswers', answers); }
   function questionBlock(q) {
     var ta = el('textarea', { id: 'ans-' + q.id, rows: 3, value: answers[q.id] || '' , placeholder: 'Your answer'});
     ta.value = answers[q.id] || '';
     ta.addEventListener('input', function () { setAnswer(q.id, ta.value); });
-    var notes = el('div', { cls: 'notes', hidden: true }, [el('b', { text: 'Notes: ' }), q.key, el('br'), el('i', { text: q.why })]);
+    var noteKids = [el('b', { text: 'Answer: ' }), q.key];
+    if (q.trace) noteKids.push(el('p', { text: 'Look at the text: “' + q.trace + '”' }));
+    if (q.why) noteKids.push(el('p', { cls: 'hint', text: q.why }));
+    var notes = el('div', { cls: 'notes', hidden: true }, noteKids);
     var reveal = el('button', { cls: 'segment', text: 'Show notes', attrs: { type: 'button' } });
     reveal.className = 'segment';
     reveal.style.marginTop = '6px';
     reveal.addEventListener('click', function () { notes.hidden = !notes.hidden; reveal.textContent = notes.hidden ? 'Show notes' : 'Hide notes'; });
     return el('div', { cls: 'q', attrs: { 'data-ref': q.id } }, [el('p', { text: q.prompt }), ta, reveal, notes]);
   }
+  function goPassage(i) {
+    passageIndex = (i + PASSAGES.length) % PASSAGES.length;
+    store('passageIdx', passageIndex);
+    renderPassage();
+  }
   function renderPassage() {
-    var passages = C.intake.passages;
-    var p = passages[passageIndex];
+    var p = PASSAGES[passageIndex];
     var box = $('passageBox'); clear(box);
+    box.appendChild(el('p', { cls: 'hint', text: (p.title || 'Passage') + (p.author ? ', ' + p.author : '') + (p.year ? ' (' + p.year + ')' : '') + '. Public domain.' }));
     box.appendChild(el('p', { cls: 'passage', text: p.text }));
     p.questions.forEach(function (q) { box.appendChild(questionBlock(q)); });
     var tabs = $('passageTabs'); clear(tabs);
-    passages.forEach(function (pp, i) {
-      var b = el('button', { text: 'Passage ' + (i + 1) + ' · ' + pp.kind, attrs: { type: 'button', 'aria-pressed': i === passageIndex ? 'true' : 'false' } });
-      b.addEventListener('click', function () { passageIndex = i; renderPassage(); });
-      tabs.appendChild(b);
-    });
+    var prev = el('button', { text: '‹ Previous', attrs: { type: 'button' } });
+    var next = el('button', { text: 'Next ›', attrs: { type: 'button' } });
+    prev.addEventListener('click', function () { goPassage(passageIndex - 1); });
+    next.addEventListener('click', function () { goPassage(passageIndex + 1); });
+    tabs.appendChild(prev);
+    tabs.appendChild(el('span', { cls: 'count', text: '  Passage ' + (passageIndex + 1) + ' of ' + PASSAGES.length + '  ' }));
+    tabs.appendChild(next);
   }
   function renderIntakeExtras() {
     var cold = C.intake.cold_prompt;
@@ -456,7 +468,7 @@
   }
   function saveIntake() {
     var jobs = [];
-    C.intake.passages.forEach(function (p) {
+    PASSAGES.forEach(function (p) {
       p.questions.forEach(function (q) {
         var a = (answers[q.id] || '').trim();
         if (a) jobs.push({ ref: q.id, prompt: q.prompt, content: a });
@@ -951,7 +963,7 @@
   /* ---------- wire up ---------- */
   function init() {
     $('buildLabel').textContent = BUILD;
-    $('contentLabel').textContent = 'v' + C.version + ', ' + C.intake.passages.length + ' passages, ' + C.sprint1.weeks.length + ' sprint weeks';
+    $('contentLabel').textContent = 'v' + C.version + ', ' + PASSAGES.length + ' passages, ' + C.sprint1.weeks.length + ' sprint weeks';
     var state = load('panels', {});
     ['panelA', 'panelB', 'panelC', 'panelD', 'panelE'].forEach(function (id) {
       var btn = document.querySelector('#' + id + ' .phead');
