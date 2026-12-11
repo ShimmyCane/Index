@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lessons book · master volume</title>
+<style>
+  :root{
+    --ink:#2b2b2b; --paper:#fffaf2; --card:#ffffff; --muted:#5d5a55;
+    --cur:#9fd8b5; --sup:#ffc8a2; --arc:#c9c3f0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 120px}
+  h1{font-size:1.9rem;margin:.2em 0}
+  h2{font-size:1.3rem;margin:1.6em 0 .5em}
+  .sub{color:var(--muted);margin:0 0 1em}
+  .card{background:var(--card);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:14px 16px;margin:14px 0}
+  .plain{font-size:.95rem}
+  .plain li{margin:.25em 0}
+  .flow text{font-family:inherit}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .badge{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:.8rem;font-weight:600;white-space:nowrap}
+  .b-c{background:var(--cur)} .b-s{background:var(--sup)} .b-a{background:var(--arc)}
+  .chip{border:2.5px solid var(--ink);border-radius:999px;background:#fff;padding:6px 14px;font:inherit;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .search{width:100%;font:inherit;padding:12px 14px;border:2.5px solid var(--ink);border-radius:14px;margin:8px 0}
+  .bars{display:grid;gap:8px}
+  .bar-row{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:.92rem}
+  .bar{display:flex;height:18px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+  .bar span{display:block;height:100%}
+  .ch{border:2.5px solid var(--ink);border-radius:18px;margin:14px 0;background:#fff;box-shadow:0 4px 0 var(--ink);overflow:hidden}
+  .ch-head{width:100%;text-align:left;font:inherit;border:0;padding:14px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;color:var(--ink)}
+  .ch-head .mark{margin-left:auto;font-size:1.2rem}
+  .ch-body{padding:0 16px 14px}
+  .ch-blurb{color:var(--muted);margin:0 0 8px}
+  .les{border-top:1.5px dashed #bbb;padding:10px 0}
+  .les-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  details.les > summary{cursor:pointer;list-style:none;padding:7px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  details.les > summary::-webkit-details-marker{display:none}
+  details.les > summary::before{content:'▸';width:1em;color:#666}
+  details.les[open] > summary::before{content:'▾'}
+  .les-body{padding:0 0 8px 1.4em}
+  .principle{border-top:1.5px dashed #bbb;padding:10px 0}
+  .principle h3{margin:.2em 0}
+  .principle p{margin:.3em 0}
+  .les-id{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .les h3{font-size:1rem;margin:.2em 0}
+  .les p{margin:.2em 0;font-size:.95rem}
+  .meta{font-size:.82rem;color:var(--muted)}
+  .note{font-size:.88rem;background:#fff4e6;border-radius:10px;padding:6px 10px;margin-top:4px}
+  .idx{columns:2 260px;font-size:.92rem}
+  .idx div{break-inside:avoid;margin:0 0 8px}
+  .tag{font-weight:600}
+  .hidden{display:none!important}
+  footer{color:var(--muted);font-size:.85rem;margin-top:30px}
+  a{color:#1d4f91}
+  .ex{margin-top:6px;background:#f6fbff;border:2px dashed #9bb8d6;border-radius:12px;padding:8px 10px;font-size:.92rem}
+  .gfx{width:100%;max-width:560px;height:auto;display:block;margin-top:6px}
+  .rev{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+  .rev button{font:inherit;font-size:.85rem;border:2px solid var(--ink);border-radius:999px;background:#fff;padding:4px 10px;cursor:pointer}
+  .rev button.on{background:var(--ink);color:#fff}
+  .rev input{font:inherit;font-size:.88rem;flex:1 1 180px;min-width:0;border:2px solid #bbb;border-radius:10px;padding:4px 8px}
+  .ch-static table{width:100%;border-collapse:collapse;font-size:.92rem}
+  .ch-static td,.ch-static th{border-top:1px dashed #bbb;padding:6px 6px;text-align:left;vertical-align:top}
+  textarea.copy{width:100%;min-height:120px;font:inherit;font-size:.85rem;border:2px solid var(--ink);border-radius:12px;padding:8px}
+  .part{margin:30px 0 6px;padding-top:12px;border-top:4px solid var(--ink)}
+  .part h2{margin:.2em 0;font-size:1.25rem}
+  .toc-part{list-style:none;margin:.6em 0 .1em -1.2em}
+  ul.toc{list-style:none;padding-left:0}
+  ul.toc > li{margin:.25em 0}
+  .ch-title{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:2.5px solid var(--ink)}
+  .toc{padding-left:1.3em}
+  .toc li{margin:.2em 0}
+  .toc ol{margin:.2em 0}
+  .idx-letter{font-size:1.1rem;margin:.9em 0 .2em;border-bottom:2px solid var(--ink)}
+  html{scroll-behavior:smooth}
+  .tbl{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+  .tbl table{width:100%;min-width:520px;border-collapse:collapse;font-size:.9rem}
+  .tbl td,.tbl th{border-top:1px dashed #bbb;padding:6px;text-align:left;vertical-align:top}
+  @media (max-width:600px){ .bar-row{grid-template-columns:minmax(0,1fr) 40px} .bar-row .name{grid-column:1/-1} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Lessons book</h1>
+  <p class="sub">The master volume: the lessons Claude uses when it helps you start a new project.
+  Built 2026-12-11 from <code>04 AI/lessons_pool.md</code> and <code>04 AI/patterns.md</code>.
+  First pass: <span id="total">0</span> lessons, curated by hand. The pool stays the full record.</p>
+</header>
+
+<section class="card">
+  <h2 style="margin-top:0">Where this book sits</h2>
+  <svg class="flow" viewBox="0 0 960 180" role="img" aria-label="Four stages: nursery, graduated repos, master book, new project">
+    <defs>
+      <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker>
+    </defs>
+    <g stroke="#2b2b2b" stroke-width="2.5" fill="none" marker-end="url(#arr)">
+      <line x1="218" y1="90" x2="250" y2="90"/>
+      <line x1="468" y1="90" x2="500" y2="90"/>
+      <line x1="718" y1="90" x2="750" y2="90"/>
+    </g>
+    <g stroke="#2b2b2b" stroke-width="2.5">
+      <rect x="10"  y="30" width="208" height="120" rx="18" fill="#ffd6a5"/>
+      <rect x="250" y="30" width="218" height="120" rx="18" fill="#caffbf"/>
+      <rect x="500" y="30" width="218" height="120" rx="18" fill="#fdffb6" stroke-dasharray="0"/>
+      <rect x="750" y="30" width="200" height="120" rx="18" fill="#9bf6ff"/>
+    </g>
+    <g font-size="15" fill="#2b2b2b" text-anchor="middle">
+      <text x="114" y="66" font-weight="700">1 Nursery</text>
+      <text x="114" y="92">active build</text>
+      <text x="114" y="116">lessons.md per project</text>
+      <text x="359" y="66" font-weight="700">2 Graduated repos</text>
+      <text x="359" y="92">mature use, edge cases</text>
+      <text x="359" y="116">notes in each own repo</text>
+      <text x="609" y="62" font-weight="700">3 Master book</text>
+      <text x="609" y="84">this file (stand-in:</text>
+      <text x="609" y="102">lessons_pool.md)</text>
+      <text x="609" y="134" font-size="12">NOT tagged yet, see below</text>
+      <text x="850" y="66" font-weight="700">4 New project</text>
+      <text x="850" y="92">read the chapter</text>
+      <text x="850" y="116">for its type first</text>
+    </g>
+    <rect x="496" y="10" width="226" height="22" rx="11" fill="#2b2b2b"/>
+    <text x="609" y="26" font-size="12" fill="#fff" text-anchor="middle">you are here</text>
+  </svg>
+</section>
+
+<section class="card plain">
+  <h2 style="margin-top:0">How to use this book</h2>
+  <ul>
+    <li><b>Start with the principles</b> (Chapter 3): our opinions, each with the lessons behind it.</li>
+    <li><b>Quick scan:</b> each lesson is one line. Tap it to open its why, example and source.</li>
+    <li><b>Open or close everything</b> with the buttons under the search box. The contents jumps to any chapter.</li>
+    <li><b>Status:</b> <span class="badge b-c">Current</span> a rule to follow; <span class="badge b-s">Superseded</span> replaced (the note says by what); <span class="badge b-a">Archived</span> kept for reference.</li>
+  </ul>
+</section>
+
+<section>
+  <input class="search" id="q" type="search" placeholder="Search lessons: a word, a tool, a project (for example: Supabase, gear, iPad)" aria-label="Search lessons">
+  <div class="legend" id="chips">
+    <button class="chip" data-st="all" aria-pressed="true">All</button>
+    <button class="chip" data-st="c" aria-pressed="false">Current only</button>
+    <button class="chip" data-st="s" aria-pressed="false">Superseded</button>
+    <button class="chip" data-st="a" aria-pressed="false">Archived</button>
+    <button class="chip" id="open-all">Open all lessons</button>
+    <button class="chip" id="close-all">Close all</button>
+  </div>
+</section>
+
+<div id="slot-toc"></div>
+
+<section class="card" id="review">
+  <h2 style="margin-top:0">Your review</h2>
+  <p class="plain">Mark a lesson <b>Keep</b> (use it), <b>Park</b> (not now) or <b>Question</b> (unclear). Notes and marks stay in this browser. Then copy the review and paste it into the chat, so Claude can act on it.</p>
+  <div class="legend"><span id="rv-counts" class="meta"></span>
+    <button class="chip" id="rv-copy">Copy my review</button>
+    <button class="chip" id="rv-clear">Clear marks</button></div>
+  <textarea class="copy hidden" id="rv-text" readonly aria-label="Copy of your review"></textarea>
+</section>
+
+<section id="chapters"></section>
+
+<div id="slot-vol"></div>
+<div id="slot-log"></div>
+
+<div id="slot-biblio"></div>
+
+<section class="card" id="index-card">
+  <h2 style="margin-top:0">Index</h2>
+  <p class="meta">Keywords to lesson ids. Tap an id to find it in its chapter.</p>
+  <div class="idx" id="index"></div>
+  <h3>Superseded and archived</h3>
+  <div id="retired"></div>
+</section>
+
+<footer>
+  Generated page. Source: <code>04 AI/lessons_library/book_lessons.md</code>, the four volume files, <code>bibliography.md</code> and <code>CHANGELOG.md</code>. Built <span id="built"></span>. Rebuilt by <code>node "04 AI/lessons_library/build.js"</code> (run by the monthly checkup). Edit the sources, not this page.
+</footer>
+</div>
+
+<script>
+/*__DATA__*/
+const CH = DATA.CH, ST = DATA.ST, L = DATA.L, EX = DATA.EX;
+const byId = Object.fromEntries(L.map(x => [x[0], x]));
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const badge = st => `<span class="badge b-${st}">${ST[st]}</span>`;
+let filt = 'all', q = '';
+
+$('#total').textContent = L.length;
+
+function counts(ch){ const x = L.filter(l => l[1] === ch.id); return {all:x.length, c:x.filter(l=>l[6]==='c').length, s:x.filter(l=>l[6]==='s').length, a:x.filter(l=>l[6]==='a').length}; }
+
+function drawBars(){
+  const total = Math.max(1, ...CH.map(c => counts(c).all));
+  $('#bars').innerHTML = CH.filter(c => !c.kind).map(ch => {
+    const n = counts(ch), w = n.all / total * 100;
+    const seg = k => n.all ? (n[k] / n.all * 100) : 0;
+    return `<div class="bar-row"><span class="name">${ch.icon} ${esc(ch.name)}</span>
+      <div class="bar" style="width:${w.toFixed(1)}%;min-width:40px" title="${n.c} current, ${n.s} superseded, ${n.a} archived">
+        <span style="width:${seg('c')}%;background:var(--cur)"></span>
+        <span style="width:${seg('s')}%;background:var(--sup)"></span>
+        <span style="width:${seg('a')}%;background:var(--arc)"></span></div>
+      <span>${n.all}</span></div>`;
+  }).join('');
+}
+
+function match(l){
+  if (filt !== 'all' && l[6] !== filt) return false;
+  if (!q) return true;
+  const hay = (l[0]+' '+l[2]+' '+l[3]+' '+l[4]+' '+l[7].join(' ')+' '+(l[8]||'')).toLowerCase();
+  return q.split(/\s+/).every(w => hay.includes(w));
+}
+
+let REV = {};
+const OPEN = new Set();
+try { REV = JSON.parse(localStorage.getItem('lessonsReview') || '{}') || {}; } catch (e) { REV = {}; }
+function saveRev(){ try { localStorage.setItem('lessonsReview', JSON.stringify(REV)); } catch (e) {} }
+
+function revRow(id){
+  const r = REV[id] || {};
+  return `<div class="rev" data-rev="${id}">
+    <button data-r="keep" class="${r.m==='keep'?'on':''}" aria-pressed="${r.m==='keep'}">Keep</button>
+    <button data-r="park" class="${r.m==='park'?'on':''}" aria-pressed="${r.m==='park'}">Park</button>
+    <button data-r="q" class="${r.m==='q'?'on':''}" aria-pressed="${r.m==='q'}">Question</button>
+    <input data-note="${id}" placeholder="Note (optional)" value="${esc(r.n||'')}" aria-label="Note for ${id}"></div>`;
+}
+
+function drawCounts(){
+  const v = Object.values(REV);
+  const k = v.filter(x=>x.m==='keep').length, p = v.filter(x=>x.m==='park').length, q = v.filter(x=>x.m==='q').length;
+  $('#rv-counts').textContent = `Keep ${k} · Park ${p} · Question ${q}`;
+}
+
+function trackTable(){
+  return `<div class="tbl"><table><tr><th>Project track</th><th>Chapters to read</th></tr>${DATA.TRACKS.map(([name, chs]) => `<tr><td>${esc(name)}</td><td>${chs.map(id => esc(chName(id))).join(', ')}</td></tr>`).join('')}</table></div>
+  <p class="meta">Each chapter is also a file in <code>04 AI/lessons_index/</code>. The index is small; the full text is read only for the lessons picked.</p>`;
+}
+function textChapter(ch){
+  return `<article class="ch text-ch" id="ch-${ch.id}" style="background:#fff">
+    <div class="ch-title" style="background:${ch.color}"><span style="font-size:1.4rem">${ch.icon}</span><b>Chapter ${chNum(ch)} · ${esc(ch.name)}</b></div>
+    <div class="ch-body">${DATA.TEXT[ch.id]}${ch.id === 'start' ? trackTable() : ''}<p class="meta"><a href="#contents">Back to contents</a></p></div>
+  </article>`;
+}
+
+function drawChapters(){
+  let html = '', part = null;
+  for (const ch of CH){
+    if (ch.part && ch.part !== part){
+      part = ch.part; const P = DATA.PARTS[part];
+      html += `<div class="part" id="part-${part}"><h2>${esc(P.title)}</h2><p class="plain">${esc(P.intro)}</p></div>`;
+    }
+    if (ch.kind === 'text'){ html += textChapter(ch); continue; }
+    const items = L.filter(l => l[1] === ch.id && match(l));
+    const open = items.length > 0 && (OPEN.has(ch.id) || q || filt !== 'all' || ch.id === 'fam');
+    const rows = items.map(l => {
+      const ex = EX[l[0]];
+      return `
+      <details class="les" id="l-${l[0]}">
+        <summary><span class="les-id">${l[0]}</span> ${badge(l[6])} <b>${esc(l[2])}</b></summary>
+        <div class="les-body">
+          <p>${esc(l[3])}</p>
+          <div class="meta">Source: ${esc(l[4])}${l[5] ? ' · ' + esc(l[5]) : ''}</div>
+          ${l[8] ? `<div class="note">${esc(l[8])}</div>` : ''}
+          ${ex ? `<div class="ex"><b>Example.</b> ${esc(ex.text)}${ex.svg || ''}</div>` : ''}
+          ${revRow(l[0])}
+        </div>
+      </details>`;
+    }).join('');
+    html += `<article class="ch" id="ch-${ch.id}" style="background:${ch.color}0d">
+      <button class="ch-head" aria-expanded="${open}" data-ch="${ch.id}" style="background:${ch.color}">
+        <span style="font-size:1.4rem">${ch.icon}</span><span><b>Chapter ${chNum(ch)} · ${esc(ch.name)}</b><br><span class="meta" style="color:#333">${items.length} lesson${items.length===1?'':'s'}</span></span>
+        <span class="mark">${open ? '▾' : '▸'}</span></button>
+      <div class="ch-body ${open ? '' : 'hidden'}" data-body="${ch.id}"><p class="ch-blurb">${esc(ch.blurb || '')} <a href="#contents">Back to contents</a></p>${rows || '<p class="meta">No lessons match.</p>'}</div>
+    </article>`;
+  }
+  $('#chapters').innerHTML = html;
+  drawCounts();
+}
+
+function reviewText(){
+  const ids = Object.keys(REV).filter(id => REV[id].m || REV[id].n);
+  const name = {keep:'Keep', park:'Park', q:'Question'};
+  const lines = ids.map(id => `${id} ${L.find(l=>l[0]===id)[2]} | ${name[REV[id].m]||'(note only)'}${REV[id].n ? ' | note: ' + REV[id].n : ''}`);
+  return ['Lessons review (from the lessons book):', ...lines].join('\n');
+}
+
+function drawIndex(){
+  const map = {};
+  L.forEach(l => l[7].forEach(t => (map[t] = map[t] || []).push(l[0])));
+  const keys = Object.keys(map).sort();
+  let letter = '';
+  $('#index').innerHTML = keys.map(t => {
+    const head = t[0].toUpperCase() !== letter ? (letter = t[0].toUpperCase(), `<h3 class="idx-letter">${esc(letter)}</h3>`) : '';
+    return `${head}<div><span class="tag">${esc(t)}</span>: ${map[t].map(id => `<a href="#l-${id}" data-go="${id}">${id}</a>`).join(', ')}</div>`;
+  }).join('');
+  const r = L.filter(l => l[6] !== 'c');
+  $('#retired').innerHTML = r.length ? r.map(l => `<div class="les"><span class="les-id">${l[0]}</span> ${badge(l[6])} ${esc(l[2])}${l[8] ? `<div class="note">${esc(l[8])}</div>` : ''}</div>`).join('') : '<p class="meta">None.</p>';
+}
+
+document.addEventListener('click', e => {
+  const h = e.target.closest('.ch-head');
+  if (h) {
+    const body = document.querySelector(`[data-body="${h.dataset.ch}"]`);
+    const shut = !body.classList.contains('hidden');
+    if (shut) OPEN.delete(h.dataset.ch); else OPEN.add(h.dataset.ch);
+    body.classList.toggle('hidden', shut);
+    h.setAttribute('aria-expanded', String(!shut));
+    h.querySelector('.mark').textContent = shut ? '▸' : '▾';
+  }
+  const chip = e.target.closest('.chip[data-st]');
+  if (chip) {
+    filt = chip.dataset.st;
+    document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+    drawChapters();
+  }
+  const tl = e.target.closest('a[href^="#ch-"]');
+  if (tl) {
+    const cid = tl.getAttribute('href').slice(4);
+    const body = document.querySelector(`[data-body="${cid}"]`);
+    if (body && body.classList.contains('hidden')) {
+      OPEN.add(cid); body.classList.remove('hidden');
+      const h = body.previousElementSibling; h.setAttribute('aria-expanded','true'); h.querySelector('.mark').textContent='▾';
+    }
+  }
+  const rb = e.target.closest('[data-r]');
+  if (rb) {
+    const id = rb.closest('[data-rev]').dataset.rev;
+    const cur = (REV[id] || {}).m;
+    const m = rb.dataset.r;
+    REV[id] = Object.assign({}, REV[id], { m: cur === m ? undefined : m });
+    if (!REV[id].m && !REV[id].n) delete REV[id];
+    saveRev(); drawChapters();
+    return;
+  }
+  if (e.target.id === 'rv-copy') {
+    const t = $('#rv-text'); t.value = reviewText(); t.classList.remove('hidden'); t.select();
+    try { navigator.clipboard.writeText(t.value); } catch (err) {}
+    return;
+  }
+  if (e.target.id === 'rv-clear') {
+    if (confirm('Clear all Keep, Park, Question marks and notes in this browser?')) { REV = {}; saveRev(); drawChapters(); $('#rv-text').classList.add('hidden'); }
+    return;
+  }
+  if (e.target.id === 'open-all' || e.target.id === 'close-all') {
+    const on = e.target.id === 'open-all';
+    document.querySelectorAll('details.les').forEach(d => d.open = on);
+    if (on) document.querySelectorAll('[data-body]').forEach(b => { b.classList.remove('hidden'); OPEN.add(b.dataset.body); });
+    else { document.querySelectorAll('[data-body]').forEach(b => b.classList.add('hidden')); OPEN.clear(); }
+    document.querySelectorAll('.ch-head .mark').forEach(m => m.textContent = on ? '▾' : '▸');
+    document.querySelectorAll('.ch-head').forEach(h => h.setAttribute('aria-expanded', String(on)));
+    return;
+  }
+  const go = e.target.closest('[data-go]');
+  if (go) {
+    const l = byId[go.dataset.go];
+    const body = document.querySelector(`[data-body="${l[1]}"]`);
+    const det = document.getElementById('l-' + go.dataset.go); if (det) det.open = true;
+    if (body && body.classList.contains('hidden')) { OPEN.add(l[1]); body.classList.remove('hidden'); body.previousElementSibling.setAttribute('aria-expanded','true'); body.previousElementSibling.querySelector('.mark').textContent='▾'; }
+  }
+});
+
+$('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); drawChapters(); });
+document.addEventListener('input', e => {
+  const n = e.target.closest && e.target.dataset && e.target.dataset.note;
+  if (!n) return;
+  REV[n] = Object.assign({}, REV[n], { n: e.target.value.trim() || undefined });
+  if (!REV[n].m && !REV[n].n) delete REV[n];
+  saveRev(); drawCounts();
+});
+
+drawChapters(); drawIndex();
+
+function inline(s){ return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>'); }
+
+function chNum(ch){ return CH.indexOf(ch) + 1; }
+function chName(id){ return (CH.find(c => c.id === id) || {name:id}).name; }
+function renderToc(){
+  const count = c => L.filter(l => l[1] === c.id).length;
+  const rows = CH.map((ch, i) => {
+    const head = ch.part && (i === 0 || CH[i-1].part !== ch.part) ? `<li class="toc-part"><b>${esc(DATA.PARTS[ch.part].title)}</b></li>` : '';
+    return head + `<li><a href="#ch-${ch.id}">Chapter ${chNum(ch)} · ${esc(ch.name)}</a>${ch.kind ? '' : ` <span class="meta">(${count(ch)})</span>`}</li>`;
+  }).join('');
+  $('#slot-toc').innerHTML = `
+  <section class="card" id="contents">
+    <h2 style="margin-top:0">Contents</h2>
+    <ul class="plain toc">
+      <li><a href="#review">Your review (keep, park, question)</a></li>
+      ${rows}
+      <li class="toc-part"><b>Part 5 · Advanced volumes</b></li>
+      <li><a href="#vols">Chapter ${CH.length + 1} · Advanced volumes</a>
+        <ol class="toc">${DATA.VOL.map((v, i) => `<li><a href="#vol-${i}-card">${esc(v.title)}</a></li>`).join('')}</ol></li>
+      <li class="toc-part"><b>End matter</b></li>
+      <li><a href="#log">Update history</a></li>
+      <li><a href="#biblio">Bibliography and credits</a></li>
+      <li><a href="#index-card">Index</a></li>
+    </ul>
+    <p class="meta">Tap a chapter to open it. "Back to contents" is at the foot of each chapter.</p>
+  </section>`;
+}
+
+function renderExtra(){
+  $('#built').textContent = DATA.BUILT;
+  renderToc();
+
+  const vols = DATA.VOL.map((v, i) => {
+    const rules = v.sections.map(sec => `<h3>${inline(sec.title)}</h3>` + sec.rules.map(r => `
+      <details class="les">
+        <summary><span class="les-id">${r.n}</span> <b>${inline(r.title)}</b></summary>
+        <div class="les-body">
+          ${r.text ? `<p>${inline(r.text)}</p>` : ''}
+          ${r.why ? `<p class="meta"><b>Why:</b> ${inline(r.why)}</p>` : ''}
+          ${r.example ? `<div class="ex"><b>Example.</b> ${inline(r.example)}</div>` : ''}
+          ${r.graphic ? `<p class="meta"><b>Graphic:</b> ${inline(r.graphic)}</p>` : ''}
+          ${r.source ? `<div class="meta">Source: ${inline(r.source)}</div>` : ''}
+        </div>
+      </details>`).join('')).join('');
+    return `<article class="ch" id="vol-${i}-card" style="background:#fff">
+      <button class="ch-head" aria-expanded="false" data-ch="vol-${i}" style="background:#f3efe6">
+        <span><b>${esc(v.title)}</b><br><span class="meta" style="color:#333">${v.count} rules · ${esc(v.file)}</span></span>
+        <span class="mark">▸</span></button>
+      <div class="ch-body hidden" data-body="vol-${i}">
+        ${v.intro.map(p => `<p class="meta">${inline(p)}</p>`).join('')}
+        ${rules}
+      </div></article>`;
+  }).join('');
+  $('#slot-vol').innerHTML = `
+    <div class="part" id="part-p5"><h2>Part 5 · Advanced volumes</h2><p class="plain">The longer rules behind the book, with their reasons and sources.</p></div>
+    <section class="card" id="vols"><h2 style="margin-top:0">Chapter ${CH.length + 1} · Advanced volumes</h2>
+      <p class="plain">Open a volume with ▸. Each rule has its why, an example where it helps, and its source.</p></section>
+    ${vols}`;
+
+  $('#slot-log').innerHTML = `
+    <div class="part" id="part-end"><h2>End matter</h2></div>
+    <section class="card" id="log"><h2 style="margin-top:0">Update history</h2>
+      <p class="meta">From <code>04 AI/lessons_library/CHANGELOG.md</code>. Newest first.</p>
+      ${DATA.LOG.map(e => `<div class="les"><h3>${inline(e.title)}</h3><ul class="plain">${e.items.map(it => `<li>${inline(it)}</li>`).join('')}</ul></div>`).join('')}
+    </section>`;
+
+  $('#slot-biblio').innerHTML = `
+    <section class="card" id="biblio"><h2 style="margin-top:0">Bibliography and credits</h2>
+      <p class="plain">The graduated repos that kept going and fed this book. A project that uses a rule from here credits its source; the form is below.</p>
+      <div class="tbl"><table><tr>${DATA.BIB.headers.map(h => `<th>${inline(h)}</th>`).join('')}</tr>${DATA.BIB.rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</table></div>
+      ${DATA.BIB.notes.map(n => `<p class="meta">${inline(n)}</p>`).join('')}
+      <h3>How to credit</h3>
+      ${DATA.BIB.howto}
+    </section>`;
+}
+renderExtra();
+</script>
+
+</body>
+</html>
