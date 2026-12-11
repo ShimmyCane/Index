@@ -40,7 +40,7 @@ Decided in convo v0.2 (Q4: the family database, built by Claude). Tables are dra
 
 ## Feedback plan
 
-Not yet. Add the notes box in ⚙️ (`/feedback-notes`) once the MVP is tried on a device.
+Device first (MVP 0.1.0): "Notes for improvement" in ⚙️, saved under `mc.notes`. Each note keeps the panel the tester last touched (`where.item` and `where.label`), the time and the version. Open and done filter; Mark done toggles. Erase this device clears the notes. Not yet in the family database; that comes with the database step.
 
 ## Controls plan
 

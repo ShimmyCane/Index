@@ -76,7 +76,8 @@ textarea{min-height:90px}
   'use strict';
 
   var BUILD = 'MVP 0.1.0 (2026-12-11)';
-  var KEY = 'mc.v1', PKEY = 'mc.panels', SKEY = 'mc.settings';
+  var KEY = 'mc.v1', PKEY = 'mc.panels', SKEY = 'mc.settings', NKEY = 'mc.notes';
+  var VERSION = '0.1.0';
 
   // Intake: the eight questions from convo v0.2 (recommended set).
   var INTAKE = [
@@ -106,7 +107,10 @@ textarea{min-height:90px}
   var settings = loadJSON(SKEY, { showErrors: false });
   var panels = loadJSON(PKEY, {});
   var S = load();
+  var notes = loadJSON(NKEY, []);
+  if (!Array.isArray(notes)) notes = [];
   var step = 0, flash = '', gearOpen = false, erasePending = false, gearMsg = '', exportText = '';
+  var noteDraft = '', noteFilter = 'open', lastWhere = { item: '', label: '' };
 
   // ---------- storage (every access guarded; the page works if storage is blocked) ----------
   function loadJSON(k, d) {
@@ -133,6 +137,7 @@ textarea{min-height:90px}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { logError(e); } }
   function savePanels() { try { localStorage.setItem(PKEY, JSON.stringify(panels)); } catch (e) { logError(e); } }
   function saveSettings() { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) { logError(e); } }
+  function saveNotes() { try { localStorage.setItem(NKEY, JSON.stringify(notes)); } catch (e) { logError(e); } }
 
   // ---------- errors: logged always, shown only when Show errors is on ----------
   function logError(e) {
@@ -305,6 +310,34 @@ textarea{min-height:90px}
     }).join('') + '</ul>';
   }
 
+  // ---------- notes for improvement (device only; each note keeps the panel it was about) ----------
+  function notesHtml() {
+    var list = notes.filter(function (n) { return noteFilter === 'all' || n.status === 'open'; });
+    return '<h3>Notes for improvement</h3>' +
+      '<label class="field">What would make this better? <textarea data-bind="note-text" maxlength="500">' + esc(noteDraft) + '</textarea></label>' +
+      '<div class="row"><button class="big" type="button" data-action="note-save">Save note</button>' +
+      '<select data-bind="note-filter" aria-label="Show notes" style="min-height:48px;border:var(--line);border-radius:12px;font:inherit;padding:0 8px">' +
+      '<option value="open"' + (noteFilter === 'open' ? ' selected' : '') + '>Open</option>' +
+      '<option value="all"' + (noteFilter === 'all' ? ' selected' : '') + '>All</option></select></div>' +
+      '<ul class="topics">' + (list.length ? list.map(function (n) {
+        return '<li class="topic"><p class="why">' + esc(n.where.label || 'Whole page') + ' · ' + esc(new Date(n.at).toLocaleString()) + ' · ' + esc(n.status) + '</p>' +
+          '<p>' + esc(n.text) + '</p><button class="small" type="button" data-action="note-done" data-id="' + n.id + '">' +
+          (n.status === 'open' ? 'Mark done' : 'Reopen') + '</button></li>';
+      }).join('') : '<li class="note">No notes here yet.</li>') + '</ul>';
+  }
+  function saveNote() {
+    var text = (noteDraft || '').trim();
+    if (!text) { gearMsg = 'Write a note first.'; return renderGear(); }
+    notes.unshift({
+      id: 'n-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      at: new Date().toISOString(), status: 'open', text: text.slice(0, 500),
+      where: { page: 'index.html', item: lastWhere.item, label: lastWhere.label },
+      version: VERSION
+    });
+    noteDraft = ''; gearMsg = 'Note saved on this device.';
+    saveNotes(); renderGear();
+  }
+
   // ---------- render ----------
   function render() {
     var app = document.getElementById('app');
@@ -335,6 +368,7 @@ textarea{min-height:90px}
       '<button class="big ghost" type="button" data-action="export">Export data</button></div>' +
       '<p class="note" role="status">' + esc(gearMsg) + '</p>' +
       (exportText ? '<textarea readonly rows="6" aria-label="Exported data">' + esc(exportText) + '</textarea>' : '') +
+      notesHtml() +
       '<div class="row"><button class="big danger" type="button" data-action="erase">' +
       (erasePending ? 'Tap again to erase this device' : 'Erase this device') + '</button></div>' +
       '<p class="why">' + esc(BUILD) + '</p>' +
@@ -342,6 +376,12 @@ textarea{min-height:90px}
   }
 
   // ---------- events ----------
+  // Remember which panel the tester touched, so a note can point to it.
+  document.addEventListener('pointerdown', function (e) {
+    var p = e.target.closest ? e.target.closest('[data-panel]') : null;
+    if (p) lastWhere = { item: p.getAttribute('data-panel'), label: p.querySelector('.panelTitle').textContent };
+  }, true);
+
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-action]') : null;
     if (!el) return;
@@ -388,11 +428,17 @@ textarea{min-height:90px}
       catch (err) { gearMsg = 'Storage is blocked on this device.'; logError(err); }
       return renderGear();
     }
-    if (a === 'export') { exportText = JSON.stringify(S, null, 2); gearMsg = 'Copy the text below to keep a backup.'; return renderGear(); }
+    if (a === 'export') { exportText = JSON.stringify({ data: S, notes: notes }, null, 2); gearMsg = 'Copy the text below to keep a backup.'; return renderGear(); }
     if (a === 'erase') {
       if (!erasePending) { erasePending = true; return renderGear(); }
-      S = fresh(); step = 0; flash = ''; erasePending = false; gearOpen = false;
-      save(); render(); return renderGear();
+      S = fresh(); notes = []; step = 0; flash = ''; erasePending = false; gearOpen = false; noteDraft = '';
+      save(); saveNotes(); render(); return renderGear();
+    }
+    if (a === 'note-save') return saveNote();
+    if (a === 'note-done') {
+      var nt = find(notes, id);
+      if (nt) { nt.status = nt.status === 'open' ? 'done' : 'open'; saveNotes(); renderGear(); }
+      return;
     }
   });
 
@@ -402,6 +448,8 @@ textarea{min-height:90px}
     if (!k) return;
     var v = el.type === 'checkbox' ? el.checked : el.value;
     if (k === 'show-errors') { settings.showErrors = !!v; saveSettings(); return renderErrors(); }
+    if (k === 'note-text') { noteDraft = String(v); return; }
+    if (k === 'note-filter') { noteFilter = v === 'all' ? 'all' : 'open'; return renderGear(); }
     if (k === 'name') S.profile.name = String(v).trim().slice(0, 30);
     else if (k === 'intake-other') {
       var qid = el.getAttribute('data-q');
