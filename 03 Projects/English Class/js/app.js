@@ -6,9 +6,10 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-11-15';
+  var BUILD = '2026-12-11-16';
   /* Version log, newest first. Every merge that changes the app adds a line here and bumps BUILD and the ?b= labels in index.html. */
   var VERSION_LOG = [
+    ['2026-12-11-16', 'Save this intake says whether the answers reached the family database or are only on this device.'],
     ['2026-12-11-15', 'Settings has a version log; each merge adds a line.'],
     ['2026-12-11-14', "Give this device's saves to the chosen learner (saves made before a learner was chosen)."],
     ['2026-12-11-13', 'Sync all now sends and fetches. Intake answers are kept as revisions; the latest change wins on every device.'],
@@ -769,7 +770,14 @@
     if (!any) { msg('intakeMsg', 'Write at least one answer first.'); return; }
     flushDrafts().then(function (n) {
       renderRecord();
-      msg('intakeMsg', (n ? 'Saved ' + n + ' new answer' + (n === 1 ? '' : 's') : 'Your answers were already saved') + ' ' + (canWrite() ? 'to the family database.' : 'on this device.'), true);
+      var me = memberSel() || null;
+      var waiting = load('submissions', []).filter(function (x) { return x.type === 'intake' && !x.synced && (x.member || null) === me; }).length;
+      var how;
+      if (!(session && session.linked)) how = 'Saved on this device. Sign in to send it to the family database.';
+      else if (!me) how = 'Saved on this device. Choose whose record this is to send it to the family database.';
+      else if (waiting) how = 'Saved on this device. The family database could not be reached, so it will be sent the next time you press Sync all now.';
+      else how = n ? 'Saved ' + n + ' new answer' + (n === 1 ? '' : 's') + ' to the family database.' : 'Already in the family database. Nothing new to save.';
+      msg('intakeMsg', how, !waiting);
     });
   }
 
