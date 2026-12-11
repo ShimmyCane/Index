@@ -41,6 +41,8 @@ This list covers components that passed through the nursery. It does not cover w
 |---|---|---|---|
 | Google Fonts: Quicksand | SIL OFL 1.1 | Massage Map | Nursery |
 | Google Fonts: Quicksand, Orbitron, Patrick Hand (not every page uses all three) | SIL OFL 1.1 | Adventure, Better Parenting, Felix Maze, Felix Stickers, Mind Palace, Our Family Compass | each project's own repo |
+| Google Fonts: Quicksand, Patrick Hand (English Class) | SIL OFL 1.1 | English Class | Nursery |
+| Project Gutenberg public-domain texts (English Class reading passages: Austen, Doyle, Defoe; see content/sources.json) | Public domain (US); check local rules | English Class | Nursery |
 | three.js 0.170.0 (unpkg) | MIT | Felix Continents | `ShimmyCane/Felix-Continents` |
 | supabase-js 2.45.4 (jsDelivr) | MIT | Adventure, Expansion Wars, Felix Maze | each project's own repo |
 | Open-Meteo APIs (weather, air, marine, archive, geocoding) | The provider's terms; credit required (https://open-meteo.com) | Generate Clouds | `ShimmyCane/Generate-Clouds` |
