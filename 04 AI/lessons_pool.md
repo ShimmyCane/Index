@@ -389,3 +389,18 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Chromium's fake microphone** (`--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`) lets a recording path be tested headless. Real device still untested. _(Listen to Dad)_
 - **Changing a person's identity changes their keys.** When local profiles become family members, recordings under the old names stop playing. Warn the user before the first sign-in. _(Listen to Dad)_
 - **Stacking on an open draft PR** puts unrelated work in it. Branch from `main` for each separate change. _(Listen to Dad)_
+
+## From English Class (2026-12-11)
+
+- **A sync that does nothing must say why.** A missing link made saves silently stay on the device; the page now reports the reason after sign-in. _(English Class)_
+- **Check the branch before every commit.** A commit landed on local `main` after a merge. Run the branch check first; recover by moving the commit to a branch from the latest `main`. _(English Class)_
+- **Quotes in teaching material are checked by the build.** A key must quote text that is in its passage; the build refuses otherwise. It caught a mis-copied quote. _(English Class)_
+- **Gate content by age band.** A substitute text is worse than a "being prepared" note. _(English Class)_
+- **One job per screen for a new person.** Hide the secondary list until set-up is done. _(English Class)_
+- **One source for profiles.** A device copy of a profile drifts; read the view and cache per device only. _(English Class)_
+- **Read the identity before linking it.** Link by user id after checking which person the id belongs to. Never use an email in a migration. _(English Class)_
+- **Mock by host, not by glob.** A glob like `**/x.co/**` can match nothing and let the real network answer. _(English Class)_
+- **Check the file a style lives in, and check the page for missing ids** after any header or markup change. _(English Class)_
+- **Public-domain sources: title check and a licence line per source**, with raw text kept out of git. _(English Class)_
+- **A blocked host needs a separate environment, and read the leave statement first.** Switching drops the old environment's secrets. _(English Class)_
+- **A PR whose base moved returns 405 on merge.** Re-fetch, confirm it is clean, and retry. A draft must be marked ready before merge. _(English Class)_
