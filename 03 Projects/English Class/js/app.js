@@ -106,6 +106,7 @@
     $('signIn').hidden = !!session;
     $('signOut').hidden = !session;
     $('syncNow').hidden = !(session && session.linked);
+    $('claimSaves').hidden = !(session && session.linked && memberSel());
     $('memberBox').hidden = !(session && session.linked);
   }
   function signIn() {
@@ -445,6 +446,20 @@
       logError('sync', e);
       if (!quiet) msg('authStatus', 'Some saves did not go. They stay on this device and will be sent next time.');
     });
+  }
+  /* Saves made before a learner was chosen belong to whoever is chosen now: only the device-only ones move. */
+  function claimDeviceSaves() {
+    var me = memberSel();
+    if (!me) { msg('authStatus', 'Choose a family member first.'); return; }
+    var moved = 0;
+    ['submissions', 'critiques', 'assessments', 'reading'].forEach(function (k) {
+      var list = load(k, []);
+      list.forEach(function (x) { if (!x.member) { x.member = me; moved++; } });
+      store(k, list);
+    });
+    if (!moved) { msg('authStatus', 'No device-only saves to move.', true); return; }
+    msg('authStatus', 'Moved ' + moved + ' device-only saves to ' + memberName(me) + '. Sending now.', true);
+    syncNow(true).then(function () { renderRecord(); });
   }
   function seq(items, fn) {
     return items.reduce(function (p, x) { return p.then(function () { return fn(x); }); }, Promise.resolve());
@@ -1312,6 +1327,7 @@
     $('signIn').addEventListener('click', signIn);
     $('signOut').addEventListener('click', signOut);
     $('syncNow').addEventListener('click', function () { syncNow(false); });
+    $('claimSaves').addEventListener('click', claimDeviceSaves);
     $('saveProfile').addEventListener('click', saveProfile);
     onMemberChange();
     $('noteSave').addEventListener('click', saveNote);
