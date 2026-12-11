@@ -6,7 +6,14 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-11-13';
+  var BUILD = '2026-12-11-15';
+  /* Version log, newest first. Every merge that changes the app adds a line here and bumps BUILD and the ?b= labels in index.html. */
+  var VERSION_LOG = [
+    ['2026-12-11-15', 'Settings has a version log; each merge adds a line.'],
+    ['2026-12-11-14', "Give this device's saves to the chosen learner (saves made before a learner was chosen)."],
+    ['2026-12-11-13', 'Sync all now sends and fetches. Intake answers are kept as revisions; the latest change wins on every device.'],
+    ['2026-12-11-12', 'Family notes log: everyone\'s requests first, then done.']
+  ];
   var CFG = {
     url: 'https://twvqvutrcobedvuhnzxq.supabase.co',
     key: 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo'
@@ -1288,6 +1295,8 @@
         $(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
+    var vl = $('versionList'); clear(vl);
+    VERSION_LOG.forEach(function (v) { vl.appendChild(el('li', { text: v[0] + ' · ' + v[1] })); });
     renderPassage(); renderIntakeExtras(); renderSprint(); renderPulse(); renderRecord();
     $('memberSelect').addEventListener('change', onMemberChange);
     window.addEventListener('online', autoSync);
