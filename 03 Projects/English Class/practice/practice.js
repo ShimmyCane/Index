@@ -162,3 +162,89 @@
   $('saveBurst').addEventListener('click', keepBurst);
   showTimer(); countBurst(); renderName(); renderRecall(); renderKept();
 })();
+
+/* ---------- Four-week plan and quick drills (added 2026-12-12) ---------- */
+(function () {
+  'use strict';
+  var PLAN_KEY = 'ec.v1.plan';
+  var WEEKS = [
+    { title: 'Week 1: catch', days: ['Catch it (2 min), then name two ideas (3 min)', 'Catch it, then name two ideas', 'Catch it, then name two ideas', 'Catch it, then recall the two named ideas', 'Catch it, then name two ideas'],
+      check: 'Can you catch ideas without stopping to sort them?' },
+    { title: 'Week 2: name and recall', days: ['Name any waiting ideas (3 min)', 'Recall the cards due (1 min a card)', 'Name any waiting ideas', 'Recall the cards due', 'Name any waiting ideas, then recall'],
+      check: 'Do most of your recall answers match the original in meaning?' },
+    { title: 'Week 3: words and sentences', days: ['Add one word to your list and use it in a sentence', 'Split one run-on sentence into two', 'Add one word, use it correctly', 'Split one run-on sentence', 'Pick one of this week\'s words and write three sentences with it'],
+      check: 'Can you name the move a word makes, such as concede or imply?' },
+    { title: 'Week 4: diction and reading', days: ['Read one short section of an essay, then write its idea in one sentence', 'Write one sentence three ways (plain, formal, conversational)', 'Read another section and summarise it', 'Write one sentence three ways', 'Read a section, then reply to it in a short paragraph'],
+      check: 'Can you say which of the three versions suits a reader, and why?' }
+  ];
+  function loadPlan() { try { return JSON.parse(localStorage.getItem(PLAN_KEY) || '{}'); } catch (e) { return {}; } }
+  function savePlan(p) { try { localStorage.setItem(PLAN_KEY, JSON.stringify(p)); } catch (e) {} }
+  function renderPlan() {
+    var box = document.getElementById('planBox'); while (box.firstChild) box.removeChild(box.firstChild);
+    var state = loadPlan();
+    WEEKS.forEach(function (w, wi) {
+      var wrap = document.createElement('div'); wrap.className = 'week';
+      var h = document.createElement('h3'); h.textContent = w.title; wrap.appendChild(h);
+      var done = 0;
+      w.days.forEach(function (text, di) {
+        var key = 'w' + (wi + 1) + 'd' + (di + 1);
+        var lab = document.createElement('label');
+        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!state[key];
+        if (cb.checked) done++;
+        cb.addEventListener('change', function () { var s = loadPlan(); s[key] = cb.checked; savePlan(s); renderPlan(); });
+        lab.appendChild(cb); lab.appendChild(document.createTextNode('Day ' + (di + 1) + ': ' + text));
+        wrap.appendChild(lab);
+      });
+      var c = document.createElement('p'); c.className = 'check';
+      c.textContent = done + ' of ' + w.days.length + ' days done. Check: ' + w.check;
+      wrap.appendChild(c);
+      box.appendChild(wrap);
+    });
+  }
+
+  var DRILLS = [
+    { name: 'List', secs: 60, prompt: 'Write as many distinct things you noticed today as you can in one minute, as fragments. Do not stop to sort.' },
+    { name: 'Word swap', secs: 90, prompt: 'Take one sentence you wrote this week. Find the vaguest word in it ("thing", "aspect", "issue", "really"). Replace it with a precise word.' },
+    { name: 'Split', secs: 90, prompt: 'Take one sentence that holds two ideas. Split it into two sentences, then join them with one word that names the relation: because, but, so, or unless.' },
+    { name: 'Name check', secs: 60, prompt: 'Pick a title from your kept ideas. Without looking, say the idea in one sentence. Then check it.' },
+    { name: 'Three words', secs: 60, prompt: 'Think of one idea you are working on. Give it a label of three words or fewer that you would understand next week.' },
+    { name: 'Register', secs: 120, prompt: 'Write one sentence about a plain fact in your own words. Then write it again for a formal reader, and again for a friend.' }
+  ];
+  var drillIndex = 0, drillLeft = 60, drillTimer = null;
+  function showDrill() {
+    var d = DRILLS[drillIndex];
+    var box = document.getElementById('drillBox'); while (box.firstChild) box.removeChild(box.firstChild);
+    var name = document.createElement('p'); name.className = 'how'; name.textContent = d.name + ' drill (' + Math.round(d.secs / 60 * 10) / 10 + ' min)';
+    var prompt = document.createElement('p'); prompt.className = 'drill-prompt'; prompt.textContent = d.prompt;
+    var scratch = document.createElement('textarea'); scratch.rows = 3; scratch.placeholder = 'Write here (kept on this screen only)';
+    box.appendChild(name); box.appendChild(prompt); box.appendChild(scratch);
+    drillLeft = d.secs; showDrillTimer();
+  }
+  function showDrillTimer() {
+    var m = Math.floor(drillLeft / 60), s = drillLeft % 60;
+    document.getElementById('drillTimer').textContent = m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function startDrill() {
+    if (drillTimer) clearInterval(drillTimer);
+    showDrill();
+    document.getElementById('drillStart').textContent = 'Running…';
+    drillTimer = setInterval(function () {
+      drillLeft -= 1; showDrillTimer();
+      if (drillLeft <= 0) {
+        clearInterval(drillTimer); drillTimer = null;
+        document.getElementById('drillStart').textContent = 'Start drill';
+        document.getElementById('drillMsg').textContent = 'Time. Check your answer, then pick the next drill when you are ready.';
+      }
+    }, 1000);
+  }
+  function nextDrill() {
+    drillIndex = (drillIndex + 1) % DRILLS.length;
+    if (drillTimer) { clearInterval(drillTimer); drillTimer = null; }
+    document.getElementById('drillStart').textContent = 'Start drill';
+    document.getElementById('drillMsg').textContent = '';
+    showDrill();
+  }
+  document.getElementById('drillStart').addEventListener('click', startDrill);
+  document.getElementById('drillNext').addEventListener('click', nextDrill);
+  renderPlan(); showDrill();
+})();
