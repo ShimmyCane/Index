@@ -30,3 +30,14 @@ Round 2. Felix's note on the drawing, 2026-12-12. Convo v0.1 stays as it was; it
 
 - Answers go on the answer page (`/convo-applet`) for this round, or inline here. The questions are not changed once answered.
 - Felix's note is the first rule from him. It is also a rule for the first build: the board needs a rule for an off-board roll.
+
+## Answers (2026-12-12)
+
+Answered by Felix and Jimmy. Questions above are unchanged.
+
+1. Off-board roll: It goes onto the square that has a zero to the left.
+2. After brushing teeth: For now, just keep it going.
+3. Real dice and off-board: The child just tapped the empty square that has a zero next to it.
+4. More than one 0: For now, just one zero.
+
+Jimmy to confirm: the zero square (answer 1 and 3) is the square next to the brushing teeth box in the drawing, and the piece lands on it, not on the box.

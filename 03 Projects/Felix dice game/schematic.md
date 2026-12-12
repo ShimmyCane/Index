@@ -4,7 +4,15 @@ Track: A. Family play (kids' game). Felix co-designs it; the first build follows
 
 Purpose: A daytime routine board where a child rolls a dice, follows the path to a routine activity, does it, and sees it logged by date.
 
-Status: idea
+Status: MVP 0.1 (2026-12-12, `index.html`). Device-tested headless only, not yet on a tablet. Layout and the number-to-activity pairs are provisional (convo v0.3).
+
+Decided in convo v0.1 and v0.2 (answers 2026-12-12):
+- Anyone can play. The game labels follow Felix's drawing (Chinese); the instructions are in English.
+- A number means: follow the arrow from that square to that activity. The dice is moved to its box.
+- Real dice: the child taps the box with the rolled number. Off the paper (0) is brushing teeth; the child taps the 0 square.
+- Sleep is the last box for now. The game keeps going afterwards. Sleep could be a little child with ZZZ (idea for later).
+- Undo: not needed. Note after an activity: skipped for now. Improvement: decided during play.
+- The log is built on the device now. Later, anyone logged in who opens ⚙️ sees the log.
 
 ## Source
 

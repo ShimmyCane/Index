@@ -57,3 +57,21 @@ Date: 2026-12-12
 ## Notes
 
 - Keep the answers in this file, inline. The next round is `convo v0.2.md`, and nothing in this file is rewritten.
+
+## Answers (2026-12-12)
+
+Answered by Jimmy and Felix. Questions above are unchanged.
+
+1. Who plays: Anyone can play.
+2. Labels: My instructions will be in English, but mirror the game with what you are given by Felix himself.
+3. Numbers: It means if the dice is this number, then follow the arrow to that activity.
+4. Blank boxes: Once the dice is rolled that dices then moved to its box.
+5. Sleep and the end: Good question for now let it continue. Maybe we have a little animation or icon for each of those activities and sleep could just be a little child. Going to bed with a ZZZ coming out of them. I'll defer to you on other animations.
+6. Real dice: That is the full idea right now it will evolve. I am sure.
+7. The log: For now that is fine.
+8. "Improvement": This is something that we can decide to do add during gameplay.
+9. The note after an activity: Skip this for now.
+10. Undo: Felix can do whatever he wants with this game. I think it will just allow you to keep playing there is no need for undo.
+11. Artwork: Do your best to keep his work exact. I can always come back with the revised version later.
+12. Log data: Yeah, go build it please.
+13. Who sees the log: Anyone who opens up the settings button we'll see it. As long as they are logged in.
