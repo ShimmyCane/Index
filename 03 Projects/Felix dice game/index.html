@@ -139,6 +139,7 @@
   <div id="error-list"></div>
 </section>
 
+<script src="vendor/three.min.js"></script>
 <script>
 (function () {
   "use strict";
@@ -213,8 +214,120 @@
     cubeEl.appendChild(faceEl(5, "rotateX(-90deg) translateZ(" + (H / 2) + "px)", W, D));
   }
 
+  // ---- three.js dice (falls back to the CSS cube if three.js or WebGL is unavailable) ----
+  var threeDice = null;
+  function startThreeDice() {
+    if (!window.THREE) return null;
+    try {
+      var T = window.THREE;
+      var SCALE = 100;                          // CUBE is in px; three.js units are 1 = 100 px
+      var w = CUBE.W / SCALE, h = CUBE.H / SCALE, d = CUBE.D / SCALE;
+      var size = 120;
+      var renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(size, size);
+      renderer.domElement.style.width = size + "px";
+      renderer.domElement.style.height = size + "px";
+      dice.insertBefore(renderer.domElement, zeroBadge);
+
+      var scene = new T.Scene();
+      var camera = new T.PerspectiveCamera(30, 1, 0.1, 10);
+      camera.position.set(0, 0.1, 3.4);
+      scene.add(new T.AmbientLight(0xffffff, 0.8));
+      var sun = new T.DirectionalLight(0xffffff, 0.9);
+      sun.position.set(1.5, 2.5, 3);
+      scene.add(sun);
+
+      // One canvas texture per face, with the pips for that number.
+      // Box face order is +x, -x, +y, -y, +z, -z.
+      function faceTexture(n) {
+        var c = document.createElement("canvas");
+        c.width = 256; c.height = 256;
+        var g = c.getContext("2d");
+        g.fillStyle = "#fffaf0";
+        g.fillRect(0, 0, 256, 256);
+        g.strokeStyle = "#2d3a2e";
+        g.lineWidth = 16;
+        g.strokeRect(8, 8, 240, 240);
+        g.fillStyle = "#2d3a2e";
+        (PIPS[n] || []).forEach(function (cell) {
+          g.beginPath();
+          g.arc(64 + (cell % 3) * 64, 64 + Math.floor(cell / 3) * 64, 18, 0, Math.PI * 2);
+          g.fill();
+        });
+        return new T.CanvasTexture(c);
+      }
+      var ORDER = [3, 4, 2, 5, 1, 6];
+      var mats = ORDER.map(function (n) { return new T.MeshLambertMaterial({ map: faceTexture(n) }); });
+      var mesh = new T.Mesh(new T.BoxGeometry(w, h, d), mats);
+      var group = new T.Group();
+      group.add(mesh);
+      scene.add(group);
+
+      // Outward normal of each face, in the box's own axes.
+      var NORMAL = { 3: [1, 0, 0], 4: [-1, 0, 0], 2: [0, 1, 0], 5: [0, -1, 0], 1: [0, 0, 1], 6: [0, 0, -1] };
+      var lastFace = 1;
+      function targetQuat(n) {
+        var v = NORMAL[n];
+        var q = new T.Quaternion().setFromUnitVectors(new T.Vector3(v[0], v[1], v[2]), new T.Vector3(0, 0, 1));
+        var yaw = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), (Math.random() - 0.5) * 0.5);
+        return yaw.multiply(q);
+      }
+      function draw() { renderer.render(scene, camera); }
+
+      // Roll: a fast spin that slows, then a settle onto the face, with a small hop.
+      function roll(n) {
+        return new Promise(function (resolve) {
+          var axis = new T.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+          var spin = 16 + Math.random() * 8;
+          var T1 = 0.75, T2 = 0.55;
+          var target = targetQuat(n);
+          var qStart = null, start = null, last = null;
+          function frame(now) {
+            if (start === null) { start = now; last = now; }
+            var el = (now - start) / 1000;
+            var dt = (now - last) / 1000;
+            last = now;
+            if (el < T1) {
+              var k = 1 - el / T1;
+              group.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(axis, spin * k * k * dt));
+              group.position.y = 0.22 * Math.sin(Math.PI * el / T1);
+            } else if (el < T1 + T2) {
+              if (qStart === null) qStart = group.quaternion.clone();
+              var u = (el - T1) / T2;
+              group.quaternion.slerpQuaternions(qStart, target, 1 - Math.pow(1 - u, 3));
+              group.position.y = 0;
+            } else {
+              group.quaternion.copy(target);
+              group.position.y = 0;
+              lastFace = n;
+              draw();
+              resolve();
+              return;
+            }
+            draw();
+            requestAnimationFrame(frame);
+          }
+          requestAnimationFrame(frame);
+        });
+      }
+      function rest() {
+        group.quaternion.copy(targetQuat(lastFace));
+        group.position.y = 0;
+        draw();
+      }
+      rest();
+      return { roll: roll, rest: rest };
+    } catch (err) {
+      // No WebGL on this device: use the CSS cube. Not an error (offline and unsupported are not errors).
+      return null;
+    }
+  }
+
+
   // Tumble to show face n: a few full turns, then settle on the face.
   function tumbleTo(n) {
+    if (threeDice) return threeDice.roll(n);
     var base = FACE_ROT[n] || [0, 0];
     var spinX = 360 * (2 + Math.floor(Math.random() * 2));
     var spinY = 360 * (2 + Math.floor(Math.random() * 2));
@@ -392,7 +505,8 @@
     document.getElementById("mode-label").textContent = real ? "Real dice" : "Artificial dice";
     rollBtn.hidden = real;
     zeroBadge.hidden = true;
-    cubeEl.style.transform = "rotateZ(-4deg) rotateX(" + lastX + "deg) rotateY(" + lastY + "deg)";
+    if (threeDice) threeDice.rest();
+    else cubeEl.style.transform = "rotateZ(-4deg) rotateX(" + lastX + "deg) rotateY(" + lastY + "deg)";
     setHint(real ? "Roll your dice, then tap the square with that number." : "");
     Object.keys(squares).forEach(function (k) { squares[k].classList.toggle("glow", real); });
     try { localStorage.setItem("fdg_mode", m); } catch (e) { reportError(e); }
@@ -490,6 +604,8 @@
 
   // ---- Wire up ----
   buildCube();
+  threeDice = startThreeDice();
+  if (threeDice) cubeEl.hidden = true;
   drawBoard();
   renderLog();
 

@@ -22,6 +22,7 @@ This list covers components that passed through the nursery. It does not cover w
 | three.js r160 (0.160.0) | MIT | https://github.com/mrdoob/three.js | `Salmon Leap/vendor/three` | Nursery |
 | three.js r160 (0.160.0) | MIT | same | `Make 3D/vendor/three` and `V1/`; `Make-3D x Construct/vendor/three` and an archived copy; `Growth/vendor`; `Paper Again/vendor` | `ShimmyCane/Make-3D`, `ShimmyCane/Make-3D-x-Construct`, `ShimmyCane/Growth` (with Paper Again) |
 | three.js r128 | MIT | same | `Athena's world/lib`; `Generate Clouds/js/vendor`; `Mind Palace/js/vendor` | `ShimmyCane/Athena-s-world`, `ShimmyCane/Generate-Clouds`, `ShimmyCane/Mind-Palace` |
+| three.js 0.150.1 (classic `build/three.min.js`) | MIT | https://github.com/mrdoob/three.js | `Felix dice game/vendor` (licence: `THREE-LICENSE.txt`) | Nursery |
 | supabase-js 2.45.4 (bundled) | MIT | https://github.com/supabase/supabase-js | `Make 3D/vendor/supabase`; `Make-3D x Construct/vendor/supabase` | `ShimmyCane/Make-3D`, `ShimmyCane/Make-3D-x-Construct` |
 | marked 12.0.2 | MIT | https://github.com/markedjs/marked | `Adventure/lib` | `ShimmyCane/Adventure` |
 | Hanzi Writer 3.7.3 | MIT | https://github.com/chanind/hanzi-writer | `Chinese Character Sudoku/js/vendor`; `中文笔画/js/vendor` | `ShimmyCane/Chinese-Character-Sudoku`, `ShimmyCane/Chinese-Character-Strokes` |
