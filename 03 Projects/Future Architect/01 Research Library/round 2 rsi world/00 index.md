@@ -4,6 +4,16 @@ Date: 2026-12-12. Depth: 101 (overview). Tags: **[S]** sourced (link given), **[
 
 Question from Jimmy: what does a fully RSI world look like in how we live, and what did earlier writers and current commentators say about it?
 
+## Source entries (template: `00 Project Framework/templates.md`)
+
+1. [Intelligence explosion, Good 1965](01%20good%201965%20intelligence%20explosion.md)
+2. [Singularity, Vinge 1993 and Kurzweil 2005](02%20vinge%201993%20and%20kurzweil%202005.md)
+3. [AI 2027 check, 2026](03%20AI%202027%20scenario%20check%20(2026).md)
+4. [Machines of Loving Grace, Amodei 2024](04%20Amodei%20Machines%20of%20Loving%20Grace%20(2024).md) (conflict of interest noted)
+5. [Fiction tangents](05%20fiction%20tangents.md)
+
+This index is the narrative summary. The source entries hold the tags and the gaps.
+
 ---
 
 ## 1. The idea's history

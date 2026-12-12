@@ -8,7 +8,7 @@ Updated 2026-11-29.
 - **Track:** B (studio design), confirmed.
 - **Table:** a web page the AI runs (card view), per convo v0.1 Q3.
 - **Tone:** serious and reflective. V2 choose-your-adventure can be more fantastical.
-- **Research:** 101 notes in `03 Projects/Future Architect/research/`.
+- **Research:** 101 notes in `03 Projects/Future Architect/01 Research Library/round 1 research/`; round 2 (RSI world) in `01 Research Library/round 2 rsi world/`.
 - **Wrenches:** draft 1 (ten) in `wrenches.md`; the page embeds the same ten.
 - **Open:** round 2 in `convo/convo v0.2.md`. Stage split (Q5) not settled. Only one scenario card per stage so far.
 
