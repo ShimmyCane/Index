@@ -99,7 +99,7 @@
   var BOX = { 1: { x: 513, y: 453 }, 2: { x: 513, y: 867 }, 3: { x: 847, y: 1107 }, 4: { x: 760, y: 1270 }, 5: { x: 1160, y: 1213 }, 6: { x: 350, y: 1260 }, 0: { x: 877, y: 580 } };
   var HIT = { 1: { x: 300, y: 300, w: 460, h: 230 }, 2: { x: 287, y: 627, w: 870, h: 370 }, 3: { x: 420, y: 1020, w: 575, h: 180 }, 4: { x: 560, y: 1213, w: 410, h: 120 }, 5: { x: 1030, y: 1145, w: 260, h: 140 }, 6: { x: 262, y: 1190, w: 190, h: 140 }, 0: { x: 840, y: 545, w: 75, h: 70 } };
   var PAPER = { x0: 236, y0: 172, x1: 1812, y1: 1400 };   // the paper, in board space
-  var DICE_REST = { x: 330, y: 300 };   // on the paper, by the handmade cube
+  var DICE_REST = { x: BOARD.W / 2, y: BOARD.H / 2 };   // the middle of the board
   var OFF_EDGE = { x: 1990, y: 760 };   // off the right edge of the paper
 
   var board = document.getElementById("board");
