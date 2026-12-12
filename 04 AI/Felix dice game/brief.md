@@ -14,7 +14,11 @@ A daytime routine board game for Felix. He rolls a dice (artificial or real), fo
 - Database: Family project, prefix `fdg_`, two tables planned (`fdg_activity_log`, `fdg_improvement_notes`). Not applied until family sign-in exists. Device-only storage until then.
 - The first build is everything Felix asks for in convo (G7), but the convo comes first.
 
+- Felix (2026-12-12): rolling the dice off the paper, outside the board, is the only way to get brushing teeth. Recorded in `convo/convo v0.2.md` and `schematic.md`.
+
 ## Open
+
+- Convo v0.2 questions 1 to 4: where the piece goes after an off-board roll, what happens after brushing teeth, how a real dice counts "rolled off", and whether there is more than one 0.
 
 - Convo v0.1 questions 1 to 13 (answers pending from Felix and Jimmy).
 - Whether the path numbers are moves or fixed squares.

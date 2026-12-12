@@ -19,6 +19,10 @@ Status: idea
 3. **⚙️ drawer (lower right, the one gear).** Dice mode (artificial or real), sound on or off, the log by date, the improvement notes, the database check, Show errors (last, opt-in).
 4. **Log by date (inside ⚙️).** A list of days, each with the activities done and the notes. Read only for now.
 
+## Rules from Felix
+
+- **Off-board roll = brushing teeth (刷牙洗脸).** A dice that rolls off the paper (outside the game board) is the only way to reach brushing teeth. Felix, 2026-12-12, `convo/convo v0.2.md`. Open: where the piece goes from there (convo v0.2, questions 1 to 4).
+
 ## Lessons to apply
 
 From `04 AI/Felix dice game/brief.md` (chosen from the lessons index, track Family play + database):
