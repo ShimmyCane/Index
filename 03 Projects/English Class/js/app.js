@@ -6,9 +6,10 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-12-18';
+  var BUILD = '2026-12-12-19';
   /* Version log, newest first. Every merge that changes the app adds a line here and bumps BUILD and the ?b= labels in index.html. */
   var VERSION_LOG = [
+    ['2026-12-12-19', 'The sprint panel lists the quick practice exercises and recommendations.'],
     ['2026-12-12-18', 'Recommendations page: what to practise and what to read, linked from home.'],
     ['2026-12-11-17', 'Quick practice: five-minute exercises to catch, name and recall ideas (practice page, linked from home).'],
     ['2026-12-11-16', 'Save this intake says whether the answers reached the family database or are only on this device.'],
