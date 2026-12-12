@@ -6,8 +6,8 @@
 <title>English Class: Quick practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?b=2026-12-12-18">
-<link rel="stylesheet" href="practice.css?b=2026-12-12-18">
+<link rel="stylesheet" href="../css/style.css?b=2026-12-12-20">
+<link rel="stylesheet" href="practice.css?b=2026-12-12-20">
 </head>
 <body>
 
@@ -48,9 +48,27 @@
   <ul id="keptList" class="list"></ul>
 </section>
 
+<section class="panel" id="plan">
+  <h2>Four-week plan <span class="count">(about 15 minutes a day)</span></h2>
+  <p class="how">One week at a time. Tick each day when you have done it. Each week ends with a check you can answer honestly.</p>
+  <div id="planBox"></div>
+</section>
+
+<section class="panel" id="drills">
+  <h2>Quick drills <span class="count">(one to two minutes)</span></h2>
+  <p class="how">Small, repeatable. Use them between the longer exercises, whenever you have a spare minute.</p>
+  <p id="drillTimer" class="timer">1:00</p>
+  <div id="drillBox"></div>
+  <div class="row">
+    <button class="big" id="drillStart" type="button">Start drill</button>
+    <button class="big ghost" id="drillNext" type="button">Next drill</button>
+  </div>
+  <p class="msg" id="drillMsg" aria-live="polite"></p>
+</section>
+
 <p class="hint">Saved on this device for now. Nothing here goes to the family database yet.</p>
 </main>
 
-<script src="practice.js?b=2026-12-12-18"></script>
+<script src="practice.js?b=2026-12-12-20"></script>
 </body>
 </html>
