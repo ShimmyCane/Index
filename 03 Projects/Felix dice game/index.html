@@ -176,12 +176,15 @@
         var g = c.getContext("2d");
         g.fillStyle = "#a06d3e";                      // wood, sampled from the photographed die
         g.fillRect(0, 0, 256, 256);
-        g.strokeStyle = "rgba(90,50,20,0.25)";        // grain
-        g.lineWidth = 3;
-        for (var i = 0; i < 9; i++) {
+        // short, random grain streaks (not stripes)
+        g.lineCap = "round";
+        for (var i = 0; i < 22; i++) {
+          var x = Math.random() * 256, y = Math.random() * 256, len = 30 + Math.random() * 60;
+          g.strokeStyle = Math.random() < 0.5 ? "rgba(90,50,20,0.16)" : "rgba(255,225,180,0.12)";
+          g.lineWidth = 1 + Math.random() * 2;
           g.beginPath();
-          g.moveTo(0, 14 + i * 28);
-          g.bezierCurveTo(70, 6 + i * 28, 170, 30 + i * 28, 256, 12 + i * 28);
+          g.moveTo(x, y);
+          g.quadraticCurveTo(x + len / 2, y + (Math.random() - 0.5) * 8, x + len, y + (Math.random() - 0.5) * 6);
           g.stroke();
         }
         g.strokeStyle = "rgba(60,32,12,0.6)";         // soft edge
