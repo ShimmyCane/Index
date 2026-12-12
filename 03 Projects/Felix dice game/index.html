@@ -9,7 +9,7 @@
 
 <body>
 
-<div class="rotate" id="rotate">Turn your iPad sideways to play.</div>
+<div class="rotate" id="rotate">Turn your device sideways to play.</div>
 
 <div class="stage" id="stage">
   <div class="board-wrap" id="board-wrap">
@@ -275,6 +275,10 @@
   }
   var hint = document.getElementById("hint");
   var boardWrap = document.getElementById("board-wrap");
+  // The dice grows and shrinks with the board (full size on a tablet, smaller on a phone).
+  function fitDice() { dice.style.transform = "translate(-50%,-50%) scale(" + Math.min(1, boardWrap.clientWidth / 900).toFixed(3) + ")"; }
+  window.addEventListener("resize", fitDice);
+  fitDice();
   var sheet = document.getElementById("sheet");
   var squares = {}, pulses = {}, trace = null, zzzEl = null;
   var busy = false, mode = "artificial", current = null;
