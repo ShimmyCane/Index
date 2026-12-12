@@ -1,0 +1,31 @@
+{
+  "project": "Felix dice game",
+  "database": {
+    "name": "Family",
+    "project_id": "twvqvutrcobedvuhnzxq",
+    "app_slug": "fdg"
+  },
+  "updated": "2026-12-12",
+  "tables": [
+    {
+      "name": "fdg_activity_log",
+      "intent": "One row per routine activity done on a date, written by the board page; read by the log in the ⚙️ drawer.",
+      "access": "own rows only",
+      "status": "planned",
+      "applied": null,
+      "rows": 0,
+      "files": []
+    },
+    {
+      "name": "fdg_improvement_notes",
+      "intent": "One optional improvement note per date, written by the parent or the child after the day; read by the log in the ⚙️ drawer.",
+      "access": "own rows only",
+      "status": "planned",
+      "applied": null,
+      "rows": 0,
+      "files": []
+    }
+  ],
+  "functions": [],
+  "notes": "Planned only. Not applied: family sign-in must be built first (database workflow, rules). Until then the page stores the log on the device with the fdg_ key prefix and shows 'this device only'."
+}

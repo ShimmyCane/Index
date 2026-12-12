@@ -25,6 +25,7 @@ Current projects with notes:
 - Index/: the main website.
 - Shimmy Specs/: spec-writing process app; MVP with accounts and cloud saving. Questions in `03 Projects/Shimmy Specs/convo/convo v0.3.md`.
 - Cheetah Simulator/: 0.4.0, stages 1 and 2. Nested notes: `V2 Gibbon Swing/`, `V3 Sea Turtle Race/`, `V4 Golden Eagle Dive/` (ideas, nothing built).
+- Felix dice game/: idea; planning only. `brief.md` holds the lessons to apply. Convo v0.1 is open.
 - Massage Map/: dot map on Gray's plates; one family sign-in with an active-person toggle; six family migrations applied; checks at five places. See `Massage Map/brief.md`.
 - Salmon Leap/: V1 to V5 built.
 - Listen to Dad/: MVP 0.1.0 built (device storage only). See `Listen to Dad/brief.md`.
