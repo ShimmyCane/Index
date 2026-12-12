@@ -84,4 +84,10 @@ Please answer inline below.
 
 ## Answers
 
-(Jimmy to answer here.)
+Answers recorded 2026-12-12 (Jimmy's words, with Claude's action noted):
+
+1. **Horizon (2, 5 and 10 years):** "Yes." Applied in `schematic.md` (V2): stages on 2, 5 and 10-year horizons, with S0 as now.
+2. **Upstream value:** "Up to you." Claude's choice: a role in the Table, so the table can test it in play. A separate track can follow if the role proves thin. Applied in `schematic.md` section 4.
+3. **Sign-off:** "A full scenario, not a wrench. A lot of things will need to have changed for it to even be considered." Applied: `06 Scenario Laboratory/sign-off scenario.md`, with preconditions listed.
+4. **Diagramming:** "Separate tool." Applied: `schematic.md` section 7, to be drafted next.
+5. **Personal part of the recording:** "Yes, keep it neutral and without personal information." Applied: left out of this file and noted in `schematic.md` section 13.

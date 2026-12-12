@@ -60,3 +60,9 @@ Updated 2026-11-29.
 ## Architectural predictions (2026-12-02)
 
 - Thirteen predictions in `04 Future Worlds/architectural predictions.md`, all [A] except F3 [H]. No prior prediction document existed; these are built from the scenarios, wrenches and research notes.
+
+## V2 (2026-12-12)
+
+- `schematic.md` is now V2 (draft for Jimmy's review). The whole project as first built is kept in `03 Projects/Future Architect/V1/`, linked from the game page's Settings (⚙️) drawer.
+- Convo v0.6 answered: 2, 5 and 10-year horizons; upstream value as a Table role (Claude's choice); sign-off as a full scenario (`06 Scenario Laboratory/sign-off scenario.md`); diagramming as a separate tool; personal remarks kept out.
+- Not yet built into the page: W31 to W40, the verifier and upstream roles, the speed branch, the sign-off scenario card. See `todo.md`.

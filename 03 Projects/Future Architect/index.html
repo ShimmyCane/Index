@@ -110,6 +110,14 @@
   .sr { position: absolute; left: -9999px; }
   .hidden { display: none !important; }
   @media print { button, .row, .errors, .modes { display: none; } }
+  /* Settings gear: lower-right, opens a drawer with the versions */
+  .gear { position: fixed; right: 16px; bottom: 16px; width: 56px; height: 56px; border-radius: 50%; border: 2.5px solid #2b2b2b; background: #f4efe3; font-size: 26px; cursor: pointer; box-shadow: 0 4px 0 #2b2b2b; z-index: 50; }
+  .gear-drawer { position: fixed; right: 16px; bottom: 84px; width: min(340px, calc(100vw - 32px)); background: #f4efe3; border: 2.5px solid #2b2b2b; border-radius: 12px; padding: 14px; box-shadow: 0 4px 0 #2b2b2b; z-index: 50; }
+  .gear-drawer[hidden] { display: none; }
+  .gear-drawer h2 { font-size: 16px; margin: 0 0 8px; }
+  .gear-drawer a.btn { display: block; min-height: 48px; line-height: 48px; padding: 0 12px; margin: 6px 0; border: 2.5px solid #2b2b2b; border-radius: 10px; background: #fff; color: #2b2b2b; text-decoration: none; font-weight: 600; }
+  .gear-drawer a.btn.current { background: #e6f2e6; }
+  .gear-drawer p { font-size: 13px; margin: 6px 0 0; }
 </style>
 </head>
 <body>
@@ -234,6 +242,16 @@
   <footer>
     Future Architect, planning only. Fictional, generic cases. No real client, firm, person or site. Source notes in <code>research/</code>, wrench deck in <code>wrenches.md</code>.
   </footer>
+
+  <!-- Settings: versions of this project -->
+  <button type="button" class="gear" id="gear" aria-expanded="false" aria-controls="gear-drawer" aria-label="Settings">⚙️</button>
+  <div class="gear-drawer" id="gear-drawer" hidden>
+    <h2>Settings</h2>
+    <p>Versions of this project</p>
+    <a class="btn current" href="index.html" aria-current="page">V2: current (schematic V2, draft for review)</a>
+    <a class="btn" href="V1/index.html">V1: the project as first built (2026-11-29)</a>
+    <p>V1 is a full copy of the project as it stood before V2 work, so its links still work.</p>
+  </div>
 
   <section class="errors" id="errors" aria-live="polite"></section>
 </main>
@@ -889,6 +907,18 @@
 
   try { init(); }
   catch (e) { report("The page could not start: " + (e && e.message ? e.message : e)); }
+})();
+
+// Settings gear: opens the drawer with the project versions
+(function () {
+  var gear = document.getElementById("gear");
+  var drawer = document.getElementById("gear-drawer");
+  if (!gear || !drawer) return;
+  gear.addEventListener("click", function () {
+    var open = drawer.hidden;
+    drawer.hidden = !open;
+    gear.setAttribute("aria-expanded", String(open));
+  });
 })();
 </script>
 </body>
