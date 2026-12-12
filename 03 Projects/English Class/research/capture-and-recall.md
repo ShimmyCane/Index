@@ -8,7 +8,7 @@ A learner generates ideas faster than they can write them down, and loses or mix
 ## What the research says
 
 **Writing competes for working memory.** Writing places heavy demands on limited working memory, more than reading or listening. A 2015 study by Tindle and Longstaff found writing overloads working memory most in the early part of a task. Kellogg's work supports this. Capacity figures vary by source; the "about four items" estimate is the more current research consensus.
-- Sources: [Tindle and Longstaff, via search summary](https://www.edutopia.org/article/role-working-memory-writing-process); [Klein and Boals, expressive writing and working memory](https://pubmed.ncbi.nlm.nih.gov/11561925/)
+- Sources: [Edutopia, the role of working memory in writing (a 2015 study by Tindle and Longstaff is cited there; not checked in the original)](https://www.edutopia.org/article/role-working-memory-writing-process); [PubMed 11561925, expressive writing can increase working memory capacity (authors not checked)](https://pubmed.ncbi.nlm.nih.gov/11561925/)
 
 **Getting ideas out of the head helps (plausible, not directly tested for brain dumps).** The cognitive offloading literature suggests that externalising unfinished thoughts frees working memory. Sorting the output afterwards is the cost. No controlled study found compares brain dumps with other capture methods.
 - Source: [APA Monitor, memory](https://www.apa.org/monitor/julaug06/memory)
