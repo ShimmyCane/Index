@@ -1,0 +1,63 @@
+/* Felix dice game: table top and page styles. The planked table top is a CSS background, not an image. */
+:root { --ink:#2d3a2e; --plank-a:#ecd2aa; --plank-b:#dcb98c; --seam:#c9a474; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; color:var(--ink); font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", "Segoe UI", sans-serif; font-size:16px; line-height:1.35;
+    /* the table top: planks that run to every edge of the screen */
+    background: repeating-linear-gradient(to bottom, var(--plank-a) 0 150px, var(--seam) 150px 152px, var(--plank-b) 152px 300px, var(--seam) 300px 302px); }
+  [hidden] { display:none !important; }
+
+  /* landscape only */
+  .rotate { position:fixed; inset:0; display:none; align-items:center; justify-content:center; text-align:center; font-size:22px; font-weight:700; background:var(--plank-a); z-index:50; padding:24px; }
+  @media (orientation: portrait) { .rotate { display:flex; } .stage { visibility:hidden; } }
+
+  .stage { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+  .board-wrap { position:relative; width:min(calc(100vw - 16px), calc((100vh - 16px) * 2016 / 1512)); aspect-ratio: 2016 / 1512; }
+  .board-art { display:block; width:100%; height:100%; user-select:none; -webkit-user-drag:none; }
+  #board { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  #board .hit { fill:transparent; cursor:pointer; }
+  #board .hit.glow { stroke:#e0703f; stroke-width:5; fill:rgba(255,200,120,.2); }
+  #board .trace { opacity:0; pointer-events:none; }
+  #board .pulse { opacity:0; fill:none; stroke:#e0703f; stroke-width:5; pointer-events:none; }
+  #board .pulse.act-anim { animation: flash 1.2s ease; }
+  #board .zzz { opacity:0; pointer-events:none; }
+  #board .zzz.act-anim { animation: rise 1.2s ease; }
+  @keyframes flash { 0% { opacity:0; } 30% { opacity:1; } 100% { opacity:0; } }
+  @keyframes rise { 0% { opacity:0; transform:translate(0,8px); } 50% { opacity:1; } 100% { opacity:0; transform:translate(0,-34px); } }
+
+  /* the dice sits on the board; click it to roll, or drag and let go */
+  #dice { position:absolute; transform:translate(-50%,-50%); z-index:5; touch-action:none; cursor:grab; }
+  #dice:active { cursor:grabbing; }
+  .dice3d { width:120px; height:116px; perspective:520px; display:flex; align-items:center; justify-content:center; position:relative; }
+  .cube { position:relative; transform: rotateZ(-4deg) rotateX(-18deg) rotateY(24deg); transition: transform 1.1s cubic-bezier(.2,.75,.25,1); }
+  .face { position:absolute; background:linear-gradient(135deg,#c08c58,#a46d3d); border:1px solid #5a3a1c; border-radius:10px; backface-visibility:hidden; }
+  .face .pip { position:absolute; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:#2b1a0c; }
+  .zero-badge { position:absolute; right:0; top:0; font-weight:800; background:#f7a8a0; border-radius:10px; padding:1px 7px; }
+
+  /* minimal text on the table top */
+  .hint { position:fixed; left:16px; top:12px; margin:0; font-size:16px; max-width:60vw; pointer-events:none; }
+  .mode-label { position:fixed; right:16px; top:12px; font-size:14px; pointer-events:none; }
+
+  .gear { position:fixed; right:12px; bottom:12px; width:52px; height:52px; border:0; border-radius:50%; font-size:26px; padding:0; background:rgba(255,250,240,.85); cursor:pointer; z-index:20; }
+  .drawer { position:fixed; right:12px; bottom:76px; width:min(360px, calc(100vw - 24px)); max-height:62vh; overflow:auto; background:#fffdf7; border-radius:14px; box-shadow:0 4px 14px rgba(45,58,46,.18); padding:12px 14px; z-index:21; }
+  .drawer h2 { font-size:16px; margin:0 0 4px; }
+  details { margin:6px 0; }
+  details summary { cursor:pointer; font-weight:700; min-height:36px; display:flex; align-items:center; }
+  details[open] summary { margin-bottom:4px; }
+  .btn-row { display:flex; flex-wrap:wrap; gap:8px; }
+  button { font:inherit; min-height:48px; min-width:48px; padding:6px 14px; border:0; border-radius:12px; background:#ffd9bf; color:var(--ink); cursor:pointer; touch-action:manipulation; }
+  button[aria-pressed="true"] { background:#d6f2ea; font-weight:700; }
+  .logday { margin:8px 0 2px; font-weight:700; }
+  .logrow { display:flex; gap:8px; align-items:center; padding:3px 0; font-size:15px; }
+  .logrow .t { margin-left:auto; color:#555; font-size:13px; }
+  .muted { color:#555; font-size:14px; }
+
+  .sheet { position:fixed; left:50%; transform:translateX(-50%); bottom:14px; width:min(420px, calc(100vw - 24px)); background:#fffdf7; border-radius:22px; box-shadow:0 6px 18px rgba(45,58,46,.22); padding:14px 16px; text-align:center; z-index:30; }
+  .sheet .emo { font-size:50px; line-height:1; }
+  .sheet .zh { font-size:28px; font-weight:800; margin:6px 0 0; }
+  .sheet .en { font-size:17px; margin:2px 0 10px; }
+  .sheet .actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .sheet .actions button.done { background:#d6f2ea; min-width:150px; }
+
+  .errors { position:fixed; left:0; right:0; bottom:0; max-height:30vh; overflow:auto; background:#fff3f0; padding:8px 12px; z-index:40; font-size:13px; }
+  .errors h2 { font-size:15px; margin:0 0 4px; }
+  .errors p { margin:2px 0; font-family:ui-monospace, Menlo, monospace; }
