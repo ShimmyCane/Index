@@ -53,4 +53,16 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 
 ## Next graduations
 
-(Add a checklist section here when `/graduate-project` starts one.)
+## English Class → ShimmyCane/English-Class   (started 2026-12-12)
+- [x] 1 Ready check (Claude): paths stay inside the folder; no private/ folder; privacy scan has no blocking findings (two DOI numbers flagged, not phone numbers); browser checks pass at 390 and 768 px.
+- [ ] 2 Prepare the folder (Claude, one PR): needs the repo name (default `English-Class`) and the home section (Games, Learning, Family or Architecture).
+- [ ] 3 Copy into its own folder (manual, Jimmy)
+- [ ] 4 Create the public repo and push (manual, Jimmy)
+- [ ] 5 Turn on GitHub Pages (manual, Jimmy); live at https://shimmycane.github.io/English-Class/
+- [ ] 6 Database pointers (Claude): registry rows for app `english-class` move from `ShimmyCane/Index` to the new repo; `04 AI/Supabase/brief.md` paths updated
+- [ ] 7 Home page link (Claude): move the English Class tile from Nursery to the chosen section
+- [ ] 8 Other pointers and THIRD-PARTY.md (Claude): rows change to "Moved to ShimmyCane/English-Class"; the Gutenberg and Google Fonts rows stay
+- [ ] 9 Remove from the nursery (Claude), after step 5 is live and step 7 is merged
+- [ ] 10 Record (Claude)
+
+Open items that travel with the project: the 24 new passage questions need a person's spot-check; the reading grade estimates are rough; the live build has not been checked from the build session.
