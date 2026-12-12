@@ -36,6 +36,7 @@ Every other active file here is the real thing. Claude edits it only when Jimmy 
 - **supabase_setup** *(working copy)*: inspect the live schema, design tables and policies, apply the migration.
 - **access_requests** *(working copy)*: ask-for-access flow without open sign-up; roles.
 - **feedback_loop**: capture notes in the page, turn them into work, consolidate. Commands: `/feedback-loop`, `/feedback-notes` (capture), `/review-notes-and-update` (process).
+- **convo_applet**: turn one convo round into an answer page (an applet): answers saved to the page's database, read back and copied into the convo. Follows `convo answer page.md`. Command `/convo-applet`.
 - **ai_json_loop**: draft structured content in any AI chat; the page builds the prompt, checks the pasted JSON and applies it with undo.
 - **clean_up_databases**: tidy the Family and Architecture databases: advisors and unused objects (report first), register every table after reviewing repo requirements, fix flagged privacy and status items in linked repos. Nothing dropped without a go-ahead.
 

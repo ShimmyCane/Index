@@ -25,6 +25,12 @@ A daytime routine board game for Felix. He rolls a dice (artificial or real), fo
 Listed in full in `03 Projects/Felix dice game/schematic.md`, under "Lessons to apply":
 F1, F2, F3, F5, F9, F12, P1, P2, P3, P9, P11, P14, P15, H1, H3, H8, S3, S4, S5, S8, S13, W1, W7, W20, W21, T3, T5, G7.
 
+## Answer page
+
+- Convo v0.1 answer page (private to the owner; Jimmy shares it from claude.ai if Felix should answer): https://claude.ai/artifact/4P39sqoRJF5GRPxVfp3mRz
+- Built with `/convo-applet`. Store checked on 2026-12-12: reachable, no answers yet.
+- When answers come back: copy them into `convo/convo v0.1.md` under a new "Answers" section, then update this brief.
+
 ## Next
 
 1. Jimmy and Felix answer convo v0.1.
