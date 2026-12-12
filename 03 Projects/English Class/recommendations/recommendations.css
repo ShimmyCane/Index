@@ -1,0 +1,5 @@
+/* Recommendations page: English Class look from ../css/style.css, with a narrow reading column. */
+.reco { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+.reco .panel { margin-bottom: 18px; }
+.reco a { color: var(--ink); font-weight: 700; }
+.reco code { font-size: .95rem; }
