@@ -10,6 +10,7 @@ A daytime routine board game for Felix. He rolls a dice (artificial or real), fo
 
 - Track A: family play (kids' game), per `02 Refs/Workflow/family_project_track.md`.
 - One page. The board is drawn from Felix's layout. The gear (lower right) holds the dice mode, the log, the database note and Show errors.
+- Board: the exaggerated artwork (`art/felix_wide_opt3_exaggerated.svg`) is the board. Tap areas and the dice's rest spot are placed on it (`index.html`, artwork space 2016 x 1512). The 3D dice rolls on the board: it rests on the paper, then moves to the square and the arrow is traced to the box.
 - Two dice modes: artificial (tap Roll; the number holds for a second; the piece goes to the square, the arrow is traced, the piece goes to the box) and real (tap the square with the rolled number).
 - Off the paper (a 0) is brushing teeth. The only way to reach it. (Felix, convo v0.2.)
 - Anyone can play. Labels follow Felix's drawing (Chinese); instructions are in English. (Convo v0.1.)
