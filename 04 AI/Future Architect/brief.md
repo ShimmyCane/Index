@@ -35,6 +35,10 @@ Updated 2026-11-29.
 - Page: email and password sign-in with the publishable key; save captures a click trail and a state snapshot.
 - Open: owner sign-in on the live page not yet confirmed (password not in repo); architect offshoots not yet reviewed by an architect.
 
+## Timeline and paths (2026-12-12)
+
+- Look-back (1926, 1976, 2006) and look-forward (10 and 20 years, branched by RSI speed), with added and augmented exploration paths: `timeline_and_paths.md` in this folder. Tags [S], [H], [A] apply. Nothing in the framework has changed yet.
+
 ## Framework (merged from Future Work Simulator, 2026-11-30)
 
 - Framework lives in `03 Projects/Future Architect/00 Project Framework/`, with the six components in `01`–`07`. Visual map: `framework.html`.
