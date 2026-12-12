@@ -245,3 +245,6 @@ To ensure any LLM session immediately understands the learner without re-reading
 * Track: decided A (convo v0.2).
 * Database: decided Family project from the start (convo v0.2). The local SQLite applet in Phase 1 is not built; the page uses the family database when signed in.
 * Feedback notes box: wanted (convo v0.2), not yet built. See convo v0.2 open questions.
+
+## 9. Quick practice (2026-12-11)
+- `practice/index.html` and `practice/practice.js`: three five-minute exercises for capturing and recalling ideas (catch it, name it, recall it). Saved on the device under `ec.v1.practice`. The research behind them is in `research/capture-and-recall.md`.

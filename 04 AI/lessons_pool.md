@@ -404,3 +404,9 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Public-domain sources: title check and a licence line per source**, with raw text kept out of git. _(English Class)_
 - **A blocked host needs a separate environment, and read the leave statement first.** Switching drops the old environment's secrets. _(English Class)_
 - **A PR whose base moved returns 405 on merge.** Re-fetch, confirm it is clean, and retry. A draft must be marked ready before merge. _(English Class)_
+
+## From English Class quick practice (2026-12-11)
+- Recall practice: a card goes back after 2, 7 and 30 days, and a missed card starts again. The gaps lengthen only on success.
+- Capture is separate from sorting. A timed burst of fragments first, then naming, keeps the flow from stopping.
+- A title that joins two ideas gets a warning, not a block: a prompt to split it, and the learner decides.
+- Keep research notes public-safe in a `research/` folder, with a line on how sure each finding is.

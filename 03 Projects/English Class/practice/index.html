@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>English Class: Quick practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?b=2026-12-11-17">
+<link rel="stylesheet" href="practice.css?b=2026-12-11-17">
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1>Quick practice</h1>
+    <p class="tagline">Five minutes at a time: catch it, name it, recall it</p>
+  </div>
+  <a class="chip" href="../index.html">Back to English Class</a>
+</header>
+
+<main class="practice">
+
+<section class="panel" id="ex1">
+  <h2>1. Catch it <span class="count">(2 minutes)</span></h2>
+  <p class="how">Type each idea on its own line, as fragments of three to six words. Do not sort or polish. When the time is up, the lines are kept.</p>
+  <p id="timer" class="timer" aria-live="polite">2:00</p>
+  <button class="big" id="startCatch" type="button">Start 2 minutes</button>
+  <label class="lab" for="burst">Ideas</label>
+  <textarea id="burst" rows="6" placeholder="one idea per line"></textarea>
+  <p class="count" id="burstCount"></p>
+  <button class="big ghost" id="saveBurst" type="button">Keep these ideas</button>
+  <p class="msg" id="burstMsg" aria-live="polite"></p>
+</section>
+
+<section class="panel" id="ex2">
+  <h2>2. Name it <span class="count">(3 minutes)</span></h2>
+  <p class="how">Give one idea a short title, one tag word, and where it came from. The title should be a complete thought, so you can recall the idea from it later.</p>
+  <div id="nameBox"></div>
+  <p class="msg" id="nameMsg" aria-live="polite"></p>
+</section>
+
+<section class="panel" id="ex3">
+  <h2>3. Recall it <span class="count">(1 minute a card)</span></h2>
+  <p class="how">Read only the title and tag. Write the idea from memory in one sentence, then reveal the original and mark how it went.</p>
+  <div id="recallBox"></div>
+  <h3>Kept ideas</h3>
+  <ul id="keptList" class="list"></ul>
+</section>
+
+<p class="hint">Saved on this device for now. Nothing here goes to the family database yet.</p>
+</main>
+
+<script src="practice.js?b=2026-12-11-17"></script>
+</body>
+</html>
