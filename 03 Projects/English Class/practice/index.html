@@ -6,8 +6,8 @@
 <title>English Class: Quick practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?b=2026-12-12-20">
-<link rel="stylesheet" href="practice.css?b=2026-12-12-20">
+<link rel="stylesheet" href="../css/style.css?b=2026-12-12-21">
+<link rel="stylesheet" href="practice.css?b=2026-12-12-21">
 </head>
 <body>
 
@@ -66,9 +66,28 @@
   <p class="msg" id="drillMsg" aria-live="polite"></p>
 </section>
 
+<section class="panel" id="try">
+  <h2>Try these <span class="count">(five minutes each)</span></h2>
+  <p class="how">Pick one. When you have tried it, say whether it worked for you. Your yes or no is kept on this device and helps decide what stays.</p>
+  <label class="lab" for="tryPick">Which one?</label>
+  <select id="tryPick"></select>
+  <div id="tryBox"></div>
+  <p class="timer" id="tryTimer">5:00</p>
+  <div class="row">
+    <button class="big" id="tryStart" type="button">Start 5 minutes</button>
+  </div>
+  <p class="how"><b>Did this work for you?</b></p>
+  <div class="row">
+    <button class="big" id="tryYes" type="button">Yes</button>
+    <button class="big ghost" id="tryNo" type="button">No</button>
+  </div>
+  <p class="count" id="tryCount"></p>
+  <p class="msg" id="tryMsg" aria-live="polite"></p>
+</section>
+
 <p class="hint">Saved on this device for now. Nothing here goes to the family database yet.</p>
 </main>
 
-<script src="practice.js?b=2026-12-12-20"></script>
+<script src="practice.js?b=2026-12-12-21"></script>
 </body>
 </html>

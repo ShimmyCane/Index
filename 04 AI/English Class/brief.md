@@ -1,6 +1,6 @@
 # English Class: AI brief
 
-**Updated:** 2026-12-11 · **Status:** MVP build 2026-12-12-20 on `main` (see `03 Projects/English Class/`). Lessons: `lessons.md`.
+**Updated:** 2026-12-11 · **Status:** MVP build 2026-12-12-21 on `main` (see `03 Projects/English Class/`). Lessons: `lessons.md`.
 
 ## What it is
 A family-track applet for one learner: reading and writing with AI as a diagnostic editor. Generic content (passages, prompts, drills, rubric) lives in the repo. The learner's own record and tutoring plan live in the Family database (`ec_*`).

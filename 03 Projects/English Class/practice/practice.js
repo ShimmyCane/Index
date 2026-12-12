@@ -248,3 +248,86 @@
   document.getElementById('drillNext').addEventListener('click', nextDrill);
   renderPlan(); showDrill();
 })();
+
+/* ---------- Try these: ten ideas, each with a yes or no (added 2026-12-12) ---------- */
+(function () {
+  'use strict';
+  var FEEDBACK_KEY = 'ec.v1.tryFeedback';
+  var IDEAS = [
+    { id: 'pick-one', name: 'Pick one', secs: 180, prompt: 'Look at your ideas from step 1 (or write three quick ones). Choose the one that matters most. In one line, say why.', kind: 'pick' },
+    { id: 'link-two', name: 'Link two', secs: 300, prompt: 'Take two of your named ideas. Write one sentence joining them with because, so or unless. Add one thing neither idea says on its own.', kind: 'link' },
+    { id: 'same-day', name: 'Same-day check', secs: 300, prompt: 'Write down two ideas you caught today, from memory. Then check them against your notes. Do it again tomorrow morning.', kind: 'free' },
+    { id: 'explain-friend', name: 'Explain it to a friend', secs: 60, prompt: 'Pick one idea. Explain it in two sentences as if to a friend who knows nothing about it. Include why it matters.', kind: 'free' },
+    { id: 'predict', name: 'Predict, then check', secs: 180, prompt: 'Before you read the next paragraph of something, write what you expect it to say. Then read, and note where you were right or wrong.', kind: 'free' },
+    { id: 'question', name: 'One question', secs: 120, prompt: 'Take one idea. Write one question it raises that you cannot yet answer. Do not answer it.', kind: 'free' },
+    { id: 'map', name: 'Three-box map', secs: 300, prompt: 'Draw or write three boxes. Put three related ideas in them. Add one arrow between two boxes and label the arrow with a word.', kind: 'free' },
+    { id: 'summary-plus', name: 'Summary plus one', secs: 300, prompt: 'Summarise one short section you read in three sentences. Then add one thing the section did not say, marked as yours.', kind: 'free' },
+    { id: 'three-tests', name: 'Three tests', secs: 180, prompt: 'Take an idea you are unsure about. Keep it only if it (1) changes a decision, (2) answers a question you have, or (3) surprises you. Write which test it passed.', kind: 'free' },
+    { id: 'speak-type', name: 'Speak, then type', secs: 120, prompt: 'Say one idea out loud for one minute, as if recording a voice note. Then type one sentence that keeps only the main point.', kind: 'free' }
+  ];
+  function $(id) { return document.getElementById(id); }
+  function loadFb() { try { return JSON.parse(localStorage.getItem(FEEDBACK_KEY) || '{}'); } catch (e) { return {}; } }
+  function saveFb(f) { try { localStorage.setItem(FEEDBACK_KEY, JSON.stringify(f)); } catch (e) {} }
+  function current() { return IDEAS[Number($('tryPick').value) || 0]; }
+  function kept() { try { return (JSON.parse(localStorage.getItem('ec.v1.practice') || '[]')).filter(function (x) { return x.text; }); } catch (e) { return []; } }
+  var tLeft = 300, tTimer = null;
+  function showT() { var m = Math.floor(tLeft / 60), s = tLeft % 60; $('tryTimer').textContent = m + ':' + (s < 10 ? '0' : '') + s; }
+  function showCount() {
+    var idea = current(), f = loadFb()[idea.id] || { yes: 0, no: 0 };
+    $('tryCount').textContent = 'So far: yes ' + f.yes + ', no ' + f.no + '.';
+  }
+  function showIdea() {
+    var idea = current(), box = $('tryBox');
+    while (box.firstChild) box.removeChild(box.firstChild);
+    var h = document.createElement('p'); h.className = 'how'; h.textContent = idea.name + ' (' + Math.round(idea.secs / 60 * 10) / 10 + ' min)';
+    var pr = document.createElement('p'); pr.className = 'drill-prompt'; pr.textContent = idea.prompt;
+    box.appendChild(h); box.appendChild(pr);
+    if (idea.kind === 'pick') {
+      var items = kept().slice(0, 5);
+      if (items.length) {
+        var ul = document.createElement('ul'); ul.className = 'list';
+        items.forEach(function (x) { var li = document.createElement('li'); li.textContent = x.text; ul.appendChild(li); });
+        box.appendChild(ul);
+      } else { var n = document.createElement('p'); n.className = 'hint'; n.textContent = 'No ideas kept yet. Write three quick ones below.'; box.appendChild(n); }
+    }
+    if (idea.kind === 'link') {
+      var named = kept().filter(function (x) { return x.named; }).slice(0, 2);
+      var nn = document.createElement('p'); nn.className = 'hint';
+      nn.textContent = named.length === 2 ? 'Your two: "' + named[0].title + '" and "' + named[1].title + '"' : 'Name two ideas in step 2 first, or pick any two you have.';
+      box.appendChild(nn);
+    }
+    var ta = document.createElement('textarea'); ta.id = 'tryText'; ta.rows = 4; ta.placeholder = 'Write here (kept on this screen only)';
+    box.appendChild(ta);
+    tLeft = idea.secs; showT(); showCount();
+  }
+  function fillPicker() {
+    var sel = $('tryPick');
+    IDEAS.forEach(function (x, i) { var o = document.createElement('option'); o.value = String(i); o.textContent = x.name; sel.appendChild(o); });
+  }
+  function start() {
+    if (tTimer) clearInterval(tTimer);
+    $('tryStart').textContent = 'Running…';
+    tTimer = setInterval(function () {
+      tLeft -= 1; showT();
+      if (tLeft <= 0) { clearInterval(tTimer); tTimer = null; $('tryStart').textContent = 'Start'; $('tryMsg').textContent = 'Time. Now say whether it worked for you.'; }
+    }, 1000);
+  }
+  function answer(yes) {
+    var idea = current(), f = loadFb();
+    f[idea.id] = f[idea.id] || { yes: 0, no: 0 };
+    if (yes) f[idea.id].yes += 1; else f[idea.id].no += 1;
+    saveFb(f);
+    $('tryMsg').textContent = 'Thank you. Recorded as ' + (yes ? 'yes' : 'no') + '. Try another, or the same one again.';
+    $('tryMsg').className = 'msg good';
+    showCount();
+  }
+  fillPicker();
+  $('tryPick').addEventListener('change', function () {
+    if (tTimer) { clearInterval(tTimer); tTimer = null; }
+    $('tryStart').textContent = 'Start'; $('tryMsg').textContent = ''; showIdea();
+  });
+  $('tryStart').addEventListener('click', start);
+  $('tryYes').addEventListener('click', function () { answer(true); });
+  $('tryNo').addEventListener('click', function () { answer(false); });
+  showIdea();
+})();
