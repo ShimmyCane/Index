@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>English Class: Quick practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?b=2026-12-12-21">
+<link rel="stylesheet" href="practice.css?b=2026-12-12-21">
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1>Quick practice</h1>
+    <p class="tagline">Five minutes at a time: catch it, name it, recall it</p>
+  </div>
+  <a class="chip" href="../index.html">Back to English Class</a>
+</header>
+
+<main class="practice">
+
+<section class="panel" id="ex1">
+  <h2>1. Catch it <span class="count">(2 minutes)</span></h2>
+  <p class="how">Type each idea on its own line, as fragments of three to six words. Do not sort or polish. When the time is up, the lines are kept.</p>
+  <p id="timer" class="timer" aria-live="polite">2:00</p>
+  <button class="big" id="startCatch" type="button">Start 2 minutes</button>
+  <label class="lab" for="burst">Ideas</label>
+  <textarea id="burst" rows="6" placeholder="one idea per line"></textarea>
+  <p class="count" id="burstCount"></p>
+  <button class="big ghost" id="saveBurst" type="button">Keep these ideas</button>
+  <p class="msg" id="burstMsg" aria-live="polite"></p>
+</section>
+
+<section class="panel" id="ex2">
+  <h2>2. Name it <span class="count">(3 minutes)</span></h2>
+  <p class="how">Give one idea a short title, one tag word, and where it came from. The title should be a complete thought, so you can recall the idea from it later.</p>
+  <div id="nameBox"></div>
+  <p class="msg" id="nameMsg" aria-live="polite"></p>
+</section>
+
+<section class="panel" id="ex3">
+  <h2>3. Recall it <span class="count">(1 minute a card)</span></h2>
+  <p class="how">Read only the title and tag. Write the idea from memory in one sentence, then reveal the original and mark how it went.</p>
+  <div id="recallBox"></div>
+  <h3>Kept ideas</h3>
+  <ul id="keptList" class="list"></ul>
+</section>
+
+<section class="panel" id="plan">
+  <h2>Four-week plan <span class="count">(about 15 minutes a day)</span></h2>
+  <p class="how">One week at a time. Tick each day when you have done it. Each week ends with a check you can answer honestly.</p>
+  <div id="planBox"></div>
+</section>
+
+<section class="panel" id="drills">
+  <h2>Quick drills <span class="count">(one to two minutes)</span></h2>
+  <p class="how">Small, repeatable. Use them between the longer exercises, whenever you have a spare minute.</p>
+  <p id="drillTimer" class="timer">1:00</p>
+  <div id="drillBox"></div>
+  <div class="row">
+    <button class="big" id="drillStart" type="button">Start drill</button>
+    <button class="big ghost" id="drillNext" type="button">Next drill</button>
+  </div>
+  <p class="msg" id="drillMsg" aria-live="polite"></p>
+</section>
+
+<section class="panel" id="try">
+  <h2>Try these <span class="count">(five minutes each)</span></h2>
+  <p class="how">Pick one. When you have tried it, say whether it worked for you. Your yes or no is kept on this device and helps decide what stays.</p>
+  <label class="lab" for="tryPick">Which one?</label>
+  <select id="tryPick"></select>
+  <div id="tryBox"></div>
+  <p class="timer" id="tryTimer">5:00</p>
+  <div class="row">
+    <button class="big" id="tryStart" type="button">Start 5 minutes</button>
+  </div>
+  <p class="how"><b>Did this work for you?</b></p>
+  <div class="row">
+    <button class="big" id="tryYes" type="button">Yes</button>
+    <button class="big ghost" id="tryNo" type="button">No</button>
+  </div>
+  <p class="count" id="tryCount"></p>
+  <p class="msg" id="tryMsg" aria-live="polite"></p>
+</section>
+
+<p class="hint">Saved on this device for now. Nothing here goes to the family database yet.</p>
+</main>
+
+<script src="practice.js?b=2026-12-12-21"></script>
+</body>
+</html>
