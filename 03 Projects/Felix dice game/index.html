@@ -22,6 +22,11 @@
   #board .arrow { fill:none; stroke:var(--ink); stroke-width:4; stroke-linecap:round; opacity:0; }
   #board .arrow.drawn { opacity:.55; }
   #token { transition: transform .6s ease; }
+  #board .zzz { opacity:0; }
+  #board .act-anim { animation: pop 1.2s ease; transform-box: fill-box; transform-origin: center; }
+  #board .act-anim .zzz { animation: rise 1.2s ease; }
+  @keyframes pop { 0% { transform:scale(1); } 40% { transform:scale(1.12) rotate(-2deg); } 70% { transform:scale(.98); } 100% { transform:scale(1); } }
+  @keyframes rise { 0% { opacity:0; transform:translate(0,8px); } 50% { opacity:1; } 100% { opacity:0; transform:translate(0,-34px); } }
   .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:3px solid var(--ink); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
   .bar-inner { max-width:1000px; margin:0 auto; display:flex; align-items:center; gap:14px; justify-content:center; flex-wrap:wrap; }
   .dice { width:84px; height:84px; border:3px solid var(--ink); border-radius:18px; background:var(--sun); box-shadow:0 5px 0 var(--ink); display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:800; }
@@ -209,6 +214,9 @@
       g.appendChild(el("text", { x: t.x + t.w / 2, y: t.y + 42, "text-anchor": "middle", "font-size": 30 }, a.emoji));
       g.appendChild(el("text", { x: t.x + t.w / 2, y: t.y + 74, "text-anchor": "middle", "font-size": 24, "font-weight": 800, fill: "#2d3a2e" }, a.zh));
       g.appendChild(el("text", { x: t.x + t.w / 2, y: t.y + 97, "text-anchor": "middle", "font-size": 14, fill: "#2d3a2e" }, a.en));
+      if (n === 6) {
+        g.appendChild(el("text", { class: "zzz", x: t.x + t.w - 36, y: t.y + 34, "font-size": 26, "font-weight": 800, fill: "#7a5cc7" }, "Z z"));
+      }
       if (n === 0) {
         g.appendChild(el("circle", { cx: t.x + 22, cy: t.y + 22, r: 16, fill: "#fff", stroke: "#2d3a2e", "stroke-width": 3 }));
         g.appendChild(el("text", { x: t.x + 22, y: t.y + 29, "text-anchor": "middle", "font-size": 20, "font-weight": 800 }, "0"));
@@ -276,24 +284,33 @@
     });
   }
 
+  // Activity animation: only ever played after the arrow has finished.
+  function activityAnimation(n) {
+    var g = tiles[n];
+    g.classList.remove("act-anim");
+    void g.getBoundingClientRect();
+    g.classList.add("act-anim");
+    return wait(1300).then(function () { g.classList.remove("act-anim"); });
+  }
+
   async function runFace(n) {
-    var c = tileCentre(n);
     if (n === 0) {
-      // Off the paper: the piece leaves the board on the right, then lands on the brushing teeth box.
+      // Off the paper: the dice leaves the board, then lands on the brushing teeth box.
       setHint("Off the paper! That means brushing teeth.");
       placeToken(1010, 300, true);
       await wait(650);
-      placeToken(c.x, c.y, true);
+      var z = tileCentre(0);
+      placeToken(z.x, z.y, true);
       await wait(650);
+      await activityAnimation(0);
       openSheet(0);
       return;
     }
     setHint("The dice says " + n + ". Follow the arrow.");
-    placeToken(SQ[n], SQ_Y + SQ_SIZE / 2, true);
+    placeToken(SQ[n], SQ_Y + SQ_SIZE / 2, true);   // 2: dice moves to its box
     await wait(650);
-    await traceArrow(n);
-    placeToken(c.x, c.y, true);
-    await wait(650);
+    await traceArrow(n);                            // 3: follow the arrow to the activity
+    await activityAnimation(n);                     // 4: activity animation, after the arrow
     openSheet(n);
   }
 
