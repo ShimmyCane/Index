@@ -8,7 +8,7 @@ Updated 2026-11-29.
 - **Track:** B (studio design), confirmed.
 - **Table:** a web page the AI runs (card view), per convo v0.1 Q3.
 - **Tone:** serious and reflective. V2 choose-your-adventure can be more fantastical.
-- **Research:** 101 notes in `03 Projects/Future Architect/research/`.
+- **Research:** 101 notes in `03 Projects/Future Architect/01 Research Library/round 1 research/`; round 2 (RSI world) in `01 Research Library/round 2 rsi world/`.
 - **Wrenches:** draft 1 (ten) in `wrenches.md`; the page embeds the same ten.
 - **Open:** round 2 in `convo/convo v0.2.md`. Stage split (Q5) not settled. Only one scenario card per stage so far.
 
@@ -35,6 +35,10 @@ Updated 2026-11-29.
 - Page: email and password sign-in with the publishable key; save captures a click trail and a state snapshot.
 - Open: owner sign-in on the live page not yet confirmed (password not in repo); architect offshoots not yet reviewed by an architect.
 
+## Timeline and paths (2026-12-12)
+
+- Look-back (1926, 1976, 2006) and look-forward (10 and 20 years, branched by RSI speed), with added and augmented exploration paths: `timeline_and_paths.md` in this folder. Tags [S], [H], [A] apply. Nothing in the framework has changed yet.
+
 ## Framework (merged from Future Work Simulator, 2026-11-30)
 
 - Framework lives in `03 Projects/Future Architect/00 Project Framework/`, with the six components in `01`–`07`. Visual map: `framework.html`.
@@ -56,3 +60,9 @@ Updated 2026-11-29.
 ## Architectural predictions (2026-12-02)
 
 - Thirteen predictions in `04 Future Worlds/architectural predictions.md`, all [A] except F3 [H]. No prior prediction document existed; these are built from the scenarios, wrenches and research notes.
+
+## V2 (2026-12-12)
+
+- `schematic.md` is now V2 (draft for Jimmy's review). The whole project as first built is kept in `03 Projects/Future Architect/V1/`, linked from the game page's Settings (⚙️) drawer.
+- Convo v0.6 answered: 2, 5 and 10-year horizons; upstream value as a Table role (Claude's choice); sign-off as a full scenario (`06 Scenario Laboratory/sign-off scenario.md`); diagramming as a separate tool; personal remarks kept out.
+- Not yet built into the page: W31 to W40, the verifier and upstream roles, the speed branch, the sign-off scenario card. See `todo.md`.

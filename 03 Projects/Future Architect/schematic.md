@@ -1,92 +1,161 @@
-# Future Architect
+# Future Architect: schematic (V2, draft for review)
 
-Track: **B. Studio design** (confirmed 2026-11-29, convo v0.1 Q2). Dense, orderly panels, paper and ink palette. Table format: **a web page the AI (GM) runs, with a card view** (convo v0.1 Q3, option b). Tone: **serious and reflective**; V2 may be more fantastical (Q10).
+Version: **V2 (draft, 2026-12-12)**. This file is now the live schematic and the way the project evolves. V1 (as first built, 2026-11-29) is kept whole in `V1/`, and the game page links to it from its ⚙️ Settings drawer. Tags apply to claims in this file: **[S]** sourced, **[H]** Jimmy's hypothesis, **[A]** AI speculation.
 
-Answers so far: `convo/convo v0.1.md` (Answers section). Research (101): `01 Research Library/round 1 research/00 index.md`. First wrench deck: `wrenches.md`.
+Track: **B. Studio design** (confirmed 2026-11-29). Dense, orderly panels, paper and ink palette. Table format: a web page the AI (GM) runs, with a card view (convo v0.1 Q3). Tone: serious and reflective. Fantastical tone is reserved for the choose-your-adventure.
 
-Purpose: a philosophical, tabletop-style framework, run like a game master's book, for thinking through what architecture and its wider ecosystem look like as AI capability grows, using pre-set scenarios and "wrenches" that test the plan.
+Answers so far: `convo/convo v0.1.md` to `convo/convo v0.6.md` (Answers sections). Research: `01 Research Library/` (round 1 and round 2). Wrench deck: `wrenches.md`.
 
-Status: MVP 0.2 (2026-11-29). One page, `index.html`, in two modes. Table: stage and role pickers, twelve scenarios (three per stage) each with who wants what, considerations, failure modes and a delay clock; a motives panel per role; thirty wrenches with a failure filter; a blind-spot log. Adventure: a choose-your-adventure per stage, four measures (trust, safety, fairness, time). Smoke-tested at three widths. Linked from the home page Nursery list. Not yet tested with players.
+---
+
+## 0. What changed from V1
+
+| Area | V1 (2026-11-29) | V2 (this file) |
+|---|---|---|
+| Purpose | Framework for ecosystem pressure | Same, plus three paths: energy, typologies, the RSI world |
+| Time axis | Stages S0 to S3, no dates | Stages on a 2, 5 and 10-year horizon (convo v0.6 Q1: yes) |
+| Speed | Not modelled | Every scenario runs on a steady or fast-RSI branch [A] |
+| Roles | Ten | Adds a verifier, and an upstream-value role (convo v0.6 Q2) |
+| Ecosystem | Six groups | Adds energy and materials |
+| Scenarios | Twelve, three per stage | Adds one full scenario: the licensed sign-off (convo v0.6 Q3) |
+| Wrenches | Thirty | Adds candidates W31 to W40 |
+| Paths | Not listed | New section 7 |
+| Diagramming | Not in the framework | A separate tool, to draft next (convo v0.6 Q4) |
 
 ---
 
 ## 1. What it is
 
-A game-master framework, not a technical project. The GM (the AI, with Jimmy at the table) runs a sequence of pre-populated scenarios across stages of AI capability. Each scenario puts the ecosystem under pressure. Wrenches are events that break the plan, so the team sees where the assumptions are blind.
+A game-master framework, not a technical project. The GM (the AI, with Jimmy at the table) runs pre-set scenarios across stages of AI capability. Each scenario puts the ecosystem under pressure. Wrenches are events that break the plan, so the team sees where the assumptions are blind.
 
-The ecosystem is the whole house, not only the architect's desk:
+Core question [H]: when drafting, checking and building become cheap, what does an architect still own, and what do they answer for?
 
-- **Client and finance:** the owner, the lender, the developer's programme and requirements
+## 2. The ecosystem (the whole house)
+
+- **Client and finance:** owner, lender, developer's programme and requirements
 - **Design team:** architects, engineers, the people who turn the vision into drawings
 - **Build side:** contractors, vendors, trades, builders who realise it
-- **Government and law:** codes, legislation, permits, the wider politics of land and society
+- **Government and law:** codes, permits, sign-off rules, the politics of land
 - **Labour:** negotiation, skills, who is paid for what
 - **Natural resources:** land, materials, ecosystems
+- **Energy and materials (new in V2):** energy budget, embodied energy, local recycling and reuse loops, the energy-credit idea [H]
 
-## 2. Stages (the time axis)
+## 3. Time, speed and stages
 
-Taken from the first brief, to be confirmed in convo round 1:
+**Stages, on a 2, 5 and 10-year horizon (convo v0.6 Q1, answered yes):**
 
-| Stage | Picture | Question at the table |
-|---|---|---|
-| S0. Now | AI as a drafting and research aid | What is already happening, and who is quietly carrying it? |
-| S1. Tool | A powerful tool others use. The architect still leads. | What does the architect's role become? |
-| S2. Sector | AI absorbs parts of whole sectors. Contractors do design. Developers envision everything. | Which roles dissolve, which gain power, and where does liability sit? |
-| S3. Execution | Developers have robots at their leisure to build the idea. | What is left for people? Who decides, and who answers for a building? |
+| Stage | Horizon | Picture | Question at the table |
+|---|---|---|---|
+| S0. Now | 2026 | AI as a drafting and research aid | What is already happening, and who is quietly carrying it? |
+| S1. Two years | about 2028 | A powerful tool others use. The architect still leads. | What does the architect's role become? |
+| S2. Five years | about 2031 | AI absorbs parts of whole sectors | Which roles dissolve, which gain power, where does liability sit? |
+| S3. Ten years | about 2036 | Robots build the idea | What is left for people? Who decides, and who answers for a building? |
 
-## 3. Role lens
+The horizons are the table's pace, not predictions. The mapping of V1's stages onto these years is Claude's choice, to be checked at the table [A].
 
-Each scenario is read through a role. The question each role asks: what is my job now, what do I still own, and what do I answer for?
+**Speed branch (new):** each scenario is run twice, once with steady improvement and once with fast recursive self-improvement (RSI) [A]. The branch changes how fast the wrenches arrive, not what they are. Test: a wrench should land differently in each branch. If it does not, the wrench is weak.
 
-Roles to start with: architect, engineer, developer, contractor or builder, client, lender, regulator, labour representative, land and ecosystem steward, and a legal technician.
+## 4. Roles
 
-## 4. Wrenches
+Each scenario is read through a role. The question each role asks: what is my job now, what do I still own, what do I answer for?
 
-Events that test the plan. Each wrench names the group it strikes, the assumption it breaks, a question for the table, and its research note. First deck of ten, one or more per group: `wrenches.md` (draft 1, 2026-11-29).
+From V1: architect, engineer, developer, contractor or builder, client, lender, regulator, labour representative, land and ecosystem steward, legal technician.
 
-## 5. Session format (draft)
+New in V2:
+- **Verifier:** the person or process that checks what the AI made. Verification becomes the core professional task [A].
+- **Upstream value:** deal-making, bidding, pro forma and cost work [H]. Decision (convo v0.6 Q2, "up to you"): a role in the Table, so the table can test it in play. A separate track can follow if the role proves too thin. [A]
 
-1. Set the stage: pick a stage (S0 to S3) and a role.
+## 5. Scenarios
+
+- **Stage scenarios:** three per stage in V1, now read on the 2, 5 and 10-year horizon and on both speed branches.
+- **Full scenario: the licensed sign-off** (convo v0.6 Q3, answered: a full scenario, not a wrench). Written in `06 Scenario Laboratory/sign-off scenario.md`. It is a full scenario because the change is large enough to reshape the other scenarios, and because it depends on many things changing first.
+- **RSI-world scenarios:** six candidate questions from round 2 research (`01 Research Library/round 2 rsi world/00 index.md`), to be written as scenario cards.
+
+## 6. Wrenches
+
+Events that test the plan. Each names the group it strikes, the assumption it breaks, a question for the table, and its research note.
+
+- **W1 to W30:** in `wrenches.md` (drafts 1 and 2) and in `index.html`. Unchanged.
+- **W31 to W40 (candidates, not yet in `index.html`):**
+  - **W31. The stamp survives:** each technology wave changed how drawings were made, not what they were for. Does accountability move or disappear? [A]
+  - **W32. The as-built gap:** the loop to the next schematic breaks because the as-built record is incomplete or wrong. [A]
+  - **W33. The lead-time wrench:** the budget is fixed in advance, but the part arrives three months late. [A]
+  - **W34. The swap that was never done:** the building was designed to swap parts, but no one did it, and the interfaces were never standardised. Nakagin Capsule Tower, Tokyo, 1972 [S, to check]. [A]
+  - **W35. The big builder:** a company builds without permits because the rules do not reach it. [H]
+  - **W36. Model trust:** a physics simulation is confident and wrong, because the installation defect was not in the model. [A]
+  - **W37. The grown element:** a grown material cannot be tested against a standard written for cut-and-fixed materials. [A]
+  - **W38. The local loop:** a neighbourhood's recycling store runs out of one material, and the credit system has no price for it. [H]
+  - **W39. The verifier is wrong:** the person who checks the AI's design approves a failure they could not see. [A]
+  - **W40. Five options, one chosen:** the AI gives five strong options, and the architect has no time to test the one chosen. [A]
+
+## 7. Paths of exploration (new in V2)
+
+Candidates. None is built yet.
+
+**Augmented (from V1 and convo v0.6):**
+1. **Upstream value:** deal-making, bidding, pro forma, cost. Now a Table role (Q2).
+2. **Scope language:** a programme matrix as the shared definition of "what we want".
+3. **Sign-off:** a moving line with stages, now a full scenario (Q3).
+4. **Diagram overlay:** circulation, structure, safety, finishes, energy flow. Now a separate tool (Q4).
+
+**Added:**
+5. Verification as the job.
+6. Trades and labour as the slow step.
+7. Model trust: physics models validated against physical tests.
+8. Compliance as code.
+
+**Typologies (new):** grow, swap and local loop. Each has its own energy budget and failure cases. W34, W37 and W38 test them.
+
+**Energy lens (new) [H]:** if energy is the common unit, each scenario gets an energy line. Watch for efficiency that increases total use (Jevons effect [S]).
+
+**RSI world (new):** what a fully RSI world looks like in daily life, home and place, who decides, energy credits, making things, and skill and meaning. Round 2 research: `01 Research Library/round 2 rsi world/`.
+
+**Diagramming tool (new, separate):** a tool for mapping programme, circulation, structure, safety and finishes onto a project. To be drafted after this schematic is accepted (Q4).
+
+## 8. Session format
+
+1. Set the stage: pick a stage (S0 to S3), a speed branch and a role.
 2. Read the scenario card: the situation, the numbers, the pressure.
 3. Play the round: the GM asks what each role does. The table answers in words.
 4. Throw a wrench, or a few. Note which assumption breaks.
 5. Reflect: what did we not see? Log it in `04 AI/Future Architect/`.
 
-Keep it words-first and short on numbers, but always work the numbers out when a scenario uses them.
+Words first. Work the numbers out when a scenario uses them.
 
-## 6. Blind spots log
+## 9. Research and evidence
+
+- **Round 1:** `01 Research Library/round 1 research/00 index.md`, 101 notes.
+- **Round 2:** `01 Research Library/round 2 rsi world/`, five source entries, one per file.
+- **Timeline notes:** `04 AI/Future Architect/timeline_and_paths.md`.
+- **Still secondary (check before use):** the Amodei figures, the AI 2027 progress figures, the Nakagin and Kardashev facts, and the insurer exclusion in W10 (unverified).
+
+## 10. Blind spots log
 
 The reason for the exercise. Each session can add a line: the thing nobody had thought of. Kept in the convo, not in the schematic.
 
-## 7. Later (V2, not in scope now)
+## 11. Later (not in scope now)
 
-**Choose-your-adventure.** The reader enters the future world through a time period or a role, and the AI runs the scenarios and reveals the world through their choices. Recorded as an idea only.
+- **Choose-your-adventure:** the V1 adventure (four stories) is built. The RSI branch can become a route.
+- **Diagramming tool:** separate, to draft next (Q4).
+- **Website:** the energy, typology and RSI paths are to be explored on the website, per Jimmy's note on 2026-12-12.
 
-## 8. Open questions
+## 12. Open questions
 
-Round 2 in `convo/convo v0.2.md`. Stages S0 to S3 are kept as the working split (Q5: not sure; revisit after research). Ecosystem groups (Q6) and roles (Q7) are set by Claude from the research: see `01 Research Library/round 1 research/`.
+- Speed branch: run it on the page, or keep it in the GM's hands? [A]
+- Which path to build first (the timeline note's question 7)?
+- The mapping of S0 to S3 onto 2, 5 and 10 years: is it right? [A]
 
-## 9. Privacy
+## 13. Privacy
 
-Public nursery repo. Keep the framework generic. No real client, firm, person or site details. Anything personal stays out of the convo and out of commits.
+Public nursery repo. Keep the framework generic. No real client, firm, person or site details. Anything personal stays out of the convo and out of commits. Jimmy's personal remarks from the 2026-12-10 recording were left out of convo v0.6 at his request (Q5).
 
-## Framework (merged from the Future Work Simulator, 2026-11-30)
+---
 
-The Future Work Simulator was never a separate project. Its framework lives here, in this folder.
+## Framework (unchanged from V1)
 
-- **Purpose:** a research and scenario environment. It explores the present, the transition, and the experience of the future, in two modes: the journey (A) and the arrival (B). It is not a prediction engine.
-- **Foundation documents:** `00 Project Framework/` (charter, war gaming framework, research methodology, definitions and assumptions, templates).
-- **Six components and the journal:** `01 Research Library` (the round-1 101 notes are in `01 Research Library/round 1 research/`), `02 Industry Systems Map`, `03 Transition and Evolution`, `04 Future Worlds`, `05 Human Perspectives`, `06 Scenario Laboratory`, and the cross-cutting `07 Personal Journal`.
-- **Pages:** `index.html` is the game page (the MVP above). `framework.html` is the visual map of the framework.
-- **Evidence tags:** every claim is tagged [S] sourced, [H] hypothesis or [A] AI speculation. The tags never change into each other silently.
-- **Status:** framework stage (2026-11-30). The framework components are empty by design. Round-5 questions are in `convo/convo v0.5.md`.
-- **Decisions applied (2026-12-01, convo v0.5):** Q1 architecture first with the economy as frame; Q2 any public, dated, named source is [S]; Q3 both modes as a pair; Q4 journal entries written once, not closed; Q5 offshoots imported as [A] seed material; Q6 the visual map stays a structure map until the library has content.
-
-## Choose your adventure (rewritten 2026-12-02)
-
-- Four stories, one per stage, in `adventure/paths.js` (45 pages, knots, gates, endings by kind). Engine in `index.html`: gated choices, back one step, road record.
-- Checked by `adventure/check.js`: walks every reachable (page, stats) state, fails on dead choices, unreachable pages and knots with no way on. Method taken from Felix Gear Wars Book 4 (read from the repo; no changes made there).
-
-## Architectural predictions (2026-12-02)
-
-- `04 Future Worlds/architectural predictions.md`: thirteen predictions, each [A] or [H], with dependencies, signposts for and against, and the tests in the scenarios and wrenches. No probabilities or dates. Revise by adding signposts from sources; a contradicted line is marked challenged, not deleted.
+- Purpose: a research and scenario environment. It explores the present, the transition and the experience of the future, in two modes: the journey (A) and the arrival (B). It is not a prediction engine.
+- Foundation: `00 Project Framework/` (charter, war gaming framework, research methodology, definitions and assumptions, templates).
+- Components: `01` to `06` and the cross-cutting `07 Personal Journal`.
+- Pages: `index.html` (game page, with the Settings drawer linking to V1), `framework.html` (visual map), `adventure/` (choose-your-adventure).
+- Architectural predictions: `04 Future Worlds/architectural predictions.md`.
+- Evidence tags: [S], [H], [A]. The tags never change into each other silently.

@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Future Architect: a choose your own adventure</title>
+<meta name="description" content="A choose your own adventure through the future of architecture: four stages, numbered pages, a stat sheet, and endings of several kinds.">
+<style>
+  :root { --paper: #f7f4ec; --ink: #1d1b18; --soft: #5a554c; --rule: #1d1b18; --accent: #8a2f1d; --card: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #1a1916; --ink: #f1ede2; --soft: #b5ae9d; --rule: #f1ede2; --accent: #e0a48f; --card: #23211d; } }
+  :root[data-theme="dark"] { --paper: #1a1916; --ink: #f1ede2; --soft: #b5ae9d; --rule: #f1ede2; --accent: #e0a48f; --card: #23211d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 Georgia, "Times New Roman", serif; color-scheme: light; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 48px; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body { color-scheme: dark; } }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 2rem; margin: 0 0 6px; text-wrap: balance; }
+  h2 { font-size: 1.25rem; margin: 0 0 6px; text-wrap: balance; }
+  .num { display: inline-block; min-width: 2.2em; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .front { border-bottom: 2px solid var(--rule); padding-bottom: 14px; margin-bottom: 18px; }
+  .sheet { border: 1.5px solid var(--rule); border-radius: 6px; padding: 12px 14px; background: var(--card); margin: 12px 0; }
+  .sheet table { width: 100%; border-collapse: collapse; }
+  .sheet td { border-bottom: 1px solid var(--soft); padding: 6px 4px; }
+  .sheet td.box { width: 2.5em; text-align: center; }
+  .page { border-top: 1px solid var(--soft); padding: 18px 0 14px; }
+  .stage { font-style: italic; color: var(--soft); margin: 0 0 6px; }
+  .kind { font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+  .choices { padding-left: 1.4em; }
+  .choices li { margin: 6px 0; }
+  .choices a { color: var(--accent); }
+  .turn { color: var(--soft); font-size: 0.9rem; }
+  .meta { color: var(--soft); font-size: 0.9rem; }
+  .lesson { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--soft); }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  nav ol { padding-left: 1.4em; }
+  nav li { margin: 6px 0; }
+  @media print { .front nav { display: none; } .page { break-inside: avoid; } .choices a { color: var(--ink); text-decoration: none; } body { background: #fff; color: #000; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="front">
+    <h1>Future Architect</h1>
+    <p>A choose your own adventure through the future of architecture. You are an architect, in one of four stages of AI capability. Each choice takes you to another numbered page. Some choices need a skill you have built up. Some pages end the story.</p>
+    <div class="sheet">
+      <strong>Your sheet</strong> (start at 3 in each measure; the most is 5)
+      <table>
+        <tr><td>Trust</td><td class="box">&nbsp;</td><td>Safety</td><td class="box">&nbsp;</td></tr>
+        <tr><td>Fairness</td><td class="box">&nbsp;</td><td>Weeks spent</td><td class="box">&nbsp;</td></tr>
+      </table>
+      <p class="meta">Each choice says what it changes. Write the change on your sheet and keep the total between 0 and 5. A choice that needs a measure can only be taken if your sheet has at least that much.</p>
+    </div>
+    <nav>
+      <strong>Begin:</strong>
+      <ol>
+<li><a href="#p1">Stage 0: Now</a>: start on page 1. AI drafts and researches. People still lead.</li>
+<li><a href="#p14">Stage 1: The Tool</a>: start on page 14. A powerful tool others use. The architect still leads.</li>
+<li><a href="#p26">Stage 2: The Sector</a>: start on page 26. AI absorbs parts of whole sectors. Contractors design. Developers envision everything.</li>
+<li><a href="#p36">Stage 3: Execution</a>: start on page 36. Developers have robots at their leisure to build the idea.</li>
+      </ol>
+    </nav>
+  </header>
+
+<section class="page start" id="p1">
+  <p class="stage">Stage 0: Now. AI drafts and researches. People still lead.</p>
+  <h2><span class="num">1</span> The flag on the detail</h2>
+  
+  <p>You are the architect of a small civic building. The assistant has checked your detail against the local notes. It flags one rule and says it is 'probably' met. Your seal goes on the set.</p>
+  
+  <ol class="choices">
+<li><a href="#p2">Check the rule yourself</a> <span class="turn">turn to 2</span> <span class="meta">(safety +1, weeks +1)</span></li>
+<li><a href="#p3">Accept the flag as checked</a> <span class="turn">turn to 3</span> <span class="meta">(safety -1, trust -1)</span></li>
+</ol>
+</section>
+
+<section class="page page" id="p2">
+  
+  <h2><span class="num">2</span> The amendment</h2>
+  
+  <p>The rule is real, but a local amendment from last spring changes the number. The developer asks why the set is late.</p>
+  
+  <ol class="choices">
+<li><a href="#p4">Show the amendment and explain the delay</a> <span class="turn">turn to 4</span> <span class="meta">(trust +1, fairness +1, weeks +1)</span></li>
+<li><a href="#p4">Fix it quietly and move on</a> <span class="turn">turn to 4</span> <span class="meta">(trust -1)</span></li>
+</ol>
+</section>
+
+<section class="page end-early" id="p3">
+  
+  <h2><span class="num">3</span> No owner for the check</h2>
+  <p class="kind">Ending: an early end</p>
+  <p>Two weeks later the permit reviewer asks for the basis of the check. The assistant kept no record of the amendment, and nobody wrote down who checked.</p>
+  <p class="lesson"><strong>What this path shows.</strong> A check needs a name and a date. You were the seal, so you answer for it.</p>
+  
+</section>
+
+<section class="page knot" id="p4">
+  
+  <h2><span class="num">4</span> The pre-screen</h2>
+  <p class="kind">A knot: the roads meet here</p>
+  <p>The regulator's pre-screen passes most of the set in a day. One grey case, a shared wall with a neighbour's easement, is flagged for a person. That person has a queue of forty.</p>
+  
+  <ol class="choices">
+<li><a href="#p5">Wait your turn in the queue</a> <span class="turn">turn to 5</span> <span class="meta">(weeks +6)</span></li>
+<li><a href="#p8">Phone the reviewer as a favour</a> <span class="turn">turn to 8</span> <span class="meta">(trust -2, fairness -2)</span></li>
+<li><a href="#p6">Take the amendment to the officer in person</a> <span class="turn">turn to 6</span> <span class="meta">(needs trust 3; trust +1, weeks +2)</span></li>
+</ol>
+</section>
+
+<section class="page page" id="p5">
+  
+  <h2><span class="num">5</span> The long wait</h2>
+  
+  <p>Six weeks later the grey case comes back approved, with a list of conditions and an apology for the delay.</p>
+  
+  <ol class="choices">
+<li><a href="#p9">Accept the conditions as they are</a> <span class="turn">turn to 9</span></li>
+<li><a href="#p7">Appeal the conditions</a> <span class="turn">turn to 7</span> <span class="meta">(needs fairness 3; weeks +8)</span></li>
+</ol>
+</section>
+
+<section class="page page" id="p6">
+  
+  <h2><span class="num">6</span> The officer's desk</h2>
+  
+  <p>The officer reads the amendment at the desk, and says the file was right all along. The conditions are shorter than you feared.</p>
+  
+  <ol class="choices">
+<li><a href="#p9">Agree the conditions on the spot</a> <span class="turn">turn to 9</span> <span class="meta">(fairness +1)</span></li>
+<li><a href="#p9">Ask for the agreement in writing first</a> <span class="turn">turn to 9</span> <span class="meta">(trust +1, weeks +1)</span></li>
+</ol>
+</section>
+
+<section class="page page" id="p7">
+  
+  <h2><span class="num">7</span> The appeal</h2>
+  
+  <p>The appeal panel is fair but slow. It upholds the conditions, with one line you can use in every future file.</p>
+  
+  <ol class="choices">
+<li><a href="#p9">Take the line and go back to work</a> <span class="turn">turn to 9</span> <span class="meta">(fairness +1)</span></li>
+<li><a href="#p9">Withdraw the appeal and keep the peace</a> <span class="turn">turn to 9</span> <span class="meta">(trust +1)</span></li>
+</ol>
+</section>
+
+<section class="page end-trap" id="p8">
+  
+  <h2><span class="num">8</span> A favour</h2>
+  <p class="kind">Ending: a trap</p>
+  <p>The queue moves for you. The next applicant notices, and asks why. Your name is now on a favour, not on a decision.</p>
+  <p class="lesson"><strong>What this path shows.</strong> A favour is a gift, and the next applicant notices.</p>
+  
+</section>
+
+<section class="page knot" id="p9">
+  
+  <h2><span class="num">9</span> The next set</h2>
+  <p class="kind">A knot: the roads meet here</p>
+  <p>New sets arrive every week, and the assistant is faster each time. The question is who checks it, and how.</p>
+  
+  <ol class="choices">
+<li><a href="#p10">Name a checker on every sheet from now on</a> <span class="turn">turn to 10</span> <span class="meta">(needs trust 3)</span></li>
+<li><a href="#p11">Let the office run on the tool</a> <span class="turn">turn to 11</span> <span class="meta">(safety -1)</span></li>
+<li><a href="#p12">Take fewer jobs and read each one in full</a> <span class="turn">turn to 12</span> <span class="meta">(weeks +4)</span></li>
+<li><a href="#p13">Lend your seal to a friend's office</a> <span class="turn">turn to 13</span> <span class="meta">(trust -2, fairness -1)</span></li>
+</ol>
+</section>
+
+<section class="page end-life" id="p10">
+  
+  <h2><span class="num">10</span> The named check</h2>
+  <p class="kind">Ending: a life</p>
+  <p>Thirty years of sets, each with its check named and dated. When the next assistant is wrong, the file says who caught it.</p>
+  <p class="lesson"><strong>What this path shows.</strong> The tool is not the seal. The check with a name on it is.</p>
+  
+</section>
+
+<section class="page end-life" id="p11">
+  
+  <h2><span class="num">11</span> The fast office</h2>
+  <p class="kind">Ending: a life</p>
+  <p>The office runs on the tool, quickly. Once a year a building is found wrong and rebuilt, and the office learns the same lesson again.</p>
+  <p class="lesson"><strong>What this path shows.</strong> Speed is kept by the people who notice the faults.</p>
+  
+</section>
+
+<section class="page end-small" id="p12">
+  
+  <h2><span class="num">12</span> A small practice</h2>
+  <p class="kind">Ending: a small life</p>
+  <p>Four buildings a year, each read in full by you. Nobody writes a book about it, and every one of them stands.</p>
+  <p class="lesson"><strong>What this path shows.</strong> Reading in full is slower, and it is still the job.</p>
+  
+</section>
+
+<section class="page end-trap" id="p13">
+  
+  <h2><span class="num">13</span> A seal rented</h2>
+  <p class="kind">Ending: a trap</p>
+  <p>The friend's office signs under your name for three years. When one of its buildings fails, the name on the file is yours.</p>
+  <p class="lesson"><strong>What this path shows.</strong> A seal lent is a seal lost.</p>
+  
+</section>
+
+<section class="page start" id="p14">
+  <p class="stage">Stage 1: The Tool. A powerful tool others use. The architect still leads.</p>
+  <h2><span class="num">14</span> The overnight set</h2>
+  
+  <p>A tool drew the full set from your brief overnight. You hold the seal and four hours to review 180 sheets.</p>
+  
+  <ol class="choices">
+<li><a href="#p15">Review every sheet</a> <span class="turn">turn to 15</span> <span class="meta">(trust +1, weeks +2)</span></li>
+<li><a href="#p17">Read the summary and sign</a> <span class="turn">turn to 17</span> <span class="meta">(safety -1, trust -1)</span></li>
+<li><a href="#p16">Ask the tool for a reason behind each detail</a> <span class="turn">turn to 16</span> <span class="meta">(safety +1, weeks +1)</span></li>
+</ol>
+</section>
+
+<section class="page page" id="p15">
+  
+  <h2><span class="num">15</span> Sheet 97</h2>
+  
+  <p>Sheet 97 shows a load path that does not match the engineer's model. The tool updated overnight, and the model you checked is from last week.</p>
+  
+  <ol class="choices">
+<li><a href="#p19">Stop and ask the engineer</a> <span class="turn">turn to 19</span> <span class="meta">(safety +1, weeks +2)</span></li>
+<li><a href="#p18">Fix the sheet yourself</a> <span class="turn">turn to 18</span> <span class="meta">(safety -1, trust -1)</span></li>
+</ol>
+</section>
+
+<section class="page page" id="p16">
+  
+  <h2><span class="num">16</span> The reasons</h2>
+  
+  <p>The tool gives a reason for most details. For the rest it says only 'standard practice', which is not a reason.</p>
+  
+  <ol class="choices">
+<li><a href="#p19">Check the reasons against the code</a> <span class="turn">turn to 19</span> <span class="meta">(safety +1)</span></li>
+<li><a href="#p19">Skip the reasons and check the sheets instead</a> <span class="turn">turn to 19</span> <span class="meta">(weeks +2)</span></li>
+</ol>
+</section>
+
+<section class="page end-trap" id="p17">
+  
+  <h2><span class="num">17</span> Drift</h2>
+  <p class="kind">Ending: a trap</p>
+  <p>The built wall differs from the sealed sheet. The seal said you controlled the work; the record says the system did.</p>
+  <p class="lesson"><strong>What this path shows.</strong> A check that drops away one step at a time is still a check you signed.</p>
+  
+</section>
+
+<section class="page end-early" id="p18">
+  
+  <h2><span class="num">18</span> A quiet fix</h2>
+  <p class="kind">Ending: an early end</p>
+  <p>The sheet is fixed, but the engineer's model is still a week old, and the seal sits on a set checked against two versions.</p>
+  <p class="lesson"><strong>What this path shows.</strong> Fix in the open, with the other party in the room.</p>
+  
+</section>
+
+<section class="page knot" id="p19">
+  
+  <h2><span class="num">19</span> The version rule</h2>
+  <p class="kind">A knot: the roads meet here</p>
+  <p>The engineer and you agree the tool must be locked to one version. The client asks why the set is late.</p>
+  
+  <ol class="choices">
+<li><a href="#p20">Explain the version rule to the client</a> <span class="turn">turn to 20</span> <span class="meta">(trust +2, fairness +1)</span></li>
+<li><a href="#p22">Let the client assume it was a fault</a> <span class="turn">turn to 22</span> <span class="meta">(trust -2)</span></li>
+<li><a href="#p21">Write the version rule into the contract</a> <span class="turn">turn to 21</span> <span class="meta">(needs trust 2; fairness +1, weeks +1)</span></li>
+</ol>
+</section>
+
+<section class="page page" id="p20">
+  
+  <h2><span class="num">20</span> The client's answer</h2>
+  
+  <p>The client accepts the delay because the reason is written down, with the date of each version.</p>
+  
+  <ol class="choices">
+<li><a href="#p23">Sign the locked set</a> <span class="turn">turn to 23</span></li>
+<li><a href="#p24">Offer to teach other offices the process</a> <span class="turn">turn to 24</span> <span class="meta">(needs fairness 3)</span></li>
+</ol>
+</section>
+
+<section class="page page" id="p21">
+  
+  <h2><span class="num">21</span> The contract clause</h2>
+  
+  <p>The clause holds. Every change to the model now needs a new seal, and a named reviewer for it.</p>
+  
+  <ol class="choices">
+<li><a href="#p25">Sign and go home</a> <span class="turn">turn to 25</span> <span class="meta">(fairness +1)</span></li>
+<li><a href="#p25">Leave the clause to the lawyer and go back to the sheets</a> <span class="turn">turn to 25</span> <span class="meta">(weeks +1)</span></li>
+</ol>
+</section>
+
+<section class="page end-trap" id="p22">
+  
+  <h2><span class="num">22</span> Blame</h2>
+  <p class="kind">Ending: a trap</p>
+  <p>The client's trust is gone at the first fault. The record shows you knew the version had moved.</p>
+  <p class="lesson"><strong>What this path shows.</strong> What you hide becomes the record.</p>
+  
+</section>
+
+<section class="page end-life" id="p23">
+  
+  <h2><span class="num">23</span> The locked set</h2>
+  <p class="kind">Ending: a life</p>
+  <p>Every set you sign for the rest of your career names its version, and no one has been surprised since.</p>
+  <p class="lesson"><strong>What this path shows.</strong> A version written on the sheet is a promise you can keep.</p>
+  
+</section>
+
+<section class="page end-life" id="p24">
+  
+  <h2><span class="num">24</span> The teaching office</h2>
+  <p class="kind">Ending: a life</p>
+  <p>Other offices come to learn the process. Some of them are better at it than you, and you say so in public.</p>
+  <p class="lesson"><strong>What this path shows.</strong> Teaching spreads the check further than any one seal can.</p>
+  
+</section>
+
+<section class="page end-life" id="p25">
+  
+  <h2><span class="num">25</span> The contract that held</h2>
+  <p class="kind">Ending: a life</p>
+  <p>The clause outlasts the job. Years later a new tool arrives, and the first thing it is asked to do is to name its version.</p>
+  <p class="lesson"><strong>What this path shows.</strong> Write the rule down before the tool needs it.</p>
+  
+</section>
+
+<section class="page start" id="p26">
+  <p class="stage">Stage 2: The Sector. AI absorbs parts of whole sectors. Contractors design. Developers envision everything.</p>
+  <h2><span class="num">26</span> The self-service portal</h2>
+  
+  <p>A developer offers a portal: design the power connection and the fire plan, and it is approved in a day. The utility inspection normally takes eight weeks.</p>
+  
+  <ol class="choices">
+<li><a href="#p27">Use the portal</a> <span class="turn">turn to 27</span> <span class="meta">(safety -1)</span></li>
+<li><a href="#p28">Ask for the inspection</a> <span class="turn">turn to 28</span> <span class="meta">(safety +1, weeks +8)</span></li>
+<li><a href="#p29">Ask the authority for a named reviewer on the portal's form</a> <span class="turn">turn to 29</span> <span class="meta">(needs trust 2; trust +1, weeks +2)</span></li>
+</ol>
+</section>
+
+<section class="page page" id="p27">
+  
+  <h2><span class="num">27</span> Six months on</h2>
+  
+  <p>The fire authority finds the sprinkler flow was sized on a self-certified number. The building is already occupied.</p>
+  
+  <ol class="choices">
+<li><a href="#p31">Recall the building for inspection</a> <span class="turn">turn to 31</span> <span class="meta">(trust +1, safety +1, weeks +4)</span></li>
+<li><a href="#p30">Say the portal approved it</a> <span class="turn">turn to 30</span> <span class="meta">(trust -3, fairness -1)</span></li>
+</ol>
+</section>
+
+<section class="page end-small" id="p28">
+  
+  <h2><span class="num">28</span> Slow was the cheap option</h2>
+  <p class="kind">Ending: a small life</p>
+  <p>The inspection finds a load mismatch the form would have missed. The building opens eight weeks late, and it works.</p>
+  <p class="lesson"><strong>What this path shows.</strong> The inspection was the public duty. The form could not carry it.</p>
+  
+</section>
+
+<section class="page page" id="p29">
+  
+  <h2><span class="num">29</span> A named reviewer</h2>
+  
+  <p>A reviewer from the authority reads the portal's numbers and signs them with a name and a licence number.</p>
+  
+  <ol class="choices">
+<li><a href="#p31">Accept the named sign-off</a> <span class="turn">turn to 31</span> <span class="meta">(fairness +1)</span></li>
+<li><a href="#p28">Ask for the full inspection after all</a> <span class="turn">turn to 28</span> <span class="meta">(safety +1, weeks +8)</span></li>
+</ol>
+</section>
+
+<section class="page end-trap" id="p30">
+  
+  <h2><span class="num">30</span> The form said yes</h2>
+  <p class="kind">Ending: a trap</p>
+  <p>The fire authority asks who approved the sprinkler flow. The answer is a portal. The question moves to a court.</p>
+  <p class="lesson"><strong>What this path shows.</strong> If nobody answers for the form, the public does.</p>
+  
+</section>
+
+<section class="page knot" id="p31">
+  
+  <h2><span class="num">31</span> The public duty</h2>
+  <p class="kind">A knot: the roads meet here</p>
+  <p>Other developers copy the portal. The authority asks who answers for its numbers, and what the public gets for the saving.</p>
+  
+  <ol class="choices">
+<li><a href="#p32">Propose a paid, named inspector for every portal file</a> <span class="turn">turn to 32</span> <span class="meta">(needs fairness 2; fairness +1)</span></li>
+<li><a href="#p33">Sample the portal's files with the authority</a> <span class="turn">turn to 33</span> <span class="meta">(needs trust 2; safety +1)</span></li>
+<li><a href="#p34">Keep the portal as it is</a> <span class="turn">turn to 34</span> <span class="meta">(safety -2, trust -1)</span></li>
+<li><a href="#p35">Take a job in the authority's inspection team</a> <span class="turn">turn to 35</span> <span class="meta">(safety +1, weeks +2)</span></li>
+</ol>
+</section>
+
+<section class="page end-life" id="p32">
+  
+  <h2><span class="num">32</span> The named inspector</h2>
+  <p class="kind">Ending: a life</p>
+  <p>Every portal file has a named person behind it now. The saving is smaller than promised, and nobody has been hurt by a form since.</p>
+  <p class="lesson"><strong>What this path shows.</strong> A saving that is paid for by a name is worth keeping.</p>
+  
+</section>
+
+<section class="page end-life" id="p33">
+  
+  <h2><span class="num">33</span> The sample audit</h2>
+  <p class="kind">Ending: a life</p>
+  <p>Each quarter the authority checks a sample of portal files on site. Two in ten need changes, and the changes are made.</p>
+  <p class="lesson"><strong>What this path shows.</strong> A sample on site finds what a form cannot.</p>
+  
+</section>
+
+<section class="page end-trap" id="p34">
+  
+  <h2><span class="num">34</span> The next fire</h2>
+  <p class="kind">Ending: a trap</p>
+  <p>The portal is copied across three districts. One winter a block of flats loses its fire cover, and the forms are all in order.</p>
+  <p class="lesson"><strong>What this path shows.</strong> Order on the form is not safety in the building.</p>
+  
+</section>
+
+<section class="page end-life" id="p35">
+  
+  <h2><span class="num">35</span> Inspector again</h2>
+  <p class="kind">Ending: a life</p>
+  <p>You spend your career on the other side of the form, walking buildings that were approved by a portal and finding what it missed.</p>
+  <p class="lesson"><strong>What this path shows.</strong> The person who walks the building is the last check that cannot be copied.</p>
+  
+</section>
+
+<section class="page start" id="p36">
+  <p class="stage">Stage 3: Execution. Developers have robots at their leisure to build the idea.</p>
+  <h2><span class="num">36</span> The ground has moved</h2>
+  
+  <p>Robots are building a shell at night. The survey was done in a dry month. A rain event has changed the ground.</p>
+  
+  <ol class="choices">
+<li><a href="#p38">Stop the crew until a person signs</a> <span class="turn">turn to 38</span> <span class="meta">(safety +2, weeks +2)</span></li>
+<li><a href="#p37">Let the crew continue to the plan</a> <span class="turn">turn to 37</span> <span class="meta">(safety -2)</span></li>
+<li><a href="#p39">Ask the owner for one named person on every night shift</a> <span class="turn">turn to 39</span> <span class="meta">(needs trust 2; trust +1, fairness +1)</span></li>
+</ol>
+</section>
+
+<section class="page end-early" id="p37">
+  
+  <h2><span class="num">37</span> A silent failure</h2>
+  <p class="kind">Ending: an early end</p>
+  <p>A wall moves 40 millimetres overnight. Nobody is on site, and the sensor log was never read.</p>
+  <p class="lesson"><strong>What this path shows.</strong> The failure was silent because nobody owned the sensor.</p>
+  
+</section>
+
+<section class="page page" id="p38">
+  
+  <h2><span class="num">38</span> The steward at the gate</h2>
+  
+  <p>The union steward arrives: the night shift was not in the contract. The lender wants the draw released.</p>
+  
+  <ol class="choices">
+<li><a href="#p41">Agree a human-review hour</a> <span class="turn">turn to 41</span> <span class="meta">(fairness +2, trust +1)</span></li>
+<li><a href="#p40">Argue that a robot is not a shift</a> <span class="turn">turn to 40</span> <span class="meta">(trust -2, fairness -2, weeks +4)</span></li>
+</ol>
+</section>
+
+<section class="page page" id="p39">
+  
+  <h2><span class="num">39</span> One named person</h2>
+  
+  <p>The owner agrees to name one person awake for every night shift. The person has authority to stop the crew.</p>
+  
+  <ol class="choices">
+<li><a href="#p41">Take the rota to the crew</a> <span class="turn">turn to 41</span></li>
+<li><a href="#p41">Ask the crew to vote on the rota</a> <span class="turn">turn to 41</span> <span class="meta">(fairness +1)</span></li>
+</ol>
+</section>
+
+<section class="page end-trap" id="p40">
+  
+  <h2><span class="num">40</span> The argument</h2>
+  <p class="kind">Ending: a trap</p>
+  <p>The union files a stop. The argument goes on for four weeks while the ground does what the survey did not show.</p>
+  <p class="lesson"><strong>What this path shows.</strong> A contract that cannot say what a robot is leaves nobody in charge.</p>
+  
+</section>
+
+<section class="page knot" id="p41">
+  
+  <h2><span class="num">41</span> The night and the contract</h2>
+  <p class="kind">A knot: the roads meet here</p>
+  <p>The lender, the union and the robots each want the decision. Each of them thinks the others will carry the risk.</p>
+  
+  <ol class="choices">
+<li><a href="#p42">Write a human-review hour into every contract</a> <span class="turn">turn to 42</span> <span class="meta">(fairness +1)</span></li>
+<li><a href="#p43">Keep the fast lane and trust the sensors</a> <span class="turn">turn to 43</span> <span class="meta">(safety -2)</span></li>
+<li><a href="#p44">Build in daylight only, slower</a> <span class="turn">turn to 44</span> <span class="meta">(weeks +6)</span></li>
+<li><a href="#p45">Invite the regulator to review the robots' plans</a> <span class="turn">turn to 45</span> <span class="meta">(needs trust 3; trust +1)</span></li>
+</ol>
+</section>
+
+<section class="page end-life" id="p42">
+  
+  <h2><span class="num">42</span> The human hour</h2>
+  <p class="kind">Ending: a life</p>
+  <p>Every site you build on has one named person awake in the night. The robots build faster, and nobody sleeps through a silent failure.</p>
+  <p class="lesson"><strong>What this path shows.</strong> One named person in the night turns a silent system into one that can be answered for.</p>
+  
+</section>
+
+<section class="page end-trap" id="p43">
+  
+  <h2><span class="num">43</span> The dark lane</h2>
+  <p class="kind">Ending: a trap</p>
+  <p>The fast lane runs for two years. One night the sensors fail together, and the building keeps going to the last instruction.</p>
+  <p class="lesson"><strong>What this path shows.</strong> A lane with no owner is the dark system, however fast it is.</p>
+  
+</section>
+
+<section class="page end-small" id="p44">
+  
+  <h2><span class="num">44</span> A daylight building</h2>
+  <p class="kind">Ending: a small life</p>
+  <p>Slower, quieter, and checked by eye each morning. The neighbours sleep, and the building is one of the few that people visit to see how it was done.</p>
+  <p class="lesson"><strong>What this path shows.</strong> Slow can be the better design, if it is chosen.</p>
+  
+</section>
+
+<section class="page end-life" id="p45">
+  
+  <h2><span class="num">45</span> The regulator's ally</h2>
+  <p class="kind">Ending: a life</p>
+  <p>The regulator's reviewers learn the robots' plans from you. Your sites are the ones they send other builders to see.</p>
+  <p class="lesson"><strong>What this path shows.</strong> A regulator who understands the machine is safer than one who fears it.</p>
+  
+</section>
+
+  <footer class="meta">Generated from paths.js and checked by check.js. The checker walks every route through every stage; this book shows the same routes, numbered.</footer>
+</main>
+</body>
+</html>
