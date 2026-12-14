@@ -5,8 +5,9 @@
   var A = {};
   var HOP = 1024;
 
-  // objective: { name, notes: [{ midi, start, dur }] } (seconds from the first note). `transpose` shifts it by whole piano keys.
-  A.transposed = function (obj, k) { return { name: obj.name, notes: obj.notes.map(function (n) { return { midi: n.midi + k, start: n.start, dur: n.dur }; }) }; };
+  // objective: { name, notes: [{ midi, start, dur, cents? }] } (seconds from the first note). `cents` (optional) bends one note
+  // by a fraction of a key, for a line made from a fixed try. `transpose` shifts it by whole piano keys.
+  A.transposed = function (obj, k) { return { name: obj.name, notes: obj.notes.map(function (n) { return { midi: n.midi + k, start: n.start, dur: n.dur, cents: n.cents || 0 }; }) }; };
   A.length = function (obj) { var e = 0; obj.notes.forEach(function (n) { e = Math.max(e, n.start + n.dur); }); return e; };
 
   // frames: [{ t, f (Hz or null), rms }]
@@ -36,7 +37,7 @@
     var shift = onset - obj.notes[0].start;
     var res = { heard: true, shift: shift, notes: [], frames: frames, hop: hop };
     obj.notes.forEach(function (n) {
-      var ws = n.start + shift, we = ws + n.dur, hz = P.midiToHz(n.midi), mid = [], idx = [];
+      var ws = n.start + shift, we = ws + n.dur, hz = P.midiToHz(n.midi + (n.cents || 0) / 100), mid = [], idx = [];
       frames.forEach(function (fr, k) {
         if (fr.f && fr.t >= ws + 0.3 * n.dur && fr.t <= we - 0.15 * n.dur) { mid.push(fold(1200 * Math.log(fr.f / hz) / Math.LN2).e); idx.push(k); }
       });

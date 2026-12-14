@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sing along with Athena</title>
-<link rel="stylesheet" href="css/style.css?v=0.1.0-4">
+<link rel="stylesheet" href="css/style.css?v=0.1.0-5">
 </head><body data-state="idle">
 <main>
   <div class="tag">🎤 Sing along with Athena</div>
@@ -24,6 +24,7 @@
     <p class="small">Today: <b id="objname"></b><br><span id="objnotes"></span></p>
     <div class="row"><button class="o" id="lower" type="button">⬇️ A bit lower</button><button class="o" id="higher" type="button">⬆️ A bit higher</button><button class="o" id="reset" type="button">Back to start</button></div>
     <p class="small" id="trans"></p>
+    <div class="row"><button class="o" id="backLine" type="button" hidden>↩️ Back to the set line</button></div>
   </div></details>
 
   <details><summary>👂 Hear again</summary><div class="row">
@@ -38,6 +39,7 @@
     <p class="small">Nudge a note of your last try up or down, then hear it again. First version: the note's length changes a little too.</p>
     <div id="fixRows"></div>
     <div class="row"><button class="o" id="fixHear" type="button">▶ Hear the fixed try</button><button class="o" id="fixReset" type="button">Undo all nudges</button></div>
+    <div class="row"><button class="o" id="fixUse" type="button">🎯 Use this as my line to match</button></div>
     <p class="small" id="fixMsg"></p>
   </div></details>
 
@@ -82,11 +84,11 @@
 </aside>
 <div id="errpanel" hidden></div>
 
-<script src="js/pitch.js?v=0.1.0-4"></script>
-<script src="js/fix.js?v=0.1.0-4"></script>
-<script src="js/analysis.js?v=0.1.0-4"></script>
-<script src="js/store.js?v=0.1.0-4"></script>
-<script src="js/family.js?v=0.1.0-4"></script>
-<script src="js/audio.js?v=0.1.0-4"></script>
-<script src="js/app.js?v=0.1.0-4"></script>
+<script src="js/pitch.js?v=0.1.0-5"></script>
+<script src="js/fix.js?v=0.1.0-5"></script>
+<script src="js/analysis.js?v=0.1.0-5"></script>
+<script src="js/store.js?v=0.1.0-5"></script>
+<script src="js/family.js?v=0.1.0-5"></script>
+<script src="js/audio.js?v=0.1.0-5"></script>
+<script src="js/app.js?v=0.1.0-5"></script>
 </body></html>
