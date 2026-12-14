@@ -57,3 +57,25 @@ Round 2. Follows `convo v0.1.md` (left as it was). You said you would answer aft
 
 - She is not at a full opera range. She is at the beginning steps, moving toward high notes. So the target is a small step up from comfortable, not an operatic top note; the detector range and transposing still matter, but the first objective is modest (see R1).
 - An answer page for v0.1 and v0.2 together: `convo/answers v0.1-v0.2.html`. It copies the answers as text to paste into the chat; Claude then writes them into a new `## Answers` section here.
+
+## Answers (2026-12-14, from the answer page)
+
+Pasted by Jimmy from `convo/answers v0.1-v0.2.html`.
+
+- **Q0 Track:** A. Family play.
+- **R1 Song and note:** use a placeholder note for now.
+- **R2 Separate from Piano Companion:** separate project.
+- **Q2 How objectives are entered:** tap notes on a small keyboard and set each length. (The first build has one hard-coded objective, per Q11; the editor comes next.)
+- **Q3 Transposing:** transposable, with a "a bit lower" button.
+- **R3 Silent count-in:** yes: silent count-in, guide tone, then listen.
+- **R4 What she hears back:** the first build does the guide tone, her take with the ideal line softly under it, and one kind sentence. "Hear it corrected" and the live tone while she sings are later (live needs headphones).
+- **R5 Loudness:** relative to her own last take only; no number, no score.
+- **Q5 Screen:** opt-in "show me" in ⚙️.
+- **Q6 Where takes live:** also synced to the family database so Jimmy can listen. **Not built yet:** the first build keeps takes on the device; the database is planned in `database.json` (not applied). Needs the family sign-in step.
+- **Q7 Headphones:** after-the-take feedback works without them; live modes ask for them.
+- **R6 Best take and first take:** yes.
+- **Q8 Never:** agree with the suggestion (never reward loudness alone, never show a failing score, cap a session, never upload a recording unless a parent says so). Built as: no loudness number; sentences never say "wrong" or "fail"; a rest after 10 tries in 30 minutes; nothing leaves the device.
+- **R7 Link to My Curiosities:** **No, keep it fully separate.** Jimmy: "I will have the tutor review a more mature version of this project later and adapt to it. I'm sure there will be notes passed between the tutor and this repo to further adjust, but right now I want to get the prototype or MVP up." This **reverses** the suggested answer and the framework note in `research/05`; the data shape no longer needs to stay compatible with My Curiosities. Notes passing later.
+- **R8 Teacher:** yes, in the first build. Built as ⚙️ "This week": a copyable text summary (objective, tries, best high note, one thing to try), no audio and no names.
+- **Q11 First build:** one hard-coded objective.
+- **R9 Testing:** Jimmy tries it with her on the iPad and leaves notes in ⚙️.

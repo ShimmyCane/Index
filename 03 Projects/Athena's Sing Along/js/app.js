@@ -1,0 +1,216 @@
+// Sing Along: one big circle. Tap, a silent count-in, the guide plays the line, she sings, the answer comes back as sound and a kind sentence.
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var Sing = window.Sing = { version: '0.1.0', build: '2026-12-14-1', errors: [] };
+  Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
+  var S = Sing.settings;
+  function saveS() { Store.set('settings', S); }
+
+  // ---- errors: always logged, shown only when asked (lessons P2, H3)
+  Sing.err = function (where, e) {
+    Sing.errors.push(new Date().toTimeString().slice(0, 8) + ' ' + where + ': ' + (e && e.message || e)); drawErr();
+  };
+  function drawErr() { var p = $('errpanel'); p.hidden = !S.showErr; p.textContent = Sing.errors.length ? Sing.errors.join('\n') : 'No errors.'; }
+  window.addEventListener('error', function (ev) { Sing.err('page', ev.error || ev.message); });
+  window.addEventListener('unhandledrejection', function (ev) { Sing.err('promise', ev.reason); });
+
+  // ---- the one objective for the first build (hard-coded, lesson W12). Notes are E4 G4 A4 C5; the high one is held longest.
+  var OBJ = { name: 'Reach up', notes: [{ midi: 64, start: 0, dur: 1.0 }, { midi: 67, start: 1.2, dur: 1.0 }, { midi: 69, start: 2.4, dur: 1.0 }, { midi: 72, start: 3.6, dur: 1.8 }] };
+  var LIMIT = { tries: 10, minutes: 30 };
+  function tobj() { return Analysis.transposed(OBJ, S.transpose); }
+  function lineNames() { return tobj().notes.map(function (n) { return Pitch.name(n.midi); }).join(' '); }
+
+  // ---- the circle
+  var LOOK = { idle: ['🎤', 'Tap to sing'], countin: ['✨', 'Get ready'], guide: ['👂', 'Listen'], sing: ['🎶', 'Your turn'], think: ['💭', 'Hmm…'], feedback: ['🔊', 'Listen'], rest: ['🌙', 'Rest'], error: ['🎤', 'Tap to try again'] };
+  var state = 'idle', token = 0, timers = [], last = null;
+  function setState(s, hint) {
+    state = s; document.body.dataset.state = s; $('icon').textContent = LOOK[s][0]; $('word').textContent = LOOK[s][1];
+    if (hint !== undefined) $('hint').textContent = hint;
+    $('dots').hidden = s !== 'countin';
+    if (s !== 'countin') [].forEach.call($('dots').children, function (d) { d.classList.remove('on'); });
+  }
+  function later(fn, ms, my) { var id = setTimeout(function () { if (my === token) fn(); }, ms); timers.push(id); }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function say(t) { $('say').textContent = t || ''; }
+  function speak(t) {
+    if (!S.speak || !window.speechSynthesis || !t) return;
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.volume = S.vol / 100; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { Sing.err('speech', e); }
+  }
+
+  // ---- rest after many tries
+  function recent() { var cut = Date.now() - LIMIT.minutes * 60000; return Store.get('log', []).filter(function (r) { return r.at > cut; }).length; }
+
+  // ---- one try
+  var floor = 0.004, quietSince = 0, sawVoice = false, recStart = 0, loudAt = 0;
+  async function begin() {
+    var my = ++token; clearTimers(); say('');
+    if (recent() >= LIMIT.tries) { setState('rest', 'Nice work! Let your voice rest a little, then come back.'); say('Nice work today! Let your voice rest for a bit.'); speak('Nice work today. Let your voice rest for a bit.'); return; }
+    try { Audio2.ensure(); await Audio2.openMic(); }
+    catch (e) {
+      Sing.err('Microphone', e);
+      setState('error', 'The microphone is blocked or busy. ' + (e && e.name === 'NotAllowedError' ? 'Allow it in the browser settings, then tap the circle.' : 'Another app or tab may be using it. Tap the circle to try again.')); return;
+    }
+    if (my !== token) return;
+    Audio2.onLevel = function (r) {
+      if (state === 'countin') floor = Math.max(0.001, Math.min(floor === 0.004 ? r : floor * 0.9 + r * 0.1, 0.05));
+      if (state === 'sing') { var thr = Math.max(0.012, floor * 3); if (r > thr) { sawVoice = true; loudAt = Date.now(); } }
+    };
+    floor = 0.004; setState('countin', 'Stand about an arm’s length from the iPad');
+    var dots = $('dots').children;
+    [0, 1, 2].forEach(function (i) { later(function () { dots[i].classList.add('on'); }, 200 + i * 800, my); });
+    later(function () { guide(my); }, 200 + 3 * 800, my);
+  }
+  function guide(my) {
+    setState('guide', 'Listen to the line first'); var o = tobj(), t0 = Audio2.now() + 0.1, end = Audio2.playLine(o, t0, 0.3);
+    later(function () { sing(my); }, (end - Audio2.now() + 0.5) * 1000, my);
+  }
+  function sing(my) {
+    sawVoice = false; loudAt = Date.now(); recStart = Date.now(); Audio2.begin(); setState('sing', 'Sing the line. Tap the circle if you are finished.');
+    var total = Analysis.length(OBJ);
+    (function poll() {
+      if (my !== token || state !== 'sing') return;
+      var el = (Date.now() - recStart) / 1000;
+      var quiet = (Date.now() - loudAt) / 1000;
+      if (el >= total + 4 || (sawVoice && quiet > 1.3 && el > 2.5) || (!sawVoice && el > 7)) return stop(my);
+      later(poll, 100, my);
+    })();
+  }
+  function stop(my) {
+    if (state !== 'sing') return;
+    var x = Audio2.end(); finish(x, Audio2.sr, my === undefined ? token : my);
+  }
+  function finish(x, sr, my) {
+    setState('think', ''); say('');
+    setTimeout(function () {
+      if (my !== token) return;
+      var res, o = tobj();
+      try { res = Analysis.score(Analysis.track(x, sr), o); } catch (e) { Sing.err('Analysis', e); setState('idle', 'Something went wrong. Tap to try again.'); return; }
+      var sentence = Analysis.sentence(res); say(sentence); speak(sentence);
+      last = { data: x, sr: sr, res: res, obj: o, at: Date.now() };
+      record(res, o, sentence); drawGraph(); weekText();
+      if (!res.heard) { setState('idle', 'Tap to try again'); return; }
+      setState('feedback', 'Your voice, then your voice with the line under it');
+      playback(last, my, function () { setState('idle', 'Tap to sing again'); });
+    }, 40);
+  }
+  function tipOf(res) {
+    if (!res.heard) return ''; var t = res.notes[res.top]; if (t.missed) return 'a stronger breath, same easy sound';
+    if (Math.abs(t.err) >= 25) return t.err < 0 ? 'think up and keep the air steady' : 'a lighter, easier sound';
+    return t.held < t.want * 0.9 ? 'a calm breath first, then keep the sound going' : 'the same again, then a step higher';
+  }
+  function record(res, o, sentence) {
+    var log = Store.get('log', []), t = res.heard ? res.notes[res.top] : null;
+    log.push({ at: Date.now(), heard: !!res.heard, obj: OBJ.name, tr: S.transpose, topErr: t && !t.missed ? Math.round(t.err) : null, topHeld: t && !t.missed ? Math.round(t.held * 10) / 10 : null, topWant: t ? t.want : null, bad: res.heard ? Math.round(res.badness) : null, tip: tipOf(res) });
+    Store.set('log', log.slice(-300));
+    if (!res.heard) return;
+    var rec = { data: last.data, sr: last.sr, res: slim(res), obj: o, at: Date.now() };
+    Store.getTake('first').then(function (f) { if (!f) return Store.putTake('first', rec); }).catch(function (e) { Sing.err('Store', e); });
+    Store.getTake('best').then(function (b) { if (!b || res.badness < b.res.badness) return Store.putTake('best', rec); }).catch(function (e) { Sing.err('Store', e); });
+  }
+  function slim(res) { return { shift: res.shift, badness: res.badness, notes: res.notes, top: res.top, heard: true }; }
+
+  // her take, then her take with the line softly under it
+  function playback(rec, my, done) {
+    Audio2.ensure(); var shift = rec.res.shift, from = Math.max(0, shift - 0.4), to = Math.min(rec.data.length / rec.sr, shift + Analysis.length(rec.obj) + 1.5);
+    var t0 = Audio2.now() + 0.2, e1 = Audio2.playTake(rec.data, rec.sr, t0, from, to), t1 = e1 + 0.8;
+    var e2 = Audio2.playTake(rec.data, rec.sr, t1, from, to); Audio2.playLine(rec.obj, t1 + (shift - from), 0.1);
+    if (done) later(done, (e2 - Audio2.now() + 0.3) * 1000, my);
+  }
+
+  $('big').addEventListener('click', function () {
+    if (state === 'idle' || state === 'error' || state === 'rest') { begin(); }
+    else if (state === 'countin' || state === 'guide') { token++; clearTimers(); Audio2.hush(); setState('idle', 'Tap to sing'); }
+    else if (state === 'sing') { stop(token); }
+    else if (state === 'feedback') { token++; clearTimers(); Audio2.hush(); begin(); }
+  });
+
+  // ---- ⚙️
+  $('gear').onclick = function () { $('drawer').hidden = false; refresh(); };
+  $('close').onclick = function () { $('drawer').hidden = true; };
+  function refresh() {
+    $('objname').textContent = OBJ.name; $('objnotes').textContent = lineNames();
+    $('trans').textContent = S.transpose === 0 ? 'Starting height.' : (S.transpose < 0 ? S.transpose * -1 + (S.transpose === -1 ? ' piano key' : ' piano keys') + ' lower than the start.' : S.transpose + (S.transpose === 1 ? ' piano key' : ' piano keys') + ' higher than the start.');
+    $('speak').textContent = S.speak ? '🗣️ Spoken answer: on' : '🔇 Spoken answer: off'; $('speak').classList.toggle('sel', S.speak);
+    $('vol').value = S.vol; $('showErr').textContent = S.showErr ? 'Show errors: on' : 'Show errors: off'; $('showErr').classList.toggle('sel', S.showErr);
+    $('ver').textContent = Sing.version + ' · build ' + Sing.build; drawErr(); weekText(); notesDraw();
+  }
+  $('lower').onclick = function () { S.transpose = Math.max(-7, S.transpose - 1); saveS(); refresh(); preview(); };
+  $('higher').onclick = function () { S.transpose = Math.min(3, S.transpose + 1); saveS(); refresh(); preview(); };
+  $('reset').onclick = function () { S.transpose = 0; saveS(); refresh(); };
+  function preview() { Audio2.ensure(); Audio2.hush(); Audio2.playLine({ notes: [tobj().notes[0]] }, Audio2.now() + 0.05, 0.3); }
+  $('speak').onclick = function () { S.speak = !S.speak; saveS(); refresh(); };
+  $('vol').oninput = function () { S.vol = +this.value; saveS(); Audio2.setVolume(S.vol); };
+  $('showErr').onclick = function () { S.showErr = !S.showErr; saveS(); refresh(); };
+
+  function hear(fn) { Audio2.ensure(); Audio2.hush(); token++; clearTimers(); fn(); }
+  function slot(name, label) {
+    hear(function () { Store.getTake(name).then(function (r) { if (!r) { $('hmsg').textContent = 'No ' + label + ' yet.'; return; } $('hmsg').textContent = ''; playback(r, token); }).catch(function (e) { Sing.err('Store', e); }); });
+  }
+  $('hLine').onclick = function () { hear(function () { Audio2.playLine(tobj(), Audio2.now() + 0.1, 0.3); $('hmsg').textContent = ''; }); };
+  $('hLast').onclick = function () { hear(function () { if (!last) { $('hmsg').textContent = 'No try yet today.'; return; } $('hmsg').textContent = ''; playback(last, token); }); };
+  $('hFirst').onclick = function () { slot('first', 'first try'); };
+  $('hBest').onclick = function () { slot('best', 'best try'); };
+
+  // ---- show me (opt-in graph)
+  function drawGraph() {
+    var cv = $('graph'), c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+    if (!last || !last.res.heard) { c.fillStyle = '#3a3340'; c.font = '20px sans-serif'; c.fillText('Sing a try and it shows here.', 20, 40); return; }
+    var o = last.obj, r = last.res, tmax = r.shift + Analysis.length(o) + 1, lo = Math.min.apply(null, o.notes.map(function (n) { return n.midi; })) - 4, hi = Math.max.apply(null, o.notes.map(function (n) { return n.midi; })) + 4;
+    function X(t) { return 10 + (t / tmax) * (cv.width - 20); } function Y(m) { return cv.height - 10 - ((m - lo) / (hi - lo)) * (cv.height - 20); }
+    c.fillStyle = '#cfeedd'; c.strokeStyle = '#3a3340'; c.lineWidth = 2.5;
+    o.notes.forEach(function (n) { var x = X(n.start + r.shift), w = X(n.start + r.shift + n.dur) - x; c.fillRect(x, Y(n.midi + 0.5), w, Y(n.midi - 0.5) - Y(n.midi + 0.5)); c.strokeRect(x, Y(n.midi + 0.5), w, Y(n.midi - 0.5) - Y(n.midi + 0.5)); });
+    c.fillStyle = '#c0392b'; r.frames.forEach(function (f) { if (!f.f) return; var m = Pitch.hzToMidi(f.f); if (m < lo || m > hi) return; c.beginPath(); c.arc(X(f.t), Y(m), 4, 0, 6.3); c.fill(); });
+  }
+
+  // ---- this week (for a lesson)
+  function weekText() {
+    var cut = Date.now() - 7 * 86400000, L = Store.get('log', []).filter(function (r) { return r.at > cut && r.heard; });
+    var days = {}; L.forEach(function (r) { days[new Date(r.at).toDateString()] = 1; });
+    var lines = ['Sing Along: this week', 'Objective: ' + OBJ.name + ' (' + lineNames() + ')', 'Tries heard: ' + L.length + ' on ' + Object.keys(days).length + ' day(s)'];
+    var best = null; L.forEach(function (r) { if (r.topErr !== null && (!best || Math.abs(r.topErr) < Math.abs(best.topErr))) best = r; });
+    if (best) lines.push('Best high note: ' + Analysis.keysWords(best.topErr) + ', held ' + best.topHeld + ' of ' + best.topWant + ' seconds');
+    var lastR = L[L.length - 1]; if (lastR) lines.push('Most recent: ' + (lastR.topErr === null ? 'high note not heard' : 'high note ' + Analysis.keysWords(lastR.topErr)), 'One thing to try: ' + lastR.tip);
+    $('week').value = lines.join('\n');
+  }
+  function copyText(text, btn, ta) {
+    function fb() { ta.select(); ta.setSelectionRange(0, text.length); btn.textContent = 'Select all and copy'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { btn.textContent = '✅ Copied'; }, fb); else fb();
+  }
+  $('copyWeek').onclick = function () { weekText(); copyText($('week').value, this, $('week')); };
+
+  // ---- notes for improvement (device first)
+  function notesDraw() {
+    var box = $('notes'); box.innerHTML = '';
+    Store.get('notes', []).slice().reverse().forEach(function (n) {
+      var d = document.createElement('div'); d.className = 'note' + (n.done ? ' done' : '');
+      d.textContent = n.text + ' (' + n.date + ', v' + n.v + (n.where ? ', ' + n.where : '') + ')';
+      var b = document.createElement('button'); b.className = 'o'; b.type = 'button'; b.textContent = n.done ? 'Reopen' : 'Done';
+      b.onclick = function () { var all = Store.get('notes', []); all.forEach(function (x) { if (x.id === n.id) x.done = !x.done; }); Store.set('notes', all); notesDraw(); };
+      d.appendChild(document.createElement('br')); d.appendChild(b); box.appendChild(d);
+    });
+  }
+  $('addNote').onclick = function () {
+    var t = $('noteText').value.trim(); if (!t) return; var all = Store.get('notes', []);
+    all.push({ id: Date.now(), text: t, date: new Date().toISOString().slice(0, 16).replace('T', ' '), v: Sing.version, where: state, done: false });
+    Store.set('notes', all); $('noteText').value = ''; notesDraw();
+  };
+  $('copyNotes').onclick = function () {
+    var ta = $('noteText'), text = Store.get('notes', []).map(function (n) { return (n.done ? '[done] ' : '[open] ') + n.date + ' v' + n.v + ': ' + n.text; }).join('\n') || 'No notes yet.';
+    ta.value = text; copyText(text, this, ta);
+  };
+
+  // ---- this device
+  var eraseArmed = false;
+  $('erase').onclick = function () {
+    if (!eraseArmed) { eraseArmed = true; this.textContent = 'Tap again to erase'; setTimeout(function () { eraseArmed = false; $('erase').textContent = 'Erase this device'; }, 4000); return; }
+    Store.erase().then(function () { location.reload(); });
+  };
+  window.addEventListener('pagehide', function () { Audio2.closeMic(); });
+
+  // test hook: feed a made-up take through the same path as a real one
+  Sing.testTake = function (x, sr) { token++; clearTimers(); Audio2.ensure(); setState('sing'); return new Promise(function (res) { finish(x, sr, token); var iv = setInterval(function () { if (last && state !== 'think') { clearInterval(iv); res(last.res); } }, 50); }); };
+  Sing.state = function () { return state; };
+  Sing.beginTest = begin;
+  setState('idle', 'Tap the circle, then sing along'); $('ver').textContent = Sing.version;
+})();

@@ -16,6 +16,8 @@ Each future tool (breath timer, volume steadiness, rhythm clap-back, interval ea
 
 A tool is then: *objective + analysis recipe + feedback style*. That is the framework to design in the first build, even if only one tool exists.
 
+> **Update 2026-12-14:** Jimmy answered R7 "keep it fully separate". Notes may pass between a later tutor and this project, but the data shape no longer has to match My Curiosities. The section below is kept as the review record.
+
 ## What the two repos actually show (read 2026-12-14)
 
 ### Athena's Piano Companion (graduated repo, code read)
