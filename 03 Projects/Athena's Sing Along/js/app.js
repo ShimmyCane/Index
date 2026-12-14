@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.1.5', build: '2026-12-14-6', errors: [] };
+  var Sing = window.Sing = { version: '0.1.7', build: '2026-12-14-8', errors: [] };
   Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
   var S = Sing.settings;
   function saveS() { Store.set('settings', S); }
@@ -18,7 +18,7 @@
   // ---- the one objective for the first build (hard-coded, lesson W12). Notes are E4 G4 A4 C5; the high one is held longest.
   var OBJ = { name: 'Reach up', notes: [{ midi: 64, start: 0, dur: 1.0 }, { midi: 67, start: 1.2, dur: 1.0 }, { midi: 69, start: 2.4, dur: 1.0 }, { midi: 72, start: 3.6, dur: 1.8 }] };
   var LIMIT = { tries: 10, minutes: 30 };
-  // The line to match: the set line, or a line made from a fixed try (Mom's way: sing, fix, hear, then match).
+  // The line to match: the set line, or a line made from a fixed try (singing along with Athena: sing, fix, hear, then match).
   function baseObj() { return Store.get('myline', null) || OBJ; }
   function tobj() { return Analysis.transposed(baseObj(), S.transpose); }
   function E(n) { return n.midi + (n.cents || 0) / 100; }
@@ -186,7 +186,7 @@
     });
   }
   $('fixReset').onclick = function () { fixDraw(); };
-  // Mom's way: the fixed try becomes the line to match. Each note is bent by its nudges, from the line it was sung against.
+  // Singing along with Athena: the fixed try becomes the line to match. Each note is bent by its nudges, from the line it was sung against.
   $('fixUse').onclick = function () {
     if (!last || !last.res.heard) { $('fixMsg').textContent = 'Sing a try first.'; return; }
     var base = baseObj(), cur = tobj();
@@ -197,6 +197,21 @@
     Store.set('myline', { name: 'Your fixed line', notes: notes });
     fixDraw(); refresh(); preview();
     $('fixMsg').textContent = 'Saved as your line. Sing it again and try to match it.';
+  };
+  // Keep the best take as a target: her best try's pitch per note becomes the line (one note at a time, as chosen).
+  $('bestUse').onclick = function () {
+    Store.getTake('best').then(function (rec) {
+      if (!rec || !rec.res || !rec.res.heard) { $('fixMsg').textContent = 'No best try saved yet.'; return; }
+      var base = rec.obj || tobj();
+      var notes = base.notes.map(function (n, k) {
+        var r = rec.res.notes[k];
+        if (!r || r.missed) return { midi: n.midi, start: n.start, dur: n.dur, cents: n.cents || 0 };
+        return { midi: n.midi, start: n.start, dur: n.dur, cents: (n.cents || 0) + Math.round(r.err) };
+      });
+      Store.set('myline', { name: 'Your best try', notes: notes });
+      refresh(); preview();
+      $('fixMsg').textContent = 'Saved your best try as the line. Sing it again and try to match it.';
+    }).catch(function (e) { Sing.err('Best try', e); });
   };
   $('backLine').onclick = function () { Store.set('myline', null); refresh(); $('fixMsg').textContent = 'Back to the set line.'; };
   $('fixHear').onclick = function () {

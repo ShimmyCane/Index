@@ -12,6 +12,7 @@ Privacy: this folder describes "a young child in one-to-one lessons". It carries
 | `04 practice design.md` | How a coach structures practice; what a tool should and should not do |
 | `05 framework and bigger picture.md` | Reusable pieces for future voice tools; links to Piano Companion and My Curiosities |
 | `06 tangents.md` | Ideas that came up on the way |
+| `08 pitch and time shifting.html` | Picture guide: resampling vs SoundTouch vs PSOLA, options and licence notes |
 | `07 sources.md` | Linked sources: pitch detection, browser mic, children's singing |
 
 ## Five-line summary
