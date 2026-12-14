@@ -1,0 +1,52 @@
+# Athena's Sing Along: convo v0.3
+
+Date: 2026-12-14
+
+Follows `convo v0.2.md` (left as it was). Round 3: the request for the second mode, recorded as you described it, then a review of what exists, then what this round builds.
+
+## Your request (as recorded)
+
+1. Athena sings a song. The app records her and analyses the take.
+2. You see the analysis as a picture.
+3. You can correct it like auto-tune: pinch and shift parts of the line up or down, and zoom in to stretch or shorten sounds.
+4. Once the target is made, the app plays it to her, and she sings it again, improving her tuning over time.
+5. For now: adjust one note at a time.
+6. The first mode: the app plays a sound, she listens, then she records herself singing it back (this is already how the app works).
+7. Keep the best take.
+8. The name for this way of working is "singing along with Athena" (earlier called "Mom's idea" in these notes; that was a spelling error).
+9. The countdown before recording is required (built in 0.1.5 and 0.1.7; confirm on the iPhone).
+
+## Review: what exists, and what did not match your request
+
+- **Built:** a "Fix a note" panel inside ⚙️, with 25-cent buttons per note, "Hear the fixed try", "Use this as my line", and "Use my best try as the line".
+- **Did not match:** it is a small panel, not a mode. There is no picture you can drag, no pinch or zoom, no stretch, and you cannot see the line move while you change it. Shifts are in steps, not a drag.
+- **Known limit:** a changed note also changes length a little (resampling).
+
+## What this round builds
+
+- **A separate "Fix my voice" mode**, opened from the main screen after a try. It is a screen of its own, not a panel.
+- **The picture:** her pitch as a red line, the target as dashed boxes. Time runs left to right, pitch up the page.
+- **One note at a time:** tap a note to select it. Drag it up or down to change its pitch (in cents, shown as you move). Drag its right edge to lengthen or shorten it.
+- **Zoom:** buttons to zoom the time axis in and out, and two-finger pinch on the picture.
+- **Play the target** (the edited line) to her, and **play her try corrected** (pitch only, so far).
+- **Save as my line** (the edited target becomes the target for her next try), and **back to the set line**.
+
+## Open questions (answer in the next round)
+
+1. **Length without changing pitch:** the stretching needs a length-keeping method. SoundTouch (LGPL, see `research/08 pitch and time shifting.html`) or our own method. Which do you choose? Until then, lengthened or shortened notes change pitch too when her try is played back.
+2. **Pinch:** is zoom by buttons enough for now, or do you want pinch on the iPad too? (This round builds both.)
+3. **Her best take:** should the best take also appear in this mode as a picture to compare against (yes or no)?
+
+## Privacy
+
+Public convo: first name only; no age, school, teacher or place.
+
+## What was built in this round (0.1.8)
+
+- "🎚️ Fix my voice" appears after a try and opens its own screen (the ⚙️ panel is still there).
+- The picture: her red line and the dashed target boxes. Tap a note to select it; drag up or down to change its pitch (snaps to 5 cents); drag its right edge to change its length (0.05 s steps, at least 0.2 s).
+- Zoom: buttons and two-finger pinch.
+- Play the target; play her try corrected (pitch only); save as my line; back to the set line.
+- Tested headless at phone width: select, drag up (the saved line moved from 72 to 75.45), length drag, save, survives a reload, no errors.
+
+Still open, from the questions above: length-keeping audio (question 1), pinch on the iPad (question 2, built here but untested on a device), her best take in this mode (question 3).

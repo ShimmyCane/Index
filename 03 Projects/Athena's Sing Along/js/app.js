@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.1.7', build: '2026-12-14-8', errors: [] };
+  var Sing = window.Sing = { version: '0.1.8', build: '2026-12-14-9', errors: [] };
   Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
   var S = Sing.settings;
   function saveS() { Store.set('settings', S); }
@@ -100,7 +100,7 @@
       var res, o = tobj();
       try { res = Analysis.score(Analysis.track(x, sr), o); } catch (e) { Sing.err('Analysis', e); setState('idle', 'Something went wrong. Tap to try again.'); return; }
       var sentence = Analysis.sentence(res); say(sentence); speak(sentence);
-      last = { data: x, sr: sr, res: res, obj: o, at: Date.now() }; fixDraw();
+      last = { data: x, sr: sr, res: res, obj: o, at: Date.now() }; fixDraw(); $('fixOpen').hidden = !res.heard;
       record(res, o, sentence); drawGraph(); weekText();
       if (!res.heard) { setState('idle', 'Tap to try again'); return; }
       setState('feedback', 'Your voice, then your voice with the line under it');
@@ -317,5 +317,27 @@
   Sing.state = function () { return state; };
   Sing.line = function () { return tobj().notes.map(function (n) { return E(n); }); };
   Sing.beginTest = begin;
+  // The hooks for "Fix my voice" (js/fixmode.js): the last try, the target, saving, and playback.
+  Sing.fix = {
+    lastTry: function () { return last; },
+    target: function () { return tobj(); },
+    save: function (notes) { Store.set('myline', { name: 'Your fixed line', notes: notes }); refresh(); },
+    clear: function () { Store.set('myline', null); refresh(); },
+    close: function () { $('fixMode').hidden = true; },
+    playLine: function (notes) { hear(function () { Audio2.playLine({ name: 'fixed', notes: notes }, Audio2.now() + 0.1, 0.3); }); },
+    playTake: function (notes) {
+      if (!last || !last.res.heard) { $('fixMsg2').textContent = 'Sing a try first.'; return; }
+      var segs = [];
+      last.res.notes.forEach(function (r, k) {
+        var want = notes[k], was = last.obj.notes[k];
+        if (r.missed || !want || !was) return;
+        var nudge = (want.cents || 0) - (was.cents || 0);
+        if (nudge) segs.push({ from: r.from - 0.02, to: r.to + 0.02, cents: nudge });
+      });
+      var fixed = segs.length ? Fix.apply(last.data, last.sr, segs) : last.data;
+      hear(function () { playback({ data: fixed, sr: last.sr, res: last.res, obj: last.obj }, token); });
+    }
+  };
+  $('fixOpen').onclick = function () { Sing.fix.open ? Sing.fix.open() : null; };
   setState('idle', 'Tap the circle, then sing along'); $('ver').textContent = Sing.version;
 })();

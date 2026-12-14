@@ -12,3 +12,4 @@ Every build changes three things, so a phone shows it loaded: the version number
 | 0.1.5 | 2026-12-14-6 | cream `#fff8ec` | Visible 3-2-1 countdown right before recording |
 | 0.1.6 | 2026-12-14-7 | cream `#fff8ec` | Pitch and time research page; keep the best try as the line; mode renamed "singing along with Athena" |
 | 0.1.7 | 2026-12-14-8 | warm sand `#fdeed8` | Script links brought to the app's version (they had stayed at 0.1.0-6, so phones could keep old code); first build with the tint and this log |
+| 0.1.8 | 2026-12-14-9 | warmer sand `#fde9cf` | "Fix my voice": its own screen after a try; drag a note up or down (cents), drag its right edge to change its length, zoom buttons and two-finger pinch, play the target, play her try corrected (pitch only), save as my line, back to the set line |
