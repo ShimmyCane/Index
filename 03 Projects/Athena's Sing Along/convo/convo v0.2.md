@@ -1,0 +1,54 @@
+# Athena's Sing Along: convo v0.2
+
+Date: 2026-12-14
+
+Round 2. Follows `convo v0.1.md` (left as it was). You said you would answer after I reviewed the other repos. I read the Piano Companion code and the My Curiosities schematic, database draft and convos. What I found is in `research/05 framework and bigger picture.md`. Answer inline, or "Other". Each has a **Suggested** answer.
+
+## What the repos changed
+
+1. **Piano Companion gives us the base**: mic setup, the audio-clock `feed()` that lets tests use synthetic sound, noise floor, synthesized cues, the one big circle with named states, trim and mixer as pure code, takes in IndexedDB.
+2. **Its pitch reading cannot do this job.** It stops at about 1000 Hz, so a high opera note (F6 is about 1400 Hz) would be invisible. It also reads one rounded note per onset instead of a continuous line in cents. Singing needs a new detector (YIN or similar). This is the main new engineering.
+3. **A bug to avoid:** in Piano Companion the count-in tick leaked into the mic. Here the guide tone and cues will too, so I propose a silent visual count-in, with sound before listening starts.
+4. **My Curiosities** has profiles, rooms, capstones and a tutor that runs in the background on saved answers, with no AI key in the page. Singing fits as a room, her objectives as topics, and a recital as a capstone.
+
+## Revised questions
+
+(Q0 track, Q1 song and Q2 objective entry, Q3 transposing, Q5 screen, Q6 storage, Q8 never-list, Q9 teacher from v0.1 are still open unless you answer them again here. These replace or add to the rest.)
+
+**R1. Name the song, and which note?** The target decides the detector range. If it is above about C6, the detector needs a wider range (I will do that anyway).
+- **Suggested:** tell me the title; until then I use one placeholder: a held note and a short phrase before it.
+- Answer:
+
+**R2. Keep it a separate repo-to-be, or part of Piano Companion?** Piano Companion is graduated, so the code would be copied, not shared.
+- **Suggested:** separate. Copy the mic, cue and circle ideas; rewrite the pitch part.
+- Other:
+
+**R3. Silent count-in?** A visual 3-2-1 (the circle fills), then the guide tone, then a short pause, then it listens. This avoids the speaker leaking into the take. Headphones make it optional.
+- **Suggested:** yes, silent count-in, guide tone first, then listen.
+- Other:
+
+**R4. The feedback loop in the first build.** Pick the order she would hear:
+- a) guide tone → she sings → her take with the ideal line softly under it → one kind sentence **Suggested**
+- b) add "hear it corrected" as a button (needs pitch shifting; later round)
+- c) live tone while she sings (needs headphones; later round)
+- Other:
+
+**R5. What do we say about loudness?** Only relative to her own last take ("steadier", "kept the same sound on the high note"), never a score, never "louder is better".
+- **Suggested:** yes. No loudness number in her view.
+- Other:
+
+**R6. Should the first build keep a "best take" and a "first take" for a then-and-now?**
+- **Suggested:** yes, two slots only, on the device.
+- Other:
+
+**R7. My Curiosities link.** For now: standalone. Later: a singing room, objectives as topics, a recital as a capstone, and the background tutor reads only the numbers (accuracy, length, date), never the audio.
+- **Suggested:** yes, keep the data shape compatible and decide at the database step.
+- Other:
+
+**R8. Teacher.** Would a short, printable or shareable "this week" summary (objective, tries, best accuracy, one thing to try) be useful to bring to a lesson? No audio, no names.
+- **Suggested:** later; park it in `research/06 tangents.md`.
+- Other:
+
+**R9. Who tests it, and on what?** Her iPad is the real test (lesson W2). Headless tests only prove the detector on synthetic tones.
+- **Suggested:** build, then you try it with her on the iPad, and notes go in ⚙️.
+- Other:

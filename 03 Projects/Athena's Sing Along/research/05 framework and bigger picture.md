@@ -16,12 +16,34 @@ Each future tool (breath timer, volume steadiness, rhythm clap-back, interval ea
 
 A tool is then: *objective + analysis recipe + feedback style*. That is the framework to design in the first build, even if only one tool exists.
 
-## Relation to the other repos
+## What the two repos actually show (read 2026-12-14)
 
-- **Athena's Piano Companion** (graduated to its own repo, ShimmyCane): hands-free recording, mic setup and pitch reading are the nearest ancestor. Its lessons (H10, H11, trim and mixer being pure, node-testable modules) apply directly. Not yet read in detail for this note; read the graduated repo's code before building (`04 AI/Graduated/Athena's Piano Companion/` holds its brief and lessons).
-- **My Curiosities** (nursery): a family learning framework with profiles, rooms, a tutor and capstones. Singing could be one **room**, and a recital or a recorded song could be a **capstone** (a tangible memory). The tutor idea (find the next step) fits "she enters her own objectives". Keep Sing Along standalone for now and share a data shape later.
-- **Listen to Dad** (nursery): voice-recording and sound booth parts; clips stay out of the public repo, same rule here.
-- **Rhythm Sticks** (graduated): timing and audio-clock lessons.
+### Athena's Piano Companion (graduated repo, code read)
+
+**Reuse as is, or nearly:**
+- **Mic setup:** `getUserMedia` with echo cancelling, noise suppression and auto gain off; an `AudioWorklet` that posts 2048-sample blocks, with a `ScriptProcessor` fallback for older Safari; the mic routed through a muted gain so nothing leaks to the speaker.
+- **`Listen.feed(samples)`:** all analysis runs on the audio clock and accepts made-up samples, so tests can feed a synthesized tone. This is exactly lesson T3 and should be copied as a design rule.
+- **Noise floor learning**, adaptive threshold, onset detection from level jumps.
+- **Cues made in the page** (`cues.js`): Web Audio tones, a four-beat count-in with a short high beat 4 so the speaker does not leak into the first note.
+- **`trim.js`, `mixer.js`:** pure functions, node-testable.
+- **One big circle with named states** (idle, waiting, count-in, recording, saving, error), a state-to-icon-and-word table, and a hint line. That is the minimal UI already.
+- **Take store:** IndexedDB first, then sync to the family database.
+
+**Must change for singing (important):**
+1. **Pitch range stops at about 1000 Hz.** `Listen.pitch` searches lags from `sr/1000`, so it cannot hear C6 (1047 Hz) or higher. A high operatic note such as F6 is about 1397 Hz. The singing detector needs a ceiling of about 1.5 to 2 kHz.
+2. **Pitch is one rounded MIDI note, read once, 70 ms after each onset.** Singing needs a **continuous** track in **cents** (every 10 to 20 ms), with a stable-middle median per note.
+3. **Autocorrelation with a 0.6 threshold** is rough. Use YIN or MPM (lesson candidate), guarded by the target note against octave errors.
+4. **Onsets from level jumps** suit a struck piano note, not a soft sung start. Use voiced/unvoiced (pitch found and level) instead.
+5. **Count-in tick heard by the microphone** is a bug found in Piano Companion (todo, round 3: the tick cancelled the pause). Here the guide tone and cues will also leak: use a **silent visual count-in**, or headphones, or play cues and start listening after they end.
+6. **Voice start/stop by speech recognition** was never verified on iPad Safari and shares the mic. Not for a first build: the big circle is the always-working path.
+7. **Cache:** old scripts were served from the browser cache (version on every script link, lesson A10).
+
+### My Curiosities (nursery, schematic, database draft and convo read)
+
+- **Profile** (first name, role, what makes the person stop, current rooms), **rooms**, **topics**, **capstones** (a tangible memory), and **rules** the tutor reads first (try before the answer, wrong shows kindly).
+- **Async pattern from Test Bank and Adventure:** nothing is generated while a child is looking. Responses are saved; a scheduled Claude Code run reads them, updates the profile and writes the next prompts. No AI key in the browser (lesson H4).
+- **Fits Sing Along as:** a **singing room**; each **objective** is a topic with her own interest and a "lens"; a recital or a finished song is a **capstone**; the **tutor run** reads only **numbers** (per-take accuracy summary, length, date), never audio, and proposes the next small objective, plus a short note for her lesson. Audio stays on the device.
+- Keep Sing Along standalone for the first build, but store objectives and take summaries in a shape that maps onto `mc_` tables later.
 
 ## "Listening-first" UI idea
 
