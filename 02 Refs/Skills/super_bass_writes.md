@@ -23,10 +23,10 @@ Anything you cannot classify counts as destructive.
 
 The first time a write is needed in this session:
 
-1. Stop and ask, in one short message: "Super Bass (`<table>` in `<project>`): may I write to it this session? I will still ask again before any delete or drop." Name the table(s) and what the write does.
+1. Stop and ask, in one short message: "May I write to the Family and Architecture databases this session (all tables)? I will still ask again before any delete or drop." Say briefly what the first write does.
 2. Wait for a plain yes. Silence, "maybe", or a question back is not a yes.
-3. If yes, the grant lasts for this session only, for the named table(s) and the project. It does not carry to other tables, other projects, or future sessions.
-4. Every later plain write to those tables runs without another question. Tell the user what was written in the final message.
+3. If yes, the grant lasts for this session only and covers every table in both linked projects (Family and Architecture). Ask only once; a new table or the other project is not a reason to ask again. It does not carry to future sessions.
+4. Every later plain write runs without another question. Tell the user what was written in the final message.
 
 A "no" means no writes. Read the table and report instead.
 
