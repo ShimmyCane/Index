@@ -1,4 +1,4 @@
-:root{--ink:#3a3340;--paper:#fff8ec;--mint:#cfeedd;--peach:#ffd9c2;--sky:#d6e8ff;--sun:#ffe9a8;--rose:#ffd6e0}
+:root{--ink:#3a3340;--paper:#fdeed8;--mint:#cfeedd;--peach:#ffd9c2;--sky:#d6e8ff;--sun:#ffe9a8;--rose:#ffd6e0}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.4 "Quicksand","Trebuchet MS",system-ui,sans-serif;
@@ -44,3 +44,4 @@ canvas{width:100%;height:auto;border:2.5px solid var(--ink);border-radius:12px;b
 #fixRows .row{margin:4px 0}
 #mainGraph{width:min(92vw,520px);height:auto}
 #howto{max-width:30em;margin:0}
+body[data-state=ready] #big{background:var(--sun)}

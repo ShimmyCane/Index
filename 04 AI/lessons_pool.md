@@ -410,3 +410,11 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - Capture is separate from sorting. A timed burst of fragments first, then naming, keeps the flow from stopping.
 - A title that joins two ideas gets a warning, not a block: a prompt to split it, and the learner decides.
 - Keep research notes public-safe in a `research/` folder, with a line on how sure each finding is.
+
+## From Athena's Sing Along (2026-12-14)
+- **Version the whole page, not just the app.** A version number in the code is not enough: if the script links keep an old `?v=`, a phone can run old code while the page says the new version. Make every link carry the same number, and check with one grep. _(Athena's Sing Along)_
+- **Give each build a visible sign.** A tint change or a version line on screen lets the person see at a glance that the new build loaded. Keep it slight, and keep the layout unchanged. _(Athena's Sing Along)_
+- **A picture of the analysis must show when it doesn't match.** A take with no voice near the line (a hum, room noise) was scored as "an octave lower" and praised. Octave folding hides bad matches, so reject a take that sits far from the line before scoring, and say so. _(Athena's Sing Along)_
+- **Check the order of a countdown in a headless run.** A silent count-in that ends before the guide does not read as a countdown to recording. Put the visible count right before the recording starts and test the sequence of states. _(Athena's Sing Along)_
+- **Answer what was asked, and say what is partly built.** A first version (for example, nudges in fixed steps) is not the mode the person described. Name what is missing and do not mark a request done until it is. _(Athena's Sing Along)_
+

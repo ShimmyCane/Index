@@ -1,0 +1,14 @@
+# Athena's Sing Along: version log
+
+Every build changes three things, so a phone shows it loaded: the version number (app and every script and style link carry the same `v=`), a new background tint on the page, and a line here.
+
+| Version | Build | Tint (page background) | What changed |
+|---|---|---|---|
+| 0.1.0 | 2026-12-14-1 | cream `#fff8ec` | First build: one circle, silent count-in, guide tone, pitch in cents, kind sentence, take replayed with the line under it |
+| 0.1.1 | 2026-12-14-2 | cream `#fff8ec` | Notes sync to the family database (`sg_notes`), with a family sign-in |
+| 0.1.2 | 2026-12-14-3 | cream `#fff8ec` | Record at least 5 s, stop after 3 s quiet; 2 s pause before analysis; her voice against the line on the main screen |
+| 0.1.3 | 2026-12-14-4 | cream `#fff8ec` | ⚙️ Fix a note: 25-cent nudges per note, hear the fixed try |
+| 0.1.4 | 2026-12-14-5 | cream `#fff8ec` | Sing, fix, then match: use the fixed try as the line; back to the set line |
+| 0.1.5 | 2026-12-14-6 | cream `#fff8ec` | Visible 3-2-1 countdown right before recording |
+| 0.1.6 | 2026-12-14-7 | cream `#fff8ec` | Pitch and time research page; keep the best try as the line; mode renamed "singing along with Athena" |
+| 0.1.7 | 2026-12-14-8 | warm sand `#fdeed8` | Script links brought to the app's version (they had stayed at 0.1.0-6, so phones could keep old code); first build with the tint and this log |
