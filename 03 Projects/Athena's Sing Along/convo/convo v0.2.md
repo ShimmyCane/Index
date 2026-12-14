@@ -52,3 +52,8 @@ Round 2. Follows `convo v0.1.md` (left as it was). You said you would answer aft
 **R9. Who tests it, and on what?** Her iPad is the real test (lesson W2). Headless tests only prove the detector on synthetic tones.
 - **Suggested:** build, then you try it with her on the iPad, and notes go in ⚙️.
 - Other:
+
+## Notes from Jimmy (2026-12-14, before answering)
+
+- She is not at a full opera range. She is at the beginning steps, moving toward high notes. So the target is a small step up from comfortable, not an operatic top note; the detector range and transposing still matter, but the first objective is modest (see R1).
+- An answer page for v0.1 and v0.2 together: `convo/answers v0.1-v0.2.html`. It copies the answers as text to paste into the chat; Claude then writes them into a new `## Answers` section here.
