@@ -30,11 +30,19 @@
 3. **Phase C: correct the audio.** PSOLA shift and WSOLA stretch on her take, so the corrected take sounds right. Test before use.
 4. **Phase D: the loop.** Play the target and her corrected take, she sings again, and the progress is kept per objective.
 
-## Decisions needed
+## Decisions (answered 2026-12-14)
+
+- **Audio method:** research first (`research/08 pitch and time shifting.html`). Leaning to a length-keeping library (SoundTouch family, LGPL: check the licence before copying code) for the first version; own PSOLA later.
+- **Target shape:** one note at a time for now.
+- **Her best take as a target:** yes, keep the best take. Built as ⭐ "Use my best try as the line" in ⚙️ → Fix a note.
+
+Name of the mode: **singing along with Athena** (not the earlier name).
+
+## Decisions (open, from the first draft)
 
 - **Phase C method:** write our own, or use a library (for example SoundTouch, with a licence note)?
 - **Target curve shape:** per-note only (simple), or a free pitch curve through a phrase (richer, harder to sing)?
-- **Her own take as the target:** should her best take be usable as a target (the "Mom" idea) or only the set line and edited copies?
+- **Her own take as the target:** should her best take be usable as a target, or only the set line and edited copies? (Answered: yes, see above.)
 
 ## Not in this plan
 
