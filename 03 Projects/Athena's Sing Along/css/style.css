@@ -40,3 +40,7 @@ canvas{width:100%;height:auto;border:2.5px solid var(--ink);border-radius:12px;b
 #errpanel{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:#fff;border-top:3px solid var(--ink);z-index:40;padding:8px 12px;font:13px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap}
 .note{border:2px solid var(--ink);border-radius:10px;padding:6px 8px;margin:6px 0;background:#fffdf7}
 .note.done{opacity:.55}
+
+#fixRows .row{margin:4px 0}
+#mainGraph{width:min(92vw,520px);height:auto}
+#howto{max-width:30em;margin:0}

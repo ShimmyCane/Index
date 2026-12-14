@@ -3,13 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sing along with Athena</title>
-<link rel="stylesheet" href="css/style.css?v=0.1.0-2">
+<link rel="stylesheet" href="css/style.css?v=0.1.0-4">
 </head><body data-state="idle">
 <main>
   <div class="tag">🎤 Sing along with Athena</div>
   <button id="big" type="button" aria-label="Sing"><span id="icon">🎤</span><span id="word">Tap to sing</span></button>
   <div id="dots" hidden><i></i><i></i><i></i></div>
   <p id="say" aria-live="polite"></p>
+  <canvas id="mainGraph" width="600" height="260" aria-label="Your voice against the line"></canvas>
+  <p class="small" id="howto">How to read the picture: the dashed boxes are the line. Red dots are your voice. Higher on the picture is higher in pitch, and left to right is time.</p>
   <p id="hint"></p>
 </main>
 
@@ -30,6 +32,13 @@
     <button class="o" id="hFirst" type="button">My first try</button>
     <button class="o" id="hBest" type="button">My best try</button>
     <p class="small" id="hmsg" style="width:100%"></p>
+  </div></details>
+
+  <details><summary>🎚️ Fix a note</summary><div>
+    <p class="small">Nudge a note of your last try up or down, then hear it again. First version: the note's length changes a little too.</p>
+    <div id="fixRows"></div>
+    <div class="row"><button class="o" id="fixHear" type="button">▶ Hear the fixed try</button><button class="o" id="fixReset" type="button">Undo all nudges</button></div>
+    <p class="small" id="fixMsg"></p>
   </div></details>
 
   <details><summary>👀 Show me</summary><div>
@@ -73,10 +82,11 @@
 </aside>
 <div id="errpanel" hidden></div>
 
-<script src="js/pitch.js?v=0.1.0-2"></script>
-<script src="js/analysis.js?v=0.1.0-2"></script>
-<script src="js/store.js?v=0.1.0-2"></script>
-<script src="js/family.js?v=0.1.0-2"></script>
-<script src="js/audio.js?v=0.1.0-2"></script>
-<script src="js/app.js?v=0.1.0-2"></script>
+<script src="js/pitch.js?v=0.1.0-4"></script>
+<script src="js/fix.js?v=0.1.0-4"></script>
+<script src="js/analysis.js?v=0.1.0-4"></script>
+<script src="js/store.js?v=0.1.0-4"></script>
+<script src="js/family.js?v=0.1.0-4"></script>
+<script src="js/audio.js?v=0.1.0-4"></script>
+<script src="js/app.js?v=0.1.0-4"></script>
 </body></html>
