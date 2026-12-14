@@ -64,7 +64,7 @@
   // Plays an objective (a soft round tone per note). Returns the time it ends.
   Au.playLine = function (obj, t0, peak) {
     var end = t0;
-    obj.notes.forEach(function (n) { tone(t0 + n.start, Pitch.midiToHz(n.midi), n.dur, peak, 'sine'); end = Math.max(end, t0 + n.start + n.dur); });
+    obj.notes.forEach(function (n) { tone(t0 + n.start, Pitch.midiToHz(n.midi + (n.cents || 0) / 100), n.dur, peak, 'sine'); end = Math.max(end, t0 + n.start + n.dur); });
     return end;
   };
   Au.playTake = function (data, sr, t0, from, to) {

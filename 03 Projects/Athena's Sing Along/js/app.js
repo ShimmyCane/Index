@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.1.3', build: '2026-12-14-4', errors: [] };
+  var Sing = window.Sing = { version: '0.1.4', build: '2026-12-14-5', errors: [] };
   Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
   var S = Sing.settings;
   function saveS() { Store.set('settings', S); }
@@ -18,8 +18,11 @@
   // ---- the one objective for the first build (hard-coded, lesson W12). Notes are E4 G4 A4 C5; the high one is held longest.
   var OBJ = { name: 'Reach up', notes: [{ midi: 64, start: 0, dur: 1.0 }, { midi: 67, start: 1.2, dur: 1.0 }, { midi: 69, start: 2.4, dur: 1.0 }, { midi: 72, start: 3.6, dur: 1.8 }] };
   var LIMIT = { tries: 10, minutes: 30 };
-  function tobj() { return Analysis.transposed(OBJ, S.transpose); }
-  function lineNames() { return tobj().notes.map(function (n) { return Pitch.name(n.midi); }).join(' '); }
+  // The line to match: the set line, or a line made from a fixed try (Mom's way: sing, fix, hear, then match).
+  function baseObj() { return Store.get('myline', null) || OBJ; }
+  function tobj() { return Analysis.transposed(baseObj(), S.transpose); }
+  function E(n) { return n.midi + (n.cents || 0) / 100; }
+  function lineNames() { return tobj().notes.map(function (n) { return Pitch.name(E(n)); }).join(' '); }
 
   // ---- the circle
   var LOOK = { idle: ['🎤', 'Tap to sing'], countin: ['✨', 'Get ready'], guide: ['👂', 'Listen'], sing: ['🎶', 'Your turn'], think: ['💭', 'Hmm…'], feedback: ['🔊', 'Listen'], rest: ['🌙', 'Rest'], error: ['🎤', 'Tap to try again'] };
@@ -131,7 +134,7 @@
   $('gear').onclick = function () { $('drawer').hidden = false; refresh(); };
   $('close').onclick = function () { $('drawer').hidden = true; };
   function refresh() {
-    $('objname').textContent = OBJ.name; $('objnotes').textContent = lineNames();
+    $('objname').textContent = Store.get('myline', null) ? 'Your fixed line' : OBJ.name; $('objnotes').textContent = lineNames(); $('backLine').hidden = !Store.get('myline', null);
     $('trans').textContent = S.transpose === 0 ? 'Starting height.' : (S.transpose < 0 ? S.transpose * -1 + (S.transpose === -1 ? ' piano key' : ' piano keys') + ' lower than the start.' : S.transpose + (S.transpose === 1 ? ' piano key' : ' piano keys') + ' higher than the start.');
     $('speak').textContent = S.speak ? '🗣️ Spoken answer: on' : '🔇 Spoken answer: off'; $('speak').classList.toggle('sel', S.speak);
     $('vol').value = S.vol; $('showErr').textContent = S.showErr ? 'Show errors: on' : 'Show errors: off'; $('showErr').classList.toggle('sel', S.showErr);
@@ -140,7 +143,7 @@
   $('lower').onclick = function () { S.transpose = Math.max(-7, S.transpose - 1); saveS(); refresh(); preview(); };
   $('higher').onclick = function () { S.transpose = Math.min(3, S.transpose + 1); saveS(); refresh(); preview(); };
   $('reset').onclick = function () { S.transpose = 0; saveS(); refresh(); };
-  function preview() { Audio2.ensure(); Audio2.hush(); Audio2.playLine({ notes: [tobj().notes[0]] }, Audio2.now() + 0.05, 0.3); }
+  function preview() { Audio2.ensure(); Audio2.hush(); Audio2.playLine(tobj(), Audio2.now() + 0.05, 0.3); }
   $('speak').onclick = function () { S.speak = !S.speak; saveS(); refresh(); };
   $('vol').oninput = function () { S.vol = +this.value; saveS(); Audio2.setVolume(S.vol); };
   $('showErr').onclick = function () { S.showErr = !S.showErr; saveS(); refresh(); };
@@ -165,7 +168,7 @@
       nudges[k] = 0;
       var row = document.createElement('div'); row.className = 'row';
       var lab = document.createElement('span'); lab.className = 'small'; lab.style.minWidth = '7em';
-      lab.textContent = 'Note ' + (k + 1) + ' ' + Pitch.name(n.midi);
+      lab.textContent = 'Note ' + (k + 1) + ' ' + Pitch.name(E(tobj().notes[k]));
       var dn = document.createElement('button'); dn.className = 'o'; dn.type = 'button'; dn.textContent = '⬇️ 25¢';
       var up = document.createElement('button'); up.className = 'o'; up.type = 'button'; up.textContent = '⬆️ 25¢';
       var val = document.createElement('span'); val.className = 'small'; val.textContent = '0¢';
@@ -175,6 +178,19 @@
     });
   }
   $('fixReset').onclick = function () { fixDraw(); };
+  // Mom's way: the fixed try becomes the line to match. Each note is bent by its nudges, from the line it was sung against.
+  $('fixUse').onclick = function () {
+    if (!last || !last.res.heard) { $('fixMsg').textContent = 'Sing a try first.'; return; }
+    var base = baseObj(), cur = tobj();
+    var notes = base.notes.map(function (n, k) {
+      var nudge = nudges[k] || 0, c = (n.cents || 0) + nudge;
+      return { midi: n.midi, start: n.start, dur: n.dur, cents: c };
+    });
+    Store.set('myline', { name: 'Your fixed line', notes: notes });
+    fixDraw(); refresh(); preview();
+    $('fixMsg').textContent = 'Saved as your line. Sing it again and try to match it.';
+  };
+  $('backLine').onclick = function () { Store.set('myline', null); refresh(); $('fixMsg').textContent = 'Back to the set line.'; };
   $('fixHear').onclick = function () {
     if (!last || !last.res.heard) { $('fixMsg').textContent = 'Sing a try first.'; return; }
     var segs = [];
@@ -192,10 +208,10 @@
   function paintGraph(id) {
     var cv = $(id), c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
     if (!last || !last.res.heard) { c.fillStyle = '#3a3340'; c.font = '20px sans-serif'; c.fillText('Your picture shows after a try.', 20, 40); return; }
-    var o = last.obj, r = last.res, tmax = r.shift + Analysis.length(o) + 1, lo = Math.min.apply(null, o.notes.map(function (n) { return n.midi; })) - 4, hi = Math.max.apply(null, o.notes.map(function (n) { return n.midi; })) + 4;
+    var o = last.obj, r = last.res, tmax = r.shift + Analysis.length(o) + 1, lo = Math.min.apply(null, o.notes.map(E)) - 4, hi = Math.max.apply(null, o.notes.map(E)) + 4;
     function X(t) { return 10 + (t / tmax) * (cv.width - 20); } function Y(m) { return cv.height - 10 - ((m - lo) / (hi - lo)) * (cv.height - 20); }
     c.strokeStyle = '#3a3340'; c.lineWidth = 2.5; c.setLineDash([10, 6]);                    // the line: dashed boxes
-    o.notes.forEach(function (n) { var x = X(n.start + r.shift), w = X(n.start + r.shift + n.dur) - x; c.fillStyle = 'rgba(207,238,221,0.6)'; c.fillRect(x, Y(n.midi + 0.5), w, Y(n.midi - 0.5) - Y(n.midi + 0.5)); c.strokeRect(x, Y(n.midi + 0.5), w, Y(n.midi - 0.5) - Y(n.midi + 0.5)); });
+    o.notes.forEach(function (n) { var x = X(n.start + r.shift), w = X(n.start + r.shift + n.dur) - x; c.fillStyle = 'rgba(207,238,221,0.6)'; c.fillRect(x, Y(E(n) + 0.5), w, Y(E(n) - 0.5) - Y(E(n) + 0.5)); c.strokeRect(x, Y(E(n) + 0.5), w, Y(E(n) - 0.5) - Y(E(n) + 0.5)); });
     c.setLineDash([]);
     c.fillStyle = '#c0392b'; r.frames.forEach(function (f) { if (!f.f) return; var m = Pitch.hzToMidi(f.f); if (m < lo || m > hi) return; c.beginPath(); c.arc(X(f.t), Y(m), 4, 0, 6.3); c.fill(); });
   }
@@ -276,6 +292,7 @@
   // test hook: feed a made-up take through the same path as a real one
   Sing.testTake = function (x, sr) { token++; clearTimers(); Audio2.ensure(); setState('sing'); return new Promise(function (res) { finish(x, sr, token); var iv = setInterval(function () { if (last && state !== 'think') { clearInterval(iv); res(last.res); } }, 50); }); };
   Sing.state = function () { return state; };
+  Sing.line = function () { return tobj().notes.map(function (n) { return E(n); }); };
   Sing.beginTest = begin;
   setState('idle', 'Tap the circle, then sing along'); $('ver').textContent = Sing.version;
 })();
