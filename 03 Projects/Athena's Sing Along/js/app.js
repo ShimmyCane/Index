@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.1.2', build: '2026-12-14-3', errors: [] };
+  var Sing = window.Sing = { version: '0.1.3', build: '2026-12-14-4', errors: [] };
   Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
   var S = Sing.settings;
   function saveS() { Store.set('settings', S); }
@@ -89,7 +89,7 @@
       var res, o = tobj();
       try { res = Analysis.score(Analysis.track(x, sr), o); } catch (e) { Sing.err('Analysis', e); setState('idle', 'Something went wrong. Tap to try again.'); return; }
       var sentence = Analysis.sentence(res); say(sentence); speak(sentence);
-      last = { data: x, sr: sr, res: res, obj: o, at: Date.now() };
+      last = { data: x, sr: sr, res: res, obj: o, at: Date.now() }; fixDraw();
       record(res, o, sentence); drawGraph(); weekText();
       if (!res.heard) { setState('idle', 'Tap to try again'); return; }
       setState('feedback', 'Your voice, then your voice with the line under it');
@@ -153,6 +153,39 @@
   $('hLast').onclick = function () { hear(function () { if (!last) { $('hmsg').textContent = 'No try yet today.'; return; } $('hmsg').textContent = ''; playback(last, token); }); };
   $('hFirst').onclick = function () { slot('first', 'first try'); };
   $('hBest').onclick = function () { slot('best', 'best try'); };
+
+  // ---- fix a note: nudge one held note of the last try by 25 cents, then hear it (js/fix.js)
+  var nudges = [];                                              // cents per note, for the last try
+  function fixDraw() {
+    var box = $('fixRows'); box.innerHTML = ''; nudges = [];
+    if (!last || !last.res.heard) { $('fixMsg').textContent = 'Sing a try first.'; return; }
+    $('fixMsg').textContent = '';
+    last.res.notes.forEach(function (n, k) {
+      if (n.missed) { nudges[k] = 0; return; }
+      nudges[k] = 0;
+      var row = document.createElement('div'); row.className = 'row';
+      var lab = document.createElement('span'); lab.className = 'small'; lab.style.minWidth = '7em';
+      lab.textContent = 'Note ' + (k + 1) + ' ' + Pitch.name(n.midi);
+      var dn = document.createElement('button'); dn.className = 'o'; dn.type = 'button'; dn.textContent = '⬇️ 25¢';
+      var up = document.createElement('button'); up.className = 'o'; up.type = 'button'; up.textContent = '⬆️ 25¢';
+      var val = document.createElement('span'); val.className = 'small'; val.textContent = '0¢';
+      function set(d) { nudges[k] = Math.max(-100, Math.min(100, nudges[k] + d)); val.textContent = (nudges[k] > 0 ? '+' : '') + nudges[k] + '¢'; }
+      dn.onclick = function () { set(-25); }; up.onclick = function () { set(25); };
+      row.appendChild(lab); row.appendChild(dn); row.appendChild(up); row.appendChild(val); box.appendChild(row);
+    });
+  }
+  $('fixReset').onclick = function () { fixDraw(); };
+  $('fixHear').onclick = function () {
+    if (!last || !last.res.heard) { $('fixMsg').textContent = 'Sing a try first.'; return; }
+    var segs = [];
+    last.res.notes.forEach(function (n, k) { if (!n.missed && nudges[k]) segs.push({ from: n.from - 0.02, to: n.to + 0.02, cents: nudges[k] }); });
+    if (!segs.length) { $('fixMsg').textContent = 'Nudge a note first.'; return; }
+    hear(function () {
+      var fixed = Fix.apply(last.data, last.sr, segs);
+      playback({ data: fixed, sr: last.sr, res: last.res, obj: last.obj }, token);
+      $('fixMsg').textContent = 'Playing your try with ' + segs.length + ' note(s) nudged.';
+    });
+  };
 
   // ---- show me (opt-in graph)
   function drawGraph() { paintGraph('graph'); paintGraph('mainGraph'); }
