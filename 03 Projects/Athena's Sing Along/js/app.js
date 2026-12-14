@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.1.4', build: '2026-12-14-5', errors: [] };
+  var Sing = window.Sing = { version: '0.1.5', build: '2026-12-14-6', errors: [] };
   Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
   var S = Sing.settings;
   function saveS() { Store.set('settings', S); }
@@ -25,7 +25,7 @@
   function lineNames() { return tobj().notes.map(function (n) { return Pitch.name(E(n)); }).join(' '); }
 
   // ---- the circle
-  var LOOK = { idle: ['🎤', 'Tap to sing'], countin: ['✨', 'Get ready'], guide: ['👂', 'Listen'], sing: ['🎶', 'Your turn'], think: ['💭', 'Hmm…'], feedback: ['🔊', 'Listen'], rest: ['🌙', 'Rest'], error: ['🎤', 'Tap to try again'] };
+  var LOOK = { idle: ['🎤', 'Tap to sing'], countin: ['✨', 'Get ready'], guide: ['👂', 'Listen'], ready: ['3', 'Get ready'], sing: ['🎶', 'Your turn'], think: ['💭', 'Hmm…'], feedback: ['🔊', 'Listen'], rest: ['🌙', 'Rest'], error: ['🎤', 'Tap to try again'] };
   var state = 'idle', token = 0, timers = [], last = null;
   function setState(s, hint) {
     state = s; document.body.dataset.state = s; $('icon').textContent = LOOK[s][0]; $('word').textContent = LOOK[s][1];
@@ -66,7 +66,15 @@
   }
   function guide(my) {
     setState('guide', 'Listen to the line first'); var o = tobj(), t0 = Audio2.now() + 0.1, end = Audio2.playLine(o, t0, 0.3);
-    later(function () { sing(my); }, (end - Audio2.now() + 0.5) * 1000, my);
+    later(function () { countdown(my, 3); }, (end - Audio2.now() + 0.5) * 1000, my);
+  }
+  // The visible countdown right before recording: 3, 2, 1 on the circle, then she sings. Silent, as she chose.
+  function countdown(my, n) {
+    if (my !== token) return;
+    if (n === 3) setState('ready', 'Get ready: she starts on 1');
+    $('icon').textContent = String(n); $('word').textContent = n > 1 ? 'Get ready' : 'Sing!';
+    if (n > 1) later(function () { countdown(my, n - 1); }, 900, my);
+    else later(function () { sing(my); }, 900, my);
   }
   function sing(my) {
     sawVoice = false; loudAt = Date.now(); recStart = Date.now(); Audio2.begin(); setState('sing', 'Sing the line. Tap the circle if you are finished.');
@@ -125,7 +133,7 @@
 
   $('big').addEventListener('click', function () {
     if (state === 'idle' || state === 'error' || state === 'rest') { begin(); }
-    else if (state === 'countin' || state === 'guide') { token++; clearTimers(); Audio2.hush(); setState('idle', 'Tap to sing'); }
+    else if (state === 'countin' || state === 'guide' || state === 'ready') { token++; clearTimers(); Audio2.hush(); setState('idle', 'Tap to sing'); }
     else if (state === 'sing') { stop(token); }
     else if (state === 'feedback') { token++; clearTimers(); Audio2.hush(); begin(); }
   });

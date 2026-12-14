@@ -44,3 +44,4 @@ canvas{width:100%;height:auto;border:2.5px solid var(--ink);border-radius:12px;b
 #fixRows .row{margin:4px 0}
 #mainGraph{width:min(92vw,520px);height:auto}
 #howto{max-width:30em;margin:0}
+body[data-state=ready] #big{background:var(--sun)}
