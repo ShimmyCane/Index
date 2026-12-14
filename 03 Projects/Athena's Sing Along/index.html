@@ -3,13 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sing along with Athena</title>
-<link rel="stylesheet" href="css/style.css?v=0.1.0-2">
+<link rel="stylesheet" href="css/style.css?v=0.1.0-3">
 </head><body data-state="idle">
 <main>
   <div class="tag">🎤 Sing along with Athena</div>
   <button id="big" type="button" aria-label="Sing"><span id="icon">🎤</span><span id="word">Tap to sing</span></button>
   <div id="dots" hidden><i></i><i></i><i></i></div>
   <p id="say" aria-live="polite"></p>
+  <canvas id="mainGraph" width="600" height="260" aria-label="Your voice against the line"></canvas>
+  <p class="small" id="howto">How to read the picture: the dashed boxes are the line. Red dots are your voice. Higher on the picture is higher in pitch, and left to right is time.</p>
   <p id="hint"></p>
 </main>
 
@@ -73,10 +75,10 @@
 </aside>
 <div id="errpanel" hidden></div>
 
-<script src="js/pitch.js?v=0.1.0-2"></script>
-<script src="js/analysis.js?v=0.1.0-2"></script>
-<script src="js/store.js?v=0.1.0-2"></script>
-<script src="js/family.js?v=0.1.0-2"></script>
-<script src="js/audio.js?v=0.1.0-2"></script>
-<script src="js/app.js?v=0.1.0-2"></script>
+<script src="js/pitch.js?v=0.1.0-3"></script>
+<script src="js/analysis.js?v=0.1.0-3"></script>
+<script src="js/store.js?v=0.1.0-3"></script>
+<script src="js/family.js?v=0.1.0-3"></script>
+<script src="js/audio.js?v=0.1.0-3"></script>
+<script src="js/app.js?v=0.1.0-3"></script>
 </body></html>

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.1.1', build: '2026-12-14-2', errors: [] };
+  var Sing = window.Sing = { version: '0.1.2', build: '2026-12-14-3', errors: [] };
   Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
   var S = Sing.settings;
   function saveS() { Store.set('settings', S); }
@@ -72,7 +72,9 @@
       if (my !== token || state !== 'sing') return;
       var el = (Date.now() - recStart) / 1000;
       var quiet = (Date.now() - loudAt) / 1000;
-      if (el >= total + 4 || (sawVoice && quiet > 1.3 && el > 2.5) || (!sawVoice && el > 7)) return stop(my);
+      if (el >= Math.max(total + 4, 20)) return stop(my);                  // the longest take
+      if (el >= 5 && sawVoice && quiet > 3) return stop(my);              // at least 5 s, then stop after 3 s of quiet
+      if (el >= 12 && !sawVoice) return stop(my);                         // nothing heard for 12 s
       later(poll, 100, my);
     })();
   }
@@ -81,7 +83,7 @@
     var x = Audio2.end(); finish(x, Audio2.sr, my === undefined ? token : my);
   }
   function finish(x, sr, my) {
-    setState('think', ''); say('');
+    setState('think', 'Hmm… let me listen back'); say('');
     setTimeout(function () {
       if (my !== token) return;
       var res, o = tobj();
@@ -92,7 +94,7 @@
       if (!res.heard) { setState('idle', 'Tap to try again'); return; }
       setState('feedback', 'Your voice, then your voice with the line under it');
       playback(last, my, function () { setState('idle', 'Tap to sing again'); });
-    }, 40);
+    }, 2000);
   }
   function tipOf(res) {
     if (!res.heard) return ''; var t = res.notes[res.top]; if (t.missed) return 'a stronger breath, same easy sound';
@@ -153,13 +155,15 @@
   $('hBest').onclick = function () { slot('best', 'best try'); };
 
   // ---- show me (opt-in graph)
-  function drawGraph() {
-    var cv = $('graph'), c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
-    if (!last || !last.res.heard) { c.fillStyle = '#3a3340'; c.font = '20px sans-serif'; c.fillText('Sing a try and it shows here.', 20, 40); return; }
+  function drawGraph() { paintGraph('graph'); paintGraph('mainGraph'); }
+  function paintGraph(id) {
+    var cv = $(id), c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+    if (!last || !last.res.heard) { c.fillStyle = '#3a3340'; c.font = '20px sans-serif'; c.fillText('Your picture shows after a try.', 20, 40); return; }
     var o = last.obj, r = last.res, tmax = r.shift + Analysis.length(o) + 1, lo = Math.min.apply(null, o.notes.map(function (n) { return n.midi; })) - 4, hi = Math.max.apply(null, o.notes.map(function (n) { return n.midi; })) + 4;
     function X(t) { return 10 + (t / tmax) * (cv.width - 20); } function Y(m) { return cv.height - 10 - ((m - lo) / (hi - lo)) * (cv.height - 20); }
-    c.fillStyle = '#cfeedd'; c.strokeStyle = '#3a3340'; c.lineWidth = 2.5;
-    o.notes.forEach(function (n) { var x = X(n.start + r.shift), w = X(n.start + r.shift + n.dur) - x; c.fillRect(x, Y(n.midi + 0.5), w, Y(n.midi - 0.5) - Y(n.midi + 0.5)); c.strokeRect(x, Y(n.midi + 0.5), w, Y(n.midi - 0.5) - Y(n.midi + 0.5)); });
+    c.strokeStyle = '#3a3340'; c.lineWidth = 2.5; c.setLineDash([10, 6]);                    // the line: dashed boxes
+    o.notes.forEach(function (n) { var x = X(n.start + r.shift), w = X(n.start + r.shift + n.dur) - x; c.fillStyle = 'rgba(207,238,221,0.6)'; c.fillRect(x, Y(n.midi + 0.5), w, Y(n.midi - 0.5) - Y(n.midi + 0.5)); c.strokeRect(x, Y(n.midi + 0.5), w, Y(n.midi - 0.5) - Y(n.midi + 0.5)); });
+    c.setLineDash([]);
     c.fillStyle = '#c0392b'; r.frames.forEach(function (f) { if (!f.f) return; var m = Pitch.hzToMidi(f.f); if (m < lo || m > hi) return; c.beginPath(); c.arc(X(f.t), Y(m), 4, 0, 6.3); c.fill(); });
   }
 
