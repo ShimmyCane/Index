@@ -79,3 +79,7 @@ Pasted by Jimmy from `convo/answers v0.1-v0.2.html`.
 - **R8 Teacher:** yes, in the first build. Built as ⚙️ "This week": a copyable text summary (objective, tries, best high note, one thing to try), no audio and no names.
 - **Q11 First build:** one hard-coded objective.
 - **R9 Testing:** Jimmy tries it with her on the iPad and leaves notes in ⚙️.
+
+## Family database for notes (2026-12-14)
+
+Jimmy asked for notes to be saved to the family database. Built: `sg_notes` in the Family project, with the family sign-in in ⚙️ → Notes for improvement. Notes still stay on the device, and the page works without a sign-in.

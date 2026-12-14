@@ -57,7 +57,7 @@ One page, `index.html`, one large circle:
 
 ## Database plan
 
-Planned, not applied: `database.json` (prefix `sg_`, Family project), for takes' summaries (numbers, not audio) and, later, the audio in a private bucket, so Jimmy can listen. Applied after the MVP is tried, with the family sign-in. Row-level security in the same step as each table.
+Notes: `sg_notes` is live in the Family project (2026-12-14), with a family sign-in in ⚙️ → Notes for improvement; notes stay on the device too. Takes and tries: planned, not applied: `database.json` (prefix `sg_`, Family project), for takes' summaries (numbers, not audio) and, later, the audio in a private bucket, so Jimmy can listen. Applied after the MVP is tried, with the family sign-in. Row-level security in the same step as each table.
 
 ## Feedback plan
 

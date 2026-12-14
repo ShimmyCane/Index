@@ -16,3 +16,5 @@ F1 fixed spots for the main action; F3 plain words with real numbers (sentence u
 **Unverified:** a real child's voice on a real iPad (detector clarity threshold, count-in length, auto-stop); the spoken answer on iPad Safari; echo of the guide tone into the microphone without headphones (the count-in is silent, the guide ends before listening starts, but speaker tail is untested); long sessions.
 
 **Next:** Jimmy tries it with her and leaves notes in ⚙️; then convo v0.3. Likely next builds: objective editor, "hear it corrected", live tone with headphones, database sync.
+
+**2026-12-14 (later):** `sg_notes` applied to the Family project (test rolled back first; verify read-only: RLS on, three family policies, anon blocked, registered as app `sing-along`). The page signs in with the family login (session on the device, password not stored) and saves notes to `sg_notes` when signed in; notes also stay on the device. Not yet tested with a real family sign-in (no login here). Six unregistered objects in the Family project belong to other apps (`ec_people`, `lkg_children`, `lkg_submissions`, `storytime_*`); not touched.
