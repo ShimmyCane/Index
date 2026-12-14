@@ -1,0 +1,13 @@
+{
+  "project": "Athena's Sing Along",
+  "database": "Family (twvqvutrcobedvuhnzxq)",
+  "prefix": "sg_",
+  "status": "planned",
+  "note": "Planned from convo v0.2 Q6. Not applied. The MVP keeps everything on the device. Confirm the prefix against the registry before applying. Audio, if synced, goes to a private bucket; the tables hold numbers only.",
+  "tables": [
+    { "name": "sg_objectives", "intent": "What she is practising: a name, the notes (midi, start, length) and who set it. One hard-coded objective in the MVP.", "status": "planned" },
+    { "name": "sg_tries", "intent": "One row per try: when, objective, transposition, per-note pitch error in cents and held seconds, the sentence given. Numbers only. Read by the family; written by the signed-in singer.", "status": "planned" },
+    { "name": "sg_takes", "intent": "Pointer to a take's audio in the private bucket (first, best, or kept), with its try id. Takes are never public.", "status": "planned" },
+    { "name": "sg_notes", "intent": "Notes for improvement, as in other nursery apps, with the version and the panel.", "status": "planned" }
+  ]
+}

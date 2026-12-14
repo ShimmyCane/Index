@@ -1,0 +1,18 @@
+# Athena's Sing Along: brief
+
+**State (2026-12-14):** MVP 0.1.0 built after Jimmy's answers (convo v0.2). Headless-tested only (node tests for the detector and scoring; Playwright at 390, 768 and 1180 widths, including the whole microphone path with a fake device). Not tried on an iPad or a child's voice. Takes on the device; database planned (`sg_`), not applied.
+
+**Idea:** listening-first vocal practice. One circle: silent count-in, guide tone, she sings, kind sentence, her take then her take with the line under it. Beginner target (E4 G4 A4 C5), transposable. Separate project (R2, R7). Track A.
+
+**Architecture:** plain HTML/CSS/JS, no build, classic scripts with a build number on each link. `pitch.js` YIN (130 to 2200 Hz), `analysis.js` pure scoring and sentences, `audio.js`, `store.js`, `app.js`.
+
+**Privacy:** the singer is a young child with a private teacher. Repo holds first name only; no age, school, teacher, location or recordings.
+
+## Lessons to apply
+
+F1 fixed spots for the main action; F3 plain words with real numbers (sentence uses "a quarter of a piano key"); F6 few options; F9 short labels; H1 Pages for the mic; H3 offline is not an error; H8 `athsing_` storage keys; H9 audio built at first touch; H10 mic with processing off; H11 one mic request per visit, no automatic retry; L17 no family details in content; P1/P2 gear and opt-in errors; P8 phone-width check; P15 48 px targets; T3 assert known pitch (done in node tests); T12 real touch events (Playwright tap); W2 verify on real device (not done yet); W3 what should never happen (built, see schematic).
+
+**Verified:** detector within 10 cents from 196 to 1900 Hz; made-up takes with known errors (top note 50 cents low, 40 high, an octave lower, quiet voice, silence, vibrato) scored correctly; fake-microphone run goes countin, guide, sing, feedback and says the right sentence; no sideways scroll at three widths; targets at least 46 px.
+**Unverified:** a real child's voice on a real iPad (detector clarity threshold, count-in length, auto-stop); the spoken answer on iPad Safari; echo of the guide tone into the microphone without headphones (the count-in is silent, the guide ends before listening starts, but speaker tail is untested); long sessions.
+
+**Next:** Jimmy tries it with her and leaves notes in ⚙️; then convo v0.3. Likely next builds: objective editor, "hear it corrected", live tone with headphones, database sync.
