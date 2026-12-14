@@ -1,6 +1,6 @@
 # Research: Athena's Sing Along
 
-Level: **101** (plain-words survey from a vocal-coach point of view). Written 2026-12-14 from general knowledge of voice pedagogy and audio signal processing. **No web sources were fetched**, so there are no links yet; claims marked *(check)* should be confirmed with her teacher or a source before they drive a design decision. A 201 round with real links is the next step.
+Level: **101**, with a first set of linked sources in `07 sources.md` (links returned by web search; summaries read, full texts not). Written 2026-12-14. Claims marked *(check)* should be confirmed with her teacher or a source before they drive a design decision.
 
 Privacy: this folder describes "a young child in one-to-one lessons". It carries no age, name beyond the first, teacher, school or place, and no recordings.
 
@@ -12,6 +12,7 @@ Privacy: this folder describes "a young child in one-to-one lessons". It carries
 | `04 practice design.md` | How a coach structures practice; what a tool should and should not do |
 | `05 framework and bigger picture.md` | Reusable pieces for future voice tools; links to Piano Companion and My Curiosities |
 | `06 tangents.md` | Ideas that came up on the way |
+| `07 sources.md` | Linked sources: pitch detection, browser mic, children's singing |
 
 ## Five-line summary
 
