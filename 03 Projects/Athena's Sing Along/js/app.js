@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.1.0', build: '2026-12-14-1', errors: [] };
+  var Sing = window.Sing = { version: '0.1.1', build: '2026-12-14-2', errors: [] };
   Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
   var S = Sing.settings;
   function saveS() { Store.set('settings', S); }
@@ -179,24 +179,52 @@
   }
   $('copyWeek').onclick = function () { weekText(); copyText($('week').value, this, $('week')); };
 
-  // ---- notes for improvement (device first)
+  // ---- notes for improvement: on this device first; saved to the family database when signed in (sg_notes)
+  function allNotes() { return Store.get('notes', []); }
+  function setNotes(all) { Store.set('notes', all); }
+  function famLine() {
+    $('famState').textContent = Family.signedIn() ? 'Family database: signed in as ' + Family.who() + '. New notes are saved there too.' : 'Family database: not signed in. Notes stay on this device.';
+    $('famSignIn').hidden = Family.signedIn(); $('famOut').hidden = !Family.signedIn();
+  }
+  function syncOne(n) {
+    if (!Family.signedIn()) return Promise.resolve();
+    return Family.pushNotes([n]).then(function () { n.synced = true; }, function (e) { Sing.err('Family notes', e); });
+  }
   function notesDraw() {
-    var box = $('notes'); box.innerHTML = '';
-    Store.get('notes', []).slice().reverse().forEach(function (n) {
+    var box = $('notes'); box.innerHTML = ''; famLine();
+    allNotes().slice().reverse().forEach(function (n) {
       var d = document.createElement('div'); d.className = 'note' + (n.done ? ' done' : '');
-      d.textContent = n.text + ' (' + n.date + ', v' + n.v + (n.where ? ', ' + n.where : '') + ')';
+      d.textContent = n.text + ' (' + n.date + ', v' + n.v + (n.where ? ', ' + n.where : '') + ')' + (n.synced ? ' · in family database' : ' · device only');
       var b = document.createElement('button'); b.className = 'o'; b.type = 'button'; b.textContent = n.done ? 'Reopen' : 'Done';
-      b.onclick = function () { var all = Store.get('notes', []); all.forEach(function (x) { if (x.id === n.id) x.done = !x.done; }); Store.set('notes', all); notesDraw(); };
+      b.onclick = function () {
+        var all = allNotes(); all.forEach(function (x) { if (x.id === n.id) x.done = !x.done; }); setNotes(all); notesDraw();
+        if (Family.signedIn() && n.synced) Family.setStatus(n.id, !n.done).catch(function (e) { Sing.err('Family notes', e); });
+      };
       d.appendChild(document.createElement('br')); d.appendChild(b); box.appendChild(d);
     });
   }
   $('addNote').onclick = function () {
-    var t = $('noteText').value.trim(); if (!t) return; var all = Store.get('notes', []);
-    all.push({ id: Date.now(), text: t, date: new Date().toISOString().slice(0, 16).replace('T', ' '), v: Sing.version, where: state, done: false });
-    Store.set('notes', all); $('noteText').value = ''; notesDraw();
+    var t = $('noteText').value.trim(); if (!t) return; var all = allNotes(); var n = { id: Date.now(), text: t, date: new Date().toISOString().slice(0, 16).replace('T', ' '), v: Sing.version, where: state, done: false, synced: false };
+    all.push(n); setNotes(all); $('noteText').value = ''; notesDraw();
+    syncOne(n).then(function () { setNotes(allNotes().map(function (x) { return x.id === n.id ? n : x; })); notesDraw(); });
   };
+  $('syncNotes').onclick = function () {
+    if (!Family.signedIn()) { $('syncMsg').textContent = 'Sign in first (above).'; return; }
+    var all = allNotes(), todo = all.filter(function (n) { return !n.synced; });
+    if (!todo.length) { $('syncMsg').textContent = 'All notes are already in the family database.'; return; }
+    $('syncMsg').textContent = 'Saving ' + todo.length + '...';
+    Family.pushNotes(todo).then(function () {
+      todo.forEach(function (n) { n.synced = true; }); setNotes(all); $('syncMsg').textContent = 'Saved ' + todo.length + ' note(s) to the family database.'; notesDraw();
+    }, function (e) { Sing.err('Family notes', e); $('syncMsg').textContent = 'Not saved: ' + (e && e.message || 'no connection') + '. Notes stay on this device.'; });
+  };
+  $('famGo').onclick = function () {
+    var em = $('famEmail').value.trim(), pw = $('famPass').value; if (!em || !pw) { $('syncMsg').textContent = 'Enter the email and password.'; return; }
+    $('syncMsg').textContent = 'Signing in...';
+    Family.signIn(em, pw).then(function () { $('famPass').value = ''; $('syncMsg').textContent = 'Signed in.'; notesDraw(); }, function (e) { Sing.err('Family sign-in', e); $('syncMsg').textContent = 'Sign-in did not work: ' + (e && e.message || 'try again'); });
+  };
+  $('famBye').onclick = function () { Family.signOut(); $('syncMsg').textContent = 'Signed out. Notes stay on this device.'; notesDraw(); };
   $('copyNotes').onclick = function () {
-    var ta = $('noteText'), text = Store.get('notes', []).map(function (n) { return (n.done ? '[done] ' : '[open] ') + n.date + ' v' + n.v + ': ' + n.text; }).join('\n') || 'No notes yet.';
+    var ta = $('noteText'), text = allNotes().map(function (n) { return (n.done ? '[done] ' : '[open] ') + n.date + ' v' + n.v + ': ' + n.text; }).join('\n') || 'No notes yet.';
     ta.value = text; copyText(text, this, ta);
   };
 

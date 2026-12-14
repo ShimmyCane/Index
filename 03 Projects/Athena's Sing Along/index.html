@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sing along with Athena</title>
-<link rel="stylesheet" href="css/style.css?v=0.1.0-1">
+<link rel="stylesheet" href="css/style.css?v=0.1.0-2">
 </head><body data-state="idle">
 <main>
   <div class="tag">🎤 Sing along with Athena</div>
@@ -50,8 +50,19 @@
   </div></details>
 
   <details><summary>💬 Notes for improvement</summary><div>
+    <p class="small" id="famState">Family database: not signed in. Notes stay on this device.</p>
+    <div id="famSignIn">
+      <label class="small" for="famEmail">Family sign-in (email)</label>
+      <input type="text" id="famEmail" autocomplete="username" inputmode="email" autocapitalize="off">
+      <label class="small" for="famPass">Password</label>
+      <input type="password" id="famPass" autocomplete="current-password">
+      <div class="row"><button class="o" id="famGo" type="button">Sign in</button></div>
+      <p class="small">The password is not stored on this device; only the sign-in session is.</p>
+    </div>
+    <div class="row" id="famOut" hidden><button class="o" id="famBye" type="button">Sign out of the family database</button></div>
     <textarea id="noteText" placeholder="What would make this better?"></textarea>
-    <div class="row"><button class="o" id="addNote" type="button">Save note</button><button class="o" id="copyNotes" type="button">📋 Copy all</button></div>
+    <div class="row"><button class="o" id="addNote" type="button">Save note</button><button class="o" id="syncNotes" type="button">☁️ Save to family database</button><button class="o" id="copyNotes" type="button">📋 Copy all</button></div>
+    <p class="small" id="syncMsg"></p>
     <div id="notes"></div>
   </div></details>
 
@@ -62,9 +73,10 @@
 </aside>
 <div id="errpanel" hidden></div>
 
-<script src="js/pitch.js?v=0.1.0-1"></script>
-<script src="js/analysis.js?v=0.1.0-1"></script>
-<script src="js/store.js?v=0.1.0-1"></script>
-<script src="js/audio.js?v=0.1.0-1"></script>
-<script src="js/app.js?v=0.1.0-1"></script>
+<script src="js/pitch.js?v=0.1.0-2"></script>
+<script src="js/analysis.js?v=0.1.0-2"></script>
+<script src="js/store.js?v=0.1.0-2"></script>
+<script src="js/family.js?v=0.1.0-2"></script>
+<script src="js/audio.js?v=0.1.0-2"></script>
+<script src="js/app.js?v=0.1.0-2"></script>
 </body></html>
