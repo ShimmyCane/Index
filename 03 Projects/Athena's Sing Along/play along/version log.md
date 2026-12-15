@@ -4,6 +4,7 @@ A separate page with its own engine (not the sing-along's files). Every build ch
 
 | Version | Build | Tint | What changed |
 |---|---|---|---|
+| 0.1.8 | 2026-12-15-9 | pale blue `#eef9ff` | Tunes play as one line: each note lasts until the next starts (gaps under half a second are filled; slower tempos give a longer minimum), so the notes join up; the glow and note name sit below the hit line; fixed the note edges, so notes and the heard notes are drawn at their true length (they were drawn as short pills) |
 | 0.1.7 | 2026-12-15-8 | pale blue `#eaf7ff` | On the line, the note you hit lights up with its name (for example C4), green when on time, amber when close; each hit throws sparks; the tune flips in edge-on from the top as it enters; when free play stops, the recording shrinks into the line and fades |
 | 0.1.6 | 2026-12-15-7 | pale blue `#e8f5ff` | Settings: Mic sensitivity (1 to 10). Higher hears quieter sounds, such as a piano across the room; lower ignores background noise |
 | 0.1.5 | 2026-12-15-6 | pale blue `#e6f2ff` | Free play: the mic gate is lower (it missed a quiet piano), and the page shows what the mic hears (a level, and how many notes so far, or a hint to play closer); the recording is drawn as a reverse waterfall, each note rising from the hit line as it is played |
