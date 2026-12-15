@@ -91,9 +91,8 @@
   $('fixZoomOut').onclick = function () { zoom = Math.max(1, zoom / 1.5); draw(); };
   $('fixPlay').onclick = function () { Sing.fix.playLine(copy()); };
   $('fixPlayHer').onclick = function () { Sing.fix.playTake(copy()); };
-  $('fixSave').onclick = function () { Sing.fix.save(copy()); $('fixMsg2').textContent = 'Saved. Close this screen and sing the line again.'; };
+  $('fixSave').onclick = function () { Sing.fix.save(copy()); $('fixMsg2').textContent = 'Saved. Sing the line again to match it.'; };
   $('fixBack').onclick = function () { Sing.fix.clear(); load(); $('fixMsg2').textContent = 'Back to the set line.'; };
-  $('fixClose').onclick = function () { Sing.fix.close(); };
   function copy() { return notes.map(function (n) { return { midi: n.midi, start: n.start, dur: n.dur, cents: Math.round(n.cents || 0) }; }); }
 
   function load() {
@@ -101,6 +100,5 @@
     notes = t.notes.map(function (n) { return { midi: n.midi, start: n.start, dur: n.dur, cents: n.cents || 0 }; });
     sel = -1; zoom = 1; draw();
   }
-  Sing.fix.open = function () { load(); $('fixMode').hidden = false; $('fixMsg2').textContent = ''; };
-  Sing.fix.redraw = draw;
+  Sing.fix.redraw = function (reload) { if (reload) load(); else draw(); };
 })();

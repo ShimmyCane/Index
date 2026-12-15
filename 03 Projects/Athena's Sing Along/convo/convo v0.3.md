@@ -54,3 +54,7 @@ Still open, from the questions above: length-keeping audio (question 1), pinch o
 ## Open question 1, answered by building (2026-12-15)
 
 Built our own length-keeping method (no third-party code, so no licence step): resample for the pitch, then WSOLA to restore the length. Test: +100 cents and -50 cents read back within about 1 cent, and the length is kept to the sample. Timing on an 8-second take: about 0.2 s for a 5.5-second segment. Not yet tested on her voice on the iPad. SoundTouch stays an option if this sounds rough.
+
+## Round 3 follow-up (2026-12-15): finger on the main frame
+
+You asked for the editing to be done with a finger on the main frame, not through the settings button. Done in 0.1.10: "Fix my voice" sits on the main screen after each try. Drag a note up or down with a finger; drag its right edge to change its length. The ⚙️ "Fix a note" panel is removed. Tested with real touch events (Chrome's touch input): a finger drag moved a note from 72 to 75.65 and saving kept it.
