@@ -6,8 +6,8 @@
   var Songs = {};
   Songs.TEMPO = 100;                                  // beats per minute
   Songs.BEAT = 60 / Songs.TEMPO;                      // seconds per beat (0.6 s)
-  Songs.LEAD_BEATS = 3.5;                             // the lead-in: the time bar moves this long before the first note
-  Songs.LEAD = Songs.LEAD_BEATS * Songs.BEAT;         // seconds (2.1 s at 100 beats a minute)
+  Songs.LEAD_BEATS = 4;                               // the lead-in: one 4/4 bar (one and two and three and four and)
+  Songs.LEAD = Songs.LEAD_BEATS * Songs.BEAT;         // seconds (2.4 s at 100 beats a minute)
 
   function S(midi, start, dur) { return { midi: midi, start: start, dur: dur }; }                  // seconds
   function B(midi, beat, beats) { return { midi: midi, start: beat * Songs.BEAT, dur: beats * Songs.BEAT }; }  // beats

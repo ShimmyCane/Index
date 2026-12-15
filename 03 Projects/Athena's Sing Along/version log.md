@@ -4,6 +4,7 @@ Every build changes three things, so a phone shows it loaded: the version number
 
 | Version | Build | Tint (page background) | What changed |
 |---|---|---|---|
+| 0.2.2 | 2026-12-15-11 | peach-cream `#ffe4c4` | Lead-in is one 4/4 bar (4 beats, 2.4 s); solfège names (do, re, mi) on the bars and in the range; "Match my last try" draws her last try for the song as a grey line, green where her voice matches |
 | 0.2.1 | 2026-12-15-10 | cream-peach `#ffeccd` | Settings: five songs as note cards (two first songs, Twinkle, Mary had a little lamb, Row, row, row your boat); drag a bar up or down when not playing or recording, kept per song, "Back to the set song" in Settings; "Keep the last song's pitch"; "Find my range" (a low hold, then a high hold) and the songs fit to it; lead-in of 3.5 beats (2.1 s) so the time bar moves before she sings, in Listen, Record and Play both; notes for improvement and the version log in the family database (`sg_notes`, new `sg_version_log`), with the built-in log as the fallback |
 | 0.1.0 | 2026-12-14-1 | cream `#fff8ec` | First build: one circle, silent count-in, guide tone, pitch in cents, kind sentence, take replayed with the line under it |
 | 0.1.1 | 2026-12-14-2 | cream `#fff8ec` | Notes sync to the family database (`sg_notes`), with a family sign-in |

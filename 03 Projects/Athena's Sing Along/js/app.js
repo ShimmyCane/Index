@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.2.1', build: '2026-12-15-10', errors: [], settings: { vol: 70, showErr: false, song: 0, keepPitch: false, keepCenter: null, range: null, fit: true, edits: {} } };
+  var Sing = window.Sing = { version: '0.2.2', build: '2026-12-15-11', errors: [], settings: { vol: 70, showErr: false, song: 0, keepPitch: false, keepCenter: null, range: null, fit: true, edits: {}, matchLast: false } };
   var SAVED = Store.get('canvas', null); if (SAVED) Sing.settings = Object.assign(Sing.settings, SAVED);
   function saveS() { Store.set('canvas', Sing.settings); }
   var LEAD = Songs.LEAD;
@@ -48,15 +48,28 @@
   function Y(m) { var p = plot(), r = pitchRange(); return p.y1 - ((m - r.lo) / (r.hi - r.lo)) * (p.y1 - p.y0); }
   function pxPerKey() { var p = plot(), r = pitchRange(); return (p.y1 - p.y0) / (r.hi - r.lo); }
   var NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-  function nameOf(m) { m = Math.round(m); return NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
+  // solfège names for the bars and the range (the octave is shown in brackets on the range)
+  var SOLFA = ['Do', 'Di', 'Re', 'Ri', 'Mi', 'Fa', 'Fi', 'Sol', 'Si', 'La', 'Li', 'Ti'];
+  function nameOf(m) { m = Math.round(m); return SOLFA[((m % 12) + 12) % 12]; }
 
   // ---- state: the time bar (song time: 0 is the first note), her trail and her take
   var tBar = null, trail = [], take = null, counting = 0, recording = false, playing = false, tStart = 0;
   var drag = null, justDragged = false, rangeBusy = false, arming = false;
 
   // The match as colour: green on the bar, amber close, coral off, ink between bars.
+  // the grey line of her last try for this song: its pitch at time t, or null
+  function ghostPts() { var all = Store.get('ghost', {}), g = all[cur.k]; if (!Sing.settings.matchLast || !g) return []; return g.map(function (p) { return { t: p[0], m: p[1] + cur.shift }; }); }
+  function ghostAt(t) {
+    var best = null;
+    ghostPts().forEach(function (p) { var d = Math.abs(p.t - t); if (d < 0.08 && (best === null || d < best.d)) best = { d: d, m: p.m }; });
+    return best ? best.m : null;
+  }
   function matchColour(t, m) {
     if (m == null) return null;
+    if (Sing.settings.matchLast && ghostPts().length) {
+      var gm = ghostAt(t); if (gm == null) return '#2f2d3d';
+      var dg = Math.abs(m - gm) * 100; return dg < 50 ? '#3aa86a' : dg < 150 ? '#e8a33d' : '#ff7f6b';
+    }
     var best = null;
     cur.notes.forEach(function (n) { if (t >= n.start - 0.05 && t <= n.start + n.dur + 0.05) { var d = Math.abs(m - n.midi) * 100; if (best === null || d < best) best = d; } });
     if (best === null) return '#2f2d3d';
@@ -99,6 +112,9 @@
       c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 12) : c.rect(x, y, w, h); c.fill(); c.stroke();
       c.fillStyle = '#2f2d3d'; c.font = '700 15px "Quicksand", system-ui, sans-serif'; c.fillText(nameOf(n.midi), x + 8, y - 8);
     });
+    // the grey line of her last try for this song (the one to match, when the option is on)
+    var gp = ghostPts();
+    if (gp.length) { c.strokeStyle = 'rgba(47,45,61,0.32)'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); gp.forEach(function (q, i) { if (i === 0) c.moveTo(X(q.t), Y(q.m)); else c.lineTo(X(q.t), Y(q.m)); }); c.stroke(); }
     // her trail (while recording, and after a take, over the bars)
     drawTrail(playing && take ? playbackTrail() : trail);
     // the time bar
@@ -177,6 +193,8 @@
     var x = Audio2.end(), sr = Audio2.sr, frames = Analysis.track(x, sr);
     frames.forEach(function (f) { f.t -= LEAD; });                   // song time: 0 is the first note
     take = { x: x, sr: sr, frames: frames, dur: x.length / sr };
+    var pts = frames.filter(function (f) { return f.f; }).map(function (f) { return [+f.t.toFixed(3), +(Pitch.hzToMidi(f.f) - cur.shift).toFixed(2)]; });
+    if (pts.length > 4) { var all = Store.get('ghost', {}); all[cur.k] = pts; Store.set('ghost', all); }
     var score = scoreTake(frames), n = cur.notes.length;
     say('You kept ' + score + ' of ' + n + ' notes on their bars. Play both to hear yourself over the song.');
     setBtns(); draw();
@@ -280,7 +298,7 @@
       box.appendChild(b);
     });
   }
-  function rangeLabel(r) { return Pitch.name(r.lo) + ' to ' + Pitch.name(r.hi); }
+  function rangeLabel(r) { return nameOf(r.lo) + ' (' + Pitch.name(r.lo) + ') to ' + nameOf(r.hi) + ' (' + Pitch.name(r.hi) + ')'; }
   function drawRange() {
     var r = Sing.settings.range, t, k = Math.abs(cur.shift), word = k === 1 ? ' key ' : ' keys ';
     if (!r) t = 'Not found yet. Find it, and the songs can sit in your comfortable range.';
@@ -293,6 +311,7 @@
   function drawSettings() {
     drawSongs();
     $('keepPitch').checked = !!Sing.settings.keepPitch;
+    $('matchLast').checked = !!Sing.settings.matchLast;
     drawRange();
     $('vol').value = Sing.settings.vol; $('showErr').textContent = Sing.settings.showErr ? 'Show errors: on' : 'Show errors: off';
     $('ver').textContent = Sing.version + ' · build ' + Sing.build; drawErrs(); drawFam();
@@ -302,6 +321,7 @@
     if (this.checked) Sing.settings.keepCenter = Songs.center(cur.notes);   // this song's pitch is the one to keep
     rebuild(); saveS(); draw(); drawSettings();
   };
+  $('matchLast').onchange = function () { Sing.settings.matchLast = this.checked; saveS(); draw(); drawSettings(); };
   $('fit').onchange = function () { Sing.settings.fit = this.checked; rebuild(); saveS(); draw(); drawSettings(); };
   $('resetSong').onclick = function () {
     Sing.settings.edits[cur.k] = []; rebuild(); saveS(); draw(); drawSettings(); say('Back to the set song.');
