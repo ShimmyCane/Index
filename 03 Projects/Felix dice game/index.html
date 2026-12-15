@@ -43,6 +43,9 @@
       <button id="mode-artificial" type="button" aria-pressed="true">人工骰子</button>
       <button id="mode-real" type="button" aria-pressed="false">真骰子</button>
     </div>
+    <div class="btn-row">
+      <button id="sound-toggle" type="button" aria-pressed="true">声音：开</button>
+    </div>
     <p class="muted">人工骰子：点骰子掷一次，或拖动后松手。真骰子：自己掷骰子，然后点对应数字的格子。</p>
   </details>
 
@@ -224,29 +227,85 @@
       }
       function draw() { renderer.render(scene, camera); }
 
-      // Roll: a fast spin that slows, then a settle onto the face, with a small hop.
+      // ---- Wooden knocks: made in the page with Web Audio (no sound files). ----
+      var audioCtx = null, noiseBuf = null;
+      function audioReady() {
+        if (!soundOn()) return null;
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.03), audioCtx.sampleRate);
+            var d = noiseBuf.getChannelData(0);
+            for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch (err) { return null; }
+      }
+      // One knock on wood. strength 0..1 follows the impact speed: a hard landing is loud and bright.
+      function woodKnock(strength) {
+        var ctx = audioReady();
+        if (!ctx) return;
+        var t0 = ctx.currentTime;
+        var amp = 0.12 + 0.6 * strength;
+        var pitch = 0.92 + Math.random() * 0.16;            // no two knocks sound the same
+        // the click of the two surfaces meeting
+        var src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        var bp = ctx.createBiquadFilter();
+        bp.type = "bandpass"; bp.frequency.value = 2400 * pitch; bp.Q.value = 1.1;
+        var g1 = ctx.createGain();
+        g1.gain.value = amp;
+        src.connect(bp); bp.connect(g1); g1.connect(ctx.destination);
+        src.start(t0);
+        // the hollow body of the wood, a short falling tone
+        var osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(820 * pitch, t0);
+        osc.frequency.exponentialRampToValueAtTime(540 * pitch, t0 + 0.09);
+        var g2 = ctx.createGain();
+        g2.gain.setValueAtTime(0.0001, t0);
+        g2.gain.exponentialRampToValueAtTime(amp * 0.7, t0 + 0.003);
+        g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+        osc.connect(g2); g2.connect(ctx.destination);
+        osc.start(t0); osc.stop(t0 + 0.13);
+      }
+
+      // ---- Roll: a toss, then bounces that die down, rocking onto the face. Each landing is a knock. ----
+      // D = seconds in the air, H = height in scene units (1 unit = 100 px). Each segment ends on a landing.
+      var SEGS = [ { D: 0.50, H: 0.35 }, { D: 0.42, H: 0.30 }, { D: 0.28, H: 0.10 }, { D: 0.18, H: 0.035 } ];
+      // How far the die has turned toward its face after each landing (1 = on the face).
+      var SETTLE = [0.55, 0.85, 0.97, 1];
+      function strengthOf(s) { return Math.min(1, (4 * SEGS[s].H / SEGS[s].D) / 4); }   // impact speed, 0..1
+
       function roll(n) {
         return new Promise(function (resolve) {
           var axis = new T.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
-          var spin = 16 + Math.random() * 8;
-          var T1 = 0.75, T2 = 0.55;
           var target = targetQuat(n);
-          var qStart = null, start = null, last = null;
-          function frame(now) {
-            if (start === null) { start = now; last = now; }
-            var el = (now - start) / 1000;
-            var dt = (now - last) / 1000;
-            last = now;
-            if (el < T1) {
-              var k = 1 - el / T1;
-              group.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(axis, spin * k * k * dt));
-              group.position.y = 0.22 * Math.sin(Math.PI * el / T1);
-            } else if (el < T1 + T2) {
-              if (qStart === null) qStart = group.quaternion.clone();
-              var u = (el - T1) / T2;
-              group.quaternion.slerpQuaternions(qStart, target, 1 - Math.pow(1 - u, 3));
-              group.position.y = 0;
+          var start0 = group.quaternion.clone();
+          var L = [start0];                       // orientation after each landing
+          var starts = [], acc = 0;
+          for (var i = 0; i < SEGS.length; i++) {
+            starts.push(acc);
+            acc += SEGS[i].D;
+            var q = new T.Quaternion().slerpQuaternions(start0, target, SETTLE[i]);
+            if (i < SEGS.length - 1) {
+              // a small rock off the exact line, less at each landing
+              var rockAxis = new T.Vector3(Math.random() - 0.5, Math.random() - 0.5, 0).normalize();
+              var rock = new T.Quaternion().setFromAxisAngle(rockAxis, (1 - SETTLE[i]) * (Math.random() - 0.5) * 0.8);
+              q = rock.multiply(q);
             } else {
+              q.copy(target);
+            }
+            L.push(q);
+          }
+          var total = acc;
+          var knocked = 0, t0 = null;
+          function frame(now) {
+            if (t0 === null) t0 = now;
+            var el = (now - t0) / 1000;
+            if (el >= total) {
+              while (knocked < SEGS.length) { woodKnock(strengthOf(knocked)); knocked++; }
               group.quaternion.copy(target);
               group.position.y = 0;
               lastFace = n;
@@ -254,6 +313,16 @@
               resolve();
               return;
             }
+            var s = SEGS.length - 1;
+            for (var j = 0; j < SEGS.length; j++) { if (el < starts[j] + SEGS[j].D) { s = j; break; } }
+            while (knocked < s) { woodKnock(strengthOf(knocked)); knocked++; }   // every landing so far
+            var t = Math.min(1, (el - starts[s]) / SEGS[s].D);
+            var ease = t * t * (3 - 2 * t);       // smooth in and out of each landing
+            var pose = new T.Quaternion().slerpQuaternions(L[s], L[s + 1], ease);
+            // the toss spins hard and slows; the bounces turn a little in the air
+            var spin = s === 0 ? 6 * Math.PI * (1 - t) * (1 - t) : 0.5 * Math.PI * Math.sin(Math.PI * t);
+            group.quaternion.copy(new T.Quaternion().setFromAxisAngle(axis, spin).multiply(pose));
+            group.position.y = SEGS[s].H * 4 * t * (1 - t);     // a parabola: up and back down to the wood
             draw();
             requestAnimationFrame(frame);
           }
@@ -265,35 +334,8 @@
         group.position.y = 0;
         draw();
       }
-      // Frame playback (for checking the roll): PLAY.frames frames, each held for PLAY.frameMs,
-      // ending exactly on face n. The last frame is the face, then the promise resolves.
-      var PLAY = { frames: 20, frameMs: 125 };
-      var PLAY_AXIS = new T.Vector3(0.3, 0.9, 0.2).normalize();   // fixed spin axis, so the playback is repeatable
-      function playFrames(n) {
-        return new Promise(function (resolve) {
-          var qStart = group.quaternion.clone();
-          var target = targetQuat(n);
-          var k = 0;
-          function step() {
-            var t = (k + 1) / PLAY.frames;                       // 0.05 .. 1.00
-            var e = 1 - Math.pow(1 - t, 3);                      // ease-out settle
-            var spin = 6 * Math.PI * (1 - t) * (1 - t);          // three turns, slowing to none on the last frame
-            var q = qStart.clone().slerp(target, e);
-            group.quaternion.copy(new T.Quaternion().setFromAxisAngle(PLAY_AXIS, spin).multiply(q));
-            group.position.y = 0.22 * Math.sin(Math.PI * t);     // a small hop, back on the board at the end
-            draw();
-            k++;
-            if (k < PLAY.frames) {
-              setTimeout(step, PLAY.frameMs);
-            } else {
-              setTimeout(function () { lastFace = n; group.position.y = 0; resolve(); }, PLAY.frameMs);
-            }
-          }
-          step();
-        });
-      }
       rest();
-      return { roll: roll, rest: rest, playFrames: playFrames, PLAY: PLAY };
+      return { roll: roll, rest: rest };
     } catch (err) {
       // No WebGL on this device: use the CSS cube. Not an error (offline and unsupported are not errors).
       return null;
@@ -380,6 +422,9 @@
     dice.style.top = (y / BOARD.H * 100) + "%";
   }
 
+  // The arrow grows in ARROW.frames frames, ARROW.frameMs each (20 x 0.125 s = 2.5 s).
+  // The arrowhead appears on the last frame, when the line reaches it.
+  var ARROW = { frames: 20, frameMs: 125 };
   function traceArrow(n) {
     var r = ROUTES[n];
     trace.removeAttribute("marker-end");          // no arrowhead until the line reaches it
@@ -389,11 +434,20 @@
     trace.style.strokeDasharray = String(len);
     trace.style.strokeDashoffset = String(len);
     trace.style.opacity = "1";
-    void trace.getBoundingClientRect();
-    var ms = Math.min(1800, Math.max(700, len * 1.6));
-    trace.style.transition = "stroke-dashoffset " + ms + "ms linear";
-    trace.style.strokeDashoffset = "0";
-    return wait(ms + 60).then(function () { trace.setAttribute("marker-end", "url(#trace-head)"); });
+    return new Promise(function (resolve) {
+      var f = 0;
+      function frame() {
+        f++;
+        trace.style.strokeDashoffset = String(len * (1 - f / ARROW.frames));
+        if (f < ARROW.frames) {
+          setTimeout(frame, ARROW.frameMs);
+        } else {
+          trace.setAttribute("marker-end", "url(#trace-head)");
+          resolve();
+        }
+      }
+      setTimeout(frame, ARROW.frameMs);
+    });
   }
 
   // ---- Dice and moves ----
@@ -572,12 +626,21 @@
   buildCube();
   threeDice = startThreeDice();
   if (threeDice) cubeEl.hidden = true;
-  // Test hook: window.fdgDiceFrames.play(1) plays the 20-frame roll that ends on face 1.
-  // Opening the page with ?dice-frames=1 plays it once after load.
-  if (threeDice) {
-    window.fdgDiceFrames = { play: threeDice.playFrames, frames: threeDice.PLAY.frames, frameMs: threeDice.PLAY.frameMs };
-    if (/[?&]dice-frames=1/.test(location.search)) setTimeout(function () { threeDice.playFrames(1); }, 800);
+  // Sound on or off (⚙️ dice section). On by default.
+  var soundOnFlag = true;
+  try { soundOnFlag = localStorage.getItem("fdg_sound") !== "0"; } catch (e) { /* ignore */ }
+  function soundOn() { return soundOnFlag; }
+  function renderSound() {
+    var b = document.getElementById("sound-toggle");
+    b.setAttribute("aria-pressed", String(soundOnFlag));
+    b.textContent = soundOnFlag ? "声音：开" : "声音：关";
   }
+  document.getElementById("sound-toggle").addEventListener("click", function () {
+    soundOnFlag = !soundOnFlag;
+    try { localStorage.setItem("fdg_sound", soundOnFlag ? "1" : "0"); } catch (e) { /* ignore */ }
+    renderSound();
+  });
+  renderSound();
   drawBoard();
   placeDice(DICE_REST.x, DICE_REST.y, false);
   renderLog();
