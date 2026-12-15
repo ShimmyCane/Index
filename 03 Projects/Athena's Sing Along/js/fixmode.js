@@ -47,7 +47,8 @@
     var r = $('fixReadout');
     if (sel < 0 || !notes[sel]) { r.textContent = 'Tap a note to select it. Drag it up or down to change its pitch; drag its right edge to change its length.'; return; }
     var n = notes[sel];
-    r.textContent = 'Note ' + (sel + 1) + ': ' + Pitch.name(mid(n)) + ', ' + (Math.round((n.cents || 0) * 10) / 10) + ' cents from the set note, length ' + (Math.round(n.dur * 100) / 100) + ' s';
+    var far = Math.abs(n.cents || 0) >= 600 ? '  Far from the set note: check before you save.' : '';
+    r.textContent = 'Note ' + (sel + 1) + ': ' + Pitch.name(mid(n)) + ', ' + (Math.round((n.cents || 0) * 10) / 10) + ' cents from the set note, length ' + (Math.round(n.dur * 100) / 100) + ' s.' + far;
   }
   function hit(g, px, py) {
     var best = -1, bestD = 1e9;
@@ -78,7 +79,8 @@
     var g = geom(), q = local(e), n = notes[drag.k];
     if (drag.mode === 'pitch') {
       var pxPerCent = (g.h - 2 * PAD) / ((g.b.hi - g.b.lo) * 100);
-      n.cents = Math.round((drag.cents + (drag.y - q.y) / pxPerCent) / STEP) * STEP;
+      // cents are measured from the set note; a note stays within an octave of it (a stray drag once moved a line 16 keys)
+      n.cents = Math.max(-1200, Math.min(1200, Math.round((drag.cents + (drag.y - q.y) / pxPerCent) / STEP) * STEP));
     } else {
       n.dur = Math.max(0.2, Math.round((drag.dur + (q.x - drag.x) / g.pps) * 20) / 20);
     }
