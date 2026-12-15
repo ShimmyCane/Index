@@ -1,0 +1,54 @@
+{
+  "note": "Chains of candidate arrow ids (see tools/arrow_tagger.html). Each chain ends at the activity box. Dice 4 and 5 follow the drawing: 4 ends by the play box, 5 by the piano box (to confirm). Dice 5 and 6 are kept in arrow_routes_5_6.json.",
+  "chains": {
+    "1": {
+      "activity": "homework",
+      "paths": [
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    "0": {
+      "activity": "brush teeth",
+      "paths": [
+        [
+          15
+        ]
+      ]
+    },
+    "2": {
+      "activity": "write Chinese",
+      "paths": [
+        [
+          19,
+          21
+        ]
+      ]
+    },
+    "3": {
+      "activity": "read books",
+      "paths": [
+        [
+          22,
+          23,
+          24
+        ],
+        [
+          29
+        ]
+      ]
+    },
+    "4": {
+      "activity": "play",
+      "paths": [
+        [
+          25,
+          28,
+          32
+        ]
+      ]
+    }
+  }
+}

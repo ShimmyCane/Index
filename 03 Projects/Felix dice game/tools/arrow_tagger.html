@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrow tagger</title>
+<style>
+  body { margin:0; background:#e3c496; font-family: system-ui, "PingFang SC", sans-serif; color:#2d3a2e; }
+  header { padding:10px 14px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header button { min-height:44px; padding:6px 14px; border:0; border-radius:10px; background:#d6f2ea; font:inherit; }
+  #out { width:100%; min-height:120px; font-family: ui-monospace, Menlo, monospace; font-size:13px; }
+  .wrap { position:relative; width:min(100vw - 20px, (100vh - 150px) * 2016 / 1512); aspect-ratio: 2016 / 1512; margin:0 auto; }
+  .wrap img { width:100%; height:100%; display:block; }
+  .c { position:absolute; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:50%; border:3px solid #e0703f; background:rgba(255,255,255,.55); font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .c.t0 { background:#fbd9d4; } .c.t1, .c.t2, .c.t3, .c.t4, .c.t5, .c.t6 { background:#d6f2ea; } .c.tn { opacity:.35; }
+  p { margin:6px 14px; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <strong>箭头标注</strong>
+  <span>点一个箭头：依次循环为 1、2、3、4、5、6、0（刷牙洗脸）、不是箭头（灰）、未标。</span>
+  <button id="copy" type="button">复制结果</button>
+  <button id="reset" type="button">清空</button>
+</header>
+<p>标完后点“复制结果”，把文字粘贴回来。</p>
+<div class="wrap" id="wrap">
+  <img src="../art/felix_paper_board.svg" alt="费利克斯的画">
+</div>
+<textarea id="out" readonly></textarea>
+<script>
+(function () {
+  var CANDS = [{"id": 1, "x": 1372, "y": 247}, {"id": 2, "x": 414, "y": 292}, {"id": 3, "x": 415, "y": 317}, {"id": 4, "x": 1044, "y": 375}, {"id": 5, "x": 357, "y": 497}, {"id": 6, "x": 1001, "y": 505}, {"id": 7, "x": 1043, "y": 521}, {"id": 8, "x": 980, "y": 510}, {"id": 9, "x": 883, "y": 582}, {"id": 10, "x": 722, "y": 586}, {"id": 11, "x": 662, "y": 593}, {"id": 12, "x": 747, "y": 586}, {"id": 13, "x": 1022, "y": 596}, {"id": 14, "x": 615, "y": 608}, {"id": 15, "x": 329, "y": 673}, {"id": 16, "x": 1305, "y": 763}, {"id": 17, "x": 1296, "y": 790}, {"id": 18, "x": 1744, "y": 871}, {"id": 19, "x": 384, "y": 898}, {"id": 20, "x": 1743, "y": 897}, {"id": 21, "x": 388, "y": 942}, {"id": 22, "x": 1266, "y": 981}, {"id": 23, "x": 1201, "y": 1014}, {"id": 24, "x": 1264, "y": 1015}, {"id": 25, "x": 1388, "y": 1032}, {"id": 26, "x": 760, "y": 1115}, {"id": 27, "x": 954, "y": 1122}, {"id": 28, "x": 1226, "y": 1167}, {"id": 29, "x": 570, "y": 1163}, {"id": 30, "x": 1335, "y": 1197}, {"id": 31, "x": 1024, "y": 1203}, {"id": 32, "x": 1044, "y": 1202}, {"id": 33, "x": 1249, "y": 1218}, {"id": 34, "x": 1339, "y": 1236}, {"id": 35, "x": 1313, "y": 1246}, {"id": 36, "x": 1281, "y": 1267}, {"id": 37, "x": 1276, "y": 1281}, {"id": 38, "x": 1498, "y": 1275}, {"id": 39, "x": 589, "y": 1282}, {"id": 40, "x": 296, "y": 1304}, {"id": 41, "x": 1277, "y": 1303}];
+  var KEY = "fdg_arrow_tags";
+  var ORDER = ["-", "1", "2", "3", "4", "5", "6", "0", "x"];   // "-" = not tagged, "x" = not an arrow
+  var tags = {};
+  try { tags = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { tags = {}; }
+  var wrap = document.getElementById("wrap");
+  var out = document.getElementById("out");
+
+  function label(t) { return t === "x" ? "✕" : (t === "-" || !t ? "" : t); }
+  function cls(t) { return t === "x" ? "tn" : (t === "0" ? "t0" : (t && t !== "-" ? "t" + t : "")); }
+  function render() {
+    CANDS.forEach(function (c) {
+      var b = c.el;
+      var t = tags[c.id] || "-";
+      b.textContent = label(t) || String(c.id);
+      b.className = "c " + cls(t);
+    });
+    var lines = CANDS.filter(function (c) { return tags[c.id] && tags[c.id] !== "-" && tags[c.id] !== "x"; })
+      .map(function (c) { return { id: c.id, x: c.x, y: c.y, number: tags[c.id] }; });
+    out.value = JSON.stringify(lines);
+    try { localStorage.setItem(KEY, JSON.stringify(tags)); } catch (e) { }
+  }
+
+  CANDS.forEach(function (c) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "c";
+    b.style.left = (c.x / 2016 * 100) + "%";
+    b.style.top = (c.y / 1512 * 100) + "%";
+    b.setAttribute("aria-label", "箭头 " + c.id);
+    b.addEventListener("click", function () {
+      var t = tags[c.id] || "-";
+      var next = ORDER[(ORDER.indexOf(t) + 1) % ORDER.length];
+      tags[c.id] = next;
+      render();
+    });
+    wrap.appendChild(b);
+    c.el = b;
+  });
+  document.getElementById("copy").addEventListener("click", function () {
+    out.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(out.value).catch(function () {});
+  });
+  document.getElementById("reset").addEventListener("click", function () { tags = {}; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
