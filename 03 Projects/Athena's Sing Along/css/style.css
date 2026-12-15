@@ -1,4 +1,4 @@
-:root{--ink:#3a3340;--paper:#fdc790;--mint:#cfeedd;--peach:#ffd9c2;--sky:#d6e8ff;--sun:#ffe9a8;--rose:#ffd6e0}
+:root{--ink:#3a3340;--paper:#fdb772;--mint:#cfeedd;--peach:#ffd9c2;--sky:#d6e8ff;--sun:#ffe9a8;--rose:#ffd6e0}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.4 "Quicksand","Trebuchet MS",system-ui,sans-serif;
@@ -48,3 +48,10 @@ canvas{width:100%;height:auto;border:2.5px solid var(--ink);border-radius:12px;b
 #mainGraph{width:min(92vw,520px);height:auto}
 #howto{max-width:30em;margin:0}
 body[data-state=ready] #big{background:var(--sun)}
+
+#meter{width:min(80vw,360px);margin:0}
+#meter[hidden]{display:none}
+#meterTrack{position:relative;height:14px;border:2.5px solid var(--ink);border-radius:8px;background:#fffdf7;overflow:hidden}
+#meterBar{height:100%;width:0;background:var(--mint)}
+#meterThr{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);left:20%}
+#meterNote{margin:4px 0 0;min-height:1.2em}
