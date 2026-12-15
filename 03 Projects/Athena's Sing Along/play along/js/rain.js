@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.9', build: '2026-12-15-10', tint: '#f0faff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.10', build: '2026-12-15-11', tint: '#eefaf7', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -66,8 +66,22 @@
   function resize() { dpr = window.devicePixelRatio || 1; W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0); draw(); }
   function hitY() { return H * HIT_RATIO; }
   function pps() { return (hitY() - TOPPAD) / FALL; }            // pixels per second: a note enters at TOPPAD, FALL seconds before the line
-  function laneW() { return (W - 60) / vSpan; }
-  function xOf(m) { return 30 + (m - vLo) * laneW() + laneW() / 2; }
+  function laneW() { return (W - 60) / vSpan; }                    // average width per semitone (used for panning)
+  var WHITE_IDX = [0, -1, 1, -1, 2, 3, -1, 4, -1, 5, -1, 6], LOWER_W = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
+  function xc(m) { m = Math.round(m); var pc = ((m % 12) + 12) % 12, base = Math.floor(m / 12) * 7; return WHITE_IDX[pc] >= 0 ? base + WHITE_IDX[pc] + 0.5 : base + LOWER_W[pc] + 1; }
+  function isBlack(m) { return WHITE_IDX[((Math.round(m) % 12) + 12) % 12] < 0; }
+  function viewU0() { var f = Math.floor(vLo); return xc(f) - 0.5 + (vLo - f); }
+  function uW() { return (W - 60) / (xc(Math.ceil(vLo + vSpan)) + 0.5 - viewU0()); }   // width of one white key
+  function xOf(m) { return 30 + (xc(m) - viewU0()) * uW(); }
+  function wOf(m) { return (isBlack(m) ? 0.6 : 1) * uW() * 0.94; }
+  // the keyboard under the hit line: the same spacing as a piano; the keys you play light up
+  var KEY_Y = 52, KEY_H = 50, KEY_HB = 30;
+  function drawKeyboard(hy, lit) {
+    var y = hy + KEY_Y, u = uW(), m0 = Math.floor(vLo) - 1, m1 = Math.ceil(vLo + vSpan) + 1, m;
+    c.lineWidth = 2.5; c.strokeStyle = '#2f2d3d';
+    for (m = m0; m <= m1; m++) { if (isBlack(m)) continue; var x = xOf(m) - u / 2; c.fillStyle = lit[m] || '#fffdf7'; c.fillRect(x, y, u, KEY_H); c.strokeRect(x, y, u, KEY_H); }
+    for (m = m0; m <= m1; m++) { if (!isBlack(m)) continue; var bw = u * 0.6, bx = xOf(m) - bw / 2; c.fillStyle = lit[m] || '#2f2d3d'; c.fillRect(bx, y, bw, KEY_HB); c.strokeRect(bx, y, bw, KEY_HB); }
+  }
 
   var SOLFA = ['Do', 'Di', 'Re', 'Ri', 'Mi', 'Fa', 'Fi', 'Sol', 'Si', 'La', 'Li', 'Ti'];
   function solfa(m) { return SOLFA[((Math.round(m) % 12) + 12) % 12]; }
@@ -114,7 +128,7 @@
     // lanes, one per semitone in view
     c.strokeStyle = 'rgba(47,45,61,0.10)'; c.lineWidth = 1;
     for (var m = Math.floor(vLo); m <= vLo + vSpan; m++) { c.beginPath(); c.moveTo(xOf(m), 0); c.lineTo(xOf(m), H); c.stroke(); }
-    var pp = pps(), hy = hitY(), lw = laneW() * 0.94;
+    var pp = pps(), hy = hitY();
     // the tune's notes, falling (not in free play, which shows only the piano)
     if (mode !== 'free') notes.forEach(function (n, k) {
       var top = hy - (n.end - t) * pp, bot = hy - (n.start - t) * pp;     // the end is the higher edge, the start the lower
@@ -123,7 +137,7 @@
       c.save(); c.translate(cx0, 0); c.scale(fl, 1); c.translate(-cx0, 0);
       c.fillStyle = n.state ? COLOUR[n.state] : BAND[k % BAND.length];
       c.strokeStyle = '#2f2d3d'; c.lineWidth = 3.5;
-      c.beginPath(); c.roundRect ? c.roundRect(xOf(n.midi) - lw / 2, top, lw, Math.max(10, bot - top), 14) : c.rect(xOf(n.midi) - lw / 2, top, lw, bot - top); c.fill(); c.stroke();
+      c.beginPath(); c.roundRect ? c.roundRect(xOf(n.midi) - wOf(n.midi) / 2, top, wOf(n.midi), Math.max(10, bot - top), 14) : c.rect(xOf(n.midi) - wOf(n.midi) / 2, top, wOf(n.midi), bot - top); c.fill(); c.stroke();
       c.fillStyle = '#2f2d3d'; c.font = '700 15px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(solfa(n.midi), xOf(n.midi), Math.max(top, 0) + 20); c.textAlign = 'left';
       c.restore();
     });
@@ -132,14 +146,14 @@
       var top = hy - (t - h.start) * pp, bot = Math.min(hy, hy - (t - h.end) * pp);
       if (bot < TOPPAD || top > hy) return;
       c.fillStyle = 'rgba(255,127,107,0.75)'; c.strokeStyle = '#2f2d3d'; c.lineWidth = 2.5;
-      c.beginPath(); c.roundRect ? c.roundRect(xOf(h.midi) - lw / 2, Math.max(top, TOPPAD), lw, Math.max(8, bot - Math.max(top, TOPPAD)), 10) : c.rect(xOf(h.midi) - lw / 2, top, lw, bot - top); c.fill(); c.stroke();
+      c.beginPath(); c.roundRect ? c.roundRect(xOf(h.midi) - wOf(h.midi) / 2, Math.max(top, TOPPAD), wOf(h.midi), Math.max(8, bot - Math.max(top, TOPPAD)), 10) : c.rect(xOf(h.midi) - wOf(h.midi) / 2, top, wOf(h.midi), bot - top); c.fill(); c.stroke();
     });
     // the cascade follows the mic in a sing run: what it hears falls as dark bars, growing while the sound lasts
     if (mode === 'sing') heard.concat(liveOpen()).forEach(function (h) {
       var top = hy - (h.end - t) * pp, bot = hy - (h.start - t) * pp;
       if (bot < TOPPAD || top > H) return;
       c.fillStyle = 'rgba(47,45,61,0.55)'; c.strokeStyle = '#2f2d3d'; c.lineWidth = 2.5;
-      c.beginPath(); c.roundRect ? c.roundRect(xOf(h.midi) - lw / 2, top, lw, Math.max(8, bot - top), 10) : c.rect(xOf(h.midi) - lw / 2, top, lw, bot - top); c.fill(); c.stroke();
+      c.beginPath(); c.roundRect ? c.roundRect(xOf(h.midi) - wOf(h.midi) / 2, top, wOf(h.midi), Math.max(8, bot - top), 10) : c.rect(xOf(h.midi) - wOf(h.midi) / 2, top, wOf(h.midi), bot - top); c.fill(); c.stroke();
     });
     if (takeOut) {
       var age = (performance.now() - takeOut.start) / 700;
@@ -151,7 +165,7 @@
           top2 = hy + (top2 - hy) * kk; bot2 = hy + (bot2 - hy) * kk;
           if (bot2 < TOPPAD || top2 > hy) return;
           c.fillStyle = 'rgba(255,127,107,0.75)'; c.strokeStyle = '#2f2d3d'; c.lineWidth = 2.5;
-          c.beginPath(); c.roundRect ? c.roundRect(xOf(h.midi) - lw / 2, top2, lw, Math.max(4, bot2 - top2), 10) : c.rect(xOf(h.midi) - lw / 2, top2, lw, bot2 - top2); c.fill(); c.stroke();
+          c.beginPath(); c.roundRect ? c.roundRect(xOf(h.midi) - wOf(h.midi) / 2, top2, wOf(h.midi), Math.max(4, bot2 - top2), 10) : c.rect(xOf(h.midi) - wOf(h.midi) / 2, top2, wOf(h.midi), bot2 - top2); c.fill(); c.stroke();
         });
         c.globalAlpha = 1;
       }
@@ -159,9 +173,14 @@
     // the hit line
     c.strokeStyle = '#2f2d3d'; c.lineWidth = 5; c.beginPath(); c.moveTo(20, hy); c.lineTo(W - 20, hy); c.stroke();
     // the voice now, as a dot on the line
+    var lit = {};
+    notes.forEach(function (n) { if (mode !== 'free' && t >= n.start && t <= n.end) lit[Math.round(n.midi)] = '#ffe08a'; });
+    if (glow && mode === 'sing' && phase === 'play') lit[glow.midi] = glow.colour;
+    drawKeyboard(hy, lit);
     if (glow && mode === 'sing' && phase === 'play') {
-      var gx = xOf(glow.midi);
-      c.fillStyle = glow.colour; c.font = '800 40px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(glow.label, gx, hy + 50); c.textAlign = 'left';
+      var gx = xOf(glow.midi), black = isBlack(glow.midi);
+      c.fillStyle = black ? '#fffdf7' : '#2f2d3d'; c.font = '800 22px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center';
+      c.fillText(glow.label, gx, hy + KEY_Y + (black ? KEY_HB - 8 : KEY_H - 14)); c.textAlign = 'left';
     }
     sparks.forEach(function (sp) { c.globalAlpha = Math.max(0, sp.life / 0.7); c.beginPath(); c.arc(sp.x, sp.y, 5, 0, 6.3); c.fillStyle = sp.colour; c.fill(); });
     c.globalAlpha = 1;
