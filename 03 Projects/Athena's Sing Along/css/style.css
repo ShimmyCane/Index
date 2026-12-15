@@ -55,3 +55,22 @@ input[type=range] { flex: 1; min-width: 140px; height: 40px; accent-color: #ff7f
 .seg button { min-height: 48px; padding: 4px 14px; border: 3px solid var(--ink); border-radius: 14px; background: var(--vanilla);
   font-weight: 700; font-size: 16px; font-family: inherit; color: var(--ink); cursor: pointer; text-align: left; box-shadow: 0 3px 0 var(--ink); }
 .seg button.on { background: var(--mint); transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+
+/* 0.2.1: songs as note cards, the range, notes and the version log */
+:root { --vanilla: #ffeccd; }
+.check { justify-content: flex-start; font-weight: 700; }
+.check input { width: 26px; height: 26px; accent-color: #3aa86a; flex: none; }
+.field { display: block; width: 100%; min-height: 48px; margin: 6px 0; padding: 8px 12px; border: 3px solid var(--ink);
+  border-radius: 14px; background: var(--paper); font: 600 16px "Quicksand", system-ui, sans-serif; color: var(--ink); }
+textarea.field { resize: vertical; }
+.songGrid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.songCard { min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 3px solid var(--ink);
+  border-radius: 14px; background: var(--vanilla); box-shadow: 0 3px 0 var(--ink); font: 700 16px "Quicksand", system-ui, sans-serif;
+  color: var(--ink); cursor: pointer; text-align: left; touch-action: manipulation; }
+.songCard.on { background: var(--mint); transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.songCard .name { flex: 1; min-width: 0; }
+.thumb { position: relative; width: 120px; height: 34px; flex: none; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); overflow: hidden; }
+.thumb i { position: absolute; height: 4px; border-radius: 2px; background: var(--ink); }
+.verList { list-style: none; margin: 0 0 6px; padding: 0; max-height: 260px; overflow-y: auto; }
+.verList li { padding: 6px 0; border-bottom: 2px dashed rgba(47,45,61,.25); font-size: 14px; font-weight: 600; line-height: 1.35; }
+.verList b { display: inline-block; min-width: 64px; }
