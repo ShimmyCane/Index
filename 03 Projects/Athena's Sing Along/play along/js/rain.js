@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.7', build: '2026-12-15-8', tint: '#eaf7ff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.8', build: '2026-12-15-9', tint: '#eef9ff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -42,6 +42,18 @@
   function loadSong() {
     var all = allTunes(), t0 = all[S.song] || all[0];
     notes = t0.notes.map(function (n) { return { midi: n[0], start: n[1] * BEAT, dur: n[2] * BEAT, end: (n[1] + n[2]) * BEAT, good: 0, near: 0, state: null }; });
+    // a tune is one line: a note lasts until the next starts, and at least half a second (longer when the tempo is slower).
+    // A gap longer than that is a rest. My free play keeps the gaps it was played with.
+    if (t0 !== freeTune) {
+      var minLen = 0.5 * 100 / S.bpm;
+      notes.forEach(function (n, i) {
+        var nxt = notes[i + 1] ? notes[i + 1].start : null, e;
+        if (nxt !== null && nxt - n.end < minLen) e = Math.max(n.end, nxt);
+        else e = Math.max(n.end, n.start + minLen);
+        if (nxt !== null) e = Math.min(e, Math.max(n.end, nxt));
+        n.end = e; n.dur = e - n.start;
+      });
+    }
     end = 0; lo = 1e9; hi = -1e9;
     notes.forEach(function (n) { end = Math.max(end, n.end); lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi); });
     lo -= 3; hi += 3;
@@ -105,7 +117,7 @@
     var pp = pps(), hy = hitY(), lw = laneW() * 0.94;
     // the tune's notes, falling (not in free play, which shows only the piano)
     if (mode !== 'free') notes.forEach(function (n, k) {
-      var top = hy - (n.start - t) * pp, bot = hy - (n.end - t) * pp;
+      var top = hy - (n.end - t) * pp, bot = hy - (n.start - t) * pp;     // the end is the higher edge, the start the lower
       if (bot < TOPPAD || top > H) return;
       var fl = Math.max(0.05, Math.min(1, (bot - TOPPAD) / 60)), cx0 = xOf(n.midi);   // flips in as it enters from the top
       c.save(); c.translate(cx0, 0); c.scale(fl, 1); c.translate(-cx0, 0);
@@ -124,7 +136,7 @@
     });
     // the cascade follows the mic in a sing run: what it hears falls as dark bars, growing while the sound lasts
     if (mode === 'sing') heard.concat(liveOpen()).forEach(function (h) {
-      var top = hy - (h.start - t) * pp, bot = hy - (h.end - t) * pp;
+      var top = hy - (h.end - t) * pp, bot = hy - (h.start - t) * pp;
       if (bot < TOPPAD || top > H) return;
       c.fillStyle = 'rgba(47,45,61,0.55)'; c.strokeStyle = '#2f2d3d'; c.lineWidth = 2.5;
       c.beginPath(); c.roundRect ? c.roundRect(xOf(h.midi) - lw / 2, top, lw, Math.max(8, bot - top), 10) : c.rect(xOf(h.midi) - lw / 2, top, lw, bot - top); c.fill(); c.stroke();
@@ -149,9 +161,9 @@
     // the voice now, as a dot on the line
     if (heardMidi != null && phase === 'play' && mode === 'sing') { c.beginPath(); c.arc(xOf(heardMidi), hy, 14, 0, 6.3); c.fillStyle = '#2f2d3d'; c.fill(); }
     if (glow && mode === 'sing' && phase === 'play') {
-      var gx = xOf(glow.midi), rg = c.createRadialGradient(gx, hy, 4, gx, hy, 60);
+      var gx = xOf(glow.midi), gy = hy + 46, rg = c.createRadialGradient(gx, gy, 4, gx, gy, 60);
       rg.addColorStop(0, glow.colour); rg.addColorStop(1, 'rgba(255,255,255,0)');
-      c.globalAlpha = 0.9; c.fillStyle = rg; c.beginPath(); c.arc(gx, hy, 60, 0, 6.3); c.fill(); c.globalAlpha = 1;
+      c.globalAlpha = 0.9; c.fillStyle = rg; c.beginPath(); c.arc(gx, gy, 60, 0, 6.3); c.fill(); c.globalAlpha = 1;
       c.fillStyle = glow.colour; c.font = '800 26px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(glow.label, gx, hy + 46); c.textAlign = 'left';
     }
     sparks.forEach(function (sp) { c.globalAlpha = Math.max(0, sp.life / 0.7); c.beginPath(); c.arc(sp.x, sp.y, 5, 0, 6.3); c.fillStyle = sp.colour; c.fill(); });
@@ -425,5 +437,5 @@
   window.addEventListener('resize', resize);
   window.addEventListener('pagehide', function () { stop(true); PlayVoice.closeMic(); });
   loadSong(); resize(); drawErrs(); setBtns(); say('Listen first, then press Sing and sing the notes as they reach the line.');
-  P.state = function () { return { phase: phase, mode: mode, notes: notes.map(function (n) { return n.state; }), t: t, vLo: vLo, vSpan: vSpan, heard: heard.length, free: !!freeTune }; };
+  P.state = function () { return { phase: phase, mode: mode, notes: notes.map(function (n) { return n.state; }), t: t, vLo: vLo, vSpan: vSpan, heard: heard.length, free: !!freeTune, starts: notes.map(function (n) { return +n.start.toFixed(2); }), ends: notes.map(function (n) { return +n.end.toFixed(2); }) }; };
 })();
