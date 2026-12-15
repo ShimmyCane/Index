@@ -348,6 +348,7 @@
 
   function traceArrow(n) {
     var r = ROUTES[n];
+    trace.removeAttribute("marker-end");          // no arrowhead until the line reaches it
     trace.setAttribute("d", r.d);
     var len = trace.getTotalLength();
     trace.style.transition = "none";
@@ -358,7 +359,7 @@
     var ms = Math.min(1800, Math.max(700, len * 1.6));
     trace.style.transition = "stroke-dashoffset " + ms + "ms linear";
     trace.style.strokeDashoffset = "0";
-    return wait(ms + 60);
+    return wait(ms + 60).then(function () { trace.setAttribute("marker-end", "url(#trace-head)"); });
   }
 
   // ---- Dice and moves ----
