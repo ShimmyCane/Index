@@ -1,0 +1,55 @@
+// Athena's play along: the microphone and the pitch it hears. Own code (not the sing-along's).
+// Autocorrelation on one window: the shortest lag that is nearly as strong as the best one, so an octave error is avoided.
+(function () {
+  'use strict';
+  var V = window.PlayVoice = { ctx: null, an: null, buf: null, stream: null, ready: false };
+  var N = 1024;
+
+  // Inside the first touch (the audio context must start from a gesture).
+  V.ensure = function () {
+    if (!V.ctx) { var C = window.AudioContext || window.webkitAudioContext; V.ctx = new C(); }
+    if (V.ctx.state !== 'running') V.ctx.resume();
+    return V.ctx;
+  };
+  // One microphone request per visit; no automatic retry after a refusal. Echo cancelling, noise suppression and auto gain off: they distort singing.
+  V.openMic = async function () {
+    if (V.ready) return;
+    var c = V.ensure();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('This browser cannot use the microphone here (it needs https).');
+    V.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    V.an = c.createAnalyser(); V.an.fftSize = 2048;
+    c.createMediaStreamSource(V.stream).connect(V.an);
+    V.buf = new Float32Array(V.an.fftSize);
+    V.ready = true;
+  };
+  V.closeMic = function () {
+    if (V.stream) V.stream.getTracks().forEach(function (t) { t.stop(); });
+    V.stream = null; V.an = null; V.ready = false;
+  };
+
+  // The pitch heard now: { hz, clarity } or null (quiet, or no steady note).
+  V.pitch = function () {
+    if (!V.an) return null;
+    V.an.getFloatTimeDomainData(V.buf);
+    var x = V.buf, i, l, s, e0 = 0, rms = 0;
+    for (i = 0; i < N; i++) rms += x[i] * x[i];
+    rms = Math.sqrt(rms / N);
+    if (rms < 0.01) return null;
+    var sr = V.ctx.sampleRate, minL = Math.max(2, Math.floor(sr / 1000)), maxL = Math.ceil(sr / 130), M = N - maxL;
+    for (i = 0; i < M; i++) e0 += x[i] * x[i];
+    if (e0 <= 0) return null;
+    var r = new Float32Array(maxL + 2), best = 0, el;
+    for (l = minL; l <= maxL; l++) {
+      s = 0; el = 0;
+      for (i = 0; i < M; i++) { s += x[i] * x[i + l]; el += x[i + l] * x[i + l]; }
+      r[l] = el > 0 ? s / Math.sqrt(e0 * el) : 0; if (r[l] > best) best = r[l];
+    }
+    if (best < 0.85) return null;
+    var lag = -1;
+    for (l = minL + 1; l < maxL; l++) if (r[l] >= 0.9 * best && r[l] >= r[l - 1] && r[l] >= r[l + 1]) { lag = l; break; }
+    if (lag < 0) return null;
+    var a = r[lag - 1], b = r[lag], c = r[lag + 1], den = a - 2 * b + c, shift = den !== 0 ? 0.5 * (a - c) / den : 0;
+    return { hz: sr / (lag + shift), clarity: b };
+  };
+  V.hzToMidi = function (f) { return 69 + 12 * Math.log(f / 440) / Math.LN2; };
+})();
