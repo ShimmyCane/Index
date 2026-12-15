@@ -265,8 +265,35 @@
         group.position.y = 0;
         draw();
       }
+      // Frame playback (for checking the roll): PLAY.frames frames, each held for PLAY.frameMs,
+      // ending exactly on face n. The last frame is the face, then the promise resolves.
+      var PLAY = { frames: 20, frameMs: 125 };
+      var PLAY_AXIS = new T.Vector3(0.3, 0.9, 0.2).normalize();   // fixed spin axis, so the playback is repeatable
+      function playFrames(n) {
+        return new Promise(function (resolve) {
+          var qStart = group.quaternion.clone();
+          var target = targetQuat(n);
+          var k = 0;
+          function step() {
+            var t = (k + 1) / PLAY.frames;                       // 0.05 .. 1.00
+            var e = 1 - Math.pow(1 - t, 3);                      // ease-out settle
+            var spin = 6 * Math.PI * (1 - t) * (1 - t);          // three turns, slowing to none on the last frame
+            var q = qStart.clone().slerp(target, e);
+            group.quaternion.copy(new T.Quaternion().setFromAxisAngle(PLAY_AXIS, spin).multiply(q));
+            group.position.y = 0.22 * Math.sin(Math.PI * t);     // a small hop, back on the board at the end
+            draw();
+            k++;
+            if (k < PLAY.frames) {
+              setTimeout(step, PLAY.frameMs);
+            } else {
+              setTimeout(function () { lastFace = n; group.position.y = 0; resolve(); }, PLAY.frameMs);
+            }
+          }
+          step();
+        });
+      }
       rest();
-      return { roll: roll, rest: rest };
+      return { roll: roll, rest: rest, playFrames: playFrames, PLAY: PLAY };
     } catch (err) {
       // No WebGL on this device: use the CSS cube. Not an error (offline and unsupported are not errors).
       return null;
@@ -545,6 +572,12 @@
   buildCube();
   threeDice = startThreeDice();
   if (threeDice) cubeEl.hidden = true;
+  // Test hook: window.fdgDiceFrames.play(1) plays the 20-frame roll that ends on face 1.
+  // Opening the page with ?dice-frames=1 plays it once after load.
+  if (threeDice) {
+    window.fdgDiceFrames = { play: threeDice.playFrames, frames: threeDice.PLAY.frames, frameMs: threeDice.PLAY.frameMs };
+    if (/[?&]dice-frames=1/.test(location.search)) setTimeout(function () { threeDice.playFrames(1); }, 800);
+  }
   drawBoard();
   placeDice(DICE_REST.x, DICE_REST.y, false);
   renderLog();
