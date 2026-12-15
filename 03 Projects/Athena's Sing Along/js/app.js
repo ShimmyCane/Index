@@ -55,6 +55,26 @@
     return best < 50 ? '#3aa86a' : best < 150 ? '#e8a33d' : '#ff7f6b';
   }
 
+  // Hum trail (Rhythm Sticks): her pitch as a glowing line, joined where she kept singing; each part glows in its match colour.
+  function drawTrail(tr) {
+    var i, a, b;
+    for (i = 1; i < tr.length; i++) {
+      a = tr[i - 1]; b = tr[i];
+      if (a.m == null || b.m == null || b.t - a.t > 0.25) continue;
+      c.globalAlpha = 0.7; c.strokeStyle = '#2f2d3d'; c.lineWidth = 12; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(X(a.t), Y(a.m)); c.lineTo(X(b.t), Y(b.m)); c.stroke();
+      c.globalAlpha = 1; c.strokeStyle = matchColour(b.t, b.m) || '#ff7f6b'; c.lineWidth = 7; c.shadowColor = c.strokeStyle; c.shadowBlur = 14;
+      c.beginPath(); c.moveTo(X(a.t), Y(a.m)); c.lineTo(X(b.t), Y(b.m)); c.stroke(); c.shadowBlur = 0;
+    }
+    c.globalAlpha = 1;
+  }
+  // Playback: her take is revealed as the sweep passes it, so you watch the voice play back.
+  function playbackTrail() {
+    var out = [];
+    take.frames.forEach(function (f) { if (f.f && f.t <= tBar) out.push({ t: f.t, m: Pitch.hzToMidi(f.f) }); });
+    return out;
+  }
+
   function draw() {
     c.clearRect(0, 0, W, H);
     var p = plot(), s = song();
@@ -69,7 +89,7 @@
       c.fillStyle = '#2f2d3d'; c.font = '700 15px "Quicksand", system-ui, sans-serif'; c.fillText(nameOf(n.midi), x + 8, y - 8);
     });
     // her trail (while recording, and after a take, over the bars)
-    trail.forEach(function (q) { if (q.m == null) return; c.fillStyle = matchColour(q.t, q.m) || '#ff7f6b'; c.strokeStyle = '#2f2d3d'; c.lineWidth = 1.5; c.beginPath(); c.arc(X(q.t), Y(q.m), 5, 0, 6.3); c.fill(); c.stroke(); });
+    drawTrail(playing && take ? playbackTrail() : trail);
     // the time bar
     if (tBar >= 0) { c.strokeStyle = '#2f2d3d'; c.globalAlpha = 0.45; c.lineWidth = 3; c.setLineDash([8, 10]); c.beginPath(); c.moveTo(X(tBar), p.y0 - 10); c.lineTo(X(tBar), p.y1 + 10); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
     // the count in the middle
@@ -87,6 +107,7 @@
       var now = Audio2.now(), t = now - from;
       tBar = Math.max(0, Math.min(span(), t));
       if (recording) tBar = (performance.now() - tStart) / 1000;
+      if (tBar > span()) tBar = span();
       draw();
       if (t <= until || recording) raf = requestAnimationFrame(step);
       else { tBar = -1; draw(); if (onEnd) onEnd(); }
