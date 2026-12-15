@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.2.2', build: '2026-12-15-11', errors: [], settings: { vol: 70, showErr: false, song: 0, keepPitch: false, keepCenter: null, range: null, fit: true, edits: {}, matchLast: false } };
+  var Sing = window.Sing = { version: '0.2.3', build: '2026-12-15-12', errors: [], settings: { vol: 70, showErr: false, song: 0, keepPitch: false, keepCenter: null, range: null, fit: true, edits: {}, matchLast: false } };
   var SAVED = Store.get('canvas', null); if (SAVED) Sing.settings = Object.assign(Sing.settings, SAVED);
   function saveS() { Store.set('canvas', Sing.settings); }
   var LEAD = Songs.LEAD;
