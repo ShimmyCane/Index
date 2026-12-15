@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.8', build: '2026-12-15-9', tint: '#eef9ff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.9', build: '2026-12-15-10', tint: '#f0faff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -159,12 +159,9 @@
     // the hit line
     c.strokeStyle = '#2f2d3d'; c.lineWidth = 5; c.beginPath(); c.moveTo(20, hy); c.lineTo(W - 20, hy); c.stroke();
     // the voice now, as a dot on the line
-    if (heardMidi != null && phase === 'play' && mode === 'sing') { c.beginPath(); c.arc(xOf(heardMidi), hy, 14, 0, 6.3); c.fillStyle = '#2f2d3d'; c.fill(); }
     if (glow && mode === 'sing' && phase === 'play') {
-      var gx = xOf(glow.midi), gy = hy + 46, rg = c.createRadialGradient(gx, gy, 4, gx, gy, 60);
-      rg.addColorStop(0, glow.colour); rg.addColorStop(1, 'rgba(255,255,255,0)');
-      c.globalAlpha = 0.9; c.fillStyle = rg; c.beginPath(); c.arc(gx, gy, 60, 0, 6.3); c.fill(); c.globalAlpha = 1;
-      c.fillStyle = glow.colour; c.font = '800 26px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(glow.label, gx, hy + 46); c.textAlign = 'left';
+      var gx = xOf(glow.midi);
+      c.fillStyle = glow.colour; c.font = '800 40px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(glow.label, gx, hy + 50); c.textAlign = 'left';
     }
     sparks.forEach(function (sp) { c.globalAlpha = Math.max(0, sp.life / 0.7); c.beginPath(); c.arc(sp.x, sp.y, 5, 0, 6.3); c.fillStyle = sp.colour; c.fill(); });
     c.globalAlpha = 1;
@@ -260,7 +257,7 @@
       var mid = Math.round(heardMidi), dd = (heardMidi - (act ? act.midi : mid)) * 100;
       dd = ((dd + 600) % 1200 + 1200) % 1200 - 600;
       var onTime = !!act && Math.abs(dd) < 50;
-      glow = { midi: mid, label: noteName(mid), colour: onTime ? '#3aa86a' : Math.abs(dd) < 150 && act ? '#e8a33d' : '#2f2d3d' };
+      glow = { midi: mid, label: NOTE_NAMES[((mid % 12) + 12) % 12], colour: onTime ? '#3aa86a' : Math.abs(dd) < 150 && act ? '#e8a33d' : '#2f2d3d' };
     }
     notes.forEach(function (n) {
       if (n.state) return;
