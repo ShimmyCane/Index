@@ -4,6 +4,7 @@ A separate page with its own engine (not the sing-along's files). Every build ch
 
 | Version | Build | Tint | What changed |
 |---|---|---|---|
+| 0.1.11 | 2026-12-15-12 | pale blue `#eef7ff` | Settings: MIDI keyboard panel: a Check button for a MIDI device, the device name, and Use MIDI input instead of the mic. Sing and free play read the keyboard when it is chosen and connected. Works where the browser has Web MIDI (desktop Chrome and Edge, Web MIDI Browser on iPhone); not iPhone or iPad Safari |
 | 0.1.10 | 2026-12-15-11 | mint-cream `#eefaf7` | The lanes use piano spacing: white keys the same width, black keys narrower and sitting between them; a keyboard under the hit line shows the same spacing, the key being played lights up with its letter, and the tune notes ahead are shaded |
 | 0.1.9 | 2026-12-15-10 | pale blue `#f0faff` | On the hit line, the black dot and the glow are removed; only the note letter (G, C#) shows, green on time, below the line |
 | 0.1.8 | 2026-12-15-9 | pale blue `#eef9ff` | Tunes play as one line: each note lasts until the next starts (gaps under half a second are filled; slower tempos give a longer minimum), so the notes join up; the glow and note name sit below the hit line; fixed the note edges, so notes and the heard notes are drawn at their true length (they were drawn as short pills) |
