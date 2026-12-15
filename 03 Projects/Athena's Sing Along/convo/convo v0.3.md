@@ -58,3 +58,7 @@ Built our own length-keeping method (no third-party code, so no licence step): r
 ## Round 3 follow-up (2026-12-15): finger on the main frame
 
 You asked for the editing to be done with a finger on the main frame, not through the settings button. Done in 0.1.10: "Fix my voice" sits on the main screen after each try. Drag a note up or down with a finger; drag its right edge to change its length. The ⚙️ "Fix a note" panel is removed. Tested with real touch events (Chrome's touch input): a finger drag moved a note from 72 to 75.65 and saving kept it.
+
+## Round 3 follow-up (2026-12-15): see the singing as it happens
+
+You asked for the Rhythm Sticks idea: while she sings, you see her extent, and playback moves across the picture. Built in 0.1.11, borrowed from Rhythm Sticks' Hum trail: a sweep line moves across the picture as she sings, with her pitch drawn as a trail up to where she is now. During playback the sweep moves across the Fix my voice picture at the sound's speed. Headless test with a fake microphone: 70 live readings, 36 with a pitch; playback runs with no errors. Not yet seen on the iPad.

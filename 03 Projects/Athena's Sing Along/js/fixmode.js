@@ -101,4 +101,21 @@
     sel = -1; zoom = 1; draw();
   }
   Sing.fix.redraw = function (reload) { if (reload) load(); else draw(); };
+  // The playback sweep: a line that moves across the picture at the same speed as the sound (Hum trail's sweep, from Rhythm Sticks).
+  var ph = null, phTimer = null;
+  Sing.fix.playhead = function (t0, axisStart, dur) {
+    ph = { t0: t0, a0: axisStart, dur: dur };
+    clearInterval(phTimer);
+    phTimer = setInterval(function () {
+      var t = Sing.fix.now() - ph.t0;
+      if (t > ph.dur + 0.3) { clearInterval(phTimer); ph = null; draw(); return; }
+      drawWithSweep(ph.a0 + Math.max(0, t));
+    }, 40);
+  };
+  function drawWithSweep(a) {
+    draw();
+    var g = geom(), x = X(g, a);
+    c.strokeStyle = '#3a3340'; c.globalAlpha = 0.6; c.lineWidth = 3; c.setLineDash([6, 8]);
+    c.beginPath(); c.moveTo(x, 0); c.lineTo(x, g.h); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+  }
 })();

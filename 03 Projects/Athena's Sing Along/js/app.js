@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.1.10', build: '2026-12-15-2', errors: [] };
+  var Sing = window.Sing = { version: '0.1.11', build: '2026-12-15-3', errors: [] };
   Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
   var S = Sing.settings;
   function saveS() { Store.set('settings', S); }
@@ -76,13 +76,41 @@
     if (n > 1) later(function () { countdown(my, n - 1); }, 900, my);
     else later(function () { sing(my); }, 900, my);
   }
+  // The live trail (Hum trail, from Rhythm Sticks): a pitch reading every poll, drawn while she sings.
+  var live = [];
+  function liveNote(el) {
+    var ch = Audio2.chunks || [], need = 4096, buf = new Float32Array(need), k = need, i, c, j;
+    for (i = ch.length - 1; i >= 0 && k > 0; i--) { c = ch[i]; for (j = c.length - 1; j >= 0 && k > 0; j--) buf[--k] = c[j]; }
+    if (k > 0) return;
+    var rms = 0; for (i = 0; i < need; i++) rms += buf[i] * buf[i];
+    var r = null; if (Math.sqrt(rms / need) > 0.004) { try { r = Pitch.yin(buf, 0, Audio2.sr, { W: 1024 }); } catch (e) { r = null; } }
+    live.push({ t: el, m: r && r.clarity > 0.85 ? Pitch.hzToMidi(r.f) : null });
+    if (live.length > 600) live.shift();
+    paintLive(el);
+  }
+  // Draws the target as dashed boxes, a sweep line where she is now, and her trail up to now.
+  function paintLive(el) {
+    var cv = $('mainGraph'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
+    var o = tobj(), end = Math.max(Analysis.length(o) + 0.6, el + 0.6), lo = Math.min.apply(null, o.notes.map(function (n) { return n.midi + (n.cents || 0) / 100; })) - 4;
+    var hi = Math.max.apply(null, o.notes.map(function (n) { return n.midi + (n.cents || 0) / 100; })) + 4;
+    function X(t) { return 12 + (t / end) * (W - 24); } function Y(m) { return H - 12 - ((m - lo) / (hi - lo)) * (H - 24); }
+    c.clearRect(0, 0, W, H);
+    c.strokeStyle = '#3a3340'; c.lineWidth = 2.5; c.setLineDash([10, 6]); c.fillStyle = 'rgba(207,238,221,0.6)';
+    o.notes.forEach(function (n) { var m = n.midi + (n.cents || 0) / 100, x = X(n.start), w = X(n.start + n.dur) - x; c.fillRect(x, Y(m + 0.5), w, Y(m - 0.5) - Y(m + 0.5)); c.strokeRect(x, Y(m + 0.5), w, Y(m - 0.5) - Y(m + 0.5)); });
+    c.setLineDash([]);
+    c.fillStyle = '#c0392b';
+    live.forEach(function (p) { if (p.m == null || p.m < lo || p.m > hi) return; c.beginPath(); c.arc(X(p.t), Y(p.m), 3.5, 0, 6.3); c.fill(); });
+    c.strokeStyle = '#3a3340'; c.globalAlpha = 0.45; c.lineWidth = 3; c.setLineDash([6, 8]);
+    c.beginPath(); c.moveTo(X(el), 0); c.lineTo(X(el), H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+  }
   function sing(my) {
-    sawVoice = false; loudAt = Date.now(); recStart = Date.now(); Audio2.begin(); setState('sing', 'Sing the line. Tap the circle if you are finished.');
+    sawVoice = false; loudAt = Date.now(); recStart = Date.now(); Audio2.begin(); live = []; setState('sing', 'Sing the line. Tap the circle if you are finished.');
     var total = Analysis.length(OBJ);
     (function poll() {
       if (my !== token || state !== 'sing') return;
       var el = (Date.now() - recStart) / 1000;
       var quiet = (Date.now() - loudAt) / 1000;
+      liveNote(el);
       if (el >= Math.max(total + 4, 20)) return stop(my);                  // the longest take
       if (el >= 5 && sawVoice && quiet > 3) return stop(my);              // at least 5 s, then stop after 3 s of quiet
       if (el >= 12 && !sawVoice) return stop(my);                         // nothing heard for 12 s
@@ -127,6 +155,7 @@
   function playback(rec, my, done) {
     Audio2.ensure(); var shift = rec.res.shift, from = Math.max(0, shift - 0.4), to = Math.min(rec.data.length / rec.sr, shift + Analysis.length(rec.obj) + 1.5);
     var t0 = Audio2.now() + 0.2, e1 = Audio2.playTake(rec.data, rec.sr, t0, from, to), t1 = e1 + 0.8;
+    if (Sing.fix.playhead) Sing.fix.playhead(t0, from - shift, to - from);      // the sweep follows the take (its axis starts where the take starts)
     var e2 = Audio2.playTake(rec.data, rec.sr, t1, from, to); Audio2.playLine(rec.obj, t1 + (shift - from), 0.1);
     if (done) later(done, (e2 - Audio2.now() + 0.3) * 1000, my);
   }
@@ -269,6 +298,8 @@
   // test hook: feed a made-up take through the same path as a real one
   Sing.testTake = function (x, sr) { token++; clearTimers(); Audio2.ensure(); setState('sing'); return new Promise(function (res) { finish(x, sr, token); var iv = setInterval(function () { if (last && state !== 'think') { clearInterval(iv); res(last.res); } }, 50); }); };
   Sing.state = function () { return state; };
+  Sing.liveCount = function () { return live.length; };
+  Sing.liveHeard = function () { return live.filter(function (p) { return p.m != null; }).length; };
   Sing.line = function () { return tobj().notes.map(function (n) { return E(n); }); };
   Sing.beginTest = begin;
   // The hooks for "Fix my voice" (js/fixmode.js): the last try, the target, saving, and playback.
@@ -278,7 +309,8 @@
     save: function (notes) { Store.set('myline', { name: 'Your fixed line', notes: notes }); refresh(); },
     clear: function () { Store.set('myline', null); refresh(); },
     show: function (on) { $('fixMode').hidden = !on; if (on && Sing.fix.redraw) { Sing.fix.redraw(true); setTimeout(function () { $('fixMode').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); } },
-    playLine: function (notes) { hear(function () { Audio2.playLine({ name: 'fixed', notes: notes }, Audio2.now() + 0.1, 0.3); }); },
+    playLine: function (notes) { hear(function () { var t0 = Audio2.now() + 0.1; Audio2.playLine({ name: 'fixed', notes: notes }, t0, 0.3); if (Sing.fix.playhead) Sing.fix.playhead(t0, 0, Analysis.length({ notes: notes })); }); },
+    now: function () { return Audio2.now(); },
     playTake: function (notes) {
       if (!last || !last.res.heard) { $('fixMsg2').textContent = 'Sing a try first.'; return; }
       var segs = [];
