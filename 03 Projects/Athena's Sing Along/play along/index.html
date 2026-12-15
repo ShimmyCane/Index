@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Athena's play along</title>
-<link rel="stylesheet" href="css/play.css?v=0.1.5">
+<link rel="stylesheet" href="css/play.css?v=0.1.6">
 </head>
 <body>
 <canvas id="rain" aria-label="Falling notes"></canvas>
@@ -55,6 +55,9 @@
   <section class="panel">
     <div class="panelHead"><span>🔊</span><span>Sound</span></div>
     <div class="panelBody">
+      <label class="row"><span>Mic sensitivity</span><input type="range" id="sens" min="1" max="10" step="1"></label>
+      <p class="hint" id="sensVal"></p>
+      <p class="hint">Higher hears quieter sounds, such as a piano across the room. If it hears background noise, turn it down.</p>
       <label class="row check"><input type="checkbox" id="guide"><span>Hear the tones while I sing</span></label>
       <p class="hint">Use headphones for this, or the tones can be heard by the microphone.</p>
       <label class="row"><span>Volume</span><input type="range" id="vol" min="10" max="100" step="5"></label>
@@ -71,8 +74,8 @@
   </section>
 </aside>
 
-<script src="js/tunes.js?v=0.1.5"></script>
-<script src="js/voice.js?v=0.1.5"></script>
-<script src="js/rain.js?v=0.1.5"></script>
+<script src="js/tunes.js?v=0.1.6"></script>
+<script src="js/voice.js?v=0.1.6"></script>
+<script src="js/rain.js?v=0.1.6"></script>
 </body>
 </html>

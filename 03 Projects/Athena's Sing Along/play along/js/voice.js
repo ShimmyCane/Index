@@ -2,7 +2,7 @@
 // Autocorrelation on one window: the shortest lag that is nearly as strong as the best one, so an octave error is avoided.
 (function () {
   'use strict';
-  var V = window.PlayVoice = { ctx: null, an: null, buf: null, stream: null, ready: false, gate: 0.003, level: 0 };
+  var V = window.PlayVoice = { ctx: null, an: null, buf: null, stream: null, ready: false, gate: 0.003, minClar: 0.8, level: 0 };
   var N = 1024;
 
   // Inside the first touch (the audio context must start from a gesture).
@@ -45,7 +45,7 @@
       for (i = 0; i < M; i++) { s += x[i] * x[i + l]; el += x[i + l] * x[i + l]; }
       r[l] = el > 0 ? s / Math.sqrt(e0 * el) : 0; if (r[l] > best) best = r[l];
     }
-    if (best < 0.8) return null;
+    if (best < V.minClar) return null;
     var lag = -1;
     for (l = minL + 1; l < maxL; l++) if (r[l] >= 0.9 * best && r[l] >= r[l - 1] && r[l] >= r[l + 1]) { lag = l; break; }
     if (lag < 0) return null;
