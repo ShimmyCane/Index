@@ -1,0 +1,22 @@
+{
+  "project": "Future Architect",
+  "database": {
+    "name": "Architecture",
+    "project_id": "xabgankckrcuhcgdolrg",
+    "app_slug": "fa"
+  },
+  "updated": "2026-11-29",
+  "tables": [
+    {
+      "name": "fa_notes",
+      "intent": "What-we-missed notes from the game-master page, with the context trail that led to each note. Written by the owner from the page after sign-in, and by Claude when syncing earlier notes. Read by the owner only.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-11-29",
+      "rows": 8,
+      "files": []
+    }
+  ],
+  "functions": [],
+  "notes": "Owner-only through public.platform_is_owner(). anon revoked. Eight backfilled rows (source 'backfill', context reconstructed from convo files and git, not captured live). Page sign-in uses the publishable key with email and password. No email or key is stored in the repo."
+}

@@ -31,6 +31,7 @@ Current projects with notes:
 - Listen to Dad/: MVP 0.1.0 built (device storage only). See `Listen to Dad/brief.md`.
 - Drafting/: MVP 0.2; not yet opened in AutoCAD or Revit.
 - My Curiosities/: MVP 0.1.0 (2026-12-11); Track A; device storage only; database planned. See `My Curiosities/brief.md`.
+- Athena's Sing Along/: MVP 0.1.0 (2026-12-14); Track A; listening-first vocal practice; device storage, database planned. See `Athena's Sing Along/brief.md`.
 
 Graduated/ holds: Adventure, Athena's Piano Companion, Better Parenting, Critique Detail, Felix Continents, Felix Gear Wars, Felix Stickers, Generate Clouds, Living Room Scene (removed 2026-11-22; lessons only), Make-3D x Construct (also its scene-craft and model-iteration lessons), Mind Palace, Our Family Compass, Paper Airplanes x A-10 Warthog, QC keynotes, Rhythm Sticks, 中文笔画. Whether each repo holds its own copy has not been checked, so nothing was deleted. Older records still name the old paths (`04 AI/<Project>/`).
 

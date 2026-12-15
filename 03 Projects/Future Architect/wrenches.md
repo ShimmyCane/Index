@@ -84,4 +84,6 @@ Waiting on Q5 (are the stages right) and the table format (Q3 is answered: a web
 
 ---
 
+**V2 candidates (2026-12-12):** W31 to W40 are listed in `schematic.md` section 6 (stamp survives, as-built gap, lead time, swap never done, big builder, model trust, grown element, local loop, verifier wrong, five options). They are not yet in `index.html`. W39 and W40 are also used in the sign-off scenario.
+
 **Draft 2 (2026-11-29):** the page now carries thirty wrenches. W1 to W10 are above. W11 to W30 (governance, self-certification, corruption, capture, delay, data and fraud) are in `index.html`, with a failure filter. Round 3 is in `convo/convo v0.3.md`.
