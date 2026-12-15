@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Athena's play along</title>
-<link rel="stylesheet" href="css/play.css?v=0.1.10">
+<link rel="stylesheet" href="css/play.css?v=0.1.11">
 </head>
 <body>
 <canvas id="rain" aria-label="Falling notes"></canvas>
@@ -44,6 +44,16 @@
   </section>
 
   <section class="panel">
+    <div class="panelHead"><span>🎹</span><span>MIDI keyboard</span></div>
+    <div class="panelBody">
+      <p class="hint" id="midiState">Not checked yet.</p>
+      <div class="row"><button class="btn wide" id="midiCheck" type="button">🔌 Check for MIDI device</button></div>
+      <label class="row check"><input type="checkbox" id="useMidi"><span>Use MIDI input instead of the mic</span></label>
+      <p class="hint">Plug the keyboard in with the adapter, then press Check. iPhone and iPad Safari cannot read MIDI; the Web MIDI Browser app can.</p>
+    </div>
+  </section>
+
+  <section class="panel">
     <div class="panelHead"><span>🥁</span><span>Tempo</span></div>
     <div class="panelBody">
       <label class="row"><span>Speed</span><input type="range" id="bpm" min="50" max="140" step="5"></label>
@@ -74,8 +84,9 @@
   </section>
 </aside>
 
-<script src="js/tunes.js?v=0.1.10"></script>
-<script src="js/voice.js?v=0.1.10"></script>
-<script src="js/rain.js?v=0.1.10"></script>
+<script src="js/tunes.js?v=0.1.11"></script>
+<script src="js/voice.js?v=0.1.11"></script>
+<script src="js/midi.js?v=0.1.11"></script>
+<script src="js/rain.js?v=0.1.11"></script>
 </body>
 </html>

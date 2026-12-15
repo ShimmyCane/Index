@@ -6,12 +6,15 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.10', build: '2026-12-15-11', tint: '#eefaf7', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.11', build: '2026-12-15-12', tint: '#eef7ff', errors: [] };
   var KEY = 'playalong_settings';
-  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5 };
+  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
   S.bpm = Math.max(50, Math.min(140, +S.bpm || 100));
   S.sens = Math.max(1, Math.min(10, +S.sens || 5));
+  // the input: the MIDI keyboard when it is chosen and connected, otherwise the microphone
+  function midiOn() { return !!S.midi && PlayMidi.status === 'connected'; }
+  function inputPitch() { return midiOn() ? PlayMidi.pitch() : PlayVoice.pitch(); }
   // mic sensitivity: 1 hears only loud sounds, 10 hears quiet ones too
   function setSens(v) {
     S.sens = v;
@@ -236,7 +239,7 @@
     // whenever the mic is on (sing or free play), every steady pitch it hears is registered, even before the rain
     var p = null;
     if (mode === 'sing' || mode === 'free') {
-      p = PlayVoice.pitch();
+      p = inputPitch();
       heardMidi = p ? PlayVoice.hzToMidi(p.hz) : null;
       heardStep(now - T0, heardMidi);
       var open = liveOpen();
@@ -339,7 +342,7 @@
       if (m === 'replay') playTrack(T0);
       cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
     };
-    if (m === 'sing' || m === 'free') {
+    if ((m === 'sing' || m === 'free') && !midiOn()) {
       PlayVoice.openMic().then(go, function (e) { P.err('Microphone', e); say('The microphone is blocked or busy. Allow it, then try again.'); phase = 'idle'; setBtns(); });
     } else go();
   }
@@ -409,6 +412,8 @@
       box.appendChild(b);
     });
     $('forget').hidden = !customTune();
+    $('useMidi').checked = !!S.midi;
+    $('midiState').textContent = !PlayMidi.supported ? 'This browser cannot read MIDI. iPhone and iPad Safari cannot.' : PlayMidi.status === 'connected' ? 'MIDI device: ' + (PlayMidi.name || 'connected') : 'No MIDI device found yet. Plug the keyboard in with the adapter, then press Check.';
     $('sens').value = S.sens; $('sensVal').textContent = 'Mic sensitivity ' + S.sens + ' of 10';
     $('bpm').value = S.bpm; $('bpmVal').textContent = S.bpm + ' beats a minute';
     $('guide').checked = !!S.guide;
@@ -422,6 +427,12 @@
     lastRun = null; $('replay').disabled = true;
     loadSong(); draw(); $('bpmVal').textContent = S.bpm + ' beats a minute';
   };
+  $('midiCheck').onclick = function () {
+    $('midiState').textContent = 'Looking for a MIDI device…';
+    PlayMidi.connect().then(function (n) { drawSettings(); say(n ? 'MIDI device found. Turn on "Use MIDI input" to play with it.' : 'No MIDI device found. Check the adapter and the cable.'); }, function (e) { P.err('MIDI', e); $('midiState').textContent = e.message; });
+  };
+  $('useMidi').onchange = function () { S.midi = this.checked; saveS(); drawSettings(); };
+  PlayMidi.onchange = drawSettings;
   $('sens').oninput = function () { setSens(+this.value); saveS(); $('sensVal').textContent = 'Mic sensitivity ' + S.sens + ' of 10'; };
   $('guide').onchange = function () { S.guide = this.checked; saveS(); };
   // a file of notes: [[midi 36-96, start in beats, length in beats], ...] or { "notes": [...] }, up to 64 notes. Stays on this device.
