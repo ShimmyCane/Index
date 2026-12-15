@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.1.7', build: '2026-12-14-8', errors: [] };
+  var Sing = window.Sing = { version: '0.1.10', build: '2026-12-15-2', errors: [] };
   Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
   var S = Sing.settings;
   function saveS() { Store.set('settings', S); }
@@ -100,7 +100,7 @@
       var res, o = tobj();
       try { res = Analysis.score(Analysis.track(x, sr), o); } catch (e) { Sing.err('Analysis', e); setState('idle', 'Something went wrong. Tap to try again.'); return; }
       var sentence = Analysis.sentence(res); say(sentence); speak(sentence);
-      last = { data: x, sr: sr, res: res, obj: o, at: Date.now() }; fixDraw();
+      last = { data: x, sr: sr, res: res, obj: o, at: Date.now() }; if (Sing.fix.show) Sing.fix.show(!!res.heard);
       record(res, o, sentence); drawGraph(); weekText();
       if (!res.heard) { setState('idle', 'Tap to try again'); return; }
       setState('feedback', 'Your voice, then your voice with the line under it');
@@ -165,43 +165,9 @@
   $('hFirst').onclick = function () { slot('first', 'first try'); };
   $('hBest').onclick = function () { slot('best', 'best try'); };
 
-  // ---- fix a note: nudge one held note of the last try by 25 cents, then hear it (js/fix.js)
-  var nudges = [];                                              // cents per note, for the last try
-  function fixDraw() {
-    var box = $('fixRows'); box.innerHTML = ''; nudges = [];
-    if (!last || !last.res.heard) { $('fixMsg').textContent = 'Sing a try first.'; return; }
-    $('fixMsg').textContent = '';
-    last.res.notes.forEach(function (n, k) {
-      if (n.missed) { nudges[k] = 0; return; }
-      nudges[k] = 0;
-      var row = document.createElement('div'); row.className = 'row';
-      var lab = document.createElement('span'); lab.className = 'small'; lab.style.minWidth = '7em';
-      lab.textContent = 'Note ' + (k + 1) + ' ' + Pitch.name(E(tobj().notes[k]));
-      var dn = document.createElement('button'); dn.className = 'o'; dn.type = 'button'; dn.textContent = '⬇️ 25¢';
-      var up = document.createElement('button'); up.className = 'o'; up.type = 'button'; up.textContent = '⬆️ 25¢';
-      var val = document.createElement('span'); val.className = 'small'; val.textContent = '0¢';
-      function set(d) { nudges[k] = Math.max(-100, Math.min(100, nudges[k] + d)); val.textContent = (nudges[k] > 0 ? '+' : '') + nudges[k] + '¢'; }
-      dn.onclick = function () { set(-25); }; up.onclick = function () { set(25); };
-      row.appendChild(lab); row.appendChild(dn); row.appendChild(up); row.appendChild(val); box.appendChild(row);
-    });
-  }
-  $('fixReset').onclick = function () { fixDraw(); };
-  // Singing along with Athena: the fixed try becomes the line to match. Each note is bent by its nudges, from the line it was sung against.
-  $('fixUse').onclick = function () {
-    if (!last || !last.res.heard) { $('fixMsg').textContent = 'Sing a try first.'; return; }
-    var base = baseObj(), cur = tobj();
-    var notes = base.notes.map(function (n, k) {
-      var nudge = nudges[k] || 0, c = (n.cents || 0) + nudge;
-      return { midi: n.midi, start: n.start, dur: n.dur, cents: c };
-    });
-    Store.set('myline', { name: 'Your fixed line', notes: notes });
-    fixDraw(); refresh(); preview();
-    $('fixMsg').textContent = 'Saved as your line. Sing it again and try to match it.';
-  };
-  // Keep the best take as a target: her best try's pitch per note becomes the line (one note at a time, as chosen).
   $('bestUse').onclick = function () {
     Store.getTake('best').then(function (rec) {
-      if (!rec || !rec.res || !rec.res.heard) { $('fixMsg').textContent = 'No best try saved yet.'; return; }
+      if (!rec || !rec.res || !rec.res.heard) { $('fixMsg2').textContent = 'No best try saved yet.'; return; }
       var base = rec.obj || tobj();
       var notes = base.notes.map(function (n, k) {
         var r = rec.res.notes[k];
@@ -210,22 +176,10 @@
       });
       Store.set('myline', { name: 'Your best try', notes: notes });
       refresh(); preview();
-      $('fixMsg').textContent = 'Saved your best try as the line. Sing it again and try to match it.';
+      $('fixMsg2').textContent = 'Saved your best try as the line. Sing it again and try to match it.';
     }).catch(function (e) { Sing.err('Best try', e); });
   };
-  $('backLine').onclick = function () { Store.set('myline', null); refresh(); $('fixMsg').textContent = 'Back to the set line.'; };
-  $('fixHear').onclick = function () {
-    if (!last || !last.res.heard) { $('fixMsg').textContent = 'Sing a try first.'; return; }
-    var segs = [];
-    last.res.notes.forEach(function (n, k) { if (!n.missed && nudges[k]) segs.push({ from: n.from - 0.02, to: n.to + 0.02, cents: nudges[k] }); });
-    if (!segs.length) { $('fixMsg').textContent = 'Nudge a note first.'; return; }
-    hear(function () {
-      var fixed = Fix.apply(last.data, last.sr, segs);
-      playback({ data: fixed, sr: last.sr, res: last.res, obj: last.obj }, token);
-      $('fixMsg').textContent = 'Playing your try with ' + segs.length + ' note(s) nudged.';
-    });
-  };
-
+  $('backLine').onclick = function () { Store.set('myline', null); refresh(); if (Sing.fix.redraw) Sing.fix.redraw(); };
   // ---- show me (opt-in graph)
   function drawGraph() { paintGraph('graph'); paintGraph('mainGraph'); }
   function paintGraph(id) {
@@ -317,5 +271,26 @@
   Sing.state = function () { return state; };
   Sing.line = function () { return tobj().notes.map(function (n) { return E(n); }); };
   Sing.beginTest = begin;
+  // The hooks for "Fix my voice" (js/fixmode.js): the last try, the target, saving, and playback.
+  Sing.fix = {
+    lastTry: function () { return last; },
+    target: function () { return tobj(); },
+    save: function (notes) { Store.set('myline', { name: 'Your fixed line', notes: notes }); refresh(); },
+    clear: function () { Store.set('myline', null); refresh(); },
+    show: function (on) { $('fixMode').hidden = !on; if (on && Sing.fix.redraw) { Sing.fix.redraw(true); setTimeout(function () { $('fixMode').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); } },
+    playLine: function (notes) { hear(function () { Audio2.playLine({ name: 'fixed', notes: notes }, Audio2.now() + 0.1, 0.3); }); },
+    playTake: function (notes) {
+      if (!last || !last.res.heard) { $('fixMsg2').textContent = 'Sing a try first.'; return; }
+      var segs = [];
+      last.res.notes.forEach(function (r, k) {
+        var want = notes[k], was = last.obj.notes[k];
+        if (r.missed || !want || !was) return;
+        var nudge = (want.cents || 0) - (was.cents || 0);
+        if (nudge) segs.push({ from: r.from - 0.02, to: r.to + 0.02, cents: nudge });
+      });
+      var fixed = segs.length ? Fix.apply(last.data, last.sr, segs) : last.data;
+      hear(function () { playback({ data: fixed, sr: last.sr, res: last.res, obj: last.obj }, token); });
+    }
+  };
   setState('idle', 'Tap the circle, then sing along'); $('ver').textContent = Sing.version;
 })();
