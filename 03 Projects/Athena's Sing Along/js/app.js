@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.1.12', build: '2026-12-15-4', errors: [] };
+  var Sing = window.Sing = { version: '0.1.13', build: '2026-12-15-5', errors: [] };
   Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
   var S = Sing.settings;
   function saveS() { Store.set('settings', S); }
@@ -29,6 +29,7 @@
   var state = 'idle', token = 0, timers = [], last = null;
   function setState(s, hint) {
     state = s; document.body.dataset.state = s; $('icon').textContent = LOOK[s][0]; $('word').textContent = LOOK[s][1];
+    if (s !== 'sing' && $('meter')) $('meter').hidden = true;
     if (hint !== undefined) $('hint').textContent = hint;
     $('dots').hidden = s !== 'countin';
     if (s !== 'countin') [].forEach.call($('dots').children, function (d) { d.classList.remove('on'); });
@@ -45,7 +46,16 @@
   function recent() { var cut = Date.now() - LIMIT.minutes * 60000; return Store.get('log', []).filter(function (r) { return r.at > cut; }).length; }
 
   // ---- one try
-  var floor = 0.004, quietSince = 0, sawVoice = false, recStart = 0, loudAt = 0;
+  var floor = 0.004, quietSince = 0, sawVoice = false, recStart = 0, loudAt = 0, singPeak = 0, singThr = 0.003;
+  // The silence meter: her level, the quiet line, and how long it has been quiet (shown while she sings).
+  function meterShow(r, thr) {
+    var box = $('meter'); if (!box) return; box.hidden = false;
+    var max = Math.max(0.05, singPeak * 1.2);
+    $('meterBar').style.width = Math.min(100, (r / max) * 100) + '%';
+    $('meterThr').style.left = Math.min(100, (thr / max) * 100) + '%';
+    var q = (Date.now() - loudAt) / 1000;
+    $('meterNote').textContent = sawVoice && q > 1 ? 'Quiet for ' + q.toFixed(1) + ' s (stops at 3 s after 5 s of singing)' : 'Listening';
+  }
   async function begin() {
     var my = ++token; clearTimers(); say('');
     if (recent() >= LIMIT.tries) { setState('rest', 'Nice work! Let your voice rest a little, then come back.'); say('Nice work today! Let your voice rest for a bit.'); speak('Nice work today. Let your voice rest for a bit.'); return; }
@@ -57,7 +67,14 @@
     if (my !== token) return;
     Audio2.onLevel = function (r) {
       if (state === 'countin') floor = Math.max(0.001, Math.min(floor === 0.004 ? r : floor * 0.9 + r * 0.1, 0.05));
-      if (state === 'sing') { var thr = Math.max(0.012, floor * 3); if (r > thr) { sawVoice = true; loudAt = Date.now(); } }
+      if (state === 'sing') {
+        // quiet is relative to her own loudest moment so far, so a soft held note is not mistaken for silence
+        singPeak = Math.max(singPeak * 0.999, r);
+        var thr = Math.max(0.003, floor * 2, singPeak * 0.2);
+        singThr = thr;
+        if (r > thr) { sawVoice = true; loudAt = Date.now(); }
+        meterShow(r, thr);
+      }
     };
     floor = 0.004; setState('countin', 'Stand about an arm’s length from the iPad');
     var dots = $('dots').children;
@@ -111,7 +128,7 @@
     c.beginPath(); c.moveTo(X(el), 0); c.lineTo(X(el), H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
   }
   function sing(my) {
-    sawVoice = false; loudAt = Date.now(); recStart = Date.now(); Audio2.begin(); live = []; setState('sing', 'Sing the line. Tap the circle if you are finished.');
+    sawVoice = false; loudAt = Date.now(); recStart = Date.now(); singPeak = 0; Audio2.begin(); live = []; setState('sing', 'Sing the line. Tap the circle if you are finished.');
     var total = Analysis.length(OBJ);
     (function poll() {
       if (my !== token || state !== 'sing') return;
@@ -160,7 +177,10 @@
 
   // her take, then her take with the line softly under it
   function playback(rec, my, done) {
-    Audio2.ensure(); var shift = rec.res.shift, from = Math.max(0, shift - 0.4), to = Math.min(rec.data.length / rec.sr, shift + Analysis.length(rec.obj) + 1.5);
+    Audio2.ensure(); var shift = rec.res.shift, from = Math.max(0, shift - 0.4);
+    // play to the end of her singing (the last voiced frame), never shorter than the line plus a little
+    var lastVoiced = 0; (rec.res.frames || []).forEach(function (f) { if (f.f) lastVoiced = Math.max(lastVoiced, f.t); });
+    var to = Math.min(rec.data.length / rec.sr, Math.max(shift + Analysis.length(rec.obj) + 1.5, lastVoiced + 0.8));
     var t0 = Audio2.now() + 0.2, e1 = Audio2.playTake(rec.data, rec.sr, t0, from, to), t1 = e1 + 0.8;
     if (Sing.fix.playhead) Sing.fix.playhead(t0, from - shift, to - from);      // the sweep follows the take (its axis starts where the take starts)
     var e2 = Audio2.playTake(rec.data, rec.sr, t1, from, to); Audio2.playLine(rec.obj, t1 + (shift - from), 0.1);
