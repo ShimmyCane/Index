@@ -14,7 +14,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #e4f6ff; col
 .btn.on { background: var(--sun); transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 .btn.wide { width: 100%; margin: 6px 0; }
 .btn.icon { width: 52px; padding: 0; background: var(--coral); }
-.msg { position: fixed; left: max(16px, env(safe-area-inset-left)); right: 100px; bottom: max(16px, env(safe-area-inset-bottom)); background: var(--paper); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); padding: 8px 12px; font-weight: 600; font-size: 16px; z-index: 6; }
+.msg { position: fixed; left: max(16px, env(safe-area-inset-left)); right: 100px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 104px); background: var(--paper); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); padding: 8px 12px; font-weight: 600; font-size: 16px; z-index: 6; }
 .gear { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--ink); background: var(--sun); box-shadow: 0 4px 0 var(--ink); display: grid; place-items: center; cursor: pointer; z-index: 27; }
 .drawer { position: fixed; top: 0; bottom: 0; right: 0; width: min(420px, 100vw); background: var(--paper); border-left: 3px solid var(--ink); z-index: 30; overflow-y: auto; padding: 0 12px 28px; }
 .drawerHead { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 10px 0; background: var(--paper); }
