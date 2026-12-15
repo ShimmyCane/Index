@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Sing along with Athena</title>
-<link rel="stylesheet" href="css/style.css?v=0.2.0-2">
+<link rel="stylesheet" href="css/style.css?v=0.2.1">
 </head>
 <body>
 <canvas id="stage" aria-label="Sing along picture"></canvas>
@@ -31,7 +31,48 @@
 
   <section class="panel">
     <div class="panelHead"><span>🎵</span><span class="panelTitle">Songs</span></div>
-    <div class="panelBody"><div id="songs" class="seg stack"></div></div>
+    <div class="panelBody">
+      <div id="songs" class="songGrid"></div>
+      <label class="row check"><input type="checkbox" id="keepPitch"><span>Keep the last song's pitch</span></label>
+      <div class="row"><button class="btn wide" id="resetSong" type="button">↺ Back to the set song</button></div>
+      <p class="hint">On the picture, drag a bar up or down to change its note. Drags are kept until you go back to the set song.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panelHead"><span>🎤</span><span class="panelTitle">My voice range</span></div>
+    <div class="panelBody">
+      <p class="hint" id="rangeText">Not found yet. Find it, and the songs can sit in your comfortable range.</p>
+      <div class="row"><button class="btn wide" id="rangeBtn" type="button">🎤 Find my range</button></div>
+      <label class="row check"><input type="checkbox" id="fit"><span>Fit the songs to my range</span></label>
+      <div class="row"><button class="btn wide" id="rangeClear" type="button">Forget my range</button></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panelHead"><span>💬</span><span class="panelTitle">Notes for improvement</span></div>
+    <div class="panelBody">
+      <p class="hint" id="famState">Notes are saved on this device. Sign in to the family database to send them.</p>
+      <div id="famForm">
+        <input class="field" id="famEmail" type="email" placeholder="Family sign-in email" autocomplete="username">
+        <input class="field" id="famPass" type="password" placeholder="Password" autocomplete="current-password">
+        <div class="row"><button class="btn wide" id="famIn" type="button">Sign in</button></div>
+      </div>
+      <div class="row"><button class="btn wide" id="famOut" type="button" hidden>Sign out</button></div>
+      <textarea class="field" id="noteText" rows="3" placeholder="What should change?"></textarea>
+      <div class="row"><button class="btn wide" id="noteSave" type="button">Save note</button></div>
+      <p class="hint" id="noteState"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panelHead"><span>🏷️</span><span class="panelTitle">Version log</span></div>
+    <div class="panelBody">
+      <p class="hint" id="verSource"></p>
+      <ul id="verList" class="verList"></ul>
+      <p class="hint">Version <span id="ver"></span></p>
+      <a class="btn wide" href="archive/v0.1.14/index.html">🗂️ The first version <small>kept, and it still works</small></a>
+    </div>
   </section>
 
   <section class="panel">
@@ -42,20 +83,15 @@
       <div id="errs" class="hint"></div>
     </div>
   </section>
-
-  <section class="panel">
-    <div class="panelHead"><span>🏷️</span><span class="panelTitle">This version</span></div>
-    <div class="panelBody">
-      <p class="hint">Version <span id="ver"></span></p>
-      <a class="btn wide" href="archive/v0.1.14/index.html">🗂️ The first version <small>kept, and it still works</small></a>
-    </div>
-  </section>
 </aside>
 
-<script src="js/pitch.js?v=0.2.0-2"></script>
-<script src="js/analysis.js?v=0.2.0-2"></script>
-<script src="js/store.js?v=0.2.0-2"></script>
-<script src="js/audio.js?v=0.2.0-2"></script>
-<script src="js/app.js?v=0.2.0-2"></script>
+<script src="js/pitch.js?v=0.2.1"></script>
+<script src="js/analysis.js?v=0.2.1"></script>
+<script src="js/songs.js?v=0.2.1"></script>
+<script src="js/store.js?v=0.2.1"></script>
+<script src="js/audio.js?v=0.2.1"></script>
+<script src="js/family.js?v=0.2.1"></script>
+<script src="js/versions.js?v=0.2.1"></script>
+<script src="js/app.js?v=0.2.1"></script>
 </body>
 </html>

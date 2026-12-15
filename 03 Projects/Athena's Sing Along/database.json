@@ -2,13 +2,25 @@
   "project": "Athena's Sing Along",
   "database": "Family (twvqvutrcobedvuhnzxq)",
   "prefix": "sg_",
-  "status": "notes live; takes and tries planned",
-  "note": "Notes table sg_notes is live (applied 2026-12-14 with a rolled-back test first; RLS on, family sign-in only, anon blocked, registered as app sing-along). Takes and tries are planned, not applied. Audio, if synced, goes to a private bucket; tables hold numbers only.",
+  "status": "notes and version log live; takes and tries planned",
+  "note": "Notes table sg_notes is live (applied 2026-12-14; 3 rows at 2026-12-15). Version log sg_version_log applied 2026-12-15 (rolled-back test first; anyone reads, family sign-in writes; registered as app sing-along). The page writes its built-in version log on each family sign-in and on each visit while signed in. Takes and tries are planned, not applied. Audio, if synced, goes to a private bucket; tables hold numbers only.",
   "tables": [
     {
       "name": "sg_notes",
       "intent": "Notes for improvement, as in other nursery apps: text, page, item, version, open/done/archived, when noted. Family sign-in inserts, reads and updates status.",
-      "status": "live"
+      "status": "live",
+      "files": [
+        "supabase/001_sg_notes.sql"
+      ]
+    },
+    {
+      "name": "sg_version_log",
+      "intent": "The version log of the app: version, build, tint and what changed. Anyone reads it (no family data); the family sign-in adds or updates rows from the page.",
+      "status": "applied",
+      "applied": "2026-12-15",
+      "files": [
+        "supabase/002_sg_version_log.sql"
+      ]
     },
     {
       "name": "sg_objectives",

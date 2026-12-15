@@ -59,6 +59,13 @@ One page, `index.html`, one large circle:
 
 Notes: `sg_notes` is live in the Family project (2026-12-14), with a family sign-in in ⚙️ → Notes for improvement; notes stay on the device too. Takes and tries: planned, not applied: `database.json` (prefix `sg_`, Family project), for takes' summaries (numbers, not audio) and, later, the audio in a private bucket, so Jimmy can listen. Applied after the MVP is tried, with the family sign-in. Row-level security in the same step as each table.
 
+## Round 3 (version 0.2.1, 2026-12-15)
+
+- Lead-in of 3.5 beats before the first note (the time bar moves first); Listen, Record and Play both.
+- Settings: five song cards with note pictures; drag a bar up or down when idle (per song, reset in Settings); keep the last song's pitch; find the singer's range (low hold, high hold) and fit the songs to it.
+- Family database: notes (`sg_notes`) and version log (`sg_version_log`, read by anyone, written by the family sign-in). Built-in copy as the fallback.
+- Files: `js/songs.js` (songs, lead-in, shift, range), `js/family.js` (sign-in, notes, version log), `js/versions.js` (built-in log), `supabase/002_sg_version_log.sql`.
+
 ## Feedback plan
 
 "Notes for improvement" in ⚙️ (device first; copy all). Jimmy tries it with her on the iPad and leaves notes (R9).
