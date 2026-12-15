@@ -13,3 +13,4 @@ Every build changes three things, so a phone shows it loaded: the version number
 | 0.1.6 | 2026-12-14-7 | cream `#fff8ec` | Pitch and time research page; keep the best try as the line; mode renamed "singing along with Athena" |
 | 0.1.7 | 2026-12-14-8 | warm sand `#fdeed8` | Script links brought to the app's version (they had stayed at 0.1.0-6, so phones could keep old code); first build with the tint and this log |
 | 0.1.8 | 2026-12-14-9 | warmer sand `#fde9cf` | "Fix my voice": its own screen after a try; drag a note up or down (cents), drag its right edge to change its length, zoom buttons and two-finger pinch, play the target, play her try corrected (pitch only), save as my line, back to the set line |
+| 0.1.9 | 2026-12-15-1 | sand `#fde3c2` | Pitch change now keeps the note's length (our own WSOLA stretch after a resample; no third-party code). Length no longer shifts when a note is moved; "Play her try, corrected" and the nudges use it |

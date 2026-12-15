@@ -50,3 +50,7 @@ Public convo: first name only; no age, school, teacher or place.
 - Tested headless at phone width: select, drag up (the saved line moved from 72 to 75.45), length drag, save, survives a reload, no errors.
 
 Still open, from the questions above: length-keeping audio (question 1), pinch on the iPad (question 2, built here but untested on a device), her best take in this mode (question 3).
+
+## Open question 1, answered by building (2026-12-15)
+
+Built our own length-keeping method (no third-party code, so no licence step): resample for the pitch, then WSOLA to restore the length. Test: +100 cents and -50 cents read back within about 1 cent, and the length is kept to the sample. Timing on an 8-second take: about 0.2 s for a 5.5-second segment. Not yet tested on her voice on the iPad. SoundTouch stays an option if this sounds rough.
