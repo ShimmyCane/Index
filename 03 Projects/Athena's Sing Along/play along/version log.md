@@ -4,5 +4,6 @@ A separate page with its own engine (not the sing-along's files). Every build ch
 
 | Version | Build | Tint | What changed |
 |---|---|---|---|
+| 0.1.2 | 2026-12-15-3 | sky-blue `#dcf1ff` | Notes fall for 1 s instead of 2 s, so each note is drawn about 1.7 times longer; a song strip at the top shows the whole tune, scrollable, following the playhead during a run; during a sing run the mic registers every steady pitch it hears (the piano too), shown as a heard row under the song, also in replay |
 | 0.1.1 | 2026-12-15-2 | sky `#e4f6ff` | Replay my run: her last sung run comes back with the rain, the hits, and her pitch as a soft tone; best hit count per tune kept on this device; load a file of notes (JSON) and the rain falls from it, kept on this device |
 | 0.1.0 | 2026-12-15-1 | sky `#e4f6ff` | First build: falling notes (rain) with the hit line; four-beat count, then the rain; Listen plays the tones and the rain; Sing listens to the voice (own pitch engine, octave-safe) and judges each note Hit / Close / Miss; a Stop button; songs and tones in Settings; own songs file |
