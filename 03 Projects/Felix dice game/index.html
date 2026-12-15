@@ -395,8 +395,9 @@
       setHint("离开纸面！是刷牙洗脸。");
       placeDice(OFF_EDGE.x, OFF_EDGE.y, true);
       await wait(700);
-      placeDice(ZERO_LAND.x, ZERO_LAND.y, true);
+      placeDice(ROUTES[0].tail[0], ROUTES[0].tail[1], true);   // lands on the start of the zero arrow
       await wait(650);
+      await traceArrow(0);                                      // follow the zero arrow
       await activityAnimation(0);
       openSheet(0);
       return;
