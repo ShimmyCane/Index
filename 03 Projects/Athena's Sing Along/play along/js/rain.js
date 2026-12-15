@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.6', build: '2026-12-15-7', tint: '#e8f5ff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.7', build: '2026-12-15-8', tint: '#eaf7ff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -74,6 +74,26 @@
     try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) { /* this page only */ }
   }
 
+  // the note on the line: its name (G3), green when on time; sparks on each hit; the recording taken out
+  var NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  function noteName(m) { m = Math.round(m); return NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
+  var glow = null, sparks = [], sparkLoop = false, takeOut = null;
+  function sparkTick() {
+    sparks.forEach(function (sp) { sp.x += sp.vx / 60; sp.y += sp.vy / 60; sp.vy += 240 / 60; sp.life -= 1 / 60; });
+    sparks = sparks.filter(function (sp) { return sp.life > 0; });
+    draw();
+    if (sparks.length) requestAnimationFrame(sparkTick); else sparkLoop = false;
+  }
+  function burst(midi, colour) {
+    var x = xOf(midi), y = hitY();
+    for (var i = 0; i < 16; i++) {
+      var a = Math.PI * 2 * i / 16 + Math.random() * 0.3, v = 120 + Math.random() * 140;
+      sparks.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.7, colour: colour });
+    }
+    if (!sparkLoop) { sparkLoop = true; requestAnimationFrame(sparkTick); }
+  }
+  function outLoop() { draw(); if (takeOut) requestAnimationFrame(outLoop); }
+
   function draw() {
     if (!W) return;
     c.clearRect(0, 0, W, H);
@@ -87,10 +107,13 @@
     if (mode !== 'free') notes.forEach(function (n, k) {
       var top = hy - (n.start - t) * pp, bot = hy - (n.end - t) * pp;
       if (bot < TOPPAD || top > H) return;
+      var fl = Math.max(0.05, Math.min(1, (bot - TOPPAD) / 60)), cx0 = xOf(n.midi);   // flips in as it enters from the top
+      c.save(); c.translate(cx0, 0); c.scale(fl, 1); c.translate(-cx0, 0);
       c.fillStyle = n.state ? COLOUR[n.state] : BAND[k % BAND.length];
       c.strokeStyle = '#2f2d3d'; c.lineWidth = 3.5;
       c.beginPath(); c.roundRect ? c.roundRect(xOf(n.midi) - lw / 2, top, lw, Math.max(10, bot - top), 14) : c.rect(xOf(n.midi) - lw / 2, top, lw, bot - top); c.fill(); c.stroke();
       c.fillStyle = '#2f2d3d'; c.font = '700 15px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(solfa(n.midi), xOf(n.midi), Math.max(top, 0) + 20); c.textAlign = 'left';
+      c.restore();
     });
     // free play is a reverse waterfall: each note starts at the hit line and rises, growing while it sounds
     if (mode === 'free') heard.concat(liveOpen()).forEach(function (h) {
@@ -106,10 +129,33 @@
       c.fillStyle = 'rgba(47,45,61,0.55)'; c.strokeStyle = '#2f2d3d'; c.lineWidth = 2.5;
       c.beginPath(); c.roundRect ? c.roundRect(xOf(h.midi) - lw / 2, top, lw, Math.max(8, bot - top), 10) : c.rect(xOf(h.midi) - lw / 2, top, lw, bot - top); c.fill(); c.stroke();
     });
+    if (takeOut) {
+      var age = (performance.now() - takeOut.start) / 700;
+      if (age >= 1) takeOut = null;
+      else {
+        var kk = 1 - age; c.globalAlpha = kk;
+        takeOut.list.forEach(function (h) {
+          var top2 = hy - (takeOut.t - h.start) * pp, bot2 = Math.min(hy, hy - (takeOut.t - h.end) * pp);
+          top2 = hy + (top2 - hy) * kk; bot2 = hy + (bot2 - hy) * kk;
+          if (bot2 < TOPPAD || top2 > hy) return;
+          c.fillStyle = 'rgba(255,127,107,0.75)'; c.strokeStyle = '#2f2d3d'; c.lineWidth = 2.5;
+          c.beginPath(); c.roundRect ? c.roundRect(xOf(h.midi) - lw / 2, top2, lw, Math.max(4, bot2 - top2), 10) : c.rect(xOf(h.midi) - lw / 2, top2, lw, bot2 - top2); c.fill(); c.stroke();
+        });
+        c.globalAlpha = 1;
+      }
+    }
     // the hit line
     c.strokeStyle = '#2f2d3d'; c.lineWidth = 5; c.beginPath(); c.moveTo(20, hy); c.lineTo(W - 20, hy); c.stroke();
     // the voice now, as a dot on the line
     if (heardMidi != null && phase === 'play' && mode === 'sing') { c.beginPath(); c.arc(xOf(heardMidi), hy, 14, 0, 6.3); c.fillStyle = '#2f2d3d'; c.fill(); }
+    if (glow && mode === 'sing' && phase === 'play') {
+      var gx = xOf(glow.midi), rg = c.createRadialGradient(gx, hy, 4, gx, hy, 60);
+      rg.addColorStop(0, glow.colour); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      c.globalAlpha = 0.9; c.fillStyle = rg; c.beginPath(); c.arc(gx, hy, 60, 0, 6.3); c.fill(); c.globalAlpha = 1;
+      c.fillStyle = glow.colour; c.font = '800 26px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(glow.label, gx, hy + 46); c.textAlign = 'left';
+    }
+    sparks.forEach(function (sp) { c.globalAlpha = Math.max(0, sp.life / 0.7); c.beginPath(); c.arc(sp.x, sp.y, 5, 0, 6.3); c.fillStyle = sp.colour; c.fill(); });
+    c.globalAlpha = 1;
     // replay: her pitch as she sang it, drawn up to now
     if (mode === 'replay' && phase === 'play' && lastRun) {
       c.strokeStyle = '#2f2d3d'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); var pen = false;
@@ -195,6 +241,15 @@
   function judge(dt, p) {
     heardMidi = p ? PlayVoice.hzToMidi(p.hz) : null;
     track.push({ t: t, m: heardMidi });
+    glow = null;
+    if (p) {
+      var act = null;
+      notes.forEach(function (n) { if (!act && t >= n.start - 0.05 && t <= n.end + 0.05) act = n; });
+      var mid = Math.round(heardMidi), dd = (heardMidi - (act ? act.midi : mid)) * 100;
+      dd = ((dd + 600) % 1200 + 1200) % 1200 - 600;
+      var onTime = !!act && Math.abs(dd) < 50;
+      glow = { midi: mid, label: noteName(mid), colour: onTime ? '#3aa86a' : Math.abs(dd) < 150 && act ? '#e8a33d' : '#2f2d3d' };
+    }
     notes.forEach(function (n) {
       if (n.state) return;
       if (t >= n.start && t <= n.end && p) {
@@ -206,6 +261,7 @@
       if (t > n.end + HOLD && n.state === null) {
         var k = n.good >= 0.5 * n.dur ? 'hit' : n.near >= 0.5 * n.dur ? 'close' : 'miss';
         n.state = k;
+        if (k !== 'miss') burst(n.midi, COLOUR[k]);
         texts.push({ txt: k === 'hit' ? 'Hit!' : k === 'close' ? 'Close' : 'Miss', kind: k, midi: n.midi, age: 0 });
       }
     });
@@ -231,6 +287,8 @@
       return [h.midi, +(h.s / BEAT).toFixed(3), +((h.e - h.s) / BEAT).toFixed(3)];
     });
     if (!list.length) { say('Nothing was heard from the piano. Try again closer to it.'); return; }
+    takeOut = { t: t, list: heard.slice(), start: performance.now() };
+    heard = []; mode = 'listen'; t = -FALL; requestAnimationFrame(outLoop);
     freeTune = { name: 'My free play', notes: list };
     S.song = allTunes().length - 1; saveS(); lastRun = null; $('replay').disabled = true;
     loadSong(); draw(); drawSettings();
