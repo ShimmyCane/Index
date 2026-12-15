@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.1.13', build: '2026-12-15-5', errors: [] };
+  var Sing = window.Sing = { version: '0.1.14', build: '2026-12-15-6', errors: [] };
   Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
   var S = Sing.settings;
   function saveS() { Store.set('settings', S); }
@@ -136,19 +136,62 @@
       var quiet = (Date.now() - loudAt) / 1000;
       liveNote(el);
       if (el >= Math.max(total + 4, 20)) return stop(my);                  // the longest take
-      if (el >= 5 && sawVoice && quiet > 3) return stop(my);              // at least 5 s, then stop after 3 s of quiet
+      if (el >= 5 && sawVoice && quiet > 5) return stop(my);              // at least 5 s, then stop after 5 s of quiet (the take is cropped back after)
       if (el >= 12 && !sawVoice) return stop(my);                         // nothing heard for 12 s
       later(poll, 100, my);
     })();
+  }
+  // Mic check: a free sing with no target. Shows the level and the pitch as it happens, then plays back what was recorded.
+  var micMode = false;
+  function micCheck() {
+    var my = ++token; clearTimers(); micMode = true;
+    Audio2.ensure();
+    Audio2.openMic().then(function () {
+      if (my !== token) return;
+      Audio2.begin(); recStart = Date.now(); live = []; singPeak = 0; sawVoice = false; loudAt = Date.now();
+      setState('sing', 'Mic check: sing, hum or talk. Tap the circle when done.');
+      (function micPoll() {
+        if (my !== token || state !== 'sing') return;
+        var el = (Date.now() - recStart) / 1000;
+        liveNote(el);
+        if (el >= 60) return stop(my);
+        later(micPoll, 100, my);
+      })();
+    }, function (e) { Sing.err('Mic check', e); micMode = false; setState('error', 'The microphone is blocked or busy. Allow it, then tap the circle.'); });
+  }
+  function micFinish(x, sr, my) {
+    micMode = false; setState('feedback', 'Listen back to what the microphone heard');
+    var frames = Analysis.track(x, sr), peak = 0, voiced = 0;
+    frames.forEach(function (f) { peak = Math.max(peak, f.rms); if (f.f) voiced++; });
+    var dur = x.length / sr, pct = frames.length ? Math.round(100 * voiced / frames.length) : 0;
+    $('meter').hidden = true;
+    paintTrack(frames, dur);
+    say('Mic check: ' + dur.toFixed(1) + ' seconds recorded. Loudest level ' + Math.round(peak * 100) + ' (out of 100). A pitch was found in ' + pct + '% of the frames. Listen back below.');
+    Audio2.ensure(); var t0 = Audio2.now() + 0.2, end = Audio2.playTake(x, sr, t0, 0, dur);
+    later(function () { setState('idle', 'Tap to sing or check again'); }, (end - Audio2.now() + 0.4) * 1000, my);
+  }
+  // The picture for a mic check: her level as a dot height, and her pitch where one was found.
+  function paintTrack(frames, dur) {
+    var cv = $('mainGraph'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
+    c.clearRect(0, 0, W, H); c.strokeStyle = '#3a3340'; c.lineWidth = 2; c.strokeRect(4, 4, W - 8, H - 8);
+    frames.forEach(function (f) {
+      var x = 12 + (f.t / Math.max(dur, 0.5)) * (W - 24);
+      if (f.f) { var m = Pitch.hzToMidi(f.f), y = H - 12 - ((m - 48) / 36) * (H - 24); c.fillStyle = '#c0392b'; c.beginPath(); c.arc(x, Math.max(8, Math.min(H - 8, y)), 3.5, 0, 6.3); c.fill(); }
+      var h = Math.min(H - 16, f.rms * 3 * (H - 16)); c.fillStyle = 'rgba(207,238,221,0.9)'; c.fillRect(x - 2, H - 8 - h, 4, h);
+    });
   }
   function stop(my) {
     if (state !== 'sing') return;
     var x = Audio2.end(); finish(x, Audio2.sr, my === undefined ? token : my);
   }
   function finish(x, sr, my) {
+    if (micMode) return micFinish(x, sr, my);
     setState('think', 'Hmm… let me listen back'); say('');
     setTimeout(function () {
       if (my !== token) return;
+      // crop back: the recording ran on a little past her last sound; keep only up to half a second after it
+      var lastV = 0; Analysis.track(x, sr).forEach(function (f) { if (f.f) lastV = Math.max(lastV, f.t); });
+      if (lastV > 0) x = x.slice(0, Math.min(x.length, Math.floor((lastV + 0.5) * sr)));
       var res, o = tobj();
       try { res = Analysis.score(Analysis.track(x, sr), o); } catch (e) { Sing.err('Analysis', e); setState('idle', 'Something went wrong. Tap to try again.'); return; }
       var sentence = Analysis.sentence(res); say(sentence); speak(sentence);
@@ -187,6 +230,7 @@
     if (done) later(done, (e2 - Audio2.now() + 0.3) * 1000, my);
   }
 
+  $('micCheck').addEventListener('click', function () { if (state === 'idle' || state === 'error' || state === 'rest') micCheck(); });
   $('big').addEventListener('click', function () {
     if (state === 'idle' || state === 'error' || state === 'rest') { begin(); }
     else if (state === 'countin' || state === 'guide' || state === 'ready') { token++; clearTimers(); Audio2.hush(); setState('idle', 'Tap to sing'); }
