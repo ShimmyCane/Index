@@ -5,7 +5,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL = 2.0, COUNT_BEATS = 4, HOLD = 0.15;
-  var P = window.PlayAlong = { version: '0.1.0', build: '2026-12-15-1', tint: '#e4f6ff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.1', build: '2026-12-15-2', tint: '#e4f6ff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -17,10 +17,13 @@
   window.addEventListener('error', function (ev) { P.err('page', ev.error || ev.message); });
   window.addEventListener('unhandledrejection', function (ev) { P.err('promise', ev.reason); });
 
-  var TUNES = PlayTunes.LIST, BEAT = 60 / PlayTunes.BPM;
+  var BEAT = 60 / PlayTunes.BPM, CUSTOM_KEY = 'playalong_custom';
+  // the tunes: the built-in list, then the file the singer loaded (if any)
+  function customTune() { try { var c0 = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null'); return c0 && c0.notes ? c0 : null; } catch (e) { return null; } }
+  function allTunes() { var c0 = customTune(); return c0 ? PlayTunes.LIST.concat([c0]) : PlayTunes.LIST; }
   var notes = [], end = 0, lo = 60, hi = 72;
   function loadSong() {
-    var t = TUNES[S.song] || TUNES[0];
+    var all = allTunes(), t = all[S.song] || all[0];
     notes = t.notes.map(function (n) { return { midi: n[0], start: n[1] * BEAT, dur: n[2] * BEAT, end: (n[1] + n[2]) * BEAT, good: 0, near: 0, state: null }; });
     end = 0; lo = 1e9; hi = -1e9;
     notes.forEach(function (n) { end = Math.max(end, n.end); lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi); });
@@ -41,6 +44,14 @@
   var COLOUR = { hit: '#3aa86a', close: '#e8a33d', miss: '#ff7f6b' };
   var texts = [];                                                // floating words at the hit line
   var phase = 'idle', t = -FALL, T0 = 0, mode = 'listen', heardMidi = null, countLeft = 0;
+  // her pitch track for the last run (kept in memory only, never saved as audio), and the best hit count per tune
+  var track = [], lastRun = null, BEST_KEY = 'playalong_best';
+  function bestFor(k) { try { return (JSON.parse(localStorage.getItem(BEST_KEY) || '{}'))[k] || null; } catch (e) { return null; } }
+  function saveBest(k, hits, total) {
+    var b = {}; try { b = JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch (e) { b = {}; }
+    if (!b[k] || hits > b[k].hits) b[k] = { hits: hits, of: total };
+    try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) { /* this page only */ }
+  }
 
   function draw() {
     if (!W) return;
@@ -64,6 +75,16 @@
     c.strokeStyle = '#2f2d3d'; c.lineWidth = 5; c.beginPath(); c.moveTo(20, hy); c.lineTo(W - 20, hy); c.stroke();
     // the voice now, as a dot on the line
     if (heardMidi != null && phase === 'play' && mode === 'sing') { c.beginPath(); c.arc(xOf(heardMidi), hy, 14, 0, 6.3); c.fillStyle = '#2f2d3d'; c.fill(); }
+    // replay: her pitch as she sang it, drawn up to now
+    if (mode === 'replay' && phase === 'play' && lastRun) {
+      c.strokeStyle = '#2f2d3d'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); var pen = false;
+      lastRun.track.forEach(function (q) {
+        if (q.t > t || q.m == null) { pen = false; return; }
+        var x = xOf(q.m), y = hy - (q.t - t) * pp;
+        if (!pen) { c.moveTo(x, y); pen = true; } else c.lineTo(x, y);
+      });
+      c.stroke();
+    }
     // floating words
     texts = texts.filter(function (w) { return w.age < 1; });
     texts.forEach(function (w) { w.age += 1 / 60; c.globalAlpha = Math.max(0, 1 - w.age); c.fillStyle = COLOUR[w.kind]; c.font = '800 22px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(w.txt, xOf(w.midi), hy - 26 - w.age * 40); c.textAlign = 'left'; c.globalAlpha = 1; });
@@ -95,7 +116,7 @@
     if (phase === 'count') {
       var untilRain = T0 - FALL - now;                             // seconds until the rain starts
       countLeft = Math.max(1, Math.ceil(untilRain / BEAT));
-      if (untilRain <= 0) { phase = 'play'; say(mode === 'sing' ? 'Sing the notes as they reach the line.' : 'Listen, and watch the rain.'); }
+      if (untilRain <= 0) { phase = 'play'; say(mode === 'sing' ? 'Sing the notes as they reach the line.' : mode === 'replay' ? 'Replaying your run.' : 'Listen, and watch the rain.'); }
     }
     if (phase === 'play') {
       t = now - T0;
@@ -110,6 +131,7 @@
   function judge(dt) {
     var p = PlayVoice.pitch();
     heardMidi = p ? PlayVoice.hzToMidi(p.hz) : null;
+    track.push({ t: t, m: heardMidi });
     notes.forEach(function (n) {
       if (n.state) return;
       if (t >= n.start && t <= n.end && p) {
@@ -126,22 +148,32 @@
     });
   }
   function finish() {
+    var wasMode = mode;
     stop(false);
+    if (wasMode === 'replay') { say('That was your run. Press Sing to try again.'); return; }
+    if (wasMode !== 'sing') { say(''); return; }
     var hits = notes.filter(function (n) { return n.state === 'hit'; }).length, close = notes.filter(function (n) { return n.state === 'close'; }).length;
-    say('You hit ' + hits + ' of ' + notes.length + ' notes' + (close ? ', and ' + close + ' were close' : '') + '. Press Sing to try again.');
+    lastRun = { track: track.slice(), states: notes.map(function (n) { return n.state; }), hits: hits, of: notes.length, tune: S.song };
+    saveBest(S.song, hits, notes.length);
+    var best = bestFor(S.song);
+    say('You hit ' + hits + ' of ' + notes.length + ' notes' + (close ? ', and ' + close + ' were close' : '') + '. Best for this tune: ' + best.hits + ' of ' + best.of + '. Replay shows your run.');
+    $('replay').disabled = false;
   }
 
-  // Start a run: 'listen' plays the tones and the rain; 'sing' listens to the voice and judges each note.
+  // Start a run: 'listen' plays the tones and the rain; 'sing' listens to the voice and judges each note;
+  // 'replay' plays the last sung run back: the rain, the notes with their hits, her pitch as a soft tone.
   function start(m) {
+    if (m === 'replay' && (!lastRun || lastRun.tune !== S.song)) { say('Sing this tune first, then replay it.'); return; }
     stop(true);
     PlayVoice.ensure();
-    loadSong(); mode = m; heardMidi = null; texts = [];
-    notes.forEach(function (n) { n.good = 0; n.near = 0; n.state = null; });
+    loadSong(); mode = m; heardMidi = null; texts = []; track = [];
+    notes.forEach(function (n, k) { n.good = 0; n.near = 0; n.state = m === 'replay' ? lastRun.states[k] : null; });
     var go = function () {
       var now = PlayVoice.ensure().currentTime;
       T0 = now + COUNT_BEATS * BEAT + FALL;                        // song time 0 is the first note; the rain starts at the end of the count
-      phase = 'count'; lastNow = now; countLeft = COUNT_BEATS; setBtns(); say('Get ready');
-      if (m === 'listen' || S.guide) notes.forEach(function (n) { tone(T0 + n.start, n.midi, n.dur); });
+      phase = 'count'; lastNow = now; countLeft = COUNT_BEATS; setBtns(); say(m === 'replay' ? 'Replaying your run' : 'Get ready');
+      if (m === 'listen' || m === 'replay' || S.guide) notes.forEach(function (n) { tone(T0 + n.start, n.midi, n.dur); });
+      if (m === 'replay') playTrack(T0);
       cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
     };
     if (m === 'sing') {
@@ -153,25 +185,68 @@
     if (!quiet) { t = -FALL; draw(); }
   }
 
+  // her pitch as soft sine notes: runs of the same pitch, played at the same times as the rain
+  function playTrack(at) {
+    var segs = [], cur0 = null;
+    lastRun.track.forEach(function (q) {
+      if (q.m == null) { if (cur0) { segs.push(cur0); cur0 = null; } return; }
+      if (cur0 && q.t - cur0.t1 < 0.1 && Math.abs(q.m - cur0.m) < 0.5) cur0.t1 = q.t;
+      else { if (cur0) segs.push(cur0); cur0 = { t0: q.t, t1: q.t, m: q.m }; }
+    });
+    if (cur0) segs.push(cur0);
+    segs.forEach(function (sg) { if (sg.t1 - sg.t0 >= 0.08) sineTone(at + sg.t0, sg.m, sg.t1 - sg.t0); });
+  }
+  function sineTone(at, midi, dur) {
+    var c2 = PlayVoice.ensure(), o = c2.createOscillator(), g = c2.createGain();
+    o.type = 'sine'; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.15, at + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(outNode()); o.start(at); o.stop(at + dur + 0.05); tones.push(o);
+  }
+
   $('listen').onclick = function () { start('listen'); };
   $('sing').onclick = function () { start('sing'); };
+  $('replay').onclick = function () { start('replay'); };
   $('stop').onclick = function () { stop(false); say('Stopped.'); };
   $('gear').onclick = function () { $('drawer').hidden = false; drawSettings(); };
   $('close').onclick = function () { $('drawer').hidden = true; };
 
   function drawSettings() {
     var box = $('songs'); box.innerHTML = '';
-    TUNES.forEach(function (tn, k) {
+    allTunes().forEach(function (tn, k) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'songCard' + (k === S.song ? ' on' : ''); b.textContent = tn.name;
-      b.onclick = function () { S.song = k; saveS(); stop(false); loadSong(); draw(); drawSettings(); };
+      b.onclick = function () { S.song = k; saveS(); stop(false); lastRun = null; $('replay').disabled = true; loadSong(); draw(); drawSettings(); };
       box.appendChild(b);
     });
+    $('forget').hidden = !customTune();
     $('guide').checked = !!S.guide;
     $('vol').value = S.vol;
     $('showErr').textContent = S.showErr ? 'Show errors: on' : 'Show errors: off';
     $('ver').textContent = P.version + ' · build ' + P.build; drawErrs();
   }
   $('guide').onchange = function () { S.guide = this.checked; saveS(); };
+  // a file of notes: [[midi 36-96, start in beats, length in beats], ...] or { "notes": [...] }, up to 64 notes. Stays on this device.
+  $('pick').onchange = function () {
+    var file = this.files && this.files[0]; this.value = ''; if (!file) return;
+    file.text().then(function (txt) {
+      var arr = JSON.parse(txt); if (arr && arr.notes) arr = arr.notes;
+      if (!Array.isArray(arr) || arr.length < 1 || arr.length > 64) throw new Error('The file needs between 1 and 64 notes.');
+      var parsed = arr.map(function (n, i) {
+        if (!Array.isArray(n) || n.length < 3 || !Number.isInteger(n[0]) || n[0] < 36 || n[0] > 96 || !(n[1] >= 0) || !(n[2] > 0 && n[2] <= 16)) {
+          throw new Error('Note ' + (i + 1) + ' should be [midi 36 to 96, start beat, length in beats].');
+        }
+        return [n[0], n[1], n[2]];
+      });
+      var name = 'My file: ' + file.name.replace(/\.json$/i, '').slice(0, 30);
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify({ name: name, notes: parsed }));
+      S.song = allTunes().length - 1; saveS(); stop(true); lastRun = null; $('replay').disabled = true;
+      loadSong(); draw(); drawSettings();
+      say('Loaded ' + parsed.length + ' notes. Press Sing, and the rain falls from your file.');
+    }).catch(function (e) { P.err('File', e); say('That file did not load: ' + e.message); });
+  };
+  $('forget').onclick = function () {
+    localStorage.removeItem(CUSTOM_KEY); S.song = 0; saveS(); stop(true); lastRun = null; $('replay').disabled = true;
+    loadSong(); draw(); drawSettings(); say('Your file is forgotten.');
+  };
   $('vol').oninput = function () { S.vol = +this.value; saveS(); if (out) out.gain.value = S.vol / 100; };
   $('showErr').onclick = function () { S.showErr = !S.showErr; saveS(); drawSettings(); };
 

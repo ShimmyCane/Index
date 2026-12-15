@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Athena's play along</title>
-<link rel="stylesheet" href="css/play.css?v=0.1.0">
+<link rel="stylesheet" href="css/play.css?v=0.1.1">
 </head>
 <body>
 <canvas id="rain" aria-label="Falling notes"></canvas>
@@ -15,6 +15,7 @@
 <div class="controls">
   <button id="listen" class="btn big" type="button">▶ Listen</button>
   <button id="sing" class="btn big sing" type="button">🎤 Sing</button>
+  <button id="replay" class="btn" type="button" disabled>↻ Replay my run</button>
   <button id="stop" class="btn" type="button">⏹ Stop</button>
 </div>
 
@@ -32,7 +33,12 @@
 
   <section class="panel">
     <div class="panelHead"><span>🎵</span><span>Songs</span></div>
-    <div class="panelBody"><div id="songs"></div></div>
+    <div class="panelBody">
+      <div id="songs"></div>
+      <label class="btn wide" style="margin-top:10px">📂 Load a file of notes <input id="pick" type="file" accept=".json,application/json" hidden></label>
+      <p class="hint">A file is a list of notes: [[midi 36 to 96, start in beats, length in beats], ...]. It stays on this device.</p>
+      <div class="row"><button class="btn wide" id="forget" type="button" hidden>Forget my file</button></div>
+    </div>
   </section>
 
   <section class="panel">
@@ -54,8 +60,8 @@
   </section>
 </aside>
 
-<script src="js/tunes.js?v=0.1.0"></script>
-<script src="js/voice.js?v=0.1.0"></script>
-<script src="js/rain.js?v=0.1.0"></script>
+<script src="js/tunes.js?v=0.1.1"></script>
+<script src="js/voice.js?v=0.1.1"></script>
+<script src="js/rain.js?v=0.1.1"></script>
 </body>
 </html>
