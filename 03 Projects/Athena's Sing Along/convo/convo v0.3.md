@@ -66,3 +66,7 @@ You asked for the Rhythm Sticks idea: while she sings, you see her extent, and p
 ## Round 3 follow-up (2026-12-15): the match as a picture
 
 Clarified: the goal is visual. She should see her trail land in the same boxes as the target, as she sings. Built in 0.1.12: her trail is green when she is on the note, amber when close (within 150 cents), coral when off, and ink between notes. The picture after a try uses the same colours. Checked headless with a fake microphone; the colours follow the rule. Not yet seen with her voice.
+
+## Round 3 follow-up (2026-12-15): recording cut off early
+
+Found two causes. (1) The take stopped after 3 s below a fixed quiet level, so a soft sustained note counted as silence. Now quiet is measured against her loudest moment so far. (2) Playback ended at the target's length plus 1.5 s, cutting anything sung later. Now playback runs to the last voiced moment. Also added a silence meter under the circle, with her level, the quiet line and a countdown, so you can see when it counts as quiet. Headless checks pass; not yet tried with her voice.
