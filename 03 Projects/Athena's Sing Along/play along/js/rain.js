@@ -5,8 +5,8 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var FALL = 1.0, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;   // seconds; a free play stops by itself after FREE_MAX
-  var P = window.PlayAlong = { version: '0.1.3', build: '2026-12-15-4', tint: '#d4eeff', errors: [] };
+  var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
+  var P = window.PlayAlong = { version: '0.1.4', build: '2026-12-15-5', tint: '#e2f4ff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -19,7 +19,9 @@
   window.addEventListener('error', function (ev) { P.err('page', ev.error || ev.message); });
   window.addEventListener('unhandledrejection', function (ev) { P.err('promise', ev.reason); });
 
-  var BEAT = 60 / S.bpm, CUSTOM_KEY = 'playalong_custom';
+  var BEAT, CUSTOM_KEY = 'playalong_custom';
+  function setBeat(b) { BEAT = b; FALL = 4 * BEAT; }
+  setBeat(60 / S.bpm);
   var freeTune = null;                                           // my free play: kept in memory only, like her voice track
   // the tunes: the built-in list, then the file the singer loaded (if any), then my free play (if any)
   function customTune() { try { var c0 = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null'); return c0 && c0.notes ? c0 : null; } catch (e) { return null; } }
@@ -35,7 +37,7 @@
     end = 0; lo = 1e9; hi = -1e9;
     notes.forEach(function (n) { end = Math.max(end, n.end); lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi); });
     lo -= 3; hi += 3;
-    buildSongRow(); fitView();
+    fitView();
   }
 
   // ---- the picture
@@ -47,28 +49,6 @@
   function laneW() { return (W - 60) / vSpan; }
   function xOf(m) { return 30 + (m - vLo) * laneW() + laneW() / 2; }
 
-  // the song strip (the whole tune, scrollable) and the heard notes under it
-  var PXS = 110, strip = $('strip'), stripSong = $('stripSong'), stripHeard = $('stripHeard'), playhead = $('playhead'), lastStripTouch = 0;
-  ['pointerdown', 'wheel', 'touchstart'].forEach(function (ev) { strip.addEventListener(ev, function () { lastStripTouch = performance.now(); }, { passive: true }); });
-  function rowY(m, h) { return (hi - m) / Math.max(1, hi - lo) * (h - 12) + 4; }
-  function buildSongRow() {
-    stripSong.innerHTML = ''; stripSong.style.width = Math.ceil((end + FALL + 1.5) * PXS) + 'px';
-    stripHeard.style.width = stripSong.style.width;
-    notes.forEach(function (n) {
-      var d = document.createElement('div'); d.className = 'bar';
-      d.style.left = ((n.start + FALL) * PXS) + 'px'; d.style.width = Math.max(18, n.dur * PXS - 4) + 'px'; d.style.top = rowY(n.midi, 40) + 'px';
-      d.textContent = solfa(n.midi); stripSong.appendChild(d);
-    });
-  }
-  // every steady pitch the microphone heard: { start, end, midi } in song time
-  function drawHeard(list) {
-    stripHeard.innerHTML = '';
-    list.forEach(function (h) {
-      var d = document.createElement('div'); d.className = 'heardBar';
-      d.style.left = ((h.start + FALL) * PXS) + 'px'; d.style.width = Math.max(8, (h.end - h.start) * PXS) + 'px'; d.style.top = rowY(h.midi, 32) + 'px';
-      stripHeard.appendChild(d);
-    });
-  }
   var SOLFA = ['Do', 'Di', 'Re', 'Ri', 'Mi', 'Fa', 'Fi', 'Sol', 'Si', 'La', 'Li', 'Ti'];
   function solfa(m) { return SOLFA[((Math.round(m) % 12) + 12) % 12]; }
   var BAND = ['#ffd0b5', '#c6ecd9', '#bfe3f5', '#dcc9f0', '#ffe08a'];
@@ -94,7 +74,7 @@
     // lanes, one per semitone in view
     c.strokeStyle = 'rgba(47,45,61,0.10)'; c.lineWidth = 1;
     for (var m = Math.floor(vLo); m <= vLo + vSpan; m++) { c.beginPath(); c.moveTo(xOf(m), 0); c.lineTo(xOf(m), H); c.stroke(); }
-    var pp = pps(), hy = hitY(), lw = laneW() * 0.8;
+    var pp = pps(), hy = hitY(), lw = laneW() * 0.94;
     // the tune's notes, falling (not in free play, which shows only the piano)
     if (mode !== 'free') notes.forEach(function (n, k) {
       var top = hy - (n.start - t) * pp, bot = hy - (n.end - t) * pp;
@@ -128,10 +108,6 @@
     // floating words
     texts = texts.filter(function (w) { return w.age < 1; });
     texts.forEach(function (w) { w.age += 1 / 60; c.globalAlpha = Math.max(0, 1 - w.age); c.fillStyle = COLOUR[w.kind]; c.font = '800 22px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(w.txt, xOf(w.midi), hy - 26 - w.age * 40); c.textAlign = 'left'; c.globalAlpha = 1; });
-    // the playhead on the strip; the strip follows it unless the singer is scrolling it
-    var ph = (t + FALL) * PXS;
-    playhead.style.transform = 'translateX(' + Math.max(0, ph) + 'px)';
-    if (phase !== 'idle' && performance.now() - lastStripTouch > 1500 && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = Math.max(0, ph - strip.clientWidth * 0.35);
     // the count before the rain
     if (phase === 'count' && countLeft > 0) { c.beginPath(); c.arc(W / 2, H * 0.4, 70, 0, 6.3); c.fillStyle = '#ffe08a'; c.fill(); c.strokeStyle = '#2f2d3d'; c.lineWidth = 3.5; c.stroke(); c.fillStyle = '#2f2d3d'; c.font = '700 72px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(countLeft), W / 2, H * 0.4 + 4); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; }
   }
@@ -175,7 +151,6 @@
       heardMidi = p ? PlayVoice.hzToMidi(p.hz) : null;
       heardStep(now - T0, heardMidi);
       var open = liveOpen();
-      if (heard.length !== lastHeardLen || open.length) { lastHeardLen = heard.length; drawHeard(heard.concat(open)); }
     }
     if (phase === 'play') {
       t = now - T0;
@@ -250,7 +225,6 @@
     stop(true);
     PlayVoice.ensure();
     loadSong(); mode = m; heardMidi = null; texts = []; track = []; heard = []; seg = null; lastHeardLen = -1;
-    drawHeard(m === 'replay' ? lastRun.heard : []);
     notes.forEach(function (n, k) { n.good = 0; n.near = 0; n.state = m === 'replay' ? lastRun.states[k] : null; });
     var go = function () {
       var now = PlayVoice.ensure().currentTime;
@@ -268,7 +242,7 @@
     var wasFree = phase !== 'idle' && mode === 'free';
     phase = 'idle'; cancelAnimationFrame(raf); stopTones(); heardMidi = null; setBtns();
     if (wasFree) saveFree();
-    if (!quiet) { t = -FALL; draw(); }
+    if (!quiet) draw();
   }
 
   // her pitch as soft sine notes: runs of the same pitch, played at the same times as the rain
@@ -290,18 +264,25 @@
   }
 
   // ---- the picture can be panned: drag sideways, or scroll sideways, to see other pitches
-  var panX = null;
-  cv.addEventListener('pointerdown', function (ev) { panX = ev.clientX; });
+  // Drag or scroll: sideways pans the pitches; up and down, while idle, moves through the song before you play it
+  var panX = null, panY = null;
+  function idleTo(v) { t = Math.max(-FALL, Math.min(end + 1, v)); draw(); }
+  cv.addEventListener('pointerdown', function (ev) { panX = ev.clientX; panY = ev.clientY; });
   cv.addEventListener('pointermove', function (ev) {
     if (panX == null) return;
-    var dx = ev.clientX - panX; if (Math.abs(dx) < 2) return;
-    panX = ev.clientX; vLo = clampV(vLo - dx / laneW()); draw();
+    var dx = ev.clientX - panX, dy = ev.clientY - panY;
+    panX = ev.clientX; panY = ev.clientY;
+    if (Math.abs(dx) >= 2) vLo = clampV(vLo - dx / laneW());
+    if (phase === 'idle' && Math.abs(dy) >= 2) idleTo(t + dy / pps());   // the notes follow the finger
+    draw();
   });
-  function endPan() { panX = null; }
+  function endPan() { panX = null; panY = null; }
   cv.addEventListener('pointerup', endPan); cv.addEventListener('pointercancel', endPan);
   cv.addEventListener('wheel', function (ev) {
-    if (!ev.deltaX) return;
-    ev.preventDefault(); vLo = clampV(vLo + ev.deltaX / laneW()); draw();
+    ev.preventDefault();
+    if (ev.deltaX) vLo = clampV(vLo + ev.deltaX / laneW());
+    if (phase === 'idle' && ev.deltaY) idleTo(t + ev.deltaY / pps());   // scroll down looks ahead, as a finger drag down does
+    draw();
   }, { passive: false });
 
   $('listen').onclick = function () { start('listen'); };
@@ -331,7 +312,7 @@
   }
   // tempo: slower or faster; the tones, the count and the rain all follow it
   $('bpm').oninput = function () {
-    stop(true); S.bpm = +this.value; BEAT = 60 / S.bpm; saveS();
+    stop(true); S.bpm = +this.value; setBeat(60 / S.bpm); saveS();
     lastRun = null; $('replay').disabled = true;
     loadSong(); draw(); $('bpmVal').textContent = S.bpm + ' beats a minute';
   };

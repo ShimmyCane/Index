@@ -30,13 +30,3 @@ input[type=range] { flex: 1; min-width: 140px; height: 40px; accent-color: #ff7f
 .songCard { display: block; width: 100%; min-height: 52px; margin: 6px 0; padding: 6px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff3d6; box-shadow: 0 3px 0 var(--ink); font: 700 16px "Quicksand", system-ui, sans-serif; color: var(--ink); text-align: left; cursor: pointer; touch-action: manipulation; }
 .songCard.on { background: var(--mint); transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 #errs { white-space: pre-wrap; }
-
-/* the song strip: the whole tune, scrollable; the heard notes under it */
-.strip { position: fixed; left: 0; right: 0; top: 56px; height: 84px; overflow-x: auto; overflow-y: hidden; background: rgba(255,253,247,.94); border-bottom: 3px solid var(--ink); z-index: 4; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
-#stripIn { position: relative; height: 100%; }
-.stripRow { position: absolute; left: 0; }
-#stripSong { top: 0; height: 46px; }
-.heardRow { top: 48px; height: 32px; }
-.bar { position: absolute; height: 38px; top: 4px; border: 2px solid var(--ink); border-radius: 10px; background: var(--peach); font: 700 13px "Quicksand", system-ui, sans-serif; color: var(--ink); display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
-.heardBar { position: absolute; height: 12px; border-radius: 6px; background: var(--ink); opacity: .7; }
-#playhead { position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: #ff7f6b; pointer-events: none; }
