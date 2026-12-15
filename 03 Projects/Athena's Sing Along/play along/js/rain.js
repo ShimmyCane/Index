@@ -6,11 +6,19 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.5', build: '2026-12-15-6', tint: '#e6f2ff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.6', build: '2026-12-15-7', tint: '#e8f5ff', errors: [] };
   var KEY = 'playalong_settings';
-  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100 };
+  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
   S.bpm = Math.max(50, Math.min(140, +S.bpm || 100));
+  S.sens = Math.max(1, Math.min(10, +S.sens || 5));
+  // mic sensitivity: 1 hears only loud sounds, 10 hears quiet ones too
+  function setSens(v) {
+    S.sens = v;
+    PlayVoice.gate = 0.02 * Math.pow(0.05, (v - 1) / 9);     // loudness below which the mic hears nothing
+    PlayVoice.minClar = 0.9 - 0.015 * (v - 1);                 // how steady a pitch must be to count
+  }
+  setSens(S.sens);
   function saveS() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* this page only */ } }
 
   // ---- errors, always logged, shown only when asked (lesson P2)
@@ -315,6 +323,7 @@
       box.appendChild(b);
     });
     $('forget').hidden = !customTune();
+    $('sens').value = S.sens; $('sensVal').textContent = 'Mic sensitivity ' + S.sens + ' of 10';
     $('bpm').value = S.bpm; $('bpmVal').textContent = S.bpm + ' beats a minute';
     $('guide').checked = !!S.guide;
     $('vol').value = S.vol;
@@ -327,6 +336,7 @@
     lastRun = null; $('replay').disabled = true;
     loadSong(); draw(); $('bpmVal').textContent = S.bpm + ' beats a minute';
   };
+  $('sens').oninput = function () { setSens(+this.value); saveS(); $('sensVal').textContent = 'Mic sensitivity ' + S.sens + ' of 10'; };
   $('guide').onchange = function () { S.guide = this.checked; saveS(); };
   // a file of notes: [[midi 36-96, start in beats, length in beats], ...] or { "notes": [...] }, up to 64 notes. Stays on this device.
   $('pick').onchange = function () {
