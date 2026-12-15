@@ -1,10 +1,10 @@
 /* Felix dice game: table top and page styles. The planked table top is a CSS background, not an image. */
-:root { --ink:#2d3a2e; --plank-a:#ecd2aa; --plank-b:#dcb98c; --seam:#c9a474; }
+:root { --ink:#2d3a2e; --plank-a:#edd4ae; --plank-b:#dcb98c; --seam:#c9a474; }
   * { box-sizing: border-box; }
   html, body { margin:0; height:100%; overflow:hidden; color:var(--ink); font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", "Segoe UI", sans-serif; font-size:16px; line-height:1.35;
     /* the table top: planks that run to every edge of the screen */
     /* wood boards: a soft base, faint joints every 320 px across and every 150 px down, and a little board-to-board tone */
-    background-color: #e3c496;
+    background-color: #e4c89b;
     background-image:
       linear-gradient(to right, rgba(95,60,28,.22) 2px, transparent 2px),
       linear-gradient(to bottom, rgba(95,60,28,.22) 2px, transparent 2px),
