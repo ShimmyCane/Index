@@ -2,7 +2,7 @@
 // Autocorrelation on one window: the shortest lag that is nearly as strong as the best one, so an octave error is avoided.
 (function () {
   'use strict';
-  var V = window.PlayVoice = { ctx: null, an: null, buf: null, stream: null, ready: false };
+  var V = window.PlayVoice = { ctx: null, an: null, buf: null, stream: null, ready: false, gate: 0.003, level: 0 };
   var N = 1024;
 
   // Inside the first touch (the audio context must start from a gesture).
@@ -34,7 +34,8 @@
     var x = V.buf, i, l, s, e0 = 0, rms = 0;
     for (i = 0; i < N; i++) rms += x[i] * x[i];
     rms = Math.sqrt(rms / N);
-    if (rms < 0.01) return null;
+    V.level = rms;                                   // the level the mic hears now, shown while free play listens
+    if (rms < V.gate) return null;
     var sr = V.ctx.sampleRate, minL = Math.max(2, Math.floor(sr / 1000)), maxL = Math.ceil(sr / 130), M = N - maxL;
     for (i = 0; i < M; i++) e0 += x[i] * x[i];
     if (e0 <= 0) return null;
@@ -44,7 +45,7 @@
       for (i = 0; i < M; i++) { s += x[i] * x[i + l]; el += x[i + l] * x[i + l]; }
       r[l] = el > 0 ? s / Math.sqrt(e0 * el) : 0; if (r[l] > best) best = r[l];
     }
-    if (best < 0.85) return null;
+    if (best < 0.8) return null;
     var lag = -1;
     for (l = minL + 1; l < maxL; l++) if (r[l] >= 0.9 * best && r[l] >= r[l - 1] && r[l] >= r[l + 1]) { lag = l; break; }
     if (lag < 0) return null;

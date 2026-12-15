@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.4', build: '2026-12-15-5', tint: '#e2f4ff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.5', build: '2026-12-15-6', tint: '#e6f2ff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -57,7 +57,7 @@
   var phase = 'idle', t = -FALL, T0 = 0, mode = 'listen', heardMidi = null, countLeft = 0;
   // her pitch track for the last run (kept in memory only, never saved as audio), and the best hit count per tune
   var track = [], lastRun = null, BEST_KEY = 'playalong_best';
-  var heard = [], seg = null, lastHeardLen = -1;                  // heard: the notes the mic registers, whether or not she is singing
+  var heard = [], seg = null, lastHeardLen = -1, lastFreeSay = -10;                  // heard: the notes the mic registers, whether or not she is singing
   function liveOpen() { return seg && seg.last - seg.start >= 0.08 ? [{ start: seg.start, end: seg.last, midi: Math.round(seg.sum / seg.n) }] : []; }
   function bestFor(k) { try { return (JSON.parse(localStorage.getItem(BEST_KEY) || '{}'))[k] || null; } catch (e) { return null; } }
   function saveBest(k, hits, total) {
@@ -84,8 +84,15 @@
       c.beginPath(); c.roundRect ? c.roundRect(xOf(n.midi) - lw / 2, top, lw, Math.max(10, bot - top), 14) : c.rect(xOf(n.midi) - lw / 2, top, lw, bot - top); c.fill(); c.stroke();
       c.fillStyle = '#2f2d3d'; c.font = '700 15px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(solfa(n.midi), xOf(n.midi), Math.max(top, 0) + 20); c.textAlign = 'left';
     });
-    // the cascade follows the mic: what it hears falls as dark bars, growing while the sound lasts
-    if (mode === 'sing' || mode === 'free') heard.concat(liveOpen()).forEach(function (h) {
+    // free play is a reverse waterfall: each note starts at the hit line and rises, growing while it sounds
+    if (mode === 'free') heard.concat(liveOpen()).forEach(function (h) {
+      var top = hy - (t - h.start) * pp, bot = Math.min(hy, hy - (t - h.end) * pp);
+      if (bot < TOPPAD || top > hy) return;
+      c.fillStyle = 'rgba(255,127,107,0.75)'; c.strokeStyle = '#2f2d3d'; c.lineWidth = 2.5;
+      c.beginPath(); c.roundRect ? c.roundRect(xOf(h.midi) - lw / 2, Math.max(top, TOPPAD), lw, Math.max(8, bot - Math.max(top, TOPPAD)), 10) : c.rect(xOf(h.midi) - lw / 2, top, lw, bot - top); c.fill(); c.stroke();
+    });
+    // the cascade follows the mic in a sing run: what it hears falls as dark bars, growing while the sound lasts
+    if (mode === 'sing') heard.concat(liveOpen()).forEach(function (h) {
       var top = hy - (h.start - t) * pp, bot = hy - (h.end - t) * pp;
       if (bot < TOPPAD || top > H) return;
       c.fillStyle = 'rgba(47,45,61,0.55)'; c.strokeStyle = '#2f2d3d'; c.lineWidth = 2.5;
@@ -151,6 +158,10 @@
       heardMidi = p ? PlayVoice.hzToMidi(p.hz) : null;
       heardStep(now - T0, heardMidi);
       var open = liveOpen();
+      if (mode === 'free' && phase === 'play' && t - lastFreeSay >= 1) {
+        lastFreeSay = t;
+        say(heard.length ? 'Recording: ' + heard.length + (heard.length === 1 ? ' note' : ' notes') + ' so far. Stop keeps it.' : t > 4 ? 'I cannot hear the piano yet. Play closer to the phone, or turn the volume up. (Mic level ' + Math.round(PlayVoice.level * 1000) + ')' : 'Listening… play the piano. Stop keeps what is heard.');
+      }
     }
     if (phase === 'play') {
       t = now - T0;
@@ -224,7 +235,7 @@
     if (m === 'replay' && (!lastRun || lastRun.tune !== S.song)) { say('Sing this tune first, then replay it.'); return; }
     stop(true);
     PlayVoice.ensure();
-    loadSong(); mode = m; heardMidi = null; texts = []; track = []; heard = []; seg = null; lastHeardLen = -1;
+    loadSong(); mode = m; heardMidi = null; texts = []; track = []; heard = []; seg = null; lastHeardLen = -1; lastFreeSay = -10;
     notes.forEach(function (n, k) { n.good = 0; n.near = 0; n.state = m === 'replay' ? lastRun.states[k] : null; });
     var go = function () {
       var now = PlayVoice.ensure().currentTime;
