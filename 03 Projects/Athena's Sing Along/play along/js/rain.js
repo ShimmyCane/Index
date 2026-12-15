@@ -1,14 +1,16 @@
-// Athena's play along: the falling rain, the hit line, the judging and the tones. Its own engine.
+// Athena's play along: the falling rain, the hit line, the judging, the tones, the song strip and free play. Its own engine.
 // Time: song time t is 0 at the first note. Notes fall for FALL seconds before they reach the hit line.
-// A four-beat count comes first; the rain starts at the end of it. Listen plays the tones; Sing judges the voice.
+// A four-beat count comes first; the rain starts at the end of it. Listen plays the tones; Sing judges the voice;
+// Free play follows what the mic hears (the piano) and keeps it as a tune to listen to or sing against.
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var FALL = 1.0, COUNT_BEATS = 4, HOLD = 0.15;                    // FALL: a note falls for one second before the line, so each note is drawn longer
-  var P = window.PlayAlong = { version: '0.1.2', build: '2026-12-15-3', tint: '#dcf1ff', errors: [] };
+  var FALL = 1.0, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;   // seconds; a free play stops by itself after FREE_MAX
+  var P = window.PlayAlong = { version: '0.1.3', build: '2026-12-15-4', tint: '#d4eeff', errors: [] };
   var KEY = 'playalong_settings';
-  var S = { song: 0, vol: 70, guide: false, showErr: false };
+  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
+  S.bpm = Math.max(50, Math.min(140, +S.bpm || 100));
   function saveS() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* this page only */ } }
 
   // ---- errors, always logged, shown only when asked (lesson P2)
@@ -17,18 +19,23 @@
   window.addEventListener('error', function (ev) { P.err('page', ev.error || ev.message); });
   window.addEventListener('unhandledrejection', function (ev) { P.err('promise', ev.reason); });
 
-  var BEAT = 60 / PlayTunes.BPM, CUSTOM_KEY = 'playalong_custom';
-  // the tunes: the built-in list, then the file the singer loaded (if any)
+  var BEAT = 60 / S.bpm, CUSTOM_KEY = 'playalong_custom';
+  var freeTune = null;                                           // my free play: kept in memory only, like her voice track
+  // the tunes: the built-in list, then the file the singer loaded (if any), then my free play (if any)
   function customTune() { try { var c0 = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null'); return c0 && c0.notes ? c0 : null; } catch (e) { return null; } }
-  function allTunes() { var c0 = customTune(); return c0 ? PlayTunes.LIST.concat([c0]) : PlayTunes.LIST; }
+  function allTunes() { var list = PlayTunes.LIST.slice(), c0 = customTune(); if (c0) list.push(c0); if (freeTune) list.push(freeTune); return list; }
   var notes = [], end = 0, lo = 60, hi = 72;
+  // the pitch view: vSpan semitones from vLo; the singer pans it left and right to see other pitches
+  var vLo = 36, vSpan = 24;
+  function clampV(v) { return Math.max(24, Math.min(108 - vSpan, v)); }
+  function fitView() { vSpan = Math.max(24, Math.round(hi - lo)); vLo = clampV(lo); }
   function loadSong() {
-    var all = allTunes(), t = all[S.song] || all[0];
-    notes = t.notes.map(function (n) { return { midi: n[0], start: n[1] * BEAT, dur: n[2] * BEAT, end: (n[1] + n[2]) * BEAT, good: 0, near: 0, state: null }; });
+    var all = allTunes(), t0 = all[S.song] || all[0];
+    notes = t0.notes.map(function (n) { return { midi: n[0], start: n[1] * BEAT, dur: n[2] * BEAT, end: (n[1] + n[2]) * BEAT, good: 0, near: 0, state: null }; });
     end = 0; lo = 1e9; hi = -1e9;
     notes.forEach(function (n) { end = Math.max(end, n.end); lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi); });
     lo -= 3; hi += 3;
-    buildSongRow();
+    buildSongRow(); fitView();
   }
 
   // ---- the picture
@@ -37,6 +44,9 @@
   function resize() { dpr = window.devicePixelRatio || 1; W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0); draw(); }
   function hitY() { return H * HIT_RATIO; }
   function pps() { return (hitY() - TOPPAD) / FALL; }            // pixels per second: a note enters at TOPPAD, FALL seconds before the line
+  function laneW() { return (W - 60) / vSpan; }
+  function xOf(m) { return 30 + (m - vLo) * laneW() + laneW() / 2; }
+
   // the song strip (the whole tune, scrollable) and the heard notes under it
   var PXS = 110, strip = $('strip'), stripSong = $('stripSong'), stripHeard = $('stripHeard'), playhead = $('playhead'), lastStripTouch = 0;
   ['pointerdown', 'wheel', 'touchstart'].forEach(function (ev) { strip.addEventListener(ev, function () { lastStripTouch = performance.now(); }, { passive: true }); });
@@ -50,7 +60,7 @@
       d.textContent = solfa(n.midi); stripSong.appendChild(d);
     });
   }
-  // every steady pitch the microphone heard in a sing run: { start, end, midi } in song time
+  // every steady pitch the microphone heard: { start, end, midi } in song time
   function drawHeard(list) {
     stripHeard.innerHTML = '';
     list.forEach(function (h) {
@@ -59,8 +69,6 @@
       stripHeard.appendChild(d);
     });
   }
-  function laneW() { return (W - 60) / (hi - lo); }
-  function xOf(m) { return 30 + (m - lo) * laneW() + laneW() / 2; }
   var SOLFA = ['Do', 'Di', 'Re', 'Ri', 'Mi', 'Fa', 'Fi', 'Sol', 'Si', 'La', 'Li', 'Ti'];
   function solfa(m) { return SOLFA[((Math.round(m) % 12) + 12) % 12]; }
   var BAND = ['#ffd0b5', '#c6ecd9', '#bfe3f5', '#dcc9f0', '#ffe08a'];
@@ -69,7 +77,8 @@
   var phase = 'idle', t = -FALL, T0 = 0, mode = 'listen', heardMidi = null, countLeft = 0;
   // her pitch track for the last run (kept in memory only, never saved as audio), and the best hit count per tune
   var track = [], lastRun = null, BEST_KEY = 'playalong_best';
-  var heard = [], seg = null, lastHeardLen = -1;                  // heard: the notes the microphone registers in a sing run, whether or not she is singing
+  var heard = [], seg = null, lastHeardLen = -1;                  // heard: the notes the mic registers, whether or not she is singing
+  function liveOpen() { return seg && seg.last - seg.start >= 0.08 ? [{ start: seg.start, end: seg.last, midi: Math.round(seg.sum / seg.n) }] : []; }
   function bestFor(k) { try { return (JSON.parse(localStorage.getItem(BEST_KEY) || '{}'))[k] || null; } catch (e) { return null; } }
   function saveBest(k, hits, total) {
     var b = {}; try { b = JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch (e) { b = {}; }
@@ -82,18 +91,25 @@
     c.clearRect(0, 0, W, H);
     var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, P.tint); g.addColorStop(1, '#fffdf7');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    // lanes, one per semitone
+    // lanes, one per semitone in view
     c.strokeStyle = 'rgba(47,45,61,0.10)'; c.lineWidth = 1;
-    for (var m = lo; m <= hi; m++) { c.beginPath(); c.moveTo(xOf(m), 0); c.lineTo(xOf(m), H); c.stroke(); }
-    // the notes, falling
+    for (var m = Math.floor(vLo); m <= vLo + vSpan; m++) { c.beginPath(); c.moveTo(xOf(m), 0); c.lineTo(xOf(m), H); c.stroke(); }
     var pp = pps(), hy = hitY(), lw = laneW() * 0.8;
-    notes.forEach(function (n, k) {
+    // the tune's notes, falling (not in free play, which shows only the piano)
+    if (mode !== 'free') notes.forEach(function (n, k) {
       var top = hy - (n.start - t) * pp, bot = hy - (n.end - t) * pp;
       if (bot < TOPPAD || top > H) return;
       c.fillStyle = n.state ? COLOUR[n.state] : BAND[k % BAND.length];
       c.strokeStyle = '#2f2d3d'; c.lineWidth = 3.5;
       c.beginPath(); c.roundRect ? c.roundRect(xOf(n.midi) - lw / 2, top, lw, Math.max(10, bot - top), 14) : c.rect(xOf(n.midi) - lw / 2, top, lw, bot - top); c.fill(); c.stroke();
       c.fillStyle = '#2f2d3d'; c.font = '700 15px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(solfa(n.midi), xOf(n.midi), Math.max(top, 0) + 20); c.textAlign = 'left';
+    });
+    // the cascade follows the mic: what it hears falls as dark bars, growing while the sound lasts
+    if (mode === 'sing' || mode === 'free') heard.concat(liveOpen()).forEach(function (h) {
+      var top = hy - (h.start - t) * pp, bot = hy - (h.end - t) * pp;
+      if (bot < TOPPAD || top > H) return;
+      c.fillStyle = 'rgba(47,45,61,0.55)'; c.strokeStyle = '#2f2d3d'; c.lineWidth = 2.5;
+      c.beginPath(); c.roundRect ? c.roundRect(xOf(h.midi) - lw / 2, top, lw, Math.max(8, bot - top), 10) : c.rect(xOf(h.midi) - lw / 2, top, lw, bot - top); c.fill(); c.stroke();
     });
     // the hit line
     c.strokeStyle = '#2f2d3d'; c.lineWidth = 5; c.beginPath(); c.moveTo(20, hy); c.lineTo(W - 20, hy); c.stroke();
@@ -121,7 +137,13 @@
   }
 
   function say(s) { var m = $('msg'); m.textContent = s || ''; m.hidden = !s; }
-  function setBtns() { $('listen').classList.toggle('on', phase !== 'idle' && mode === 'listen'); $('sing').classList.toggle('on', phase !== 'idle' && mode === 'sing'); }
+  function setBtns() {
+    var running = phase !== 'idle';
+    $('listen').classList.toggle('on', running && mode === 'listen');
+    $('sing').classList.toggle('on', running && mode === 'sing');
+    $('freeBtn').textContent = running && mode === 'free' ? '⏹ Stop free play' : '🎹 Free play';
+    $('freeBtn').classList.toggle('on', running && mode === 'free');
+  }
 
   // ---- the tones (made in the page)
   var out = null, tones = [];
@@ -136,7 +158,7 @@
   function stopTones() { tones.forEach(function (o) { try { o.stop(); } catch (e) { /* already stopped */ } }); tones = []; }
 
   // ---- the game loop: song time from the audio clock, so the tones and the rain agree
-  var raf = 0, lastNow = 0, sungFrames = 0;
+  var raf = 0, lastNow = 0;
   function frame() {
     raf = requestAnimationFrame(frame);
     var c2 = PlayVoice.ensure(), now = c2.currentTime, dt = Math.max(0, Math.min(0.1, now - lastNow));
@@ -144,21 +166,22 @@
     if (phase === 'count') {
       var untilRain = T0 - FALL - now;                             // seconds until the rain starts
       countLeft = Math.max(1, Math.ceil(untilRain / BEAT));
-      if (untilRain <= 0) { phase = 'play'; say(mode === 'sing' ? 'Sing the notes as they reach the line.' : mode === 'replay' ? 'Replaying your run.' : 'Listen, and watch the rain.'); }
+      if (untilRain <= 0) { phase = 'play'; say(mode === 'sing' ? 'Sing the notes as they reach the line.' : mode === 'free' ? 'Play the piano. The rain follows what the mic hears. Stop keeps it.' : mode === 'replay' ? 'Replaying your run.' : 'Listen, and watch the rain.'); }
     }
-    // whenever the mic is on in a sing run, every steady pitch it hears is registered (the piano too), even before the rain
+    // whenever the mic is on (sing or free play), every steady pitch it hears is registered, even before the rain
     var p = null;
-    if (mode === 'sing') {
+    if (mode === 'sing' || mode === 'free') {
       p = PlayVoice.pitch();
       heardMidi = p ? PlayVoice.hzToMidi(p.hz) : null;
       heardStep(now - T0, heardMidi);
-      var open = seg && seg.last - seg.start >= 0.08 ? [{ start: seg.start, end: seg.last, midi: Math.round(seg.sum / seg.n) }] : [];
-      if (heard.length !== lastHeardLen || open.length) { lastHeardLen = heard.length; drawHeard(heard.concat(open)); }   // the note still sounding shows as it grows
+      var open = liveOpen();
+      if (heard.length !== lastHeardLen || open.length) { lastHeardLen = heard.length; drawHeard(heard.concat(open)); }
     }
     if (phase === 'play') {
       t = now - T0;
       if (mode === 'sing') judge(dt, p);
-      if (t > end + HOLD + 0.5) return finish();
+      if (mode === 'free') { if (t > FREE_MAX) { stop(false); return; } }
+      else if (t > end + HOLD + 0.5) return finish();
     } else if (phase === 'count') {
       t = -FALL - 1;                                               // no rain yet
     }
@@ -206,8 +229,21 @@
     say('You hit ' + hits + ' of ' + notes.length + ' notes' + (close ? ', and ' + close + ' were close' : '') + '. The mic heard ' + heard.length + (heard.length === 1 ? ' note' : ' notes') + '. Best for this tune: ' + best.hits + ' of ' + best.of + '. Replay shows your run.');
     $('replay').disabled = false;
   }
+  // free play stops: what the mic heard from the piano becomes "My free play", a tune to listen to or sing against
+  function saveFree() {
+    closeSeg();
+    // a note already sounding when the rain starts begins at 0
+    var list = heard.map(function (h) { return { midi: h.midi, s: Math.max(0, h.start), e: h.end }; }).filter(function (h) { return h.e - h.s >= 0.08; }).map(function (h) {
+      return [h.midi, +(h.s / BEAT).toFixed(3), +((h.e - h.s) / BEAT).toFixed(3)];
+    });
+    if (!list.length) { say('Nothing was heard from the piano. Try again closer to it.'); return; }
+    freeTune = { name: 'My free play', notes: list };
+    S.song = allTunes().length - 1; saveS(); lastRun = null; $('replay').disabled = true;
+    loadSong(); draw(); drawSettings();
+    say('Kept ' + list.length + (list.length === 1 ? ' note' : ' notes') + ' as "My free play". Listen replays them; Sing lets you sing against them.');
+  }
 
-  // Start a run: 'listen' plays the tones and the rain; 'sing' listens to the voice and judges each note;
+  // Start a run: 'listen' plays the tones and the rain; 'sing' judges the voice; 'free' records the piano;
   // 'replay' plays the last sung run back: the rain, the notes with their hits, her pitch as a soft tone.
   function start(m) {
     if (m === 'replay' && (!lastRun || lastRun.tune !== S.song)) { say('Sing this tune first, then replay it.'); return; }
@@ -219,17 +255,19 @@
     var go = function () {
       var now = PlayVoice.ensure().currentTime;
       T0 = now + COUNT_BEATS * BEAT + FALL;                        // song time 0 is the first note; the rain starts at the end of the count
-      phase = 'count'; lastNow = now; countLeft = COUNT_BEATS; setBtns(); say(m === 'replay' ? 'Replaying your run' : 'Get ready');
-      if (m === 'listen' || m === 'replay' || S.guide) notes.forEach(function (n) { tone(T0 + n.start, n.midi, n.dur); });
+      phase = 'count'; lastNow = now; countLeft = COUNT_BEATS; setBtns(); say(m === 'free' ? 'Get ready to play' : m === 'replay' ? 'Replaying your run' : 'Get ready');
+      if (m !== 'free' && (m === 'listen' || m === 'replay' || S.guide)) notes.forEach(function (n) { tone(T0 + n.start, n.midi, n.dur); });
       if (m === 'replay') playTrack(T0);
       cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
     };
-    if (m === 'sing') {
-      PlayVoice.openMic().then(go, function (e) { P.err('Microphone', e); say('The microphone is blocked or busy. Allow it, then press Sing again.'); phase = 'idle'; setBtns(); });
+    if (m === 'sing' || m === 'free') {
+      PlayVoice.openMic().then(go, function (e) { P.err('Microphone', e); say('The microphone is blocked or busy. Allow it, then try again.'); phase = 'idle'; setBtns(); });
     } else go();
   }
   function stop(quiet) {
+    var wasFree = phase !== 'idle' && mode === 'free';
     phase = 'idle'; cancelAnimationFrame(raf); stopTones(); heardMidi = null; setBtns();
+    if (wasFree) saveFree();
     if (!quiet) { t = -FALL; draw(); }
   }
 
@@ -251,10 +289,29 @@
     o.connect(g); g.connect(outNode()); o.start(at); o.stop(at + dur + 0.05); tones.push(o);
   }
 
+  // ---- the picture can be panned: drag sideways, or scroll sideways, to see other pitches
+  var panX = null;
+  cv.addEventListener('pointerdown', function (ev) { panX = ev.clientX; });
+  cv.addEventListener('pointermove', function (ev) {
+    if (panX == null) return;
+    var dx = ev.clientX - panX; if (Math.abs(dx) < 2) return;
+    panX = ev.clientX; vLo = clampV(vLo - dx / laneW()); draw();
+  });
+  function endPan() { panX = null; }
+  cv.addEventListener('pointerup', endPan); cv.addEventListener('pointercancel', endPan);
+  cv.addEventListener('wheel', function (ev) {
+    if (!ev.deltaX) return;
+    ev.preventDefault(); vLo = clampV(vLo + ev.deltaX / laneW()); draw();
+  }, { passive: false });
+
   $('listen').onclick = function () { start('listen'); };
   $('sing').onclick = function () { start('sing'); };
   $('replay').onclick = function () { start('replay'); };
-  $('stop').onclick = function () { stop(false); say('Stopped.'); };
+  $('stop').onclick = function () { var was = mode; stop(false); if (was !== 'free') say('Stopped.'); };
+  $('freeBtn').onclick = function () {
+    if (phase !== 'idle' && mode === 'free') { stop(false); return; }
+    start('free'); $('drawer').hidden = true;
+  };
   $('gear').onclick = function () { $('drawer').hidden = false; drawSettings(); };
   $('close').onclick = function () { $('drawer').hidden = true; };
 
@@ -266,11 +323,18 @@
       box.appendChild(b);
     });
     $('forget').hidden = !customTune();
+    $('bpm').value = S.bpm; $('bpmVal').textContent = S.bpm + ' beats a minute';
     $('guide').checked = !!S.guide;
     $('vol').value = S.vol;
     $('showErr').textContent = S.showErr ? 'Show errors: on' : 'Show errors: off';
     $('ver').textContent = P.version + ' · build ' + P.build; drawErrs();
   }
+  // tempo: slower or faster; the tones, the count and the rain all follow it
+  $('bpm').oninput = function () {
+    stop(true); S.bpm = +this.value; BEAT = 60 / S.bpm; saveS();
+    lastRun = null; $('replay').disabled = true;
+    loadSong(); draw(); $('bpmVal').textContent = S.bpm + ' beats a minute';
+  };
   $('guide').onchange = function () { S.guide = this.checked; saveS(); };
   // a file of notes: [[midi 36-96, start in beats, length in beats], ...] or { "notes": [...] }, up to 64 notes. Stays on this device.
   $('pick').onchange = function () {
@@ -301,5 +365,5 @@
   window.addEventListener('resize', resize);
   window.addEventListener('pagehide', function () { stop(true); PlayVoice.closeMic(); });
   loadSong(); resize(); drawErrs(); setBtns(); say('Listen first, then press Sing and sing the notes as they reach the line.');
-  P.state = function () { return { phase: phase, mode: mode, notes: notes.map(function (n) { return n.state; }), t: t }; };
+  P.state = function () { return { phase: phase, mode: mode, notes: notes.map(function (n) { return n.state; }), t: t, vLo: vLo, vSpan: vSpan, heard: heard.length, free: !!freeTune }; };
 })();
