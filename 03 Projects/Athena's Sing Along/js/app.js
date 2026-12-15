@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.1.11', build: '2026-12-15-3', errors: [] };
+  var Sing = window.Sing = { version: '0.1.12', build: '2026-12-15-4', errors: [] };
   Sing.settings = Object.assign({ transpose: 0, speak: true, vol: 70, showErr: false }, Store.get('settings', {}));
   var S = Sing.settings;
   function saveS() { Store.set('settings', S); }
@@ -76,6 +76,14 @@
     if (n > 1) later(function () { countdown(my, n - 1); }, 900, my);
     else later(function () { sing(my); }, 900, my);
   }
+  // The match, as colour: green on the note, amber close, coral off. t is the time on the target's own timeline.
+  function matchColour(o, t, m) {
+    if (m == null) return null;
+    var best = null;
+    o.notes.forEach(function (n) { if (t >= n.start - 0.05 && t <= n.start + n.dur + 0.05) { var d = Math.abs(m - (n.midi + (n.cents || 0) / 100)) * 100; if (best === null || d < best) best = d; } });
+    if (best === null) return '#3a3340';                                  // between notes: ink
+    return best < 50 ? '#2e9e5b' : best < 150 ? '#e0a100' : '#c0392b';
+  }
   // The live trail (Hum trail, from Rhythm Sticks): a pitch reading every poll, drawn while she sings.
   var live = [];
   function liveNote(el) {
@@ -98,8 +106,7 @@
     c.strokeStyle = '#3a3340'; c.lineWidth = 2.5; c.setLineDash([10, 6]); c.fillStyle = 'rgba(207,238,221,0.6)';
     o.notes.forEach(function (n) { var m = n.midi + (n.cents || 0) / 100, x = X(n.start), w = X(n.start + n.dur) - x; c.fillRect(x, Y(m + 0.5), w, Y(m - 0.5) - Y(m + 0.5)); c.strokeRect(x, Y(m + 0.5), w, Y(m - 0.5) - Y(m + 0.5)); });
     c.setLineDash([]);
-    c.fillStyle = '#c0392b';
-    live.forEach(function (p) { if (p.m == null || p.m < lo || p.m > hi) return; c.beginPath(); c.arc(X(p.t), Y(p.m), 3.5, 0, 6.3); c.fill(); });
+    live.forEach(function (p) { if (p.m == null || p.m < lo || p.m > hi) return; c.fillStyle = matchColour(o, p.t, p.m); c.beginPath(); c.arc(X(p.t), Y(p.m), 3.5, 0, 6.3); c.fill(); });
     c.strokeStyle = '#3a3340'; c.globalAlpha = 0.45; c.lineWidth = 3; c.setLineDash([6, 8]);
     c.beginPath(); c.moveTo(X(el), 0); c.lineTo(X(el), H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
   }
@@ -219,7 +226,7 @@
     c.strokeStyle = '#3a3340'; c.lineWidth = 2.5; c.setLineDash([10, 6]);                    // the line: dashed boxes
     o.notes.forEach(function (n) { var x = X(n.start + r.shift), w = X(n.start + r.shift + n.dur) - x; c.fillStyle = 'rgba(207,238,221,0.6)'; c.fillRect(x, Y(E(n) + 0.5), w, Y(E(n) - 0.5) - Y(E(n) + 0.5)); c.strokeRect(x, Y(E(n) + 0.5), w, Y(E(n) - 0.5) - Y(E(n) + 0.5)); });
     c.setLineDash([]);
-    c.fillStyle = '#c0392b'; r.frames.forEach(function (f) { if (!f.f) return; var m = Pitch.hzToMidi(f.f); if (m < lo || m > hi) return; c.beginPath(); c.arc(X(f.t), Y(m), 4, 0, 6.3); c.fill(); });
+    r.frames.forEach(function (f) { if (!f.f) return; var m = Pitch.hzToMidi(f.f); if (m < lo || m > hi) return; c.fillStyle = matchColour(o, f.t - r.shift, m) || '#c0392b'; c.beginPath(); c.arc(X(f.t), Y(m), 4, 0, 6.3); c.fill(); });
   }
 
   // ---- this week (for a lesson)

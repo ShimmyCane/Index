@@ -62,3 +62,7 @@ You asked for the editing to be done with a finger on the main frame, not throug
 ## Round 3 follow-up (2026-12-15): see the singing as it happens
 
 You asked for the Rhythm Sticks idea: while she sings, you see her extent, and playback moves across the picture. Built in 0.1.11, borrowed from Rhythm Sticks' Hum trail: a sweep line moves across the picture as she sings, with her pitch drawn as a trail up to where she is now. During playback the sweep moves across the Fix my voice picture at the sound's speed. Headless test with a fake microphone: 70 live readings, 36 with a pitch; playback runs with no errors. Not yet seen on the iPad.
+
+## Round 3 follow-up (2026-12-15): the match as a picture
+
+Clarified: the goal is visual. She should see her trail land in the same boxes as the target, as she sings. Built in 0.1.12: her trail is green when she is on the note, amber when close (within 150 cents), coral when off, and ink between notes. The picture after a try uses the same colours. Checked headless with a fake microphone; the colours follow the rule. Not yet seen with her voice.
