@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.14', build: '2026-12-16-3', tint: '#f2f8ff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.15', build: '2026-12-16-4', tint: '#f4f9ff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 90 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -15,7 +15,7 @@
   S.chords = S.chords !== false;
   S.freeMax = [90, 300, 600].indexOf(+S.freeMax) >= 0 ? +S.freeMax : 90;
   // the input: the MIDI keyboard when it is chosen and connected, otherwise the microphone
-  function midiOn() { return !!S.midi && PlayMidi.status === 'connected'; }
+  function midiOn() { return !!S.midi && (PlayMidi.status === 'connected' || PlayMidi.status === 'virtual'); }
   function inputPitch() { return midiOn() ? PlayMidi.pitch() : PlayVoice.pitch(); }
   // the notes sounding now: every held key, or the chord the microphone hears
   // single notes: only one note at a time (the latest key from a keyboard, the strongest sound from the mic)
@@ -417,6 +417,15 @@
     $('chords').checked = !!S.chords; $('freeLen').value = String(S.freeMax);
     $('playPiano').disabled = $('playWithPiano').disabled = !freeTune;
     $('useMidi').checked = !!S.midi;
+    $('outMidi').checked = !!S.outMidi; PlayMidi.outOn = !!S.outMidi;
+    var sel = $('audioOut'), keep = sel.value;
+    PlayMidi.audioOutputs().then(function (list) {
+      sel.innerHTML = '<option value="">This device (default)</option>';
+      list.forEach(function (d) { var o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || 'Audio output'; sel.appendChild(o); });
+      sel.value = keep;
+    }, function () { /* the list is not available here */ });
+    sel.disabled = !PlayMidi.canChooseAudioOutput();
+    $('audioOutHint').textContent = PlayMidi.canChooseAudioOutput() ? 'Headphones: choose them here, if the browser lists them.' : 'This browser cannot choose the audio output. Headphones are used if the phone or computer sends sound to them.';
     $('midiState').textContent = !PlayMidi.supported ? 'This browser cannot read MIDI. iPhone and iPad Safari cannot.' : PlayMidi.status === 'connected' ? 'MIDI device: ' + (PlayMidi.name || 'connected') : 'No MIDI device found yet. Plug the keyboard in with the adapter, then press Check.';
     $('sens').value = S.sens; $('sensVal').textContent = 'Mic sensitivity ' + S.sens + ' of 10';
     $('bpm').value = S.bpm; $('bpmVal').textContent = S.bpm + ' beats a minute';
@@ -441,6 +450,26 @@
   $('playWithPiano').onclick = function () { playPianoTune('sing'); };
   $('chords').onchange = function () { S.chords = this.checked; saveS(); };
   $('freeLen').onchange = function () { S.freeMax = +this.value; saveS(); };
+  // output: MIDI to a synth, or sound from this device; and the audio output (headphones)
+  $('outMidi').onchange = function () { S.outMidi = this.checked; PlayMidi.outOn = this.checked; saveS(); };
+  $('audioOut').onchange = function () {
+    PlayVoice.ensure();
+    PlayMidi.chooseAudioOutput(this.value).then(function () { say('Audio output changed.'); }, function (e) { P.err('Audio output', e); say(e.message); });
+  };
+  // the test device: on-screen keys and MIDI files go through the same input as a keyboard
+  document.querySelectorAll('.vkey').forEach(function (b) {
+    var n = +b.getAttribute('data-note');
+    function down(ev) { ev.preventDefault(); PlayVoice.ensure(); b.classList.add('on'); PlayMidi.virtualDown(n); }
+    function up() { if (!b.classList.contains('on')) return; b.classList.remove('on'); PlayMidi.virtualUp(n); }
+    b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+  });
+  $('midiFile').onchange = function () {
+    var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    PlayVoice.ensure();
+    f.arrayBuffer().then(function (buf) { var len = PlayMidi.playFile(buf); say('Playing ' + f.name + ' (' + Math.round(len) + ' seconds) as a keyboard would.'); })
+      .catch(function (e) { P.err('MIDI file', e); say('That file did not load: ' + e.message); });
+  };
+  $('stopFile').onclick = function () { PlayMidi.stopFile(); say('File stopped.'); };
   $('midiCheck').onclick = function () {
     $('midiState').textContent = 'Looking for a MIDI device…';
     PlayMidi.connect().then(function (n) { drawSettings(); say(n ? 'MIDI device found. Turn on "Use MIDI input" to play with it.' : 'No MIDI device found. Check the adapter and the cable.'); }, function (e) { P.err('MIDI', e); $('midiState').textContent = e.message; });

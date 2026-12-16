@@ -4,6 +4,7 @@ A separate page with its own engine (not the sing-along's files). Every build ch
 
 | Version | Build | Tint | What changed |
 |---|---|---|---|
+| 0.1.15 | 2026-12-16-4 | pale blue  | A test device with no keyboard: eight on-screen keys, and a MIDI file played as a keyboard would play it; both go through the same input. Output: MIDI to a synth (Web MIDI), or sound from this device, and an audio output picker for headphones where the browser can choose one |
 | 0.1.14 | 2026-12-16-3 | pale blue-white `#f2f8ff` | Settings: Piano and notes: a Chords switch (off counts one note at a time), a Free play length (1.5, 5 or 10 minutes), and Play my piano / Play with it after a free play |
 | 0.1.13 | 2026-12-16-2 | pale blue `#eef6ff` | A recording is kept in seconds, so it plays back at the speed it was played, whatever the Speed is set to now (it was kept in beats, so a Speed change altered it); a timer in the upper right counts the seconds of a run as it records; the message bar is back at the bottom and the keyboard floats above it; the hit line is raised |
 | 0.1.12 | 2026-12-16-1 | pale blue `#eaf6ff` | Chords: sing and free play take several notes at once. A MIDI keyboard gives every key held; the microphone finds the notes in a chord (a harmonic sum on a longer window). Free play records each note of a chord, and Sing judges each target note against the notes sounding. Test: a C-E-G chord on the mic is found as three notes; a single note is one note |

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Athena's play along</title>
-<link rel="stylesheet" href="css/play.css?v=0.1.14">
+<link rel="stylesheet" href="css/play.css?v=0.1.15">
 </head>
 <body>
 <canvas id="rain" aria-label="Falling notes"></canvas>
@@ -50,6 +50,13 @@
       <p class="hint" id="midiState">Not checked yet.</p>
       <div class="row"><button class="btn wide" id="midiCheck" type="button">🔌 Check for MIDI device</button></div>
       <label class="row check"><input type="checkbox" id="useMidi"><span>Use MIDI input instead of the mic</span></label>
+      <label class="row check"><input type="checkbox" id="outMidi"><span>Output: MIDI to a synth (off = sound here)</span></label>
+      <label class="row"><span>Audio output</span><select id="audioOut" class="field"><option value="">This device (default)</option></select></label>
+      <p class="hint" id="audioOutHint"></p>
+      <p class="hint">Test device, with no keyboard: press these keys, or play a MIDI file.</p>
+      <div class="row vkeys"><button class="btn vkey" data-note="60" type="button">C</button><button class="btn vkey" data-note="62" type="button">D</button><button class="btn vkey" data-note="64" type="button">E</button><button class="btn vkey" data-note="65" type="button">F</button><button class="btn vkey" data-note="67" type="button">G</button><button class="btn vkey" data-note="69" type="button">A</button><button class="btn vkey" data-note="71" type="button">B</button><button class="btn vkey" data-note="72" type="button">C</button></div>
+      <label class="btn wide">📂 Play a MIDI file as a keyboard <input id="midiFile" type="file" accept=".mid,.midi" hidden></label>
+      <div class="row"><button class="btn wide" id="stopFile" type="button">■ Stop the file</button></div>
       <p class="hint">Plug the keyboard in with the adapter, then press Check. iPhone and iPad Safari cannot read MIDI; the Web MIDI Browser app can.</p>
     </div>
   </section>
@@ -97,9 +104,9 @@
   </section>
 </aside>
 
-<script src="js/tunes.js?v=0.1.14"></script>
-<script src="js/voice.js?v=0.1.14"></script>
-<script src="js/midi.js?v=0.1.14"></script>
-<script src="js/rain.js?v=0.1.14"></script>
+<script src="js/tunes.js?v=0.1.15"></script>
+<script src="js/voice.js?v=0.1.15"></script>
+<script src="js/midi.js?v=0.1.15"></script>
+<script src="js/rain.js?v=0.1.15"></script>
 </body>
 </html>
