@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.15', build: '2026-12-16-4', tint: '#f4f9ff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.16', build: '2026-12-16-5', tint: '#f6faff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 90 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -44,6 +44,34 @@
   setBeat(60 / S.bpm);
   var freeTune = null;                                           // my free play: kept in memory only, like her voice track
   // the tunes: the built-in list, then the file the singer loaded (if any), then my free play (if any)
+  // ---- the save file (format "athena-play-along", version 1): notes in seconds, so it plays back at the speed it was made.
+  // Kinds: "tune" (to play along with) or "take" (what was played). See research/09 midi devices and save format.md.
+  var FORMAT = 'athena-play-along', FORMAT_V = 1;
+  function toSaveFile(tune) {
+    var u = tune.secs ? 1 : BEAT, take = tune === freeTune;
+    return { format: FORMAT, version: FORMAT_V, name: String(tune.name || 'My tune').slice(0, 60), kind: take ? 'take' : 'tune', unit: 'seconds',
+      source: take ? 'free-play' : 'tune', created: new Date().toISOString(), bpm: S.bpm,
+      notes: tune.notes.map(function (n) { return [n[0], +(n[1] * u).toFixed(3), +(n[2] * u).toFixed(3)]; }) };
+  }
+  function fromSaveFile(obj) {
+    if (obj.version !== FORMAT_V) throw new Error('This save file is version ' + obj.version + '; this page reads version 1.');
+    if (obj.unit !== 'seconds') throw new Error('This save file does not use seconds.');
+    if (!Array.isArray(obj.notes) || obj.notes.length < 1 || obj.notes.length > 256) throw new Error('The file needs between 1 and 256 notes.');
+    var notes = obj.notes.map(function (n, i) {
+      if (!Array.isArray(n) || n.length < 3 || !Number.isInteger(n[0]) || n[0] < 36 || n[0] > 96 || !(n[1] >= 0) || !(n[2] > 0 && n[2] <= 30)) {
+        throw new Error('Note ' + (i + 1) + ' should be [midi 36 to 96, start seconds, length seconds].');
+      }
+      return [n[0], +n[1], +n[2]];
+    });
+    return { name: String(obj.name || 'My file').slice(0, 40), notes: notes };
+  }
+  function saveTune() {
+    var tune = allTunes()[S.song] || allTunes()[0], f = toSaveFile(tune);
+    var blob = new Blob([JSON.stringify(f, null, 1)], { type: 'application/json' }), url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = (f.name.replace(/[^\w\- ]+/g, '').trim() || 'tune') + '.athena.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say('Saved "' + f.name + '". Load it again with "Load a file of notes".');
+  }
   function customTune() { try { var c0 = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null'); return c0 && c0.notes ? c0 : null; } catch (e) { return null; } }
   function allTunes() { var list = PlayTunes.LIST.slice(), c0 = customTune(); if (c0) list.push(c0); if (freeTune) list.push(freeTune); return list; }
   var notes = [], end = 0, lo = 60, hi = 72;
@@ -56,7 +84,7 @@
     notes = t0.notes.map(function (n) { return { midi: n[0], start: n[1] * u, dur: n[2] * u, end: (n[1] + n[2]) * u, good: 0, near: 0, state: null }; });
     // a tune is one line: a note lasts until the next starts, and at least half a second (longer when the tempo is slower).
     // A gap longer than that is a rest. My free play keeps the gaps it was played with.
-    if (t0 !== freeTune) {
+    if (t0 !== freeTune && !t0.secs) {
       var minLen = 0.5 * 100 / S.bpm;
       notes.forEach(function (n, i) {
         var nxt = notes[i + 1] ? notes[i + 1].start : null, e;
@@ -482,21 +510,29 @@
   $('pick').onchange = function () {
     var file = this.files && this.files[0]; this.value = ''; if (!file) return;
     file.text().then(function (txt) {
-      var arr = JSON.parse(txt); if (arr && arr.notes) arr = arr.notes;
-      if (!Array.isArray(arr) || arr.length < 1 || arr.length > 64) throw new Error('The file needs between 1 and 64 notes.');
-      var parsed = arr.map(function (n, i) {
-        if (!Array.isArray(n) || n.length < 3 || !Number.isInteger(n[0]) || n[0] < 36 || n[0] > 96 || !(n[1] >= 0) || !(n[2] > 0 && n[2] <= 16)) {
-          throw new Error('Note ' + (i + 1) + ' should be [midi 36 to 96, start beat, length in beats].');
-        }
-        return [n[0], n[1], n[2]];
-      });
-      var name = 'My file: ' + file.name.replace(/\.json$/i, '').slice(0, 30);
-      localStorage.setItem(CUSTOM_KEY, JSON.stringify({ name: name, notes: parsed }));
+      var obj = JSON.parse(txt), name, stored;
+      if (obj && obj.format === FORMAT) {
+        var sf = fromSaveFile(obj);
+        name = sf.name; stored = { name: name, notes: sf.notes, secs: true };
+      } else {
+        var arr = obj && obj.notes ? obj.notes : obj;
+        if (!Array.isArray(arr) || arr.length < 1 || arr.length > 64) throw new Error('The file needs between 1 and 64 notes.');
+        var parsed = arr.map(function (n, i) {
+          if (!Array.isArray(n) || n.length < 3 || !Number.isInteger(n[0]) || n[0] < 36 || n[0] > 96 || !(n[1] >= 0) || !(n[2] > 0 && n[2] <= 16)) {
+            throw new Error('Note ' + (i + 1) + ' should be [midi 36 to 96, start beat, length in beats].');
+          }
+          return [n[0], n[1], n[2]];
+        });
+        name = 'My file: ' + file.name.replace(/\.json$/i, '').slice(0, 30);
+        stored = { name: name, notes: parsed };
+      }
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(stored));
       S.song = allTunes().length - 1; saveS(); stop(true); lastRun = null; $('replay').disabled = true;
       loadSong(); draw(); drawSettings();
-      say('Loaded ' + parsed.length + ' notes. Press Sing, and the rain falls from your file.');
+      say('Loaded ' + stored.notes.length + ' notes. Press Sing, and the rain falls from your file.');
     }).catch(function (e) { P.err('File', e); say('That file did not load: ' + e.message); });
   };
+  $('saveTune').onclick = saveTune;
   $('forget').onclick = function () {
     localStorage.removeItem(CUSTOM_KEY); S.song = 0; saveS(); stop(true); lastRun = null; $('replay').disabled = true;
     loadSong(); draw(); drawSettings(); say('Your file is forgotten.');

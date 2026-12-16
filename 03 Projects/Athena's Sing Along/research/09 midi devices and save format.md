@@ -1,0 +1,64 @@
+# 09. MIDI devices and the save file
+
+Date: 2026-12-16. Owner: Jimmy. Research by Claude, from a short search (sources at the end).
+
+## Decided
+
+- **Target:** a web browser, with a **wired** MIDI device through an **OTG cable**. Web MIDI needs a browser that has it:
+  Chrome or Edge on a computer, and Chrome on Android. Safari on iPhone and iPad does not have Web MIDI.
+- **iPad route:** only through an app that runs web pages with Web MIDI, such as Web MIDI Browser or MIDIWeb Browser. Not tested.
+- **Stuck notes:** when the set of MIDI devices changes, notes held on the old set are cleared. A note-off from a device that has gone never arrives.
+- **Foot pedal (sustain, CC64):** a future item. Useful for holding notes, which is the practice goal in note 1 of the Sing along notes.
+- **Save file:** version 1 of the format below.
+
+## Ranked considerations (most important first, for this project)
+
+1. **Which browser reads the keyboard.** Decided: a browser with Web MIDI, wired. Safari is out.
+2. **Latency and timing.** Judging windows are tight. Wired is lower-latency than Bluetooth. A "keyboard delay" setting, adjusted by a tap test, would stop a late but correct note being marked wrong. Not built yet.
+3. **Stuck notes and disconnects.** Done (see Decided).
+4. **Choosing the device, and power.** The page uses the first input it finds. A keyboard with an OTG adapter may need its own power, and may expose more than one port. A picker is not built yet.
+5. **Foot pedal (sustain).** Future.
+6. **Octave shift and key range.** Some keyboards have octave buttons that change the note numbers. The app limits notes to MIDI 36 to 96. A child can leave the range without knowing.
+7. **Speaker sound picked up by the microphone.** With the mic on and sound from speakers, the tones can be judged as singing. Headphones remove this. Output routing exists for headphones where the browser can choose the output.
+8. **Velocity (how hard a key is pressed).** Ignored for now. Could later set loudness or expression.
+9. **Saving a recording as a MIDI file.** Nice to have. The save file below is the project's own format.
+10. **Several devices at once, MIDI clock, pitch bend.** Low for this project.
+
+## The save file, version 1
+
+A JSON file, extension `.athena.json`. One file holds one tune (to play along with) or one take (what was played).
+
+```json
+{
+  "format": "athena-play-along",
+  "version": 1,
+  "name": "Do re mi (C major)",
+  "kind": "tune",
+  "unit": "seconds",
+  "source": "tune",
+  "created": "2026-12-16T12:00:00.000Z",
+  "bpm": 100,
+  "notes": [[60, 0, 0.6], [62, 0.6, 0.6], [64, 1.2, 0.6]]
+}
+```
+
+- `format` must be `athena-play-along`. `version` must be `1`. `unit` must be `seconds`.
+- `kind`: `tune` or `take`. `source`: `tune`, `free-play` (a take made by the piano), or a later value such as `midi-file`.
+- `notes`: each is `[midi, start in seconds, length in seconds]`. MIDI 36 to 96. At most 256 notes. Start 0 or more, length above 0 and up to 30 seconds.
+- Times are in seconds, so a file plays back at the speed it was made, whatever the Speed setting is now.
+- `bpm` is for reference only. It does not change the notes.
+- Gaps between notes are rests. A tune loaded from a save file keeps its exact timing (no note stretching).
+- Older note files (a list of `[midi, start beat, length beats]`, up to 64 notes) still load.
+- Not in version 1: a sustain pedal, velocity, several tracks, and the sung run's pitch track. Those need a version 2.
+
+The page saves with "💾 Save this tune" in the Songs settings, and loads with "📂 Load a file of notes". A file of another version is refused with a message.
+
+## Sources
+
+- Web MIDI Browser (iOS): https://apps.apple.com/app/web-midi-browser/id953846217
+- MIDIWeb Browser (iOS 17.6 or later): https://apps.apple.com/app/midiweb-browser/id6757226617
+- midimittr, low-latency MIDI over Bluetooth LE or USB to iOS apps: https://apps.apple.com/app/midimittr/id925495245
+- WebKit bug for Web MIDI, still open: https://bugs.webkit.org/show_bug.cgi?id=107250
+- Caniuse, Web MIDI support: https://caniuse.com/webmidi
+
+The search did not confirm which USB-C keyboards are class compliant on iPad, and it gave no measured latency figures. Check each keyboard's specification.

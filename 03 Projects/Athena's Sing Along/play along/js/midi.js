@@ -18,12 +18,14 @@
     });
   };
   function refresh() {
+    var before = M.inputs.length;
     M.inputs = []; M.outputs = [];
     if (M.access) {
       M.access.inputs.forEach(function (inp) { M.inputs.push(inp); inp.onmidimessage = onMsg; });
       M.access.outputs.forEach(function (o) { M.outputs.push(o); });
       if (!M.outPort && M.outputs.length) M.outPort = M.outputs[0];
     }
+    if (M.inputs.length !== before) { M.held = []; M.last = null; }   // a note-off from a device that went away never comes: forget its notes
     M.name = M.inputs.length ? M.inputs[0].name : (M.status === 'virtual' ? 'test device' : '');
     if (M.inputs.length) M.status = 'connected';
     else if (M.status !== 'virtual') M.status = 'none';
