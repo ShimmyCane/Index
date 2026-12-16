@@ -28,6 +28,8 @@
       if (M.last === note) M.last = M.held.length ? M.held[M.held.length - 1] : null;
     }
   };
+  // every key held now, as MIDI numbers (a chord is several)
+  M.notes = function () { return M.held.filter(function (n, i, a) { return a.indexOf(n) === i; }); };
   // the note being played now, as a pitch: { hz, clarity } or null
   M.pitch = function () { return M.last == null ? null : { hz: 440 * Math.pow(2, (M.last - 69) / 12), clarity: 1 }; };
 })();
