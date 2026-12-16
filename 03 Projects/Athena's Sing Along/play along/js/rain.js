@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.12', build: '2026-12-15-13', tint: '#eaf6ff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.13', build: '2026-12-16-2', tint: '#eef6ff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -45,8 +45,8 @@
   function clampV(v) { return Math.max(24, Math.min(108 - vSpan, v)); }
   function fitView() { vSpan = Math.max(24, Math.round(hi - lo)); vLo = clampV(lo); }
   function loadSong() {
-    var all = allTunes(), t0 = all[S.song] || all[0];
-    notes = t0.notes.map(function (n) { return { midi: n[0], start: n[1] * BEAT, dur: n[2] * BEAT, end: (n[1] + n[2]) * BEAT, good: 0, near: 0, state: null }; });
+    var all = allTunes(), t0 = all[S.song] || all[0], u = t0.secs ? 1 : BEAT;
+    notes = t0.notes.map(function (n) { return { midi: n[0], start: n[1] * u, dur: n[2] * u, end: (n[1] + n[2]) * u, good: 0, near: 0, state: null }; });
     // a tune is one line: a note lasts until the next starts, and at least half a second (longer when the tempo is slower).
     // A gap longer than that is a rest. My free play keeps the gaps it was played with.
     if (t0 !== freeTune) {
@@ -67,7 +67,7 @@
 
   // ---- the picture
   var cv = $('rain'), c = cv.getContext('2d'), W = 0, H = 0, dpr = 1;
-  var HIT_RATIO = 0.8, TOPPAD = 96;                              // TOPPAD: the strip covers the top; notes come in below it
+  var HIT_RATIO = 0.72, TOPPAD = 96;                              // TOPPAD: the strip covers the top; notes come in below it
   function resize() { dpr = window.devicePixelRatio || 1; W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0); draw(); }
   function hitY() { return H * HIT_RATIO; }
   function pps() { return (hitY() - TOPPAD) / FALL; }            // pixels per second: a note enters at TOPPAD, FALL seconds before the line
@@ -251,6 +251,7 @@
     if (phase === 'play') {
       t = now - T0;
       if (mode === 'sing') judge(dt, ps);
+      var tm = $('timer'); tm.hidden = !(mode === 'sing' || mode === 'free'); if (!tm.hidden) tm.textContent = Math.max(0, t).toFixed(1) + ' s';
       if (mode === 'free') { if (t > FREE_MAX) { stop(false); return; } }
       else if (t > end + HOLD + 0.5) return finish();
     } else if (phase === 'count') {
@@ -309,12 +310,12 @@
     closeSeg();
     // a note already sounding when the rain starts begins at 0
     var list = heard.map(function (h) { return { midi: h.midi, s: Math.max(0, h.start), e: h.end }; }).filter(function (h) { return h.e - h.s >= 0.08; }).map(function (h) {
-      return [h.midi, +(h.s / BEAT).toFixed(3), +((h.e - h.s) / BEAT).toFixed(3)];
+      return [h.midi, +h.s.toFixed(3), +(h.e - h.s).toFixed(3)];
     });
     if (!list.length) { say('Nothing was heard from the piano. Try again closer to it.'); return; }
     takeOut = { t: t, list: heard.slice(), start: performance.now() };
     heard = []; mode = 'listen'; t = -FALL; requestAnimationFrame(outLoop);
-    freeTune = { name: 'My free play', notes: list };
+    freeTune = { name: 'My free play', notes: list, secs: true };
     S.song = allTunes().length - 1; saveS(); lastRun = null; $('replay').disabled = true;
     loadSong(); draw(); drawSettings();
     say('Kept ' + list.length + (list.length === 1 ? ' note' : ' notes') + ' as "My free play". Listen replays them; Sing lets you sing against them.');
@@ -342,7 +343,7 @@
   }
   function stop(quiet) {
     var wasFree = phase !== 'idle' && mode === 'free';
-    phase = 'idle'; cancelAnimationFrame(raf); stopTones(); heardMidi = null; glow = []; setBtns();
+    phase = 'idle'; cancelAnimationFrame(raf); stopTones(); heardMidi = null; glow = []; setBtns(); $('timer').hidden = true;
     if (wasFree) saveFree();
     if (!quiet) draw();
   }
