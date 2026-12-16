@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.11', build: '2026-12-15-12', tint: '#eef7ff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.12', build: '2026-12-15-13', tint: '#eaf6ff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -15,6 +15,8 @@
   // the input: the MIDI keyboard when it is chosen and connected, otherwise the microphone
   function midiOn() { return !!S.midi && PlayMidi.status === 'connected'; }
   function inputPitch() { return midiOn() ? PlayMidi.pitch() : PlayVoice.pitch(); }
+  // the notes sounding now: every held key, or the chord the microphone hears
+  function inputNotes() { return midiOn() ? PlayMidi.notes() : PlayVoice.chord(); }
   // mic sensitivity: 1 hears only loud sounds, 10 hears quiet ones too
   function setSens(v) {
     S.sens = v;
@@ -94,8 +96,7 @@
   var phase = 'idle', t = -FALL, T0 = 0, mode = 'listen', heardMidi = null, countLeft = 0;
   // her pitch track for the last run (kept in memory only, never saved as audio), and the best hit count per tune
   var track = [], lastRun = null, BEST_KEY = 'playalong_best';
-  var heard = [], seg = null, lastHeardLen = -1, lastFreeSay = -10;                  // heard: the notes the mic registers, whether or not she is singing
-  function liveOpen() { return seg && seg.last - seg.start >= 0.08 ? [{ start: seg.start, end: seg.last, midi: Math.round(seg.sum / seg.n) }] : []; }
+  var heard = [], openSegs = [], lastHeardLen = -1, lastFreeSay = -10;                  // heard: the notes the mic registers, whether or not she is singing
   function bestFor(k) { try { return (JSON.parse(localStorage.getItem(BEST_KEY) || '{}'))[k] || null; } catch (e) { return null; } }
   function saveBest(k, hits, total) {
     var b = {}; try { b = JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch (e) { b = {}; }
@@ -106,7 +107,7 @@
   // the note on the line: its name (G3), green when on time; sparks on each hit; the recording taken out
   var NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   function noteName(m) { m = Math.round(m); return NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
-  var glow = null, sparks = [], sparkLoop = false, takeOut = null;
+  var glow = [], sparks = [], sparkLoop = false, takeOut = null;
   function sparkTick() {
     sparks.forEach(function (sp) { sp.x += sp.vx / 60; sp.y += sp.vy / 60; sp.vy += 240 / 60; sp.life -= 1 / 60; });
     sparks = sparks.filter(function (sp) { return sp.life > 0; });
@@ -178,13 +179,13 @@
     // the voice now, as a dot on the line
     var lit = {};
     notes.forEach(function (n) { if (mode !== 'free' && t >= n.start && t <= n.end) lit[Math.round(n.midi)] = '#ffe08a'; });
-    if (glow && mode === 'sing' && phase === 'play') lit[glow.midi] = glow.colour;
+    glow.forEach(function (g) { lit[g.midi] = g.colour; });
     drawKeyboard(hy, lit);
-    if (glow && mode === 'sing' && phase === 'play') {
-      var gx = xOf(glow.midi), black = isBlack(glow.midi);
+    if (mode === 'sing' && phase === 'play') glow.forEach(function (g) {
+      var gx = xOf(g.midi), black = isBlack(g.midi);
       c.fillStyle = black ? '#fffdf7' : '#2f2d3d'; c.font = '800 22px "Quicksand", system-ui, sans-serif'; c.textAlign = 'center';
-      c.fillText(glow.label, gx, hy + KEY_Y + (black ? KEY_HB - 8 : KEY_H - 14)); c.textAlign = 'left';
-    }
+      c.fillText(NOTE_NAMES[((g.midi % 12) + 12) % 12], gx, hy + KEY_Y + (black ? KEY_HB - 8 : KEY_H - 14)); c.textAlign = 'left';
+    });
     sparks.forEach(function (sp) { c.globalAlpha = Math.max(0, sp.life / 0.7); c.beginPath(); c.arc(sp.x, sp.y, 5, 0, 6.3); c.fillStyle = sp.colour; c.fill(); });
     c.globalAlpha = 1;
     // replay: her pitch as she sang it, drawn up to now
@@ -237,12 +238,11 @@
       if (untilRain <= 0) { phase = 'play'; say(mode === 'sing' ? 'Sing the notes as they reach the line.' : mode === 'free' ? 'Play the piano. The rain follows what the mic hears. Stop keeps it.' : mode === 'replay' ? 'Replaying your run.' : 'Listen, and watch the rain.'); }
     }
     // whenever the mic is on (sing or free play), every steady pitch it hears is registered, even before the rain
-    var p = null;
+    var ps = [];
     if (mode === 'sing' || mode === 'free') {
-      p = inputPitch();
-      heardMidi = p ? PlayVoice.hzToMidi(p.hz) : null;
-      heardStep(now - T0, heardMidi);
-      var open = liveOpen();
+      ps = inputNotes();
+      heardMidi = ps.length ? ps[0] : null;
+      heardStep(now - T0, ps);
       if (mode === 'free' && phase === 'play' && t - lastFreeSay >= 1) {
         lastFreeSay = t;
         say(heard.length ? 'Recording: ' + heard.length + (heard.length === 1 ? ' note' : ' notes') + ' so far. Stop keeps it.' : t > 4 ? 'I cannot hear the piano yet. Play closer to the phone, or turn the volume up. (Mic level ' + Math.round(PlayVoice.level * 1000) + ')' : 'Listening… play the piano. Stop keeps what is heard.');
@@ -250,7 +250,7 @@
     }
     if (phase === 'play') {
       t = now - T0;
-      if (mode === 'sing') judge(dt, p);
+      if (mode === 'sing') judge(dt, ps);
       if (mode === 'free') { if (t > FREE_MAX) { stop(false); return; } }
       else if (t > end + HOLD + 0.5) return finish();
     } else if (phase === 'count') {
@@ -258,36 +258,30 @@
     }
     draw();
   }
-  // a run of the same pitch becomes one heard note once it lasts at least 80 ms; a gap of 120 ms ends it
-  function heardStep(tt, m) {
-    if (m == null) { if (seg && tt - seg.last > 0.12) closeSeg(); return; }
-    if (seg && Math.abs(m - seg.sum / seg.n) < 0.6) { seg.last = tt; seg.sum += m; seg.n++; }
-    else { closeSeg(); seg = { start: tt, last: tt, sum: m, n: 1 }; }
+  // each steady pitch becomes one heard note once it lasts at least 80 ms; it ends after 120 ms of silence. Several can sound at once.
+  function heardStep(tt, arr) {
+    arr.forEach(function (m) { var o = openSegs.find(function (x) { return x.midi === m; }); if (o) o.last = tt; else openSegs.push({ midi: m, start: tt, last: tt }); });
+    openSegs = openSegs.filter(function (o) { if (arr.indexOf(o.midi) >= 0) return true; if (tt - o.last > 0.12) { closeOne(o); return false; } return true; });
   }
-  function closeSeg() {
-    if (seg && seg.last - seg.start >= 0.08) heard.push({ start: seg.start, end: seg.last, midi: Math.round(seg.sum / seg.n) });
-    seg = null;
-  }
-  // judge the voice against each note while it is on the line
-  function judge(dt, p) {
-    heardMidi = p ? PlayVoice.hzToMidi(p.hz) : null;
+  function closeOne(o) { if (o.last - o.start >= 0.08) heard.push({ start: o.start, end: o.last, midi: o.midi }); }
+  function closeSeg() { openSegs.forEach(closeOne); openSegs = []; }
+  function liveOpen() { return openSegs.filter(function (o) { return o.last - o.start >= 0.08; }).map(function (o) { return { start: o.start, end: o.last, midi: o.midi }; }); }
+  // is a sounding note the target's pitch (within tol cents, any octave)?
+  function inTune(m, target, tol) { var d = (m - target) * 100; d = ((d + 600) % 1200 + 1200) % 1200 - 600; return Math.abs(d) < tol; }
+  // judge the playing against each note on the line: a note is hit when one of the notes sounding is its pitch
+  function judge(dt, ps) {
+    heardMidi = ps.length ? ps[0] : null;
     track.push({ t: t, m: heardMidi });
-    glow = null;
-    if (p) {
-      var act = null;
-      notes.forEach(function (n) { if (!act && t >= n.start - 0.05 && t <= n.end + 0.05) act = n; });
-      var mid = Math.round(heardMidi), dd = (heardMidi - (act ? act.midi : mid)) * 100;
-      dd = ((dd + 600) % 1200 + 1200) % 1200 - 600;
-      var onTime = !!act && Math.abs(dd) < 50;
-      glow = { midi: mid, label: NOTE_NAMES[((mid % 12) + 12) % 12], colour: onTime ? '#3aa86a' : Math.abs(dd) < 150 && act ? '#e8a33d' : '#2f2d3d' };
-    }
+    var due = notes.filter(function (n) { return t >= n.start - 0.05 && t <= n.end + 0.05; });
+    glow = ps.map(function (m) {
+      var ok = due.some(function (n) { return inTune(m, n.midi, 50); }), near = due.some(function (n) { return inTune(m, n.midi, 150); });
+      return { midi: m, colour: ok ? '#3aa86a' : near ? '#e8a33d' : '#2f2d3d' };
+    });
     notes.forEach(function (n) {
       if (n.state) return;
-      if (t >= n.start && t <= n.end && p) {
-        var cents = 1200 * Math.log2(p.hz / (440 * Math.pow(2, (n.midi - 69) / 12)));
-        var fold = ((cents + 600) % 1200 + 1200) % 1200 - 600;     // the nearest octave: a child singing an octave down still counts as the note
-        if (Math.abs(fold) < 50) n.good += dt;
-        if (Math.abs(fold) < 150) n.near += dt;
+      if (t >= n.start && t <= n.end) {
+        if (ps.some(function (m) { return inTune(m, n.midi, 50); })) n.good += dt;
+        else if (ps.some(function (m) { return inTune(m, n.midi, 150); })) n.near += dt;
       }
       if (t > n.end + HOLD && n.state === null) {
         var k = n.good >= 0.5 * n.dur ? 'hit' : n.near >= 0.5 * n.dur ? 'close' : 'miss';
@@ -332,7 +326,7 @@
     if (m === 'replay' && (!lastRun || lastRun.tune !== S.song)) { say('Sing this tune first, then replay it.'); return; }
     stop(true);
     PlayVoice.ensure();
-    loadSong(); mode = m; heardMidi = null; texts = []; track = []; heard = []; seg = null; lastHeardLen = -1; lastFreeSay = -10;
+    loadSong(); mode = m; heardMidi = null; texts = []; track = []; heard = []; openSegs = []; lastHeardLen = -1; lastFreeSay = -10;
     notes.forEach(function (n, k) { n.good = 0; n.near = 0; n.state = m === 'replay' ? lastRun.states[k] : null; });
     var go = function () {
       var now = PlayVoice.ensure().currentTime;
@@ -348,7 +342,7 @@
   }
   function stop(quiet) {
     var wasFree = phase !== 'idle' && mode === 'free';
-    phase = 'idle'; cancelAnimationFrame(raf); stopTones(); heardMidi = null; setBtns();
+    phase = 'idle'; cancelAnimationFrame(raf); stopTones(); heardMidi = null; glow = []; setBtns();
     if (wasFree) saveFree();
     if (!quiet) draw();
   }
