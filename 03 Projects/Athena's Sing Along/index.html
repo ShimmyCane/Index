@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Sing along with Athena</title>
-<link rel="stylesheet" href="css/style.css?v=0.2.3">
+<link rel="stylesheet" href="css/style.css?v=0.2.4">
 </head>
 <body>
 <canvas id="stage" aria-label="Sing along picture"></canvas>
@@ -33,6 +33,8 @@
     <div class="panelHead"><span>🎵</span><span class="panelTitle">Songs</span></div>
     <div class="panelBody">
       <div id="songs" class="songGrid"></div>
+      <label class="row"><span>Hold longer</span><input type="range" id="stretch" min="100" max="250" step="25"></label>
+      <p class="hint" id="stretchVal"></p>
       <label class="row check"><input type="checkbox" id="keepPitch"><span>Keep the last song's pitch</span></label>
       <label class="row check"><input type="checkbox" id="matchLast"><span>Match my last try (grey line to follow)</span></label>
       <div class="row"><button class="btn wide" id="resetSong" type="button">↺ Back to the set song</button></div>
@@ -87,13 +89,13 @@
   </section>
 </aside>
 
-<script src="js/pitch.js?v=0.2.3"></script>
-<script src="js/analysis.js?v=0.2.3"></script>
-<script src="js/songs.js?v=0.2.3"></script>
-<script src="js/store.js?v=0.2.3"></script>
-<script src="js/audio.js?v=0.2.3"></script>
-<script src="js/family.js?v=0.2.3"></script>
-<script src="js/versions.js?v=0.2.3"></script>
-<script src="js/app.js?v=0.2.3"></script>
+<script src="js/pitch.js?v=0.2.4"></script>
+<script src="js/analysis.js?v=0.2.4"></script>
+<script src="js/songs.js?v=0.2.4"></script>
+<script src="js/store.js?v=0.2.4"></script>
+<script src="js/audio.js?v=0.2.4"></script>
+<script src="js/family.js?v=0.2.4"></script>
+<script src="js/versions.js?v=0.2.4"></script>
+<script src="js/app.js?v=0.2.4"></script>
 </body>
 </html>

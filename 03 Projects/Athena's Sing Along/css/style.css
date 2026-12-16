@@ -57,7 +57,7 @@ input[type=range] { flex: 1; min-width: 140px; height: 40px; accent-color: #ff7f
 .seg button.on { background: var(--mint); transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 
 /* 0.2.1: songs as note cards, the range, notes and the version log */
-:root { --vanilla: #ffdcb8; }
+:root { --vanilla: #ffe4c8; }
 .check { justify-content: flex-start; font-weight: 700; }
 .check input { width: 26px; height: 26px; accent-color: #3aa86a; flex: none; }
 .field { display: block; width: 100%; min-height: 48px; margin: 6px 0; padding: 8px 12px; border: 3px solid var(--ink);
@@ -74,3 +74,6 @@ textarea.field { resize: vertical; }
 .verList { list-style: none; margin: 0 0 6px; padding: 0; max-height: 260px; overflow-y: auto; }
 .verList li { padding: 6px 0; border-bottom: 2px dashed rgba(47,45,61,.25); font-size: 14px; font-weight: 600; line-height: 1.35; }
 .verList b { display: inline-block; min-width: 64px; }
+
+/* 0.2.4: the page tint */
+:root { --vanilla: #ffe4c8; }
