@@ -6,17 +6,24 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.13', build: '2026-12-16-2', tint: '#eef6ff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.14', build: '2026-12-16-3', tint: '#f2f8ff', errors: [] };
   var KEY = 'playalong_settings';
-  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false };
+  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 90 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
   S.bpm = Math.max(50, Math.min(140, +S.bpm || 100));
   S.sens = Math.max(1, Math.min(10, +S.sens || 5));
+  S.chords = S.chords !== false;
+  S.freeMax = [90, 300, 600].indexOf(+S.freeMax) >= 0 ? +S.freeMax : 90;
   // the input: the MIDI keyboard when it is chosen and connected, otherwise the microphone
   function midiOn() { return !!S.midi && PlayMidi.status === 'connected'; }
   function inputPitch() { return midiOn() ? PlayMidi.pitch() : PlayVoice.pitch(); }
   // the notes sounding now: every held key, or the chord the microphone hears
-  function inputNotes() { return midiOn() ? PlayMidi.notes() : PlayVoice.chord(); }
+  // single notes: only one note at a time (the latest key from a keyboard, the strongest sound from the mic)
+  function inputNotes() {
+    var a = midiOn() ? PlayMidi.notes() : PlayVoice.chord();
+    if (S.chords || !a.length) return a;
+    return [midiOn() ? a[a.length - 1] : a[0]];
+  }
   // mic sensitivity: 1 hears only loud sounds, 10 hears quiet ones too
   function setSens(v) {
     S.sens = v;
@@ -252,7 +259,7 @@
       t = now - T0;
       if (mode === 'sing') judge(dt, ps);
       var tm = $('timer'); tm.hidden = !(mode === 'sing' || mode === 'free'); if (!tm.hidden) tm.textContent = Math.max(0, t).toFixed(1) + ' s';
-      if (mode === 'free') { if (t > FREE_MAX) { stop(false); return; } }
+      if (mode === 'free') { if (t > S.freeMax) { stop(false); return; } }
       else if (t > end + HOLD + 0.5) return finish();
     } else if (phase === 'count') {
       t = -FALL - 1;                                               // no rain yet
@@ -407,6 +414,8 @@
       box.appendChild(b);
     });
     $('forget').hidden = !customTune();
+    $('chords').checked = !!S.chords; $('freeLen').value = String(S.freeMax);
+    $('playPiano').disabled = $('playWithPiano').disabled = !freeTune;
     $('useMidi').checked = !!S.midi;
     $('midiState').textContent = !PlayMidi.supported ? 'This browser cannot read MIDI. iPhone and iPad Safari cannot.' : PlayMidi.status === 'connected' ? 'MIDI device: ' + (PlayMidi.name || 'connected') : 'No MIDI device found yet. Plug the keyboard in with the adapter, then press Check.';
     $('sens').value = S.sens; $('sensVal').textContent = 'Mic sensitivity ' + S.sens + ' of 10';
@@ -422,6 +431,16 @@
     lastRun = null; $('replay').disabled = true;
     loadSong(); draw(); $('bpmVal').textContent = S.bpm + ' beats a minute';
   };
+  // free play: the piano recording can be played back, or sung against
+  function playPianoTune(m) {
+    if (!freeTune) return;
+    stop(true); S.song = allTunes().length - 1; saveS(); lastRun = null; $('replay').disabled = true;
+    $('drawer').hidden = true; start(m);
+  }
+  $('playPiano').onclick = function () { playPianoTune('listen'); };
+  $('playWithPiano').onclick = function () { playPianoTune('sing'); };
+  $('chords').onchange = function () { S.chords = this.checked; saveS(); };
+  $('freeLen').onchange = function () { S.freeMax = +this.value; saveS(); };
   $('midiCheck').onclick = function () {
     $('midiState').textContent = 'Looking for a MIDI device…';
     PlayMidi.connect().then(function (n) { drawSettings(); say(n ? 'MIDI device found. Turn on "Use MIDI input" to play with it.' : 'No MIDI device found. Check the adapter and the cable.'); }, function (e) { P.err('MIDI', e); $('midiState').textContent = e.message; });
