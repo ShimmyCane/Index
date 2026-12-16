@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.2.3', build: '2026-12-15-12', errors: [], settings: { vol: 70, showErr: false, song: 0, keepPitch: false, keepCenter: null, range: null, fit: true, edits: {}, matchLast: false } };
+  var Sing = window.Sing = { version: '0.2.4', build: '2026-12-16-1', errors: [], settings: { vol: 70, showErr: false, song: 0, stretch: 1, keepPitch: false, keepCenter: null, range: null, fit: true, edits: {}, matchLast: false } };
   var SAVED = Store.get('canvas', null); if (SAVED) Sing.settings = Object.assign(Sing.settings, SAVED);
   function saveS() { Store.set('canvas', Sing.settings); }
   var LEAD = Songs.LEAD;
@@ -18,7 +18,9 @@
     Sing.settings.song = k;
     var b = Songs.LIST[k].notes;
     var sh = Songs.shiftFor(b, { range: Sing.settings.range, fit: Sing.settings.fit, keep: Sing.settings.keepPitch, keepCenter: Sing.settings.keepCenter });
-    cur = { k: k, shift: sh, notes: Songs.apply(b, Sing.settings.edits[k] || [], sh) };
+    // Hold longer: the whole song is stretched in time, so each note is held for longer (1 = the song as written)
+    var st = Sing.settings.stretch || 1;
+    cur = { k: k, shift: sh, notes: Songs.apply(b, Sing.settings.edits[k] || [], sh).map(function (n) { return { midi: n.midi, start: n.start * st, dur: n.dur * st }; }) };
   }
   function songLen() { return Songs.length(cur.notes); }
   function offsetOf(i) { return (Sing.settings.edits[cur.k] || [])[i] || 0; }
@@ -311,11 +313,13 @@
   function drawSettings() {
     drawSongs();
     $('keepPitch').checked = !!Sing.settings.keepPitch;
+    $('stretch').value = Math.round((Sing.settings.stretch || 1) * 100); $('stretchVal').textContent = 'Song speed ' + Math.round(100 / (Sing.settings.stretch || 1)) + '% (slower means longer holds)';
     $('matchLast').checked = !!Sing.settings.matchLast;
     drawRange();
     $('vol').value = Sing.settings.vol; $('showErr').textContent = Sing.settings.showErr ? 'Show errors: on' : 'Show errors: off';
     $('ver').textContent = Sing.version + ' · build ' + Sing.build; drawErrs(); drawFam();
   }
+  $('stretch').oninput = function () { Sing.settings.stretch = +this.value / 100; rebuild(); saveS(); draw(); drawSettings(); };
   $('keepPitch').onchange = function () {
     Sing.settings.keepPitch = this.checked;
     if (this.checked) Sing.settings.keepCenter = Songs.center(cur.notes);   // this song's pitch is the one to keep

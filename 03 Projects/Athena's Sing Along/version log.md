@@ -4,6 +4,7 @@ Every build changes three things, so a phone shows it loaded: the version number
 
 | Version | Build | Tint (page background) | What changed |
 |---|---|---|---|
+| 0.2.4 | 2026-12-16-1 | peach `#ffe4c8` | Hold longer: a song speed slider in Songs (100% to 250% slower) stretches the whole song, so each note is held for longer (from a note asking for a slider to practise holding notes) |
 | 0.2.3 | 2026-12-15-12 | peach-sand `#ffdcb8` | Settings: a link to Athena's play along (its own page, in the play along folder) |
 | 0.2.2 | 2026-12-15-11 | peach-cream `#ffe4c4` | Lead-in is one 4/4 bar (4 beats, 2.4 s); solfège names (do, re, mi) on the bars and in the range; "Match my last try" draws her last try for the song as a grey line, green where her voice matches |
 | 0.2.1 | 2026-12-15-10 | cream-peach `#ffeccd` | Settings: five songs as note cards (two first songs, Twinkle, Mary had a little lamb, Row, row, row your boat); drag a bar up or down when not playing or recording, kept per song, "Back to the set song" in Settings; "Keep the last song's pitch"; "Find my range" (a low hold, then a high hold) and the songs fit to it; lead-in of 3.5 beats (2.1 s) so the time bar moves before she sings, in Listen, Record and Play both; notes for improvement and the version log in the family database (`sg_notes`, new `sg_version_log`), with the built-in log as the fallback |

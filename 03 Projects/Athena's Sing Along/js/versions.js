@@ -1,6 +1,7 @@
 // The version log, built into the page (the last of three fallbacks: live database, then this device's copy).
 // Keep it in step with "version log.md". Newest first.
 window.BUNDLED_VERSIONS = [
+  { version: '0.2.4', build: '2026-12-16-1', tint: '#ffe4c8', what: 'Hold longer: a song speed slider (100% to 250% slower) stretches the whole song, so each note is held for longer' },
   { version: '0.2.3', build: '2026-12-15-12', tint: '#ffdcb8', what: 'Settings link to Athena\'s play along (its own page, in the play along folder)' },
   { version: '0.2.2', build: '2026-12-15-11', tint: '#ffe4c4', what: 'Lead-in is one 4/4 bar (4 beats, 2.4 s); solfège names (do, re, mi) on the bars and in the range; "Match my last try": her last try for the song is drawn as a grey line, and her voice shows green where it matches' },
   { version: '0.2.1', build: '2026-12-15-10', tint: '#ffeccd', what: 'Songs in settings as note cards (Twinkle, Mary, Row your boat, plus the two first songs); drag a bar up or down when not playing; keep the last song\'s pitch; find your voice range and fit songs to it; lead-in of 3.5 beats so the time bar moves before she sings; notes and version log in the family database' },
