@@ -4,6 +4,7 @@ A separate page with its own engine (not the sing-along's files). Every build ch
 
 | Version | Build | Tint | What changed |
 |---|---|---|---|
+| 0.1.18 | 2026-12-17-2 | pale blue `#f8fbff` | Notes for improvement: saved on the device, and sent to the family database (page "play along") after a family sign-in; its own copy of the sign-in module, kept separate from the sing-along |
 | 0.1.17 | 2026-12-17-1 | pale blue `#f7fbff` | The main buttons in one row at the bottom, the settings button and timer at the top right; settings panels fold away; free play limit 5 minutes (default) or 15; shorter words; the file readers for MIDI and chords moved to testable modules (smf.js, chord.js) with node tests; unused code removed |
 | 0.1.16 | 2026-12-16-5 | pale blue `#f6faff` | Save file, format version 1 (`.athena.json`, notes in seconds): Save this tune in Songs, and load it through Load a file of notes (older note files still load); a saved tune keeps its exact timing. Notes held on a MIDI device are cleared when the set of devices changes |
 | 0.1.15 | 2026-12-16-4 | pale blue  | A test device with no keyboard: eight on-screen keys, and a MIDI file played as a keyboard would play it; both go through the same input. Output: MIDI to a synth (Web MIDI), or sound from this device, and an audio output picker for headphones where the browser can choose one |

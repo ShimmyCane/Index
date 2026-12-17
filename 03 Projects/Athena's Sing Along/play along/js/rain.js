@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.17', build: '2026-12-17-1', tint: '#f7fbff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.18', build: '2026-12-17-2', tint: '#f8fbff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 300 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -497,6 +497,41 @@
       .catch(function (e) { P.err('MIDI file', e); say('That file did not load: ' + e.message); });
   };
   $('stopFile').onclick = function () { PlayMidi.stopFile(); say('File stopped.'); };
+  // notes for improvement: kept on the device; sent to the family database (page "play along") when signed in
+  var PF_KEY = 'playalong_notes';
+  function pfLoad() { try { return JSON.parse(localStorage.getItem(PF_KEY) || '[]'); } catch (e) { return []; } }
+  function pfStore(v) { try { localStorage.setItem(PF_KEY, JSON.stringify(v)); } catch (e) { /* this page only */ } }
+  var pfNotes = pfLoad();
+  function pfDraw() {
+    var on = Family.signedIn();
+    $('pfForm').hidden = on; $('pfOut').hidden = !on;
+    $('pfState').textContent = on ? 'Signed in. Notes go to the family database.' : 'Notes are saved on this device. Sign in to send them to the family database.';
+  }
+  function pfSync() {
+    var pending = pfNotes.filter(function (n) { return !n.synced; });
+    if (!Family.signedIn()) { $('pfNoteState').textContent = pending.length ? pending.length + ' note(s) waiting on this device.' : ''; return Promise.resolve(); }
+    if (!pending.length) { $('pfNoteState').textContent = 'All notes are in the family database.'; return Promise.resolve(); }
+    return Family.pushNotes(pending).then(function () {
+      pending.forEach(function (n) { n.synced = true; }); pfStore(pfNotes);
+      $('pfNoteState').textContent = 'Sent to the family database.';
+    }).catch(function (e) { P.err('Notes', e); $('pfNoteState').textContent = 'Saved on this device; not sent yet: ' + e.message; });
+  }
+  $('pfSave').onclick = function () {
+    var t = $('pfText').value.trim();
+    if (!t) { $('pfNoteState').textContent = 'Write what should change first.'; return; }
+    var at = Date.now();
+    pfNotes.push({ id: 'pa-' + at, text: t, where: 'play along', v: P.version, done: false, at: at, synced: false });
+    pfStore(pfNotes); $('pfText').value = ''; pfSync();
+  };
+  $('pfIn').onclick = function () {
+    var em = $('pfEmail').value.trim(), pw = $('pfPass').value;
+    if (!em || !pw) { $('pfState').textContent = 'Type the family email and password.'; return; }
+    $('pfState').textContent = 'Signing in…';
+    Family.signIn(em, pw).then(function () { $('pfPass').value = ''; pfDraw(); pfSync(); })
+      .catch(function (e) { P.err('Sign-in', e); $('pfState').textContent = 'Sign-in did not work: ' + e.message; });
+  };
+  $('pfOut').onclick = function () { Family.signOut(); pfDraw(); };
+  pfDraw(); pfSync();
   $('midiCheck').onclick = function () {
     $('midiState').textContent = 'Looking for a MIDI device…';
     PlayMidi.connect().then(function (n) { drawSettings(); say(n ? 'MIDI device found. Turn on "Use MIDI input" to play with it.' : 'No MIDI device found. Check the adapter and the cable.'); }, function (e) { P.err('MIDI', e); $('midiState').textContent = e.message; });

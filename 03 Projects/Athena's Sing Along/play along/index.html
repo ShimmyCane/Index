@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Athena's play along</title>
-<link rel="stylesheet" href="css/play.css?v=0.1.17">
+<link rel="stylesheet" href="css/play.css?v=0.1.18">
 </head>
 <body>
 <canvas id="rain" aria-label="Falling notes"></canvas>
@@ -103,13 +103,29 @@
       <div id="errs" class="hint"></div>
     </div>
   </section>
+  <section class="panel">
+    <div class="panelHead"><span>💬</span><span>Notes for improvement</span></div>
+    <div class="panelBody">
+      <p class="hint" id="pfState">Notes are saved on this device. Sign in to send them to the family database.</p>
+      <div id="pfForm">
+        <input class="field" id="pfEmail" type="email" placeholder="Family sign-in email" autocomplete="username">
+        <input class="field" id="pfPass" type="password" placeholder="Password" autocomplete="current-password">
+        <div class="row"><button class="btn wide" id="pfIn" type="button">Sign in</button></div>
+      </div>
+      <div class="row"><button class="btn wide" id="pfOut" type="button" hidden>Sign out</button></div>
+      <textarea class="field" id="pfText" rows="3" placeholder="What should change?"></textarea>
+      <div class="row"><button class="btn wide" id="pfSave" type="button">Save note</button></div>
+      <p class="hint" id="pfNoteState"></p>
+    </div>
+  </section>
 </aside>
 
-<script src="js/tunes.js?v=0.1.17"></script>
-<script src="js/smf.js?v=0.1.17"></script>
-<script src="js/chord.js?v=0.1.17"></script>
-<script src="js/voice.js?v=0.1.17"></script>
-<script src="js/midi.js?v=0.1.17"></script>
-<script src="js/rain.js?v=0.1.17"></script>
+<script src="js/tunes.js?v=0.1.18"></script>
+<script src="js/family.js?v=0.1.18"></script>
+<script src="js/smf.js?v=0.1.18"></script>
+<script src="js/chord.js?v=0.1.18"></script>
+<script src="js/voice.js?v=0.1.18"></script>
+<script src="js/midi.js?v=0.1.18"></script>
+<script src="js/rain.js?v=0.1.18"></script>
 </body>
 </html>
