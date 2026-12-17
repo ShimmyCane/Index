@@ -135,12 +135,27 @@ Track: A. Family play (same family as Sing along).
 
 - Version 0.1.16 (2026-12-16). Headless-tested only, with generated sounds, simulated MIDI and a virtual device. Not tried with a real keyboard, an OTG cable, or a child.
 
+### Watch (version 0.1.20)
+
+- A third mode, next to Listen and Sing. Watch plays the song as a guide, listens to Athena with the mic, and draws her singing. Nothing is judged.
+- Three styles, chosen in settings (Watch in): Orbit (a dot travels round a ring, its height is her pitch), Ribbon (notes flow past, her voice is the dark line), Bloom (each note blooms as it is sung). Falling notes is the default.
+- Show the words: a line of words follows the tune; the word being sung is larger. Built-in tunes have words (public domain).
+
+### Done from the review (research note 10, version 0.1.17 to 0.1.19)
+
+- Main buttons in one row at the bottom; settings panels fold away (both pages).
+- Free play limit: 5 minutes (default) or 15.
+- Notes for improvement sent to the family database (page "play along").
+- Keyboard delay: a slider and a tap test (eight beats); the input is judged and recorded with the delay.
+- Device picker when two or more MIDI devices are connected.
+- Replay sounds and shows every note of a chord.
+- Node tests: `play along/tests/` and `tests/` (run with `node --test` on the two files).
+
 ### Not built yet (next)
 
-- Keyboard delay setting, adjusted by a tap test (timing fairness).
-- A picker for the MIDI device when there is more than one.
-- Sustain pedal (CC64), so a note can be held after the key is released.
+- Sustain pedal (CC64), for holding a note after the key is released (later).
 - Velocity, for loudness or expression (later).
-- Replay of a sung run showing chords (one line now).
-- Saving a sung run, not only tunes and takes.
+- Saving a sung run and the watch words, not only tunes and takes (the save format would need version 2 for pitch tracks).
 - Export to a Standard MIDI File (later).
+- Watch with a recording of Athena, played back with the picture (needs the recording to be kept on the device).
+- One app or two: the two pages stay separate until they are comfortable to merge (decision, Jimmy, 2026-12-17).

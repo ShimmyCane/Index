@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Athena's play along</title>
-<link rel="stylesheet" href="css/play.css?v=0.1.19">
+<link rel="stylesheet" href="css/play.css?v=0.1.20">
 </head>
 <body>
 <canvas id="rain" aria-label="Falling notes"></canvas>
@@ -15,6 +15,7 @@
 <div class="controls">
   <button id="listen" class="btn big" type="button">▶ Listen</button>
   <button id="sing" class="btn big sing" type="button">🎤 Sing</button>
+  <button id="watch" class="btn" type="button">👀 Watch</button>
   <button id="replay" class="btn" type="button" disabled>↻ Replay</button>
   <button id="freeBtn" class="btn" type="button">🎹 Free</button>
   <button id="stop" class="btn" type="button">⏹ Stop</button>
@@ -51,6 +52,8 @@
       <p class="hint" id="midiState">Not checked yet.</p>
       <div class="row"><button class="btn wide" id="midiCheck" type="button">🔌 Check for MIDI device</button></div>
       <label class="row"><span>MIDI device</span><select id="midiDevice" class="field"></select></label>
+      <label class="row"><span>Watch in</span><select id="watchStyle" class="field"><option value="rain">Falling notes</option><option value="orbit">Orbit</option><option value="ribbon">Ribbon</option><option value="bloom">Bloom</option></select></label>
+      <label class="row check"><input type="checkbox" id="lyrics"><span>Show the words</span></label>
       <label class="row"><span id="delayVal">Keyboard delay</span><input type="range" id="delay" min="-100" max="400" step="10"></label>
       <div class="row"><button class="btn wide" id="tapTest" type="button">🥁 Tap test (8 beats)</button></div>
       <div class="row"><button class="btn wide" id="tapHit" type="button">Tap here</button></div>
@@ -125,12 +128,12 @@
   </section>
 </aside>
 
-<script src="js/tunes.js?v=0.1.19"></script>
-<script src="js/family.js?v=0.1.19"></script>
-<script src="js/smf.js?v=0.1.19"></script>
-<script src="js/chord.js?v=0.1.19"></script>
-<script src="js/voice.js?v=0.1.19"></script>
-<script src="js/midi.js?v=0.1.19"></script>
-<script src="js/rain.js?v=0.1.19"></script>
+<script src="js/tunes.js?v=0.1.20"></script>
+<script src="js/family.js?v=0.1.20"></script>
+<script src="js/smf.js?v=0.1.20"></script>
+<script src="js/chord.js?v=0.1.20"></script>
+<script src="js/voice.js?v=0.1.20"></script>
+<script src="js/midi.js?v=0.1.20"></script>
+<script src="js/rain.js?v=0.1.20"></script>
 </body>
 </html>
