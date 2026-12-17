@@ -134,7 +134,7 @@ Track: A. Family play (same family as Sing along).
 
 ### Status
 
-- Version 0.1.22 (2026-12-17). Headless-tested only, with generated sounds, simulated MIDI and a virtual device. Not tried with a real keyboard, an OTG cable, or a child.
+- Version 0.1.26 (2026-12-17). Headless-tested only, with generated sounds, simulated MIDI and a virtual device. Not tried with a real keyboard, an OTG cable, or a child.
 
 ### Watch (version 0.1.20)
 
@@ -142,6 +142,11 @@ Track: A. Family play (same family as Sing along).
 - Three styles, chosen in settings (Watch in): Orbit (a dot travels round a ring, its height is her pitch), Ribbon (notes flow past, her voice is the dark line), Bloom (each note blooms as it is sung). Falling notes is the default.
 - Show the words: a line of words follows the tune; the word being sung is larger. Built-in tunes have words (public domain).
 
+### Watch my take (version 0.1.26)
+
+- After a sing run, "Watch my take" plays her run back in the chosen Watch style, with the tune as a guide. No microphone; nothing is judged.
+- Her run is drawn from its pitch track in memory (no file), through the same Watch styles as the live mic. The note list comes from js/take.js (tested in tests/take.test.js); replay uses the same list.
+- Her voice (one sine per note) plays with it when "Hear her voice when I watch my take" is on (default on).
 ### Save a sung run (version 0.1.25, save format version 2)
 
 - After a Sing run, Settings has "💾 Save my sung run": a file of kind `run` (format version 2) with the notes, her pitch track (seconds and midi, no audio), the hit state of each note, the bpm and a name.
