@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Athena's play along</title>
-<link rel="stylesheet" href="css/play.css?v=0.1.22">
+<link rel="stylesheet" href="css/play.css?v=0.1.25">
 </head>
 <body>
 <canvas id="rain" aria-label="Falling notes"></canvas>
@@ -64,8 +64,8 @@
       <label class="row check"><input type="checkbox" id="outMidi"><span>Output: MIDI to a synth (off = sound here)</span></label>
       <label class="row"><span>Audio output</span><select id="audioOut" class="field"><option value="">This device (default)</option></select></label>
       <p class="hint" id="audioOutHint"></p>
-      <p class="hint">Test device, with no keyboard: press these keys, or play a MIDI file.</p>
-      <div class="row vkeys"><button class="btn vkey" data-note="60" type="button">C</button><button class="btn vkey" data-note="62" type="button">D</button><button class="btn vkey" data-note="64" type="button">E</button><button class="btn vkey" data-note="65" type="button">F</button><button class="btn vkey" data-note="67" type="button">G</button><button class="btn vkey" data-note="69" type="button">A</button><button class="btn vkey" data-note="71" type="button">B</button><button class="btn vkey" data-note="72" type="button">C</button></div>
+      <p class="hint">Test device, with no keyboard: press these keys (and the pedal, a toggle), or play a MIDI file.</p>
+      <div class="row vkeys"><button class="btn vkey" data-note="60" type="button">C</button><button class="btn vkey" data-note="62" type="button">D</button><button class="btn vkey" data-note="64" type="button">E</button><button class="btn vkey" data-note="65" type="button">F</button><button class="btn vkey" data-note="67" type="button">G</button><button class="btn vkey" data-note="69" type="button">A</button><button class="btn vkey" data-note="71" type="button">B</button><button class="btn vkey" data-note="72" type="button">C</button><button id="pedalTest" class="btn vkey" type="button">🦶 Pedal</button></div>
       <label class="btn wide">📂 Play a MIDI file as a keyboard <input id="midiFile" type="file" accept=".mid,.midi" hidden></label>
       <div class="row"><button class="btn wide" id="stopFile" type="button">■ Stop the file</button></div>
       <p class="hint">Plug the keyboard in with the adapter, then press Check. iPhone and iPad Safari cannot read MIDI; the Web MIDI Browser app can.</p>
@@ -81,6 +81,15 @@
       <div class="row"><button class="btn wide" id="playPiano" type="button" disabled>▶ Play my piano</button></div>
       <div class="row"><button class="btn wide" id="playWithPiano" type="button" disabled>🎤 Play with it</button></div>
       <p class="hint">After a free play, these play it back, or let you sing along with it.</p>
+    </div>
+  </section>
+
+  <section class="panel" data-closed>
+    <div class="panelHead"><span>🎹</span><span>Piano duet</span></div>
+    <div class="panelBody">
+      <label class="row check"><input type="checkbox" id="duet"><span>Piano duet (the piano plays chords under the tune)</span></label>
+      <p class="hint">Off by default. On: each note gets a major chord one octave lower, in Listen, Sing and Watch. Free play and replays are not changed.</p>
+      <p class="hint">Use headphones when you sing, so the piano is not picked up by the microphone.</p>
     </div>
   </section>
 
@@ -130,13 +139,15 @@
   </section>
 </aside>
 
-<script src="js/tunes.js?v=0.1.22"></script>
-<script src="js/family.js?v=0.1.22"></script>
-<script src="js/smf.js?v=0.1.22"></script>
-<script src="js/chord.js?v=0.1.22"></script>
-<script src="js/voice.js?v=0.1.22"></script>
-<script src="js/midi.js?v=0.1.22"></script>
-<script src="js/savefile.js?v=0.1.22"></script>
-<script src="js/rain.js?v=0.1.22"></script>
+<script src="js/tunes.js?v=0.1.25"></script>
+<script src="js/family.js?v=0.1.25"></script>
+<script src="js/smf.js?v=0.1.25"></script>
+<script src="js/chord.js?v=0.1.25"></script>
+<script src="js/sustain.js?v=0.1.25"></script>
+<script src="js/voice.js?v=0.1.25"></script>
+<script src="js/midi.js?v=0.1.25"></script>
+<script src="js/duet.js?v=0.1.25"></script>
+<script src="js/savefile.js?v=0.1.25"></script>
+<script src="js/rain.js?v=0.1.25"></script>
 </body>
 </html>
