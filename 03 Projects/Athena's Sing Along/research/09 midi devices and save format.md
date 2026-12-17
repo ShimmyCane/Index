@@ -53,6 +53,43 @@ A JSON file, extension `.athena.json`. One file holds one tune (to play along wi
 
 The page saves with "💾 Save this tune" in the Songs settings, and loads with "📂 Load a file of notes". A file of another version is refused with a message.
 
+## The save file, version 2: a sung run
+
+Added 2026-12-17 (version 0.1.22). Version 1 above is unchanged.
+
+```json
+{
+  "format": "athena-play-along",
+  "version": 2,
+  "name": "Do re mi (sung)",
+  "kind": "run",
+  "unit": "seconds",
+  "source": "sung-run",
+  "created": "2026-12-17T10:00:00.000Z",
+  "bpm": 100,
+  "notes": [[60, 0, 0.6], [62, 0.6, 0.6], [64, 1.2, 0.6]],
+  "track": [[-1.23, []], [0, [60]], [0.5, [60, 64.3]], [1.1, [62]]],
+  "states": ["hit", "close", null]
+}
+```
+
+- `format` must be `athena-play-along`. `version` must be `2`. `kind` must be `run`. `unit` must be `seconds`.
+- `notes`: the tune's notes as they were judged, `[midi, start seconds, length seconds]`, the same rules as version 1 (MIDI 36 to 96, at most 256 notes, length up to 30 seconds).
+- `track`: the pitch Athena sang, in time order. Each reading is `[seconds, [midi notes sounding]]`. Seconds are song time (0 at the first note, a little below 0 during the count-in), from -10 to 7200, rounded to 0.01 s. Midi is 0 to 127, rounded to 0.1 semitone. Up to 12 notes a reading (a chord). Up to 300000 readings. An empty list is a valid track.
+- `states`: optional. One per note, `hit`, `close`, `miss`, or `null` (not reached). If absent, every note is `null`.
+- `bpm` (20 to 300, or absent) is for reference only. `name` is the tune's name with "(sung)" added, at most 60 characters. `created` is the time the file was made.
+- No audio is stored: the track is a pitch record only.
+- Saved from Settings with "💾 Save my sung run", after a Sing run in this session. Loaded through "Load a file of notes": the notes become the song, and Replay plays the track and shows the hits. The loaded run is kept in memory, like a sung run, until the page is reloaded or another run starts.
+- A version 1 file never has kind `run`. A version 2 file must have kind `run`. Other versions are refused with a message.
+- Code: `play along/js/savefile.js` (pure; node tests in `play along/tests/savefile.test.js`).
+## MIDI export (version 0.1.24)
+
+- A separate file from the `.athena.json` save. The save keeps the exact timing for this page; the export is a Standard MIDI File (`.mid`, format 1, one track, 480 ticks a quarter note) for a music app, a DAW or a synth.
+- Button: 🎼 Export MIDI, in the Songs settings, next to Save this tune. It exports the current tune, or the free-play take.
+- Timing: tunes in beats are converted to seconds first (as the save does), then written at the page's Speed as the file tempo. Each note is a note on (velocity 100) and a note off, sorted by time; at the same tick, a note off comes before a note on.
+- Not in the export: velocity from the keyboard, the sustain pedal, the words, and the sung run's pitch track.
+- Code: `play along/js/smfwrite.js` (pure, with `play along/tests/smfwrite.test.js`, which reads the file back with `smf.js`).
+
 ## Sources
 
 - Web MIDI Browser (iOS): https://apps.apple.com/app/web-midi-browser/id953846217

@@ -5,7 +5,7 @@ This folder holds two apps that share a save format and a database. Read the sec
 - **Sing along** (`index.html`, `js/`, `css/`): one circle; Athena sings with a set song. Versions 0.1.x to 0.2.x.
 - **Play along** (`play along/`): piano and voice. Falling notes onto a hit line, with its own engine and files. Versions 0.1.x. Only the settings-button look is shared.
 
-The save file (format version 1) is shared. It is defined in `research/09 midi devices and save format.md`.
+The save file (format versions 1 and 2) is shared. It is defined in `research/09 midi devices and save format.md`.
 
 ## Sing along
 
@@ -97,7 +97,7 @@ See `convo/convo v0.3.md` (to be written after Jimmy tries it).
 
 ## Play along
 
-Folder: `play along/` (`index.html`, `js/tunes.js`, `js/voice.js`, `js/midi.js`, `js/rain.js`, `css/play.css`, `version log.md`).
+Folder: `play along/` (`index.html`, `js/tunes.js`, `js/voice.js`, `js/midi.js`, `js/sustain.js`, `js/rain.js`, `css/play.css`, `version log.md`).
 
 Purpose: a piano and voice practice game for the child. Notes fall onto a hit line; she plays or sings each note as it arrives; the app judges it (hit, close or miss), lights the key, and keeps a recording to play back or sing against.
 
@@ -110,7 +110,8 @@ Track: A. Family play (same family as Sing along).
 - **Test device** with no keyboard: eight on-screen keys, and a Standard MIDI File played as a keyboard would play it.
 - Safari on iPhone and iPad has no Web MIDI. An app such as Web MIDI Browser may work there. Not tested.
 - **Stuck notes:** notes held on a device are cleared when the set of devices changes.
-- **Later:** a sustain pedal (CC64).
+- **Sustain pedal (CC64):** value 64 or more is down. While it is down, a released note stays held until the pedal goes up (js/sustain.js). The held notes, the judging and the free-play recording follow the pedal. The MIDI settings line says "pedal down". Test device: a Pedal toggle.
+- **Velocity:** the note-on velocity (1 to 127) is kept with each held note. It makes the page's own tones louder or softer; judging ignores it; a free-play heard note may carry it.
 
 ### Output
 
@@ -133,7 +134,7 @@ Track: A. Family play (same family as Sing along).
 
 ### Status
 
-- Version 0.1.23 (2026-12-17). Headless-tested only, with generated sounds, simulated MIDI and a virtual device. Not tried with a real keyboard, an OTG cable, or a child.
+- Version 0.1.26 (2026-12-17). Headless-tested only, with generated sounds, simulated MIDI and a virtual device. Not tried with a real keyboard, an OTG cable, or a child.
 
 ### Watch (version 0.1.20)
 
@@ -141,11 +142,23 @@ Track: A. Family play (same family as Sing along).
 - Three styles, chosen in settings (Watch in): Orbit (a dot travels round a ring, its height is her pitch), Ribbon (notes flow past, her voice is the dark line), Bloom (each note blooms as it is sung). Falling notes is the default.
 - Show the words: a line of words follows the tune; the word being sung is larger. Built-in tunes have words (public domain).
 
-### Watch my take (version 0.1.23)
+### Watch my take (version 0.1.26)
 
 - After a sing run, "Watch my take" plays her run back in the chosen Watch style, with the tune as a guide. No microphone; nothing is judged.
 - Her run is drawn from its pitch track in memory (no file), through the same Watch styles as the live mic. The note list comes from js/take.js (tested in tests/take.test.js); replay uses the same list.
 - Her voice (one sine per note) plays with it when "Hear her voice when I watch my take" is on (default on).
+### Save a sung run (version 0.1.25, save format version 2)
+
+- After a Sing run, Settings has "💾 Save my sung run": a file of kind `run` (format version 2) with the notes, her pitch track (seconds and midi, no audio), the hit state of each note, the bpm and a name.
+- Load it through "Load a file of notes": it becomes the song, and Replay plays her track back with the rain and the hits. Version 1 files load as before; unknown versions are refused with a message.
+- The format code is in `js/savefile.js` (pure, node tests in `tests/savefile.test.js`). Definition: `research/09 midi devices and save format.md`, version 2.
+
+### Piano duet (version 0.1.21)
+
+- Settings: Piano duet (off by default). When on, the piano plays a simple accompaniment under the tune: for each melody note, a major triad one octave lower (root, third, fifth), with the same start and length.
+- Applies in Listen, Sing and Watch. Free play and sung-run replays are not changed.
+- Voicing is a pure function in `js/duet.js` (node tests in `tests/duet.test.js`). The chords are quieter than the melody so they sit under it.
+- Sing: the settings hint asks for headphones, so the accompaniment is not picked up by the microphone.
 
 ### Done from the review (research note 10, version 0.1.17 to 0.1.19)
 
@@ -157,11 +170,14 @@ Track: A. Family play (same family as Sing along).
 - Replay sounds and shows every note of a chord.
 - Node tests: `play along/tests/` and `tests/` (run with `node --test` on the two files).
 
+### Export MIDI (version 0.1.24)
+
+- 🎼 Export MIDI in Songs settings downloads the current tune or free-play take as a `.mid` file (Standard MIDI File, format 1). Beats are converted to seconds first; the file tempo is the Speed.
+- Separate from the `.athena.json` save. Details: `research/09 midi devices and save format.md`.
+
 ### Not built yet (next)
 
-- Sustain pedal (CC64), for holding a note after the key is released (later).
-- Velocity, for loudness or expression (later).
-- Saving a sung run and the watch words, not only tunes and takes (the save format would need version 2 for pitch tracks).
-- Export to a Standard MIDI File (later).
+- The watch words in a saved run (the run file stores the pitch track and states only).
+- Export to a Standard MIDI File: done in 0.1.24 (see Export MIDI above).
 - Watch with a recording of Athena, played back with the picture (needs the recording to be kept on the device).
 - One app or two: the two pages stay separate until they are comfortable to merge (decision, Jimmy, 2026-12-17).

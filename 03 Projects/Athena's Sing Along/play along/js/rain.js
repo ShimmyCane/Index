@@ -7,9 +7,9 @@
   var $ = function (id) { return document.getElementById(id); };
   var Take = window.Take;                                        // js/take.js: a sung run as notes over time
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.23', build: '2026-12-17-7', tint: '#fbfdff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.26', build: '2026-12-17-10', tint: '#fafcff', errors: [] };
   var KEY = 'playalong_settings';
-  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 300, delay: 0, midiDevice: '', style: 'rain', lyrics: false, watchSound: true };
+  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 300, delay: 0, midiDevice: '', style: 'rain', lyrics: false, duet: false, watchSound: true };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
   S.bpm = Math.max(50, Math.min(140, +S.bpm || 100));
   S.sens = Math.max(1, Math.min(10, +S.sens || 5));
@@ -44,26 +44,35 @@
   setBeat(60 / S.bpm);
   var freeTune = null;                                           // my free play: kept in memory only, like her voice track
   // the tunes: the built-in list, then the file the singer loaded (if any), then my free play (if any)
-  // ---- the save file (format "athena-play-along", version 1): notes in seconds, so it plays back at the speed it was made.
-  // Kinds: "tune" (to play along with) or "take" (what was played). See research/09 midi devices and save format.md.
-  var FORMAT = 'athena-play-along', FORMAT_V = 1;
+  // ---- the save file: js/savefile.js (pure, tested in node). Version 1: a tune or a take, notes in seconds.
+  // Version 2: a sung run (kind "run"): the notes, her pitch track and the hit states. See research/09 midi devices and save format.md.
   function toSaveFile(tune) {
     var u = tune.secs ? 1 : BEAT, take = tune === freeTune;
-    return { format: FORMAT, version: FORMAT_V, name: String(tune.name || 'My tune').slice(0, 60), kind: take ? 'take' : 'tune', unit: 'seconds',
-      source: take ? 'free-play' : 'tune', created: new Date().toISOString(), bpm: S.bpm,
-      notes: tune.notes.map(function (n) { return [n[0], +(n[1] * u).toFixed(3), +(n[2] * u).toFixed(3)]; }) };
+    return PlaySave.tune({ name: tune.name, kind: take ? 'take' : 'tune', source: take ? 'free-play' : 'tune', bpm: S.bpm,
+      notes: tune.notes.map(function (n) { return [n[0], n[1] * u, n[2] * u]; }) });
   }
-  function fromSaveFile(obj) {
-    if (obj.version !== FORMAT_V) throw new Error('This save file is version ' + obj.version + '; this page reads version 1.');
-    if (obj.unit !== 'seconds') throw new Error('This save file does not use seconds.');
-    if (!Array.isArray(obj.notes) || obj.notes.length < 1 || obj.notes.length > 256) throw new Error('The file needs between 1 and 256 notes.');
-    var notes = obj.notes.map(function (n, i) {
-      if (!Array.isArray(n) || n.length < 3 || !Number.isInteger(n[0]) || n[0] < 36 || n[0] > 96 || !(n[1] >= 0) || !(n[2] > 0 && n[2] <= 30)) {
-        throw new Error('Note ' + (i + 1) + ' should be [midi 36 to 96, start seconds, length seconds].');
-      }
-      return [n[0], +n[1], +n[2]];
-    });
-    return { name: String(obj.name || 'My file').slice(0, 40), notes: notes };
+  function fromSaveFile(obj) { return PlaySave.parse(obj); }
+  // a sung run: the notes it was judged against, her pitch track and the hit states, as version 2 (no audio)
+  function saveRun() {
+    if (!lastRun || !lastRun.runNotes) { say('Sing a tune first, then save your run.'); return; }
+    var tn = allTunes()[lastRun.tune] || allTunes()[0];
+    var f = PlaySave.run({ name: tn.name + ' (sung)', bpm: lastRun.bpm, notes: lastRun.runNotes, track: lastRun.track, states: lastRun.states });
+    var blob = new Blob([PlaySave.text(f)], { type: 'application/json' }), url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = (f.name.replace(/[^\w\- ]+/g, '').trim() || 'run') + '.athena.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say('Saved your sung run, ' + f.track.length + ' readings. Load it with "Load a file of notes", then Replay.');
+  }
+  // a loaded sung run: its notes become the song (kept as "My file"), and its track and states are the last run, so Replay plays it
+  function restoreRun(sf) {
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify({ name: sf.name, notes: sf.notes, secs: true }));
+    stop(true);
+    S.song = PlayTunes.LIST.length; saveS();                       // the custom tune comes right after the built-in list
+    lastRun = { track: sf.track.map(function (q) { return { t: q[0], ms: q[1] }; }), states: sf.states || sf.notes.map(function () { return null; }),
+      hits: sf.states ? sf.states.filter(function (s) { return s === 'hit'; }).length : 0, of: sf.notes.length, tune: S.song, heard: [],
+      runNotes: sf.notes, bpm: sf.bpm || S.bpm };
+    loadSong(); draw(); drawSettings();
+    $('replay').disabled = false;
+    say('Loaded your sung run (' + sf.track.length + ' readings). Press Replay to watch it.');
   }
   function saveTune() {
     var tune = allTunes()[S.song] || allTunes()[0], f = toSaveFile(tune);
@@ -71,6 +80,16 @@
     var a = document.createElement('a'); a.href = url; a.download = (f.name.replace(/[^\w\- ]+/g, '').trim() || 'tune') + '.athena.json';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     say('Saved "' + f.name + '". Load it again with "Load a file of notes".');
+  }
+  // Export MIDI: the current tune or take as a Standard MIDI File (format 1). Seconds first, as the save file does; the file's tempo is the Speed.
+  function exportMidi() {
+    var tune = allTunes()[S.song] || allTunes()[0], u = tune.secs ? 1 : BEAT;
+    var name = String(tune.name || 'My tune').slice(0, 60);
+    var notes = tune.notes.map(function (n) { return [n[0], n[1] * u, n[2] * u]; });
+    var blob = new Blob([window.SmfWrite.write(notes, S.bpm)], { type: 'audio/midi' }), url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = (name.replace(/[^\w\- ]+/g, '').trim() || 'tune') + '.mid';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say('Exported "' + name + '" as a MIDI file at ' + S.bpm + ' beats a minute.');
   }
   function customTune() { try { var c0 = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null'); return c0 && c0.notes ? c0 : null; } catch (e) { return null; } }
   function allTunes() { var list = PlayTunes.LIST.slice(), c0 = customTune(); if (c0) list.push(c0); if (freeTune) list.push(freeTune); return list; }
@@ -307,11 +326,11 @@
   // ---- the tones (made in the page)
   var out = null, tones = [];
   function outNode() { var c2 = PlayVoice.ensure(); if (!out) { out = c2.createGain(); out.connect(c2.destination); } out.gain.value = S.vol / 100; return out; }
-  function tone(at, midi, dur) {
-    var c2 = PlayVoice.ensure(), o = c2.createOscillator(), g = c2.createGain(), f = 440 * Math.pow(2, (midi - 69) / 12);
+  function tone(at, midi, dur, level) {
+    var c2 = PlayVoice.ensure(), o = c2.createOscillator(), g = c2.createGain(), f = 440 * Math.pow(2, (midi - 69) / 12), lv = level || 0.3;
     o.type = 'triangle'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.3, at + 0.03);
-    g.gain.setValueAtTime(0.3, at + Math.max(0.04, dur - 0.1)); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(lv, at + 0.03);
+    g.gain.setValueAtTime(lv, at + Math.max(0.04, dur - 0.1)); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
     o.connect(g); g.connect(outNode()); o.start(at); o.stop(at + dur + 0.05); tones.push(o);
   }
   function stopTones() { tones.forEach(function (o) { try { o.stop(); } catch (e) { /* already stopped */ } }); tones = []; }
@@ -353,13 +372,15 @@
     draw();
   }
   // each steady pitch becomes one heard note once it lasts at least 80 ms; it ends after 120 ms of silence. Several can sound at once.
+  // a heard note may carry the velocity it was played with (a keyboard only); judging does not use it
   function heardStep(tt, arr) {
-    arr.forEach(function (m) { var o = openSegs.find(function (x) { return x.midi === m; }); if (o) o.last = tt; else openSegs.push({ midi: m, start: tt, last: tt }); });
+    arr.forEach(function (m) { var o = openSegs.find(function (x) { return x.midi === m; }); if (o) { o.last = tt; o.vel = velOf(m) || o.vel; } else openSegs.push({ midi: m, start: tt, last: tt, vel: velOf(m) }); });
     openSegs = openSegs.filter(function (o) { if (arr.indexOf(o.midi) >= 0) return true; if (tt - o.last > 0.12) { closeOne(o); return false; } return true; });
   }
-  function closeOne(o) { if (o.last - o.start >= 0.08) heard.push({ start: o.start, end: o.last, midi: o.midi }); }
+  function velOf(m) { return midiOn() ? PlayMidi.velocity(m) : 0; }
+  function closeOne(o) { if (o.last - o.start >= 0.08) heard.push({ start: o.start, end: o.last, midi: o.midi, vel: o.vel || undefined }); }
   function closeSeg() { openSegs.forEach(closeOne); openSegs = []; }
-  function liveOpen() { return openSegs.filter(function (o) { return o.last - o.start >= 0.08; }).map(function (o) { return { start: o.start, end: o.last, midi: o.midi }; }); }
+  function liveOpen() { return openSegs.filter(function (o) { return o.last - o.start >= 0.08; }).map(function (o) { return { start: o.start, end: o.last, midi: o.midi, vel: o.vel || undefined }; }); }
   // is a sounding note the target's pitch (within tol cents, any octave)?
   function inTune(m, target, tol) { var d = (m - target) * 100; d = ((d + 600) % 1200 + 1200) % 1200 - 600; return Math.abs(d) < tol; }
   // judge the playing against each note on the line: a note is hit when one of the notes sounding is its pitch
@@ -394,12 +415,14 @@
     if (wasMode !== 'sing') { say(''); return; }
     closeSeg();
     var hits = notes.filter(function (n) { return n.state === 'hit'; }).length, close = notes.filter(function (n) { return n.state === 'close'; }).length;
-    lastRun = { track: track.slice(), states: notes.map(function (n) { return n.state; }), hits: hits, of: notes.length, tune: S.song, heard: heard.slice() };
+    lastRun = { track: track.slice(), states: notes.map(function (n) { return n.state; }), hits: hits, of: notes.length, tune: S.song, heard: heard.slice(),
+      runNotes: notes.map(function (n) { return [n.midi, n.start, n.dur]; }), bpm: S.bpm };
     saveBest(S.song, hits, notes.length);
     var best = bestFor(S.song);
     say('You hit ' + hits + ' of ' + notes.length + ' notes' + (close ? ', and ' + close + ' were close' : '') + '. The mic heard ' + heard.length + (heard.length === 1 ? ' note' : ' notes') + '. Best for this tune: ' + best.hits + ' of ' + best.of + '. Replay shows your run.');
     $('replay').disabled = false;
     setBtns();
+    $('saveRun').disabled = false;
   }
   // free play stops: what the mic heard from the piano becomes "My free play", a tune to listen to or sing against
   function saveFree() {
@@ -431,6 +454,8 @@
       T0 = now + COUNT_BEATS * BEAT + FALL;                        // song time 0 is the first note; the rain starts at the end of the count
       phase = 'count'; lastNow = now; countLeft = COUNT_BEATS; setBtns(); say(m === 'free' ? 'Get ready to play' : m === 'replay' ? 'Replaying your run' : m === 'take' ? 'Get ready to watch her take' : 'Get ready');
       if (m !== 'free' && (m === 'listen' || m === 'replay' || m === 'watch' || m === 'take' || S.guide)) notes.forEach(function (n) { tone(T0 + n.start, n.midi, n.dur); });
+      // piano duet (optional): a triad an octave below each note, in Listen, Sing and Watch (not free play or replay)
+      if (S.duet && (m === 'listen' || m === 'sing' || m === 'watch')) PlayDuet.parts(notes).forEach(function (p) { tone(T0 + p.start, p.midi, p.dur, 0.12); });
       if (m === 'replay' || (m === 'take' && S.watchSound)) playTrack(T0);
       cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
     };
@@ -499,6 +524,7 @@
       box.appendChild(b);
     });
     $('forget').hidden = !customTune();
+    $('saveRun').disabled = !(lastRun && lastRun.runNotes);
     $('chords').checked = !!S.chords; $('freeLen').value = String(S.freeMax);
     $('playPiano').disabled = $('playWithPiano').disabled = !freeTune;
     $('useMidi').checked = !!S.midi;
@@ -518,10 +544,11 @@
     }, function () { /* the list is not available here */ });
     sel.disabled = !PlayMidi.canChooseAudioOutput();
     $('audioOutHint').textContent = PlayMidi.canChooseAudioOutput() ? 'Headphones: choose them here, if the browser lists them.' : 'This browser cannot choose the audio output. Headphones are used if the phone or computer sends sound to them.';
-    $('midiState').textContent = !PlayMidi.supported ? 'This browser cannot read MIDI. iPhone and iPad Safari cannot.' : PlayMidi.status === 'connected' ? 'MIDI device: ' + (PlayMidi.name || 'connected') : 'No MIDI device found yet. Plug the keyboard in with the adapter, then press Check.';
+    drawMidiState();
     $('sens').value = S.sens; $('sensVal').textContent = 'Mic sensitivity ' + S.sens + ' of 10';
     $('bpm').value = S.bpm; $('bpmVal').textContent = S.bpm + ' beats a minute';
     $('guide').checked = !!S.guide;
+    $('duet').checked = !!S.duet;
     $('vol').value = S.vol;
     $('showErr').textContent = S.showErr ? 'Show errors: on' : 'Show errors: off';
     $('ver').textContent = P.version + ' · build ' + P.build; drawErrs();
@@ -543,13 +570,20 @@
   $('chords').onchange = function () { S.chords = this.checked; saveS(); };
   $('freeLen').onchange = function () { S.freeMax = +this.value; saveS(); };
   // output: MIDI to a synth, or sound from this device; and the audio output (headphones)
+  // the MIDI settings line: the device, and "pedal down" while the sustain pedal is held; the test pedal button follows the pedal
+  function drawMidiState() {
+    $('midiState').textContent = (!PlayMidi.supported ? 'This browser cannot read MIDI. iPhone and iPad Safari cannot.' : PlayMidi.status === 'connected' ? 'MIDI device: ' + (PlayMidi.name || 'connected') : 'No MIDI device found yet. Plug the keyboard in with the adapter, then press Check.') + (PlayMidi.pedalDown ? ' Sustain pedal: pedal down.' : '');
+    $('pedalTest').classList.toggle('on', !!PlayMidi.pedalDown);
+  }
+  PlayMidi.onpedal = drawMidiState;
+  $('pedalTest').onclick = function () { PlayMidi.virtualPedal(!PlayMidi.pedalDown); };
   $('outMidi').onchange = function () { S.outMidi = this.checked; PlayMidi.outOn = this.checked; saveS(); };
   $('audioOut').onchange = function () {
     PlayVoice.ensure();
     PlayMidi.chooseAudioOutput(this.value).then(function () { say('Audio output changed.'); }, function (e) { P.err('Audio output', e); say(e.message); });
   };
   // the test device: on-screen keys and MIDI files go through the same input as a keyboard
-  document.querySelectorAll('.vkey').forEach(function (b) {
+  document.querySelectorAll('.vkey[data-note]').forEach(function (b) {
     var n = +b.getAttribute('data-note');
     function down(ev) { ev.preventDefault(); PlayVoice.ensure(); b.classList.add('on'); PlayMidi.virtualDown(n); }
     function up() { if (!b.classList.contains('on')) return; b.classList.remove('on'); PlayMidi.virtualUp(n); }
@@ -632,13 +666,15 @@
   PlayMidi.onchange = drawSettings;
   $('sens').oninput = function () { setSens(+this.value); saveS(); $('sensVal').textContent = 'Mic sensitivity ' + S.sens + ' of 10'; };
   $('guide').onchange = function () { S.guide = this.checked; saveS(); };
+  $('duet').onchange = function () { S.duet = this.checked; saveS(); };
   // a file of notes: [[midi 36-96, start in beats, length in beats], ...] or { "notes": [...] }, up to 64 notes. Stays on this device.
   $('pick').onchange = function () {
     var file = this.files && this.files[0]; this.value = ''; if (!file) return;
     file.text().then(function (txt) {
       var obj = JSON.parse(txt), name, stored;
-      if (obj && obj.format === FORMAT) {
+      if (obj && obj.format === PlaySave.FORMAT) {
         var sf = fromSaveFile(obj);
+        if (sf.kind === 'run') { restoreRun(sf); return; }
         name = sf.name; stored = { name: name, notes: sf.notes, secs: true };
       } else {
         var arr = obj && obj.notes ? obj.notes : obj;
@@ -659,6 +695,8 @@
     }).catch(function (e) { P.err('File', e); say('That file did not load: ' + e.message); });
   };
   $('saveTune').onclick = saveTune;
+  $('saveRun').onclick = saveRun;
+  $('exportMidi').onclick = exportMidi;
   $('forget').onclick = function () {
     localStorage.removeItem(CUSTOM_KEY); S.song = 0; saveS(); stop(true); lastRun = null; $('replay').disabled = true;
     loadSong(); draw(); drawSettings(); say('Your file is forgotten.');
@@ -670,7 +708,7 @@
   document.querySelectorAll('.panel').forEach(function (pn) {
     var head = pn.querySelector('.panelHead'); if (!head) return;
     var chev = document.createElement('span'); chev.className = 'chev'; chev.textContent = '▸'; head.appendChild(chev);
-    pn.classList.toggle('closed', window.innerWidth < 700);
+    pn.classList.toggle('closed', window.innerWidth < 700 || pn.hasAttribute('data-closed'));
     chev.textContent = pn.classList.contains('closed') ? '▸' : '▾';
     head.addEventListener('click', function () { pn.classList.toggle('closed'); chev.textContent = pn.classList.contains('closed') ? '▸' : '▾'; });
   });
