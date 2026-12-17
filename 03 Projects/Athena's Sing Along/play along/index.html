@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Athena's play along</title>
-<link rel="stylesheet" href="css/play.css?v=0.1.22">
+<link rel="stylesheet" href="css/play.css?v=0.1.24">
 </head>
 <body>
 <canvas id="rain" aria-label="Falling notes"></canvas>
@@ -42,6 +42,8 @@
       <p class="hint">A file is a list of notes: [[midi 36 to 96, start in beats, length in beats], ...]. It stays on this device.</p>
       <div class="row"><button class="btn wide" id="forget" type="button" hidden>Forget my file</button></div>
       <div class="row"><button class="btn wide" id="saveTune" type="button">💾 Save this tune</button></div>
+      <div class="row"><button class="btn wide" id="exportMidi" type="button">🎼 Export MIDI</button></div>
+      <p class="hint">Export MIDI downloads the tune or your free play as a .mid file (a Standard MIDI File, for a music app or a synth). The .athena.json save keeps the exact timing for this page.</p>
       <p class="hint">Free play: press Free play, play the piano, then press Stop. What the mic heard is kept as "My free play" (in memory, until you reload). Listen replays it; Sing lets you sing against it.</p>
     </div>
   </section>
@@ -137,14 +139,15 @@
   </section>
 </aside>
 
-<script src="js/tunes.js?v=0.1.22"></script>
-<script src="js/family.js?v=0.1.22"></script>
-<script src="js/smf.js?v=0.1.22"></script>
-<script src="js/chord.js?v=0.1.22"></script>
-<script src="js/sustain.js?v=0.1.22"></script>
-<script src="js/voice.js?v=0.1.22"></script>
-<script src="js/midi.js?v=0.1.22"></script>
-<script src="js/duet.js?v=0.1.22"></script>
-<script src="js/rain.js?v=0.1.22"></script>
+<script src="js/tunes.js?v=0.1.24"></script>
+<script src="js/family.js?v=0.1.24"></script>
+<script src="js/smf.js?v=0.1.24"></script>
+<script src="js/smfwrite.js?v=0.1.24"></script>
+<script src="js/chord.js?v=0.1.24"></script>
+<script src="js/sustain.js?v=0.1.24"></script>
+<script src="js/voice.js?v=0.1.24"></script>
+<script src="js/midi.js?v=0.1.24"></script>
+<script src="js/duet.js?v=0.1.24"></script>
+<script src="js/rain.js?v=0.1.24"></script>
 </body>
 </html>
