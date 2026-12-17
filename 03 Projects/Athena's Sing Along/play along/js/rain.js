@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.20', build: '2026-12-17-4', tint: '#fafcff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.21', build: '2026-12-17-5', tint: '#fbfdff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 300, delay: 0, midiDevice: '', style: 'rain', lyrics: false };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -345,13 +345,15 @@
     draw();
   }
   // each steady pitch becomes one heard note once it lasts at least 80 ms; it ends after 120 ms of silence. Several can sound at once.
+  // a heard note may carry the velocity it was played with (a keyboard only); judging does not use it
   function heardStep(tt, arr) {
-    arr.forEach(function (m) { var o = openSegs.find(function (x) { return x.midi === m; }); if (o) o.last = tt; else openSegs.push({ midi: m, start: tt, last: tt }); });
+    arr.forEach(function (m) { var o = openSegs.find(function (x) { return x.midi === m; }); if (o) { o.last = tt; o.vel = velOf(m) || o.vel; } else openSegs.push({ midi: m, start: tt, last: tt, vel: velOf(m) }); });
     openSegs = openSegs.filter(function (o) { if (arr.indexOf(o.midi) >= 0) return true; if (tt - o.last > 0.12) { closeOne(o); return false; } return true; });
   }
-  function closeOne(o) { if (o.last - o.start >= 0.08) heard.push({ start: o.start, end: o.last, midi: o.midi }); }
+  function velOf(m) { return midiOn() ? PlayMidi.velocity(m) : 0; }
+  function closeOne(o) { if (o.last - o.start >= 0.08) heard.push({ start: o.start, end: o.last, midi: o.midi, vel: o.vel || undefined }); }
   function closeSeg() { openSegs.forEach(closeOne); openSegs = []; }
-  function liveOpen() { return openSegs.filter(function (o) { return o.last - o.start >= 0.08; }).map(function (o) { return { start: o.start, end: o.last, midi: o.midi }; }); }
+  function liveOpen() { return openSegs.filter(function (o) { return o.last - o.start >= 0.08; }).map(function (o) { return { start: o.start, end: o.last, midi: o.midi, vel: o.vel || undefined }; }); }
   // is a sounding note the target's pitch (within tol cents, any octave)?
   function inTune(m, target, tol) { var d = (m - target) * 100; d = ((d + 600) % 1200 + 1200) % 1200 - 600; return Math.abs(d) < tol; }
   // judge the playing against each note on the line: a note is hit when one of the notes sounding is its pitch
@@ -513,7 +515,7 @@
     }, function () { /* the list is not available here */ });
     sel.disabled = !PlayMidi.canChooseAudioOutput();
     $('audioOutHint').textContent = PlayMidi.canChooseAudioOutput() ? 'Headphones: choose them here, if the browser lists them.' : 'This browser cannot choose the audio output. Headphones are used if the phone or computer sends sound to them.';
-    $('midiState').textContent = !PlayMidi.supported ? 'This browser cannot read MIDI. iPhone and iPad Safari cannot.' : PlayMidi.status === 'connected' ? 'MIDI device: ' + (PlayMidi.name || 'connected') : 'No MIDI device found yet. Plug the keyboard in with the adapter, then press Check.';
+    drawMidiState();
     $('sens').value = S.sens; $('sensVal').textContent = 'Mic sensitivity ' + S.sens + ' of 10';
     $('bpm').value = S.bpm; $('bpmVal').textContent = S.bpm + ' beats a minute';
     $('guide').checked = !!S.guide;
@@ -538,13 +540,20 @@
   $('chords').onchange = function () { S.chords = this.checked; saveS(); };
   $('freeLen').onchange = function () { S.freeMax = +this.value; saveS(); };
   // output: MIDI to a synth, or sound from this device; and the audio output (headphones)
+  // the MIDI settings line: the device, and "pedal down" while the sustain pedal is held; the test pedal button follows the pedal
+  function drawMidiState() {
+    $('midiState').textContent = (!PlayMidi.supported ? 'This browser cannot read MIDI. iPhone and iPad Safari cannot.' : PlayMidi.status === 'connected' ? 'MIDI device: ' + (PlayMidi.name || 'connected') : 'No MIDI device found yet. Plug the keyboard in with the adapter, then press Check.') + (PlayMidi.pedalDown ? ' Sustain pedal: pedal down.' : '');
+    $('pedalTest').classList.toggle('on', !!PlayMidi.pedalDown);
+  }
+  PlayMidi.onpedal = drawMidiState;
+  $('pedalTest').onclick = function () { PlayMidi.virtualPedal(!PlayMidi.pedalDown); };
   $('outMidi').onchange = function () { S.outMidi = this.checked; PlayMidi.outOn = this.checked; saveS(); };
   $('audioOut').onchange = function () {
     PlayVoice.ensure();
     PlayMidi.chooseAudioOutput(this.value).then(function () { say('Audio output changed.'); }, function (e) { P.err('Audio output', e); say(e.message); });
   };
   // the test device: on-screen keys and MIDI files go through the same input as a keyboard
-  document.querySelectorAll('.vkey').forEach(function (b) {
+  document.querySelectorAll('.vkey[data-note]').forEach(function (b) {
     var n = +b.getAttribute('data-note');
     function down(ev) { ev.preventDefault(); PlayVoice.ensure(); b.classList.add('on'); PlayMidi.virtualDown(n); }
     function up() { if (!b.classList.contains('on')) return; b.classList.remove('on'); PlayMidi.virtualUp(n); }
