@@ -418,3 +418,13 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Check the order of a countdown in a headless run.** A silent count-in that ends before the guide does not read as a countdown to recording. Put the visible count right before the recording starts and test the sequence of states. _(Athena's Sing Along)_
 - **Answer what was asked, and say what is partly built.** A first version (for example, nudges in fixed steps) is not the mode the person described. Name what is missing and do not mark a request done until it is. _(Athena's Sing Along)_
 
+
+## From Athena's play along (2026-12-15 to 12-17)
+- **Store recordings in real units, not in a tempo-relative unit.** Beats make a recording change speed when the tempo setting changes. Seconds keep it as it was played.
+- **Draw from the real numbers, then look at a screenshot.** A swapped edge made every note a short pill while the data was correct.
+- **Test sound input with a known file.** Give the headless browser a file as its microphone. The default beep passes for a detector that is working, or fails one that is.
+- **A virtual device goes through the same input as the real one.** Then the rest of the app is tested in the same way without hardware.
+- **Forget held inputs when a device goes away.** A release message never arrives from a disconnected device.
+- **Check a browser feature before designing around it.** Confirm the target browser supports it first.
+- **Fetch before branching.** A local main behind the remote drops merged work when a new branch starts from it.
+- **Put each shell edit in a quoted heredoc file.** Double-quoted shell strings expand `$()` and backticks.
