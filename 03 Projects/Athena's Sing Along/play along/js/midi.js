@@ -31,12 +31,16 @@
     else if (M.status !== 'virtual') M.status = 'none';
     if (M.onchange) M.onchange();
   }
-  function onMsg(ev) { M._feed(ev.data); }
+  // several devices: only the chosen one counts (all of them, when none is chosen)
+  M.chosen = null;
+  M.chooseInput = function (id) { M.chosen = id || null; };
+  M.onNoteOn = null;
+  function onMsg(ev) { if (M.chosen && ev.target && ev.target.id !== M.chosen) return; M._feed(ev.data); }
 
   // ---- the one input path: a MIDI message [status, note, velocity]
   M._feed = function (d) {
     var cmd = d[0] & 0xf0, note = d[1], vel = d[2];
-    if (cmd === 0x90 && vel > 0) { if (M.held.indexOf(note) < 0) M.held.push(note); M.last = note; }
+    if (cmd === 0x90 && vel > 0) { if (M.held.indexOf(note) < 0) M.held.push(note); M.last = note; if (M.onNoteOn) M.onNoteOn(note); }
     else if (cmd === 0x80 || (cmd === 0x90 && vel === 0)) {
       M.held = M.held.filter(function (n) { return n !== note; });
       if (M.last === note) M.last = M.held.length ? M.held[M.held.length - 1] : null;
