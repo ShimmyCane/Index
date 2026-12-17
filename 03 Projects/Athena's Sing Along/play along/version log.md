@@ -4,6 +4,7 @@ A separate page with its own engine (not the sing-along's files). Every build ch
 
 | Version | Build | Tint | What changed |
 |---|---|---|---|
+| 0.1.21 | 2026-12-17-5 | pale blue `#f9fdff` | Piano duet (settings, off by default): the piano plays a major triad an octave below each melody note, with the same start and length, in Listen, Sing and Watch (not free play or replay). Headphones advised when singing |
 | 0.1.20 | 2026-12-17-4 | pale blue `#fafcff` | Watch: a third mode, next to Listen and Sing. The song plays as a guide, the mic draws Athena's singing, nothing is judged. Three styles (Orbit, Ribbon, Bloom) and Falling notes, chosen in settings; Show the words follows the tune with lyrics for the built-in songs |
 | 0.1.19 | 2026-12-17-3 | pale blue `#f9fcff` | Keyboard delay: a slider (-100 to 400 ms) and a tap test (eight beats, tap or press a key on each; the median offset sets the delay); the input is judged and recorded with the delay; a device picker when two or more MIDI devices are connected; replay sounds and shows every note of a chord |
 | 0.1.18 | 2026-12-17-2 | pale blue `#f8fbff` | Notes for improvement: saved on the device, and sent to the family database (page "play along") after a family sign-in; its own copy of the sign-in module, kept separate from the sing-along |
