@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.20', build: '2026-12-17-4', tint: '#fafcff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.22', build: '2026-12-17-6', tint: '#fbfdff', errors: [] };
   var KEY = 'playalong_settings';
   var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 300, delay: 0, midiDevice: '', style: 'rain', lyrics: false };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
@@ -43,26 +43,35 @@
   setBeat(60 / S.bpm);
   var freeTune = null;                                           // my free play: kept in memory only, like her voice track
   // the tunes: the built-in list, then the file the singer loaded (if any), then my free play (if any)
-  // ---- the save file (format "athena-play-along", version 1): notes in seconds, so it plays back at the speed it was made.
-  // Kinds: "tune" (to play along with) or "take" (what was played). See research/09 midi devices and save format.md.
-  var FORMAT = 'athena-play-along', FORMAT_V = 1;
+  // ---- the save file: js/savefile.js (pure, tested in node). Version 1: a tune or a take, notes in seconds.
+  // Version 2: a sung run (kind "run"): the notes, her pitch track and the hit states. See research/09 midi devices and save format.md.
   function toSaveFile(tune) {
     var u = tune.secs ? 1 : BEAT, take = tune === freeTune;
-    return { format: FORMAT, version: FORMAT_V, name: String(tune.name || 'My tune').slice(0, 60), kind: take ? 'take' : 'tune', unit: 'seconds',
-      source: take ? 'free-play' : 'tune', created: new Date().toISOString(), bpm: S.bpm,
-      notes: tune.notes.map(function (n) { return [n[0], +(n[1] * u).toFixed(3), +(n[2] * u).toFixed(3)]; }) };
+    return PlaySave.tune({ name: tune.name, kind: take ? 'take' : 'tune', source: take ? 'free-play' : 'tune', bpm: S.bpm,
+      notes: tune.notes.map(function (n) { return [n[0], n[1] * u, n[2] * u]; }) });
   }
-  function fromSaveFile(obj) {
-    if (obj.version !== FORMAT_V) throw new Error('This save file is version ' + obj.version + '; this page reads version 1.');
-    if (obj.unit !== 'seconds') throw new Error('This save file does not use seconds.');
-    if (!Array.isArray(obj.notes) || obj.notes.length < 1 || obj.notes.length > 256) throw new Error('The file needs between 1 and 256 notes.');
-    var notes = obj.notes.map(function (n, i) {
-      if (!Array.isArray(n) || n.length < 3 || !Number.isInteger(n[0]) || n[0] < 36 || n[0] > 96 || !(n[1] >= 0) || !(n[2] > 0 && n[2] <= 30)) {
-        throw new Error('Note ' + (i + 1) + ' should be [midi 36 to 96, start seconds, length seconds].');
-      }
-      return [n[0], +n[1], +n[2]];
-    });
-    return { name: String(obj.name || 'My file').slice(0, 40), notes: notes };
+  function fromSaveFile(obj) { return PlaySave.parse(obj); }
+  // a sung run: the notes it was judged against, her pitch track and the hit states, as version 2 (no audio)
+  function saveRun() {
+    if (!lastRun || !lastRun.runNotes) { say('Sing a tune first, then save your run.'); return; }
+    var tn = allTunes()[lastRun.tune] || allTunes()[0];
+    var f = PlaySave.run({ name: tn.name + ' (sung)', bpm: lastRun.bpm, notes: lastRun.runNotes, track: lastRun.track, states: lastRun.states });
+    var blob = new Blob([PlaySave.text(f)], { type: 'application/json' }), url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = (f.name.replace(/[^\w\- ]+/g, '').trim() || 'run') + '.athena.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say('Saved your sung run, ' + f.track.length + ' readings. Load it with "Load a file of notes", then Replay.');
+  }
+  // a loaded sung run: its notes become the song (kept as "My file"), and its track and states are the last run, so Replay plays it
+  function restoreRun(sf) {
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify({ name: sf.name, notes: sf.notes, secs: true }));
+    stop(true);
+    S.song = PlayTunes.LIST.length; saveS();                       // the custom tune comes right after the built-in list
+    lastRun = { track: sf.track.map(function (q) { return { t: q[0], ms: q[1] }; }), states: sf.states || sf.notes.map(function () { return null; }),
+      hits: sf.states ? sf.states.filter(function (s) { return s === 'hit'; }).length : 0, of: sf.notes.length, tune: S.song, heard: [],
+      runNotes: sf.notes, bpm: sf.bpm || S.bpm };
+    loadSong(); draw(); drawSettings();
+    $('replay').disabled = false;
+    say('Loaded your sung run (' + sf.track.length + ' readings). Press Replay to watch it.');
   }
   function saveTune() {
     var tune = allTunes()[S.song] || allTunes()[0], f = toSaveFile(tune);
@@ -385,11 +394,13 @@
     if (wasMode !== 'sing') { say(''); return; }
     closeSeg();
     var hits = notes.filter(function (n) { return n.state === 'hit'; }).length, close = notes.filter(function (n) { return n.state === 'close'; }).length;
-    lastRun = { track: track.slice(), states: notes.map(function (n) { return n.state; }), hits: hits, of: notes.length, tune: S.song, heard: heard.slice() };
+    lastRun = { track: track.slice(), states: notes.map(function (n) { return n.state; }), hits: hits, of: notes.length, tune: S.song, heard: heard.slice(),
+      runNotes: notes.map(function (n) { return [n.midi, n.start, n.dur]; }), bpm: S.bpm };
     saveBest(S.song, hits, notes.length);
     var best = bestFor(S.song);
     say('You hit ' + hits + ' of ' + notes.length + ' notes' + (close ? ', and ' + close + ' were close' : '') + '. The mic heard ' + heard.length + (heard.length === 1 ? ' note' : ' notes') + '. Best for this tune: ' + best.hits + ' of ' + best.of + '. Replay shows your run.');
     $('replay').disabled = false;
+    $('saveRun').disabled = false;
   }
   // free play stops: what the mic heard from the piano becomes "My free play", a tune to listen to or sing against
   function saveFree() {
@@ -494,6 +505,7 @@
       box.appendChild(b);
     });
     $('forget').hidden = !customTune();
+    $('saveRun').disabled = !(lastRun && lastRun.runNotes);
     $('chords').checked = !!S.chords; $('freeLen').value = String(S.freeMax);
     $('playPiano').disabled = $('playWithPiano').disabled = !freeTune;
     $('useMidi').checked = !!S.midi;
@@ -631,8 +643,9 @@
     var file = this.files && this.files[0]; this.value = ''; if (!file) return;
     file.text().then(function (txt) {
       var obj = JSON.parse(txt), name, stored;
-      if (obj && obj.format === FORMAT) {
+      if (obj && obj.format === PlaySave.FORMAT) {
         var sf = fromSaveFile(obj);
+        if (sf.kind === 'run') { restoreRun(sf); return; }
         name = sf.name; stored = { name: name, notes: sf.notes, secs: true };
       } else {
         var arr = obj && obj.notes ? obj.notes : obj;
@@ -653,6 +666,7 @@
     }).catch(function (e) { P.err('File', e); say('That file did not load: ' + e.message); });
   };
   $('saveTune').onclick = saveTune;
+  $('saveRun').onclick = saveRun;
   $('forget').onclick = function () {
     localStorage.removeItem(CUSTOM_KEY); S.song = 0; saveS(); stop(true); lastRun = null; $('replay').disabled = true;
     loadSong(); draw(); drawSettings(); say('Your file is forgotten.');

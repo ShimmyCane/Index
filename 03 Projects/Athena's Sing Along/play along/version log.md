@@ -4,6 +4,7 @@ A separate page with its own engine (not the sing-along's files). Every build ch
 
 | Version | Build | Tint | What changed |
 |---|---|---|---|
+| 0.1.22 | 2026-12-17-6 | pale blue `#fbfdff` | Save my sung run (save format version 2, kind "run"): after a Sing run, Settings has "Save my sung run" (notes, her pitch track in seconds, the hit states, bpm, name, created time; no audio). Load it through Load a file of notes: it becomes the song, and Replay plays it back. Save format code moved to js/savefile.js (node tests in tests/savefile.test.js); version 1 files load as before |
 | 0.1.20 | 2026-12-17-4 | pale blue `#fafcff` | Watch: a third mode, next to Listen and Sing. The song plays as a guide, the mic draws Athena's singing, nothing is judged. Three styles (Orbit, Ribbon, Bloom) and Falling notes, chosen in settings; Show the words follows the tune with lyrics for the built-in songs |
 | 0.1.19 | 2026-12-17-3 | pale blue `#f9fcff` | Keyboard delay: a slider (-100 to 400 ms) and a tap test (eight beats, tap or press a key on each; the median offset sets the delay); the input is judged and recorded with the delay; a device picker when two or more MIDI devices are connected; replay sounds and shows every note of a chord |
 | 0.1.18 | 2026-12-17-2 | pale blue `#f8fbff` | Notes for improvement: saved on the device, and sent to the family database (page "play along") after a family sign-in; its own copy of the sign-in module, kept separate from the sing-along |

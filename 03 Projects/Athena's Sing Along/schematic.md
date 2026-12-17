@@ -5,7 +5,7 @@ This folder holds two apps that share a save format and a database. Read the sec
 - **Sing along** (`index.html`, `js/`, `css/`): one circle; Athena sings with a set song. Versions 0.1.x to 0.2.x.
 - **Play along** (`play along/`): piano and voice. Falling notes onto a hit line, with its own engine and files. Versions 0.1.x. Only the settings-button look is shared.
 
-The save file (format version 1) is shared. It is defined in `research/09 midi devices and save format.md`.
+The save file (format versions 1 and 2) is shared. It is defined in `research/09 midi devices and save format.md`.
 
 ## Sing along
 
@@ -141,6 +141,12 @@ Track: A. Family play (same family as Sing along).
 - Three styles, chosen in settings (Watch in): Orbit (a dot travels round a ring, its height is her pitch), Ribbon (notes flow past, her voice is the dark line), Bloom (each note blooms as it is sung). Falling notes is the default.
 - Show the words: a line of words follows the tune; the word being sung is larger. Built-in tunes have words (public domain).
 
+### Save a sung run (version 0.1.22, save format version 2)
+
+- After a Sing run, Settings has "💾 Save my sung run": a file of kind `run` (format version 2) with the notes, her pitch track (seconds and midi, no audio), the hit state of each note, the bpm and a name.
+- Load it through "Load a file of notes": it becomes the song, and Replay plays her track back with the rain and the hits. Version 1 files load as before; unknown versions are refused with a message.
+- The format code is in `js/savefile.js` (pure, node tests in `tests/savefile.test.js`). Definition: `research/09 midi devices and save format.md`, version 2.
+
 ### Done from the review (research note 10, version 0.1.17 to 0.1.19)
 
 - Main buttons in one row at the bottom; settings panels fold away (both pages).
@@ -155,7 +161,7 @@ Track: A. Family play (same family as Sing along).
 
 - Sustain pedal (CC64), for holding a note after the key is released (later).
 - Velocity, for loudness or expression (later).
-- Saving a sung run and the watch words, not only tunes and takes (the save format would need version 2 for pitch tracks).
+- The watch words in a saved run (the run file stores the pitch track and states only).
 - Export to a Standard MIDI File (later).
 - Watch with a recording of Athena, played back with the picture (needs the recording to be kept on the device).
 - One app or two: the two pages stay separate until they are comfortable to merge (decision, Jimmy, 2026-12-17).
