@@ -64,8 +64,8 @@
       <label class="row check"><input type="checkbox" id="outMidi"><span>Output: MIDI to a synth (off = sound here)</span></label>
       <label class="row"><span>Audio output</span><select id="audioOut" class="field"><option value="">This device (default)</option></select></label>
       <p class="hint" id="audioOutHint"></p>
-      <p class="hint">Test device, with no keyboard: press these keys, or play a MIDI file.</p>
-      <div class="row vkeys"><button class="btn vkey" data-note="60" type="button">C</button><button class="btn vkey" data-note="62" type="button">D</button><button class="btn vkey" data-note="64" type="button">E</button><button class="btn vkey" data-note="65" type="button">F</button><button class="btn vkey" data-note="67" type="button">G</button><button class="btn vkey" data-note="69" type="button">A</button><button class="btn vkey" data-note="71" type="button">B</button><button class="btn vkey" data-note="72" type="button">C</button></div>
+      <p class="hint">Test device, with no keyboard: press these keys (and the pedal, a toggle), or play a MIDI file.</p>
+      <div class="row vkeys"><button class="btn vkey" data-note="60" type="button">C</button><button class="btn vkey" data-note="62" type="button">D</button><button class="btn vkey" data-note="64" type="button">E</button><button class="btn vkey" data-note="65" type="button">F</button><button class="btn vkey" data-note="67" type="button">G</button><button class="btn vkey" data-note="69" type="button">A</button><button class="btn vkey" data-note="71" type="button">B</button><button class="btn vkey" data-note="72" type="button">C</button><button id="pedalTest" class="btn vkey" type="button">🦶 Pedal</button></div>
       <label class="btn wide">📂 Play a MIDI file as a keyboard <input id="midiFile" type="file" accept=".mid,.midi" hidden></label>
       <div class="row"><button class="btn wide" id="stopFile" type="button">■ Stop the file</button></div>
       <p class="hint">Plug the keyboard in with the adapter, then press Check. iPhone and iPad Safari cannot read MIDI; the Web MIDI Browser app can.</p>
@@ -144,6 +144,7 @@
 <script src="js/smf.js?v=0.1.24"></script>
 <script src="js/smfwrite.js?v=0.1.24"></script>
 <script src="js/chord.js?v=0.1.24"></script>
+<script src="js/sustain.js?v=0.1.24"></script>
 <script src="js/voice.js?v=0.1.24"></script>
 <script src="js/midi.js?v=0.1.24"></script>
 <script src="js/duet.js?v=0.1.24"></script>
