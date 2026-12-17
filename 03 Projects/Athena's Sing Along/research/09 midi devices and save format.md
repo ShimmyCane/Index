@@ -53,6 +53,14 @@ A JSON file, extension `.athena.json`. One file holds one tune (to play along wi
 
 The page saves with "💾 Save this tune" in the Songs settings, and loads with "📂 Load a file of notes". A file of another version is refused with a message.
 
+## MIDI export (version 0.1.24)
+
+- A separate file from the `.athena.json` save. The save keeps the exact timing for this page; the export is a Standard MIDI File (`.mid`, format 1, one track, 480 ticks a quarter note) for a music app, a DAW or a synth.
+- Button: 🎼 Export MIDI, in the Songs settings, next to Save this tune. It exports the current tune, or the free-play take.
+- Timing: tunes in beats are converted to seconds first (as the save does), then written at the page's Speed as the file tempo. Each note is a note on (velocity 100) and a note off, sorted by time; at the same tick, a note off comes before a note on.
+- Not in the export: velocity from the keyboard, the sustain pedal, the words, and the sung run's pitch track.
+- Code: `play along/js/smfwrite.js` (pure, with `play along/tests/smfwrite.test.js`, which reads the file back with `smf.js`).
+
 ## Sources
 
 - Web MIDI Browser (iOS): https://apps.apple.com/app/web-midi-browser/id953846217
