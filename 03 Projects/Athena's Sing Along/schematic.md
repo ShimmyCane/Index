@@ -134,13 +134,20 @@ Track: A. Family play (same family as Sing along).
 
 ### Status
 
-- Version 0.1.16 (2026-12-16). Headless-tested only, with generated sounds, simulated MIDI and a virtual device. Not tried with a real keyboard, an OTG cable, or a child.
+- Version 0.1.22 (2026-12-17). Headless-tested only, with generated sounds, simulated MIDI and a virtual device. Not tried with a real keyboard, an OTG cable, or a child.
 
 ### Watch (version 0.1.20)
 
 - A third mode, next to Listen and Sing. Watch plays the song as a guide, listens to Athena with the mic, and draws her singing. Nothing is judged.
 - Three styles, chosen in settings (Watch in): Orbit (a dot travels round a ring, its height is her pitch), Ribbon (notes flow past, her voice is the dark line), Bloom (each note blooms as it is sung). Falling notes is the default.
 - Show the words: a line of words follows the tune; the word being sung is larger. Built-in tunes have words (public domain).
+
+### Piano duet (version 0.1.21)
+
+- Settings: Piano duet (off by default). When on, the piano plays a simple accompaniment under the tune: for each melody note, a major triad one octave lower (root, third, fifth), with the same start and length.
+- Applies in Listen, Sing and Watch. Free play and sung-run replays are not changed.
+- Voicing is a pure function in `js/duet.js` (node tests in `tests/duet.test.js`). The chords are quieter than the melody so they sit under it.
+- Sing: the settings hint asks for headphones, so the accompaniment is not picked up by the microphone.
 
 ### Done from the review (research note 10, version 0.1.17 to 0.1.19)
 
