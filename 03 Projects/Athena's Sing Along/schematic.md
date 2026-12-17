@@ -165,9 +165,14 @@ Track: A. Family play (same family as Sing along).
 - Replay sounds and shows every note of a chord.
 - Node tests: `play along/tests/` and `tests/` (run with `node --test` on the two files).
 
+### Export MIDI (version 0.1.24)
+
+- 🎼 Export MIDI in Songs settings downloads the current tune or free-play take as a `.mid` file (Standard MIDI File, format 1). Beats are converted to seconds first; the file tempo is the Speed.
+- Separate from the `.athena.json` save. Details: `research/09 midi devices and save format.md`.
+
 ### Not built yet (next)
 
 - The watch words in a saved run (the run file stores the pitch track and states only).
-- Export to a Standard MIDI File (later).
+- Export to a Standard MIDI File: done in 0.1.24 (see Export MIDI above).
 - Watch with a recording of Athena, played back with the picture (needs the recording to be kept on the device).
 - One app or two: the two pages stay separate until they are comfortable to merge (decision, Jimmy, 2026-12-17).

@@ -44,6 +44,8 @@
       <div class="row"><button class="btn wide" id="saveTune" type="button">💾 Save this tune</button></div>
       <div class="row"><button class="btn wide" id="saveRun" type="button" disabled>💾 Save my sung run</button></div>
       <p class="hint">After a Sing run: the notes, her pitch track and your hits, as a file with no audio. Load it, then Replay.</p>
+      <div class="row"><button class="btn wide" id="exportMidi" type="button">🎼 Export MIDI</button></div>
+      <p class="hint">Export MIDI downloads the tune or your free play as a .mid file (a Standard MIDI File, for a music app or a synth). The .athena.json save keeps the exact timing for this page.</p>
       <p class="hint">Free play: press Free play, play the piano, then press Stop. What the mic heard is kept as "My free play" (in memory, until you reload). Listen replays it; Sing lets you sing against it.</p>
     </div>
   </section>
@@ -142,6 +144,7 @@
 <script src="js/tunes.js?v=0.1.25"></script>
 <script src="js/family.js?v=0.1.25"></script>
 <script src="js/smf.js?v=0.1.25"></script>
+<script src="js/smfwrite.js?v=0.1.25"></script>
 <script src="js/chord.js?v=0.1.25"></script>
 <script src="js/sustain.js?v=0.1.25"></script>
 <script src="js/voice.js?v=0.1.25"></script>

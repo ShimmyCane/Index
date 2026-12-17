@@ -80,6 +80,16 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     say('Saved "' + f.name + '". Load it again with "Load a file of notes".');
   }
+  // Export MIDI: the current tune or take as a Standard MIDI File (format 1). Seconds first, as the save file does; the file's tempo is the Speed.
+  function exportMidi() {
+    var tune = allTunes()[S.song] || allTunes()[0], u = tune.secs ? 1 : BEAT;
+    var name = String(tune.name || 'My tune').slice(0, 60);
+    var notes = tune.notes.map(function (n) { return [n[0], n[1] * u, n[2] * u]; });
+    var blob = new Blob([window.SmfWrite.write(notes, S.bpm)], { type: 'audio/midi' }), url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = (name.replace(/[^\w\- ]+/g, '').trim() || 'tune') + '.mid';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say('Exported "' + name + '" as a MIDI file at ' + S.bpm + ' beats a minute.');
+  }
   function customTune() { try { var c0 = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null'); return c0 && c0.notes ? c0 : null; } catch (e) { return null; } }
   function allTunes() { var list = PlayTunes.LIST.slice(), c0 = customTune(); if (c0) list.push(c0); if (freeTune) list.push(freeTune); return list; }
   var notes = [], end = 0, lo = 60, hi = 72;
@@ -680,6 +690,7 @@
   };
   $('saveTune').onclick = saveTune;
   $('saveRun').onclick = saveRun;
+  $('exportMidi').onclick = exportMidi;
   $('forget').onclick = function () {
     localStorage.removeItem(CUSTOM_KEY); S.song = 0; saveS(); stop(true); lastRun = null; $('replay').disabled = true;
     loadSong(); draw(); drawSettings(); say('Your file is forgotten.');

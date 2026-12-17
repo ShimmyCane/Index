@@ -82,6 +82,13 @@ Added 2026-12-17 (version 0.1.22). Version 1 above is unchanged.
 - Saved from Settings with "💾 Save my sung run", after a Sing run in this session. Loaded through "Load a file of notes": the notes become the song, and Replay plays the track and shows the hits. The loaded run is kept in memory, like a sung run, until the page is reloaded or another run starts.
 - A version 1 file never has kind `run`. A version 2 file must have kind `run`. Other versions are refused with a message.
 - Code: `play along/js/savefile.js` (pure; node tests in `play along/tests/savefile.test.js`).
+## MIDI export (version 0.1.24)
+
+- A separate file from the `.athena.json` save. The save keeps the exact timing for this page; the export is a Standard MIDI File (`.mid`, format 1, one track, 480 ticks a quarter note) for a music app, a DAW or a synth.
+- Button: 🎼 Export MIDI, in the Songs settings, next to Save this tune. It exports the current tune, or the free-play take.
+- Timing: tunes in beats are converted to seconds first (as the save does), then written at the page's Speed as the file tempo. Each note is a note on (velocity 100) and a note off, sorted by time; at the same tick, a note off comes before a note on.
+- Not in the export: velocity from the keyboard, the sustain pedal, the words, and the sung run's pitch track.
+- Code: `play along/js/smfwrite.js` (pure, with `play along/tests/smfwrite.test.js`, which reads the file back with `smf.js`).
 
 ## Sources
 
