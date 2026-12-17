@@ -6,9 +6,9 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.18', build: '2026-12-17-2', tint: '#f8fbff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.19', build: '2026-12-17-3', tint: '#f9fcff', errors: [] };
   var KEY = 'playalong_settings';
-  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 300 };
+  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 300, delay: 0, midiDevice: '' };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
   S.bpm = Math.max(50, Math.min(140, +S.bpm || 100));
   S.sens = Math.max(1, Math.min(10, +S.sens || 5));
@@ -127,6 +127,9 @@
   var BAND = ['#ffd0b5', '#c6ecd9', '#bfe3f5', '#dcc9f0', '#ffe08a'];
   var COLOUR = { hit: '#3aa86a', close: '#e8a33d', miss: '#ff7f6b' };
   var texts = [];                                                // floating words at the hit line
+  // keyboard delay: the input is judged this many milliseconds later than it arrives (a device adds lag)
+  var inBuf = [];
+  function judgedInput(tt) { for (var i = inBuf.length - 1; i >= 0; i--) if (inBuf[i].t <= tt) return inBuf[i].ps; return []; }
   var phase = 'idle', t = -FALL, T0 = 0, mode = 'listen', heardMidi = null, countLeft = 0;
   // her pitch track for the last run (kept in memory only, never saved as audio), and the best hit count per tune
   var track = [], lastRun = null, BEST_KEY = 'playalong_best';
@@ -222,15 +225,14 @@
     });
     sparks.forEach(function (sp) { c.globalAlpha = Math.max(0, sp.life / 0.7); c.beginPath(); c.arc(sp.x, sp.y, 5, 0, 6.3); c.fillStyle = sp.colour; c.fill(); });
     c.globalAlpha = 1;
-    // replay: her pitch as she sang it, drawn up to now
+    // replay: her pitch as she sang it, drawn up to now (every note of a chord)
     if (mode === 'replay' && phase === 'play' && lastRun) {
-      c.strokeStyle = '#2f2d3d'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); var pen = false;
+      c.fillStyle = '#2f2d3d';
       lastRun.track.forEach(function (q) {
-        if (q.t > t || q.m == null) { pen = false; return; }
-        var x = xOf(q.m), y = hy - (q.t - t) * pp;
-        if (!pen) { c.moveTo(x, y); pen = true; } else c.lineTo(x, y);
+        if (q.t > t || !q.ms) return;
+        var y = hy - (q.t - t) * pp;
+        q.ms.forEach(function (mi) { c.beginPath(); c.arc(xOf(mi), y, 5, 0, 6.3); c.fill(); });
       });
-      c.stroke();
     }
     // floating words
     texts = texts.filter(function (w) { return w.age < 1; });
@@ -272,11 +274,13 @@
       if (untilRain <= 0) { phase = 'play'; say(mode === 'sing' ? 'Sing as they reach the line.' : mode === 'free' ? 'Play. Stop keeps it.' : mode === 'replay' ? 'Replaying your run.' : 'Listen and watch.'); }
     }
     // whenever the mic is on (sing or free play), every steady pitch it hears is registered, even before the rain
-    var ps = [];
+    var ps = [], pIn = [];
     if (mode === 'sing' || mode === 'free') {
       ps = inputNotes();
       heardMidi = ps.length ? ps[0] : null;
-      heardStep(now - T0, ps);
+      inBuf.push({ t: now - T0, ps: ps }); if (inBuf.length > 300) inBuf.shift();
+      var tDel = now - T0 - S.delay / 1000; pIn = judgedInput(tDel);
+      heardStep(tDel, pIn);
       if (mode === 'free' && phase === 'play' && t - lastFreeSay >= 1) {
         lastFreeSay = t;
         say(heard.length ? 'Recording: ' + heard.length + (heard.length === 1 ? ' note' : ' notes') + '. Stop keeps it.' : t > 4 ? 'Play closer, or turn up the volume.' : 'Play the piano.');
@@ -284,7 +288,7 @@
     }
     if (phase === 'play') {
       t = now - T0;
-      if (mode === 'sing') judge(dt, ps);
+      if (mode === 'sing') judge(dt, pIn);
       var tm = $('timer'); tm.hidden = !(mode === 'sing' || mode === 'free'); if (!tm.hidden) tm.textContent = Math.max(0, t).toFixed(1) + ' s';
       if (mode === 'free') { if (t > S.freeMax) { stop(false); return; } }
       else if (t > end + HOLD + 0.5) return finish();
@@ -306,7 +310,7 @@
   // judge the playing against each note on the line: a note is hit when one of the notes sounding is its pitch
   function judge(dt, ps) {
     heardMidi = ps.length ? ps[0] : null;
-    track.push({ t: t, m: heardMidi });
+    track.push({ t: t, ms: ps.slice() });
     var due = notes.filter(function (n) { return t >= n.start - 0.05 && t <= n.end + 0.05; });
     glow = ps.map(function (m) {
       var ok = due.some(function (n) { return inTune(m, n.midi, 50); }), near = due.some(function (n) { return inTune(m, n.midi, 150); });
@@ -384,14 +388,14 @@
 
   // her pitch as soft sine notes: runs of the same pitch, played at the same times as the rain
   function playTrack(at) {
-    var segs = [], cur0 = null;
-    lastRun.track.forEach(function (q) {
-      if (q.m == null) { if (cur0) { segs.push(cur0); cur0 = null; } return; }
-      if (cur0 && q.t - cur0.t1 < 0.1 && Math.abs(q.m - cur0.m) < 0.5) cur0.t1 = q.t;
-      else { if (cur0) segs.push(cur0); cur0 = { t0: q.t, t1: q.t, m: q.m }; }
+    var byNote = {};
+    lastRun.track.forEach(function (q) { (q.ms || []).forEach(function (mi) { (byNote[mi] = byNote[mi] || []).push(q.t); }); });
+    Object.keys(byNote).forEach(function (k) {
+      var mi = +k, segs = [], cur0 = null;
+      byNote[k].forEach(function (tt) { if (cur0 && tt - cur0.t1 < 0.1) cur0.t1 = tt; else { if (cur0) segs.push(cur0); cur0 = { t0: tt, t1: tt }; } });
+      if (cur0) segs.push(cur0);
+      segs.forEach(function (sg) { if (sg.t1 - sg.t0 >= 0.08) sineTone(at + sg.t0, mi, sg.t1 - sg.t0); });
     });
-    if (cur0) segs.push(cur0);
-    segs.forEach(function (sg) { if (sg.t1 - sg.t0 >= 0.08) sineTone(at + sg.t0, sg.m, sg.t1 - sg.t0); });
   }
   function sineTone(at, midi, dur) {
     var c2 = PlayVoice.ensure(), o = c2.createOscillator(), g = c2.createGain();
@@ -444,6 +448,12 @@
     $('chords').checked = !!S.chords; $('freeLen').value = String(S.freeMax);
     $('playPiano').disabled = $('playWithPiano').disabled = !freeTune;
     $('useMidi').checked = !!S.midi;
+    $('delay').value = S.delay; $('delayVal').textContent = 'Keyboard delay ' + S.delay + ' ms';
+    var dev = $('midiDevice'); dev.innerHTML = '';
+    PlayMidi.inputs.forEach(function (inp) { var o = document.createElement('option'); o.value = inp.id; o.textContent = inp.name || 'MIDI device'; dev.appendChild(o); });
+    dev.value = S.midiDevice || (PlayMidi.inputs[0] && PlayMidi.inputs[0].id) || '';
+    dev.parentElement.hidden = PlayMidi.inputs.length < 2;
+    PlayMidi.chooseInput(PlayMidi.inputs.length > 1 ? dev.value : null);
     $('outMidi').checked = !!S.outMidi; PlayMidi.outOn = !!S.outMidi;
     var sel = $('audioOut'), keep = sel.value;
     PlayMidi.audioOutputs().then(function (list) {
@@ -532,6 +542,30 @@
   };
   $('pfOut').onclick = function () { Family.signOut(); pfDraw(); };
   pfDraw(); pfSync();
+  var tapRun = null;
+  function tapFinish() {
+    var offs = tapRun.taps.map(function (tt, i) { return tt - tapRun.beats[i]; }).sort(function (a, b) { return a - b; });
+    var med = offs.length ? offs[offs.length >> 1] : 0;
+    tapRun = null;
+    S.delay = Math.max(-100, Math.min(400, Math.round(med * 1000 / 10) * 10)); saveS(); drawSettings();
+    say('Keyboard delay set to ' + S.delay + ' ms.');
+  }
+  function tapHit() {
+    if (!tapRun) return;
+    tapRun.taps.push(PlayVoice.ensure().currentTime);
+    if (tapRun.taps.length >= tapRun.beats.length) tapFinish();
+  }
+  $('tapTest').onclick = function () {
+    if (tapRun) return;
+    var c2 = PlayVoice.ensure(), t0 = c2.currentTime + 0.5, beats = [];
+    for (var k = 0; k < 8; k++) { beats.push(t0 + k * 0.6); tone(t0 + k * 0.6, 84, 0.1); }
+    tapRun = { beats: beats, taps: [] };
+    say('Tap on each beat, or press a key on the beat. Eight beats.');
+  };
+  $('tapHit').onpointerdown = function (ev) { ev.preventDefault(); tapHit(); };
+  PlayMidi.onNoteOn = function () { tapHit(); };
+  $('delay').oninput = function () { S.delay = +this.value; saveS(); $('delayVal').textContent = 'Keyboard delay ' + S.delay + ' ms'; };
+  $('midiDevice').onchange = function () { S.midiDevice = this.value; PlayMidi.chooseInput(this.value); saveS(); };
   $('midiCheck').onclick = function () {
     $('midiState').textContent = 'Looking for a MIDI device…';
     PlayMidi.connect().then(function (n) { drawSettings(); say(n ? 'MIDI device found. Turn on "Use MIDI input" to play with it.' : 'No MIDI device found. Check the adapter and the cable.'); }, function (e) { P.err('MIDI', e); $('midiState').textContent = e.message; });

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Athena's play along</title>
-<link rel="stylesheet" href="css/play.css?v=0.1.18">
+<link rel="stylesheet" href="css/play.css?v=0.1.19">
 </head>
 <body>
 <canvas id="rain" aria-label="Falling notes"></canvas>
@@ -50,6 +50,11 @@
     <div class="panelBody">
       <p class="hint" id="midiState">Not checked yet.</p>
       <div class="row"><button class="btn wide" id="midiCheck" type="button">🔌 Check for MIDI device</button></div>
+      <label class="row"><span>MIDI device</span><select id="midiDevice" class="field"></select></label>
+      <label class="row"><span id="delayVal">Keyboard delay</span><input type="range" id="delay" min="-100" max="400" step="10"></label>
+      <div class="row"><button class="btn wide" id="tapTest" type="button">🥁 Tap test (8 beats)</button></div>
+      <div class="row"><button class="btn wide" id="tapHit" type="button">Tap here</button></div>
+      <p class="hint">The tap test sets the delay: tap, or press a key, on each of eight beats. It measures the lag of the keyboard and its cable.</p>
       <label class="row check"><input type="checkbox" id="useMidi"><span>Use MIDI input instead of the mic</span></label>
       <label class="row check"><input type="checkbox" id="outMidi"><span>Output: MIDI to a synth (off = sound here)</span></label>
       <label class="row"><span>Audio output</span><select id="audioOut" class="field"><option value="">This device (default)</option></select></label>
@@ -120,12 +125,12 @@
   </section>
 </aside>
 
-<script src="js/tunes.js?v=0.1.18"></script>
-<script src="js/family.js?v=0.1.18"></script>
-<script src="js/smf.js?v=0.1.18"></script>
-<script src="js/chord.js?v=0.1.18"></script>
-<script src="js/voice.js?v=0.1.18"></script>
-<script src="js/midi.js?v=0.1.18"></script>
-<script src="js/rain.js?v=0.1.18"></script>
+<script src="js/tunes.js?v=0.1.19"></script>
+<script src="js/family.js?v=0.1.19"></script>
+<script src="js/smf.js?v=0.1.19"></script>
+<script src="js/chord.js?v=0.1.19"></script>
+<script src="js/voice.js?v=0.1.19"></script>
+<script src="js/midi.js?v=0.1.19"></script>
+<script src="js/rain.js?v=0.1.19"></script>
 </body>
 </html>
