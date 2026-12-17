@@ -97,7 +97,7 @@ See `convo/convo v0.3.md` (to be written after Jimmy tries it).
 
 ## Play along
 
-Folder: `play along/` (`index.html`, `js/tunes.js`, `js/voice.js`, `js/midi.js`, `js/rain.js`, `css/play.css`, `version log.md`).
+Folder: `play along/` (`index.html`, `js/tunes.js`, `js/voice.js`, `js/midi.js`, `js/sustain.js`, `js/rain.js`, `css/play.css`, `version log.md`).
 
 Purpose: a piano and voice practice game for the child. Notes fall onto a hit line; she plays or sings each note as it arrives; the app judges it (hit, close or miss), lights the key, and keeps a recording to play back or sing against.
 
@@ -110,7 +110,8 @@ Track: A. Family play (same family as Sing along).
 - **Test device** with no keyboard: eight on-screen keys, and a Standard MIDI File played as a keyboard would play it.
 - Safari on iPhone and iPad has no Web MIDI. An app such as Web MIDI Browser may work there. Not tested.
 - **Stuck notes:** notes held on a device are cleared when the set of devices changes.
-- **Later:** a sustain pedal (CC64).
+- **Sustain pedal (CC64):** value 64 or more is down. While it is down, a released note stays held until the pedal goes up (js/sustain.js). The held notes, the judging and the free-play recording follow the pedal. The MIDI settings line says "pedal down". Test device: a Pedal toggle.
+- **Velocity:** the note-on velocity (1 to 127) is kept with each held note. It makes the page's own tones louder or softer; judging ignores it; a free-play heard note may carry it.
 
 ### Output
 
@@ -133,7 +134,7 @@ Track: A. Family play (same family as Sing along).
 
 ### Status
 
-- Version 0.1.21 (2026-12-17). Headless-tested only, with generated sounds, simulated MIDI and a virtual device. Not tried with a real keyboard, an OTG cable, or a child.
+- Version 0.1.22 (2026-12-17). Headless-tested only, with generated sounds, simulated MIDI and a virtual device. Not tried with a real keyboard, an OTG cable, or a child.
 
 ### Watch (version 0.1.20)
 
@@ -160,8 +161,6 @@ Track: A. Family play (same family as Sing along).
 
 ### Not built yet (next)
 
-- Sustain pedal (CC64), for holding a note after the key is released (later).
-- Velocity, for loudness or expression (later).
 - Saving a sung run and the watch words, not only tunes and takes (the save format would need version 2 for pitch tracks).
 - Export to a Standard MIDI File (later).
 - Watch with a recording of Athena, played back with the picture (needs the recording to be kept on the device).
