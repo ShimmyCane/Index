@@ -77,3 +77,13 @@ textarea.field { resize: vertical; }
 
 /* 0.2.4: the page tint */
 :root { --vanilla: #ffe4c8; }
+
+/* 0.2.5: the main buttons in one row at the bottom, beside the settings button (the picture stays clear) */
+.controls { left: 10px; right: 96px; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); transform: none; flex-direction: row; gap: 8px; }
+.controls .btn { flex: 1 1 0; min-width: 0; min-height: 56px; }
+.controls .btn.big { min-width: 0; min-height: 56px; font-size: 18px; }
+.msg { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 70px); right: 96px; }
+
+.panelHead { cursor: pointer; }
+.chev { margin-left: auto; font-size: 16px; }
+.panel.closed > .panelBody { display: none; }

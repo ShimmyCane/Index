@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Athena's play along</title>
-<link rel="stylesheet" href="css/play.css?v=0.1.16">
+<link rel="stylesheet" href="css/play.css?v=0.1.17">
 </head>
 <body>
 <canvas id="rain" aria-label="Falling notes"></canvas>
@@ -15,8 +15,8 @@
 <div class="controls">
   <button id="listen" class="btn big" type="button">▶ Listen</button>
   <button id="sing" class="btn big sing" type="button">🎤 Sing</button>
-  <button id="replay" class="btn" type="button" disabled>↻ Replay my run</button>
-  <button id="freeBtn" class="btn" type="button">🎹 Free play</button>
+  <button id="replay" class="btn" type="button" disabled>↻ Replay</button>
+  <button id="freeBtn" class="btn" type="button">🎹 Free</button>
   <button id="stop" class="btn" type="button">⏹ Stop</button>
 </div>
 
@@ -67,7 +67,7 @@
     <div class="panelBody">
       <label class="row check"><input type="checkbox" id="chords"><span>Chords (several notes at once)</span></label>
       <p class="hint">Off: one note at a time.</p>
-      <label class="row"><span>Free play length</span><select id="freeLen" class="field"><option value="90">1.5 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></label>
+      <label class="row"><span>Free play length</span><select id="freeLen" class="field"><option value="300">5 minutes</option><option value="900">15 minutes</option></select></label>
       <div class="row"><button class="btn wide" id="playPiano" type="button" disabled>▶ Play my piano</button></div>
       <div class="row"><button class="btn wide" id="playWithPiano" type="button" disabled>🎤 Play with it</button></div>
       <p class="hint">After a free play, these play it back, or let you sing along with it.</p>
@@ -105,9 +105,11 @@
   </section>
 </aside>
 
-<script src="js/tunes.js?v=0.1.16"></script>
-<script src="js/voice.js?v=0.1.16"></script>
-<script src="js/midi.js?v=0.1.16"></script>
-<script src="js/rain.js?v=0.1.16"></script>
+<script src="js/tunes.js?v=0.1.17"></script>
+<script src="js/smf.js?v=0.1.17"></script>
+<script src="js/chord.js?v=0.1.17"></script>
+<script src="js/voice.js?v=0.1.17"></script>
+<script src="js/midi.js?v=0.1.17"></script>
+<script src="js/rain.js?v=0.1.17"></script>
 </body>
 </html>

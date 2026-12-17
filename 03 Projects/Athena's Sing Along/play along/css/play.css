@@ -38,3 +38,15 @@ input[type=range] { flex: 1; min-width: 140px; height: 40px; accent-color: #ff7f
 .vkeys { flex-wrap: wrap; gap: 6px; }
 .vkey { min-width: 44px; min-height: 56px; padding: 0 6px; font-size: 18px; }
 .vkey.on { background: var(--sun); transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+
+/* 0.1.17: the main buttons in one row at the bottom; the settings button and the timer at the top right; panels fold */
+.controls { left: 10px; right: 10px; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); transform: none; flex-direction: row; gap: 6px; }
+.controls .btn { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 0 4px; font-size: 14px; }
+.controls .btn.big { min-width: 0; min-height: 52px; font-size: 15px; }
+.msg { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px); right: 16px; }
+.gear { top: max(12px, env(safe-area-inset-top)); bottom: auto; width: 52px; height: 52px; }
+.gear svg { width: 30px; height: 30px; }
+.timer { right: 78px; top: max(16px, env(safe-area-inset-top)); }
+.panelHead { cursor: pointer; }
+.chev { margin-left: auto; font-size: 16px; }
+.panel.closed > .panelBody { display: none; }

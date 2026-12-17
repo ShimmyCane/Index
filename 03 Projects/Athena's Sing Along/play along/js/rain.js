@@ -6,17 +6,16 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.16', build: '2026-12-16-5', tint: '#f6faff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.17', build: '2026-12-17-1', tint: '#f7fbff', errors: [] };
   var KEY = 'playalong_settings';
-  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 90 };
+  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 300 };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
   S.bpm = Math.max(50, Math.min(140, +S.bpm || 100));
   S.sens = Math.max(1, Math.min(10, +S.sens || 5));
   S.chords = S.chords !== false;
-  S.freeMax = [90, 300, 600].indexOf(+S.freeMax) >= 0 ? +S.freeMax : 90;
+  S.freeMax = [300, 900].indexOf(+S.freeMax) >= 0 ? +S.freeMax : 300;      // the limit of a free play: 5 minutes, or 15
   // the input: the MIDI keyboard when it is chosen and connected, otherwise the microphone
   function midiOn() { return !!S.midi && (PlayMidi.status === 'connected' || PlayMidi.status === 'virtual'); }
-  function inputPitch() { return midiOn() ? PlayMidi.pitch() : PlayVoice.pitch(); }
   // the notes sounding now: every held key, or the chord the microphone hears
   // single notes: only one note at a time (the latest key from a keyboard, the strongest sound from the mic)
   function inputNotes() {
@@ -102,7 +101,7 @@
 
   // ---- the picture
   var cv = $('rain'), c = cv.getContext('2d'), W = 0, H = 0, dpr = 1;
-  var HIT_RATIO = 0.72, TOPPAD = 96;                              // TOPPAD: the strip covers the top; notes come in below it
+  var HIT_RATIO = 0.62, TOPPAD = 96;                              // TOPPAD: the strip covers the top; notes come in below it
   function resize() { dpr = window.devicePixelRatio || 1; W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0); draw(); }
   function hitY() { return H * HIT_RATIO; }
   function pps() { return (hitY() - TOPPAD) / FALL; }            // pixels per second: a note enters at TOPPAD, FALL seconds before the line
@@ -270,7 +269,7 @@
     if (phase === 'count') {
       var untilRain = T0 - FALL - now;                             // seconds until the rain starts
       countLeft = Math.max(1, Math.ceil(untilRain / BEAT));
-      if (untilRain <= 0) { phase = 'play'; say(mode === 'sing' ? 'Sing the notes as they reach the line.' : mode === 'free' ? 'Play the piano. The rain follows what the mic hears. Stop keeps it.' : mode === 'replay' ? 'Replaying your run.' : 'Listen, and watch the rain.'); }
+      if (untilRain <= 0) { phase = 'play'; say(mode === 'sing' ? 'Sing as they reach the line.' : mode === 'free' ? 'Play. Stop keeps it.' : mode === 'replay' ? 'Replaying your run.' : 'Listen and watch.'); }
     }
     // whenever the mic is on (sing or free play), every steady pitch it hears is registered, even before the rain
     var ps = [];
@@ -280,7 +279,7 @@
       heardStep(now - T0, ps);
       if (mode === 'free' && phase === 'play' && t - lastFreeSay >= 1) {
         lastFreeSay = t;
-        say(heard.length ? 'Recording: ' + heard.length + (heard.length === 1 ? ' note' : ' notes') + ' so far. Stop keeps it.' : t > 4 ? 'I cannot hear the piano yet. Play closer to the phone, or turn the volume up. (Mic level ' + Math.round(PlayVoice.level * 1000) + ')' : 'Listening… play the piano. Stop keeps what is heard.');
+        say(heard.length ? 'Recording: ' + heard.length + (heard.length === 1 ? ' note' : ' notes') + '. Stop keeps it.' : t > 4 ? 'Play closer, or turn up the volume.' : 'Play the piano.');
       }
     }
     if (phase === 'play') {
@@ -540,6 +539,14 @@
   $('vol').oninput = function () { S.vol = +this.value; saveS(); if (out) out.gain.value = S.vol / 100; };
   $('showErr').onclick = function () { S.showErr = !S.showErr; saveS(); drawSettings(); };
 
+  // every settings panel has a header that folds its body (▸ closed, ▾ open); closed by default on a small screen
+  document.querySelectorAll('.panel').forEach(function (pn) {
+    var head = pn.querySelector('.panelHead'); if (!head) return;
+    var chev = document.createElement('span'); chev.className = 'chev'; chev.textContent = '▸'; head.appendChild(chev);
+    pn.classList.toggle('closed', window.innerWidth < 700);
+    chev.textContent = pn.classList.contains('closed') ? '▸' : '▾';
+    head.addEventListener('click', function () { pn.classList.toggle('closed'); chev.textContent = pn.classList.contains('closed') ? '▸' : '▾'; });
+  });
   window.addEventListener('resize', resize);
   window.addEventListener('pagehide', function () { stop(true); PlayVoice.closeMic(); });
   loadSong(); resize(); drawErrs(); setBtns(); say('Listen first, then press Sing and sing the notes as they reach the line.');

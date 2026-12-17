@@ -4,6 +4,7 @@ Every build changes three things, so a phone shows it loaded: the version number
 
 | Version | Build | Tint (page background) | What changed |
 |---|---|---|---|
+| 0.2.5 | 2026-12-17-1 | peach `#ffe4c8` | Settings panels fold away (closed on a small screen); the main buttons in one row at the bottom; shorter opening message |
 | 0.2.4 | 2026-12-16-1 | peach `#ffe4c8` | Hold longer: a song speed slider in Songs (100% to 250% slower) stretches the whole song, so each note is held for longer (from a note asking for a slider to practise holding notes) |
 | 0.2.3 | 2026-12-15-12 | peach-sand `#ffdcb8` | Settings: a link to Athena's play along (its own page, in the play along folder) |
 | 0.2.2 | 2026-12-15-11 | peach-cream `#ffe4c4` | Lead-in is one 4/4 bar (4 beats, 2.4 s); solfège names (do, re, mi) on the bars and in the range; "Match my last try" draws her last try for the song as a grey line, green where her voice matches |
