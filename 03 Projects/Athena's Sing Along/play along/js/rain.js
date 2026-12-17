@@ -6,9 +6,9 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var FALL, COUNT_BEATS = 4, HOLD = 0.15, FREE_MAX = 90;         // FALL: 4 beats, so the rain slows and speeds with the tempo; FREE_MAX: a free play stops after this
-  var P = window.PlayAlong = { version: '0.1.20', build: '2026-12-17-4', tint: '#fafcff', errors: [] };
+  var P = window.PlayAlong = { version: '0.1.21', build: '2026-12-17-5', tint: '#f9fdff', errors: [] };
   var KEY = 'playalong_settings';
-  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 300, delay: 0, midiDevice: '', style: 'rain', lyrics: false };
+  var S = { song: 0, vol: 70, guide: false, showErr: false, bpm: 100, sens: 5, midi: false, chords: true, freeMax: 300, delay: 0, midiDevice: '', style: 'rain', lyrics: false, duet: false };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* defaults */ }
   S.bpm = Math.max(50, Math.min(140, +S.bpm || 100));
   S.sens = Math.max(1, Math.min(10, +S.sens || 5));
@@ -300,11 +300,11 @@
   // ---- the tones (made in the page)
   var out = null, tones = [];
   function outNode() { var c2 = PlayVoice.ensure(); if (!out) { out = c2.createGain(); out.connect(c2.destination); } out.gain.value = S.vol / 100; return out; }
-  function tone(at, midi, dur) {
-    var c2 = PlayVoice.ensure(), o = c2.createOscillator(), g = c2.createGain(), f = 440 * Math.pow(2, (midi - 69) / 12);
+  function tone(at, midi, dur, level) {
+    var c2 = PlayVoice.ensure(), o = c2.createOscillator(), g = c2.createGain(), f = 440 * Math.pow(2, (midi - 69) / 12), lv = level || 0.3;
     o.type = 'triangle'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.3, at + 0.03);
-    g.gain.setValueAtTime(0.3, at + Math.max(0.04, dur - 0.1)); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(lv, at + 0.03);
+    g.gain.setValueAtTime(lv, at + Math.max(0.04, dur - 0.1)); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
     o.connect(g); g.connect(outNode()); o.start(at); o.stop(at + dur + 0.05); tones.push(o);
   }
   function stopTones() { tones.forEach(function (o) { try { o.stop(); } catch (e) { /* already stopped */ } }); tones = []; }
@@ -420,6 +420,8 @@
       T0 = now + COUNT_BEATS * BEAT + FALL;                        // song time 0 is the first note; the rain starts at the end of the count
       phase = 'count'; lastNow = now; countLeft = COUNT_BEATS; setBtns(); say(m === 'free' ? 'Get ready to play' : m === 'replay' ? 'Replaying your run' : 'Get ready');
       if (m !== 'free' && (m === 'listen' || m === 'replay' || m === 'watch' || S.guide)) notes.forEach(function (n) { tone(T0 + n.start, n.midi, n.dur); });
+      // piano duet (optional): a triad an octave below each note, in Listen, Sing and Watch (not free play or replay)
+      if (S.duet && (m === 'listen' || m === 'sing' || m === 'watch')) PlayDuet.parts(notes).forEach(function (p) { tone(T0 + p.start, p.midi, p.dur, 0.12); });
       if (m === 'replay') playTrack(T0);
       cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
     };
@@ -517,6 +519,7 @@
     $('sens').value = S.sens; $('sensVal').textContent = 'Mic sensitivity ' + S.sens + ' of 10';
     $('bpm').value = S.bpm; $('bpmVal').textContent = S.bpm + ' beats a minute';
     $('guide').checked = !!S.guide;
+    $('duet').checked = !!S.duet;
     $('vol').value = S.vol;
     $('showErr').textContent = S.showErr ? 'Show errors: on' : 'Show errors: off';
     $('ver').textContent = P.version + ' · build ' + P.build; drawErrs();
@@ -626,6 +629,7 @@
   PlayMidi.onchange = drawSettings;
   $('sens').oninput = function () { setSens(+this.value); saveS(); $('sensVal').textContent = 'Mic sensitivity ' + S.sens + ' of 10'; };
   $('guide').onchange = function () { S.guide = this.checked; saveS(); };
+  $('duet').onchange = function () { S.duet = this.checked; saveS(); };
   // a file of notes: [[midi 36-96, start in beats, length in beats], ...] or { "notes": [...] }, up to 64 notes. Stays on this device.
   $('pick').onchange = function () {
     var file = this.files && this.files[0]; this.value = ''; if (!file) return;
@@ -664,7 +668,7 @@
   document.querySelectorAll('.panel').forEach(function (pn) {
     var head = pn.querySelector('.panelHead'); if (!head) return;
     var chev = document.createElement('span'); chev.className = 'chev'; chev.textContent = '▸'; head.appendChild(chev);
-    pn.classList.toggle('closed', window.innerWidth < 700);
+    pn.classList.toggle('closed', window.innerWidth < 700 || pn.hasAttribute('data-closed'));
     chev.textContent = pn.classList.contains('closed') ? '▸' : '▾';
     head.addEventListener('click', function () { pn.classList.toggle('closed'); chev.textContent = pn.classList.contains('closed') ? '▸' : '▾'; });
   });
