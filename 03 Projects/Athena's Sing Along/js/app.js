@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var Sing = window.Sing = { version: '0.2.4', build: '2026-12-16-1', errors: [], settings: { vol: 70, showErr: false, song: 0, stretch: 1, keepPitch: false, keepCenter: null, range: null, fit: true, edits: {}, matchLast: false } };
+  var Sing = window.Sing = { version: '0.2.5', build: '2026-12-17-1', errors: [], settings: { vol: 70, showErr: false, song: 0, stretch: 1, keepPitch: false, keepCenter: null, range: null, fit: true, edits: {}, matchLast: false } };
   var SAVED = Store.get('canvas', null); if (SAVED) Sing.settings = Object.assign(Sing.settings, SAVED);
   function saveS() { Store.set('canvas', Sing.settings); }
   var LEAD = Songs.LEAD;
@@ -148,7 +148,7 @@
     stopAll();
     Audio2.ensure(); var t0 = Audio2.now() + 0.15;
     Audio2.playLine(cur, t0 + LEAD, 0.3);
-    playing = true; setBtns(); say('Listen first. Then press Record and sing with the bars.');
+    playing = true; setBtns(); say('Listen first, then Record and sing.');
     animate(function () { return Audio2.now() - t0 - LEAD; }, songLen() + 0.4, function () { playing = false; setBtns(); say(''); });
   }
 
@@ -419,6 +419,14 @@
   $('vol').oninput = function () { Sing.settings.vol = +this.value; saveS(); Audio2.setVolume(Sing.settings.vol); };
   $('showErr').onclick = function () { Sing.settings.showErr = !Sing.settings.showErr; saveS(); drawSettings(); };
 
+  // every settings panel folds away: header with ▸ (closed) or ▾ (open); closed by default on a small screen
+  document.querySelectorAll('.panel').forEach(function (pn) {
+    var head = pn.querySelector('.panelHead'); if (!head) return;
+    var chev = document.createElement('span'); chev.className = 'chev'; chev.textContent = '▸'; head.appendChild(chev);
+    pn.classList.toggle('closed', window.innerWidth < 700);
+    chev.textContent = pn.classList.contains('closed') ? '▸' : '▾';
+    head.addEventListener('click', function () { pn.classList.toggle('closed'); chev.textContent = pn.classList.contains('closed') ? '▸' : '▾'; });
+  });
   window.addEventListener('resize', resize);
   window.addEventListener('pagehide', function () { Audio2.closeMic(); });
 
