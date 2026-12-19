@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Felix dice game</title>
-<link rel="stylesheet" href="css/table.css?v=0.2.2">
+<link rel="stylesheet" href="css/table.css?v=0.3.0">
 </head>
 
 <body>
@@ -64,9 +64,16 @@
     <p class="muted">掷骰子。数字告诉你去哪个格子，格子上的箭头指向活动。掉出纸面就是刷牙洗脸。做完活动后点“完成”，记录到今天。</p>
   </details>
 
+  <details open>
+    <summary>游戏</summary>
+    <p class="muted">日常游戏（在这里）。</p>
+    <a class="switch-link" href="monopoly/index.html">切换到大富翁（占位）</a>
+  </details>
+
   <details>
     <summary>版本</summary>
-    <p class="muted">版本 <span id="app-version">0.2.2</span>（2026-12-15）</p>
+    <p class="muted">版本 <span id="app-version">0.3.0</span>（2026-12-15）</p>
+    <p class="muted">0.3.0：新增“大富翁（占位）”游戏，可在设置里切换；日常游戏不变。</p>
     <p class="muted">0.2.2：箭头每条路线 20 帧画出，每帧 0.125 秒；骰子抛起、弹跳并落下，每次落地有木头的声音（⚙️ 里可关）。</p>
     <p class="muted">0.2.1：4 是玩，5 是弹钢琴；0 沿箭头走到 15；箭头在线到达时才出现。</p>
     <p class="muted">0.2.0：箭头沿画上的路线生长，骰子从起点出发。</p>
@@ -83,7 +90,7 @@
   <div id="error-list"></div>
 </section>
 
-<script src="vendor/three.min.js?v=0.2.2"></script>
+<script src="vendor/three.min.js?v=0.3.0"></script>
 <script>
 (function () {
   "use strict";
