@@ -69,6 +69,7 @@ New in V2:
 
 - **Stage scenarios:** three per stage in V1, now read on the 2, 5 and 10-year horizon and on both speed branches.
 - **Full scenario: the licensed sign-off** (convo v0.6 Q3, answered: a full scenario, not a wrench). Written in `06 Scenario Laboratory/sign-off scenario.md`. It is a full scenario because the change is large enough to reshape the other scenarios, and because it depends on many things changing first.
+- **Architect scenarios (2026-12):** eight scenarios seen from the architect's seat, built on round 3 research: first-pass review, the renewal form, the rule on handover, the seal with no number, design for the factory, two clocks, the week a lab announces, and the panel with no approval. See `06 Scenario Laboratory/architect scenarios (2026-12).md`.
 - **RSI-world scenarios:** six candidate questions from round 2 research (`01 Research Library/round 2 rsi world/00 index.md`), to be written as scenario cards.
 
 ## 6. Wrenches
