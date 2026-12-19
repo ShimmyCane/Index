@@ -66,3 +66,10 @@ Updated 2026-11-29.
 - `schematic.md` is now V2 (draft for Jimmy's review). The whole project as first built is kept in `03 Projects/Future Architect/V1/`, linked from the game page's Settings (⚙️) drawer.
 - Convo v0.6 answered: 2, 5 and 10-year horizons; upstream value as a Table role (Claude's choice); sign-off as a full scenario (`06 Scenario Laboratory/sign-off scenario.md`); diagramming as a separate tool; personal remarks kept out.
 - Not yet built into the page: W31 to W40, the verifier and upstream roles, the speed branch, the sign-off scenario card. See `todo.md`.
+
+## Round 3 developments and architect scenarios (2026-12-19)
+
+- Research: `03 Projects/Future Architect/01 Research Library/round 3 developments (2026-12)/` (index plus eight source entries, tagged [S], [H], [A]).
+- Scenarios: `03 Projects/Future Architect/06 Scenario Laboratory/architect scenarios (2026-12).md` (eight, architect's seat, steady and fast branches).
+- Linked from `schematic.md` section 5. Not yet on the game page.
+- Main open items: confirm EU Omnibus adoption; check the Mississippi rule text; read a sample E&O renewal endorsement; confirm the Sakana RSI Lab date.
