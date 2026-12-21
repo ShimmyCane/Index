@@ -30,8 +30,12 @@
   var TYPE_FILL = { start: "#d6f2ea", chance: "#ffd9bf", chest: "#ffe9a8", tax: "#e4dcf5", free: "#e6f0d9", jail: "#f3c9e0", gotojail: "#f7a8a0" };
   var TYPE_LABEL = { start: "起点", chance: "机会", chest: "宝箱", tax: "税", free: "休息", jail: "监狱", gotojail: "去监狱" };
   var BLOCKING = { buy: true, card: true, debt: true };
+  var TOKEN_KINDS = ["bear", "bunny", "train", "boat"];   // 3-D piece per seat (same order as PLAYER_COLOURS)
+  var DICE_BOUNDS = { minX: -5.5, maxX: 5.5, minZ: -5.5, maxZ: 5.5 };   // the 3-D table is 12 units wide
+  var HOUSE_OBSTACLE_R = 0.6;                              // dice bounce off a cell that has houses or a hotel
 
   // ---------- ENGINE ADAPTER: the only place that knows the state field names ----------
+  function use3D() { return !!(G.settings.view3d && G.scene3d && G.dice3d && !G.scene3dFailed); }
   function curIdx() { return G.state ? G.state.current : 0; }
   function curP() { return G.state.players[curIdx()]; }
   function isHuman(i) { return !!G.state.players[i].human; }
@@ -80,7 +84,7 @@
   // ---------- state and settings ----------
   var G = {
     state: null,
-    settings: { mode: "vs", players: 2, seats: ["human", "computer", "computer", "computer"], sound: true, showErrors: false },
+    settings: { mode: "vs", players: 2, seats: ["human", "computer", "computer", "computer"], sound: true, showErrors: false, view3d: false },
     paused: false,
     busy: false,
     rolled: false,
@@ -91,7 +95,13 @@
     armedNew: false,
     armedTimer: null,
     tokens: [],
-    cellEls: {}
+    cellEls: {},
+    scene3d: null,        // FelixScene3D api, built on the first switch to 3-D (kept, so no WebGL context is leaked)
+    dice3d: null,         // FelixDicePhysics api on that scene
+    scene3dFailed: false, // no WebGL or no 3-D files: the toggle says 3D 不可用
+    cells3d: [],          // space id -> { x, z } world position
+    houseKey: "",         // last house map sent to the scene (rebuilt only when it changes)
+    dragDice: null        // a pointer press on the 3-D dice: { x0, y0, pt, last, grabbed }
   };
 
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -118,6 +128,7 @@
         if (Array.isArray(s.seats) && s.seats.length === 4) G.settings.seats = s.seats.map(function (x) { return x === "computer" ? "computer" : "human"; });
         G.settings.sound = s.sound !== false;
         G.settings.showErrors = !!s.showErrors;
+        G.settings.view3d = !!s.view3d;
       }
     } catch (err) { /* private mode or no storage: use the defaults */ }
   }
@@ -307,11 +318,16 @@
         for (var k = 0; k < n; k++) themedStack(el.houses, s.group, 12 + k * 18, 62, 1);
       }
     });
+    sync3DBoard();
   }
 
   // Token i sits in its own slot of the cell, so up to four pieces can share one space.
   function drawTokens() {
     if (!G.state) return;
+    if (use3D()) { sync3DTokens(); return; }
+    drawFlatTokens();
+  }
+  function drawFlatTokens() {
     var layer = G.tokenLayer;
     G.state.players.forEach(function (p, i) {
       var t = G.tokens[i];
@@ -349,10 +365,193 @@
   async function syncPositions() {
     var ps = G.state.players;
     for (var i = 0; i < ps.length; i++) {
-      if (G.shown[i] !== ps[i].pos) await animatePiece(i, ps[i].pos);
+      if (G.shown[i] !== ps[i].pos) {
+        if (use3D()) await walk3D(i, ps[i].pos);
+        else await animatePiece(i, ps[i].pos);
+      }
     }
     drawTokens();
   }
+
+  // ---------- 3-D pieces and board (scene3d.js) ----------
+  // Same walk as the flat board: one space at a time, STEP_MS per space.
+  async function walk3D(i, to) {
+    var from = G.shown[i];
+    if (from === undefined || from === null) { G.shown[i] = to; sync3DTokens(); return; }
+    var steps = (to - from + SPACES) % SPACES;
+    for (var k = 0; k < steps; k++) {
+      G.shown[i] = (G.shown[i] + 1) % SPACES;
+      await G.scene3d.moveToken(i, G.shown[i], STEP_MS);
+    }
+  }
+  function tokenList() {
+    return G.state.players.map(function (p, i) {
+      return {
+        kind: TOKEN_KINDS[i % TOKEN_KINDS.length],
+        colour: PLAYER_COLOURS[i % PLAYER_COLOURS.length],
+        spaceId: G.shown[i] !== undefined ? G.shown[i] : p.pos
+      };
+    });
+  }
+  function sync3DTokens() {
+    if (!G.scene3d || !G.state) return;
+    G.scene3d.setTokens(tokenList());
+  }
+  // Houses and hotels, and the dice's bounce obstacles, from the same owner and house data as the flat board.
+  // The house map is sent only when it changes (each send rebuilds the house models).
+  function sync3DBoard() {
+    if (!G.scene3d || !G.dice3d || !G.state) return;
+    var map = {}, obstacles = [];
+    BOARD.spaces.forEach(function (s) {
+      if (!isProperty(s)) return;
+      var p = propOf(s.id);
+      if (!p.houses) return;
+      var c = G.cells3d[s.id];
+      if (!c) return;
+      map[s.id] = p.houses >= BOARD.maxHouses ? { hotel: true } : { houses: p.houses };
+      obstacles.push({ x: c.x, z: c.z, r: HOUSE_OBSTACLE_R });
+    });
+    var key = JSON.stringify(map);
+    if (key !== G.houseKey) { G.houseKey = key; G.scene3d.setHouses(map); }
+    G.dice3d.setObstacles(obstacles);
+  }
+
+  // Built on the first switch to 3-D. Returns false when WebGL or the 3-D files are missing.
+  function ensure3D() {
+    if (G.scene3d) return true;
+    if (G.scene3dFailed) return false;
+    try {
+      if (!window.FelixScene3D || !window.FelixDicePhysics) throw new Error("3D 文件没有加载（scene3d.js, dice_physics.js）。");
+      var sc = window.FelixScene3D.create($("board3d"), { chairs: 4 });
+      if (!sc) { G.scene3dFailed = true; return false; }
+      // ring cell centres in world units (x and z, -5..5 for a 10-unit board; top of the board is -z)
+      var W = sc.boardSize || 10;
+      G.cells3d = BOARD.spaces.map(function (s) {
+        var b = cellBox(s.id);
+        return { x: (b.x + b.w / 2) / SIZE * W - W / 2, z: (b.y + b.h / 2) / SIZE * W - W / 2 };
+      });
+      sc.setSpaces(BOARD.spaces, G.cells3d);
+      sc.onFrame = function (dt) { if (G.dice3d) G.dice3d.update(dt); };
+      G.dice3d = window.FelixDicePhysics.create(sc.scene, { bounds: DICE_BOUNDS, obstacles: [], camera: sc.camera });
+      G.scene3d = sc;
+      G.houseKey = "";
+      setupDice3DInput();
+      sync3DBoard();
+      sync3DTokens();
+      return true;
+    } catch (err) {
+      reportError(err);
+      G.scene3dFailed = true;
+      G.scene3d = null;
+      G.dice3d = null;
+      return false;
+    }
+  }
+
+  // The scene expects the table top at y = 0 (the board lies on it), but FelixModels.table builds its top at
+  // y = 0.75 x size. Workaround in this page: lower the table group once so its top is at y = 0, and put the
+  // room floor under the chair bases (scene3d.setTable resets the floor on each call, so this runs after it).
+  function fitTable3D() {
+    var T = window.THREE, sc = G.scene3d;
+    if (!T || !sc) return;
+    var tbl = null, ground = null;
+    sc.scene.traverse(function (o) {
+      if (!tbl && o.name === "table") tbl = o;
+      if (!ground && o.isMesh && o.geometry && o.geometry.parameters &&
+          o.geometry.parameters.width === 80 && o.geometry.parameters.height === 80) ground = o;
+    });
+    if (tbl && tbl.children[0] && !tbl.userData.fitted) {
+      var top = new T.Box3().setFromObject(tbl.children[0]).max.y;   // the top slab
+      tbl.position.y -= top;
+      tbl.userData.fitted = true;
+    }
+    if (ground && tbl) ground.position.y = tbl.position.y;
+  }
+
+  // The toggle. Off = the flat SVG board and flat dice (the default). On = the 3-D table with chairs.
+  function setView3D(on) {
+    if (on) {
+      $("board3d").hidden = false;
+      if (!ensure3D()) {
+        $("board3d").hidden = true;
+        G.settings.view3d = false;
+      } else {
+        G.settings.view3d = true;
+        $("board").hidden = true;
+        $("dice").hidden = true;
+        G.scene3d.setTable(true);
+        fitTable3D();
+        G.scene3d.setFreeCamera(true);
+        G.scene3d.resize();
+        G.scene3d.start();
+        G.dice3d.setVisible(true);
+        sync3DTokens();
+      }
+    } else {
+      G.settings.view3d = false;
+      if (G.scene3d) G.scene3d.stop();
+      if (G.dice3d) G.dice3d.setVisible(false);
+      $("board3d").hidden = true;
+      $("board").hidden = false;
+      $("dice").hidden = false;
+    }
+    saveSettings();
+    renderAll();
+    renderSettings();
+  }
+
+  // Pointer on the 3-D table: a press on the dice picks them up (drag) or taps them (click); elsewhere the camera orbits.
+  function pointOnTable(e) {
+    if (!G.scene3d || !G.dice3d) return null;
+    var r = G.scene3d.canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    var nx = (e.clientX - r.left) / r.width * 2 - 1;
+    var ny = -((e.clientY - r.top) / r.height * 2 - 1);
+    return G.dice3d.tablePoint(nx, ny);
+  }
+  function nearDice(pt) {
+    return G.dice3d.state().some(function (d) { return Math.hypot(d.x - pt.x, d.z - pt.z) < 0.9; });
+  }
+  function setupDice3DInput() {
+    var box = $("board3d");
+    // capture phase on the container: a press on the dice never reaches the canvas, so the camera does not orbit
+    box.addEventListener("pointerdown", function (e) {
+      if (!use3D() || e.button > 0 || !canRoll() || G.dice3d.isRolling()) return;
+      var pt = pointOnTable(e);
+      if (!pt || !nearDice(pt)) return;
+      e.stopPropagation();
+      G.dragDice = { x0: e.clientX, y0: e.clientY, pt: pt, last: pt, grabbed: false };
+    }, true);
+    window.addEventListener("pointermove", function (e) {
+      var d = G.dragDice;
+      if (!d || !use3D()) return;
+      if (!d.grabbed) {
+        if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) <= 10) return;   // a small wobble is still a tap
+        if (!G.dice3d.grab(d.pt)) { G.dragDice = null; return; }
+        d.grabbed = true;
+      }
+      var p = pointOnTable(e);
+      if (!p) return;
+      G.dice3d.move(p);
+      G.dice3d.shake({ x: p.x - d.last.x, z: p.z - d.last.z });
+      d.last = p;
+    });
+    function up() {
+      var d = G.dragDice;
+      if (!d) return;
+      G.dragDice = null;
+      if (!use3D()) return;
+      if (d.grabbed) {
+        if (canRoll()) tryRollFromDice(function () { return G.dice3d.release(); });
+        else G.dice3d.release();           // not allowed now: let the dice fall without counting
+      } else {
+        tryRollFromDice(tapThrow);
+      }
+    }
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  }
+  function tapThrow() { return G.dice3d.tap(); }
 
   // ---------- dice ----------
   function fitDice() {
@@ -368,12 +567,19 @@
     return !!G.state && !G.busy && !G.gameOver && curHuman() && G.rolled && !blockingPending();
   }
 
-  async function humanRoll() {
+  // throwFn (3-D only): returns Promise<[a, b]> from the physics dice. Without it, the flat dice roll.
+  async function humanRoll(throwFn) {
     if (!canRoll()) return;
     G.busy = true;
     renderAll();
-    var faces = E.rollDice(G.state);            // two dice, from the game's own seeded random
-    try { await Dice.roll(faces[0]); } catch (err) { reportError(err); }
+    var faces = null;
+    if (use3D() && throwFn) {
+      try { faces = await throwFn(); } catch (err) { reportError(err); }
+    }
+    if (!faces) {
+      faces = E.rollDice(G.state);            // two dice, from the game's own seeded random
+      try { await Dice.roll(faces[0]); } catch (err) { reportError(err); }
+    }
     $("hint").textContent = "掷出 " + faces[0] + " 和 " + faces[1] + "，合计 " + (faces[0] + faces[1]) + "。";
     var events = run("roll", function () { return E.roll(G.state, faces); });
     if (events) {
@@ -443,6 +649,44 @@
     renderAll();
   }
 
+  // 3-D bot: each roll comes from the physics dice; E.roll applies it, the piece walks, the log gets the line.
+  // A double rolls again (up to four rolls in a turn, the engine's own limit is three doubles = jail).
+  // A double can land on a buy or card step with the turn still open. E.botTurn would roll before it
+  // resolves a step, so the bot settles that step here, with the same rules as the engine's bot.
+  function resolveBotPending() {
+    var st = G.state, pd = st.pending, p = st.players[st.current];
+    if (!pd || pd.type === "rent") return [];
+    if (pd.type === "buy") return run("buy", function () { return p.cash - pd.price >= 150 ? E.buy(st) : E.decline(st); }) || [];
+    if (pd.type === "card") return run("drawCard", function () { return E.drawCard(st); }) || [];
+    // tax or debt: mortgage just enough (the engine's own mortgage rules), then pay or go bankrupt
+    var evs = [];
+    BOARD.spaces.forEach(function (s) {
+      if (p.cash >= pd.amount || !isProperty(s) || propOf(s.id).owner !== st.current || propOf(s.id).mortgaged) return;
+      try { evs = evs.concat(E.mortgage(st, s.id) || []); } catch (err) { /* this one cannot be mortgaged now */ }
+    });
+    return run("pay", function () { return p.cash >= pd.amount ? E.pay(st) : E.declareBankrupt(st); }) || evs;
+  }
+
+  async function botRollsPhysics() {
+    for (var k = 0; k < 8; k++) {
+      var st = G.state;
+      if (!st || st.over || st.hasRolled) break;
+      if (st.pending && st.pending.type !== "rent") {
+        logEvents(resolveBotPending());
+        renderAll();
+        continue;
+      }
+      var faces = null;
+      try { faces = await G.dice3d.roll(); } catch (err) { reportError(err); }
+      if (!faces) faces = E.rollDice(st);
+      var ev = run("roll", function () { return E.roll(st, faces); });
+      if (!ev) break;
+      await syncPositions();
+      logEvents(ev);
+      renderAll();
+    }
+  }
+
   // Bots: play whole turns one after another, with a pause between them.
   async function runBotsIfNeeded() {
     if (G.busy || G.gameOver || G.paused) return;
@@ -452,13 +696,34 @@
       renderAll();
       await wait(BOT_DELAY);
       var before = curIdx();
-      var events = run("botTurn", function () { return E.botTurn(G.state); });
-      if (events) {
-        var rollEv = events.find(function (e) { return e && e.kind === "roll"; });
-        if (rollEv) {
-          var shown = Array.isArray(rollEv.value) ? rollEv.value[0] : rollEv.value;
-          try { await Dice.roll(shown); } catch (err) { reportError(err); }
+      var events;
+      if (use3D()) {
+        await botRollsPhysics();
+        // the rolls are done; the engine resolves buying, cards and ending the turn (it rolls only if a double is still open)
+        events = G.state.over ? [] : run("botTurn", function () { return E.botTurn(G.state); });
+      } else {
+        events = run("botTurn", function () { return E.botTurn(G.state); });
+        if (events) {
+          var rollEv = events.find(function (e) { return e && e.kind === "roll"; });
+          if (rollEv) {
+            var shown = Array.isArray(rollEv.value) ? rollEv.value[0] : rollEv.value;
+            try { await Dice.roll(shown); } catch (err) { reportError(err); }
+          }
         }
+      }
+      if (!events) {
+        // the engine refused the bot's move: after three in a row, stop the bots so the page does not spin
+        G.botFails = (G.botFails || 0) + 1;
+        if (G.botFails >= 3) {
+          G.botFails = 0;
+          G.paused = true;
+          logLine("电脑这一步卡住了，已暂停。按“继续”再试。");
+          renderSettings();
+        }
+      } else {
+        G.botFails = 0;
+      }
+      if (events) {
         await syncPositions();
         logEvents(events);
       }
@@ -776,8 +1041,9 @@
   }
 
   // ---------- board and dice input ----------
-  function tryRollFromDice() { humanRoll(); }
+  function tryRollFromDice(throwFn) { humanRoll(throwFn); }
 
+  // The flat dice (2-D view). The 3-D dice have their own input (setupDice3DInput).
   function setupDiceInput() {
     var dice = $("dice");
     var startX = null, startY = null;
@@ -789,7 +1055,7 @@
       if (moved > 14) tryRollFromDice();         // dragged and let go: throw
     });
     dice.addEventListener("pointercancel", function () { startX = null; });
-    dice.addEventListener("click", tryRollFromDice);
+    dice.addEventListener("click", function () { tryRollFromDice(); });
     dice.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tryRollFromDice(); }
     });
@@ -821,6 +1087,12 @@
     var anyBot = G.settings.seats.slice(0, G.settings.players).indexOf("computer") >= 0;
     pb.hidden = !anyBot;
     pb.textContent = G.paused ? "继续" : "暂停";
+    var v3 = $("view3d-btn");
+    if (v3) {
+      v3.textContent = G.scene3dFailed ? "3D 不可用（保留平面桌面）" : "3D 桌面：" + (G.settings.view3d ? "开" : "关");
+      v3.disabled = !!G.scene3dFailed;
+      setPressed(v3, !!G.settings.view3d && !G.scene3dFailed);
+    }
     $("sound-toggle").textContent = "骰子声音：" + (G.settings.sound ? "开" : "关");
     setPressed($("sound-toggle"), G.settings.sound);
     $("show-errors").checked = G.settings.showErrors;
@@ -876,6 +1148,9 @@
     $("new-game").addEventListener("click", function () {
       askNewGame($("new-game"));
     });
+    $("view3d-btn").addEventListener("click", function () {
+      setView3D(!G.settings.view3d);
+    });
     $("end-new").addEventListener("click", function () { newGame(); });
   }
 
@@ -898,7 +1173,7 @@
 
   // ---------- wire up the buttons ----------
   function wireButtons() {
-    $("roll-btn").addEventListener("click", tryRollFromDice);
+    $("roll-btn").addEventListener("click", function () { tryRollFromDice(use3D() ? tapThrow : null); });
     $("end-btn").addEventListener("click", humanEnd);
     $("buy-btn").addEventListener("click", doBuy);
     $("decline-btn").addEventListener("click", doDecline);
@@ -924,10 +1199,11 @@
     wireButtons();
     setupDiceInput();
     setupSettings();
-    renderSettings();
     // The log is open on a wide screen and folded on a phone.
     $("log-panel").open = window.innerWidth >= 900;
     newGame();
+    if (G.settings.view3d) setView3D(true);     // remembered choice: 3-D on start (falls back to flat if unavailable)
+    renderSettings();
   }
 
   start();

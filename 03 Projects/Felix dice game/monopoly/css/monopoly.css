@@ -29,6 +29,8 @@
 
 /* Dice: a little bigger on a tablet, scaled down on a phone (set by ui.js) */
 #dice { touch-action:none; }
+.board3d { position:absolute; inset:0; overflow:hidden; border-radius:12px; touch-action:none; }
+.board3d canvas { touch-action:none; }
 
 /* Side panel */
 .side > * { flex-shrink:0; }
