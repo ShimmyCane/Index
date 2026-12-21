@@ -339,3 +339,82 @@ Built on `01 Research Library/round 4 robotics and biology (2026-12)/`. Same for
 - a regulator's inspection test for living materials (B3)
 - a multi-year field result for self-healing concrete (B4)
 - a material standard written by performance (B5)
+
+---
+
+# Part 3: added 2026-12-21 (round 5, robots and the three tiers of work)
+
+Built on `01 Research Library/round 5 robots and jobs (2026-12)/`. Premise to test [H]: robotics changes three tiers of work in order: risky jobs, repetitive skilled jobs, then basic jobs. Research suggests the order follows structure (repeated, bounded tasks first), not only danger or skill level [A].
+
+## C1. The safety case (S2, steady)
+
+**Built on:** legged robots now inspect and document hazardous sites with no pre-set routes, and reach holes, drop-offs and gas-check areas; the 2026 partnership claims over 90% less inspection time (vendor claim) [S, round 5 entry 01]. Replacement of the risky task itself is less shown [A].
+
+**Situation:** an insurer offers lower premiums on high-risk work, roofing and confined spaces, if a robot does the entry check and the firm can show the robot's log. A roofing contractor's crew refuses to be replaced; the client's lender asks who answers if the robot misses a defect.
+
+**The architect owns:** the design of the access and the inspection route the robot needs; the record of what the robot checked.
+**The architect answers for:** a defect the robot could not reach, because the design did not allow for a robot.
+
+**Pressure:** the safety case is strong, and the insurer's offer rewards the firm that buys the robot first. The architect's design decides whether the robot can do its job at all.
+
+**Questions for the table:**
+- Who writes the access requirement: the architect, the insurer, or the regulator?
+- If a robot's log shows the work was checked, does the architect still carry the risk of an unseen defect?
+- Does a robot-readable building (access panels, fixed reference points) become a condition for cover?
+
+**Wrenches:** W22 (the sensor stops reporting), W10 (the insurer says no), W9 (the robot works through the night).
+
+**Fast branch:** the robot does the entry check and the repair. The architect's role becomes the access specification and the answer on the log.
+
+**Would change it:** an insurer that publishes a robot-readiness standard, or a court case on a robot's missed defect.
+
+## C2. The missing rung (S3, steady)
+
+**Built on:** repetitive skilled work has working machines at demo and early-deployment scale: bricklaying (company claims of 360 blocks an hour, with trial reports near 285) and drywall finishing (vendor claims of up to 60% schedule cut) [S, round 5 entry 02]. Apprentice numbers are rising, while about 20% of the workforce is over 55 [S, entry 03].
+
+**Situation:** a firm buys finishing and bricklaying robots and stops hiring apprentices for those trades. Ten years on, the firm has robots but few people who can judge when a wall is good enough, or spot the error the robot repeats.
+
+**The architect owns:** the specification of finish and tolerance that the judgement is checked against.
+**The architect answers for:** a finish the robot passed and no one could check, because the people who could check were never trained.
+
+**Pressure:** the savings are real in year one. The cost falls in year ten, and no single firm pays it.
+
+**Questions for the table:**
+- Who trains the judgement that checks the robot: the firm, the trade body, the state, or the robot maker?
+- If the apprentice's hours fall, what is the substitute training, and who pays for it?
+- Does the architect's specification become the training material?
+
+**Wrenches:** W3 (the trade's crew has no design role), W27 (a design record outlives its tool), W33 (the lead-time wrench).
+
+**Fast branch:** the robot's judgement improves, so fewer people are needed to check it. The question moves to who is accountable when no human has done the work for a decade.
+
+**Would change it:** a funded training route that keeps apprentices on robot-equipped sites, or productivity data that shows the savings are not sustained.
+
+## C3. The labour that stays (S3, steady)
+
+**Built on:** basic and unstructured site labour is the hardest for robots, and the 2026 sources describe site work as unstructured [S, round 5 entry 01 and McKinsey outlook in round 4]. The UK reads the problem as mismatch, not headcount [S, entry 03].
+
+**Situation:** the skilled and repetitive trades are robotised. Basic site labour (carrying, clearing, cleaning, material handling) remains human because the site is too messy for machines. Wages for those tasks fall because the labour pool grows, and the people left do the most physical load.
+
+**The architect owns:** the design of site logistics and the delivery route, which decide how much basic labour is needed.
+**The architect answers for:** a logistics design that put the heaviest load on the people with the least protection.
+
+**Pressure:** the cheapest labour is the most exposed. The architect can reduce basic labour through design, which may be the same as reducing jobs.
+
+**Questions for the table:**
+- Does the design reduce the heavy lifting, or does it reduce the number of jobs? Who decides?
+- If basic labour is the last human work on site, who pays for its safety?
+- Does a design that removes carrying (prefab, factory delivery) help the people who stay, or move them?
+
+**Wrenches:** W23 (the union stops the night), W9 (the robot works through the night), W3 (the trade's crew has no design role).
+
+**Fast branch:** the machines for unstructured sites arrive, and this tier falls too. The question returns to whether the people who did it have anything else.
+
+**Would change it:** a general-purpose site robot with measured reliability, or a labour standard for the last human tasks.
+
+## Part 3 signposts [A]
+
+- a robot-readiness standard from an insurer or regulator (C1)
+- a funded apprentice route on robot-equipped sites (C2)
+- productivity data (BLS or Census) on robotised trades (C2)
+- a general-purpose site robot with independent reliability data (C3)
