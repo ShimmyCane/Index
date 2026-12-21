@@ -215,3 +215,127 @@ Watch for these in the next round. Each one would move several scenarios at once
 1. Should the architect scenarios sit inside the stage tables, or in their own tab on the page?
 2. Which scenario should the table run first: A3 (the rule) or A2 (the renewal form)?
 3. Should any scenario move to the website first (see the 2026-12-12 note on exploration paths)?
+
+---
+
+# Part 2: added 2026-12-21 (round 4, robotics and biology)
+
+Built on `01 Research Library/round 4 robotics and biology (2026-12)/`. Same format: built on, what the architect owns and answers for, questions, wrenches, fast branch, what would change it. Tags as before.
+
+## B1. The rally robot on the site (S2, steady)
+
+**Built on:** robots now sustain rallies and learn whole-body racket control in simulation, transferring to hardware [S, round 4 entry 01]. A construction humanoid is still expected about a decade out, and site dexterity is the gap [S, entry 02].
+
+**Situation:** a contractor demonstrates a reactive robot that catches and places panels in a fast loop. The demo is a rally. The site is a room with a moving crew, a crane and a ceiling that is not quite level.
+
+**The architect owns:** the tolerance and fixing spec the robot must meet. A loose spec gives the robot nothing to hit.
+**The architect answers for:** a panel placed to a tolerance the drawing never stated.
+
+**Pressure:** the demo makes the robot look ready. The drawings were not made for a robot's reach and error.
+
+**Questions for the table:**
+- Who writes the tolerance a robot can meet: the robot maker, the contractor or the architect?
+- Does a design with robot-readable fixings (fixed reach heights, repeatable connections) cost more or less?
+- If the robot misses, who signs the fix?
+
+**Wrenches:** W3 (the trade's crew has no design role), W9 (the robot works through the night), W33 (the lead-time wrench).
+
+**Fast branch:** the robot learns the site from scans in a day. The architect's model becomes the training ground; the spec is what the robot is trained against.
+
+**Would change it:** a construction-specific pilot with measured placement error.
+
+## B2. The design the robot can read (S1, steady) [A]
+
+**Built on:** dexterity demos are general, not site-specific; the unsolved list includes dexterity and perception robustness [S, round 4 entry 02].
+
+**Situation:** the practice starts to design details for robots as well as people: bigger clearances, fixed reference points, fewer custom parts. The client asks whether this makes the building worse for people.
+
+**The architect owns:** the choice of which details are robot-readable, and why.
+**The architect answers for:** a detail that is good for the robot and bad for a person who has to repair it.
+
+**Pressure:** the clearest robot-readable design is the most repetitive one. Repetition is the thing the architect was hired to avoid.
+
+**Questions for the table:**
+- Does a robot-friendly detail become a style, as pitch roofs did? (Round 2, styles and language.)
+- Who checks that a robot-friendly detail still works for a human repair?
+- Is this a design choice the architect should make now, before any robot needs it?
+
+**Wrenches:** W40 (five options, one chosen), W31 (the stamp survives).
+
+**Fast branch:** the robots are general enough that the detail no longer matters to them. The design choice becomes a question about the people who will repair the building.
+
+**Would change it:** a robot that does well with irregular details, or a repair standard that names a reach height.
+
+## B3. The living panel with no owner (S3, fast RSI)
+
+**Built on:** engineered living tissue is lab-scale, about one square centimetre so far, with a target of one cubic centimetre; the EU says living materials fit no existing regulatory framework [S, round 4 entry 05].
+
+**Situation:** a panel of living tissue is offered as a facade element for a clinic. It grows its own surface and needs feeding. The client asks for a warranty.
+
+**The architect owns:** the specification of the living element and the maintenance route.
+**The architect answers for:** a panel that dies, and the decision on when it is dead.
+
+**Pressure:** the sustainability case is strong, and no code tells anyone how to inspect it.
+
+**Questions for the table:**
+- Who is the owner of a living element: the maker, the building owner, or the organism?
+- Who decides it has failed, and by what test?
+- What does a lender accept as the life of the element?
+
+**Wrenches:** W37 (the grown element), W27 (a design record outlives its tool), W39 (the verifier is wrong).
+
+**Fast branch:** the living panels grow to order on site. The question becomes who keeps the biological record for the life of the building.
+
+**Would change it:** a regulator that names an inspection test for living materials.
+
+## B4. The tramway that heals (S2, steady)
+
+**Built on:** self-healing concrete is in field trials; a TU Delft project on a Dutch tramway is reported; the healing figures are lab figures under optimal curing [S, round 4 entry 04].
+
+**Situation:** a city wants self-healing concrete for a tram track to cut maintenance. The mix is more expensive; the claim is that cracks heal in the field. The architect is asked to write the inspection regime.
+
+**The architect owns:** the inspection and the performance test that proves the healing on the real structure.
+**The architect answers for:** a crack that did not heal, and a warranty that assumed it would.
+
+**Pressure:** the lab claim is clean; the site is wet, cold, and busy. The city wants a number now.
+
+**Questions for the table:**
+- What does the warranty cover: the mix, the spores or the outcome?
+- Who checks for healing, and how often, and at whose cost?
+- Does a self-healing claim change the design life in the lender's model?
+
+**Wrenches:** W36 (model trust), W22 (the sensor stops reporting), W2 (the contract shifts the risk).
+
+**Fast branch:** embedded sensors report healing in real time. The inspection becomes data, and the question moves to who reads it.
+
+**Would change it:** a published field test with measured healing over several years.
+
+## B5. The material with no molecule in view (S3, fast RSI)
+
+**Built on:** AI-designed proteins can be tested in very large runs (20,000 designs in one experiment) [S, round 4 entry 03]. The review names sustainable materials as a target; no building material from designed proteins was found.
+
+**Situation:** a manufacturer offers a cladding material whose protein structure was generated by a model. The data sheet gives performance, not the design. The architect is asked to put it in a material passport.
+
+**The architect owns:** the material passport and the record of why the material was chosen.
+**The architect answers for:** a performance claim the design record cannot explain.
+
+**Pressure:** the performance is better than any catalogue product. Nobody can say why, in terms a building official accepts.
+
+**Questions for the table:**
+- What must the design record hold for a generated material to be accepted?
+- If the maker closes, can the material be tested again?
+- Does the architect specify what the material does, not what it is made of?
+
+**Wrenches:** W27 (the vendor closes), W31 (the stamp survives), W36 (model trust).
+
+**Fast branch:** generated materials are common. The passport becomes the only shared record, and the architect's specification is written against performance tests.
+
+**Would change it:** a material standard that is written by performance, not by composition.
+
+## Part 2 signposts [A]
+
+- a construction-specific robot pilot with measured placement error (B1)
+- a robot-readable detail standard or repair code (B2)
+- a regulator's inspection test for living materials (B3)
+- a multi-year field result for self-healing concrete (B4)
+- a material standard written by performance (B5)
