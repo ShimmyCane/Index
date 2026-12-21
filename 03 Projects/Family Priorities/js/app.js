@@ -200,6 +200,15 @@
     openSheet(t.title, function (body) {
       body.appendChild(btn('\u2713  Completed', 'btn-quiet', function () { reasonSheet(t, 'complete'); }));
       body.appendChild(btn('\u2715  Abandoned', 'btn-quiet', function () { reasonSheet(t, 'abandon'); }));
+      body.appendChild(btn('\uD83D\uDCC5  Add to calendar', 'btn-quiet', function () {
+        var ls = S.lists(), listName = null, i;
+        for (i = 0; i < ls.length; i++) { if (ls[i].id === t.listId) { listName = ls[i].name; } }
+        if (!FP.calendar || !FP.calendar.icsFor(t, listName)) {
+          toast('Give it a date first, then add it to the calendar.');
+          return;
+        }
+        FP.calendar.download(t, listName);
+      }));
       body.appendChild(btn('\u263E  Snooze until a date', 'btn-quiet', function () { snoozeSheet(t); }));
       body.appendChild(btn('\u2192  Move to another list', 'btn-quiet', function () { moveSheet(t); }));
       body.appendChild(btn('Delete for good', 'btn-danger', function () { deleteSheet(t); }));
