@@ -21,7 +21,7 @@
    Variables: --paper --surface --ink --ink-soft --line --accent --accent-soft --warn --radius. */
 
 :root {
-  --paper: #f4f3ee;
+  --paper: #f3f2ed;
   --surface: #fdfcf9;
   --ink: #3b4045;
   --ink-soft: #7b8087;
@@ -49,6 +49,8 @@ body {
 }
 #app { height: 100dvh; display: flex; flex-direction: column; }
 button, input, select, textarea { font: inherit; color: inherit; }
+/* iOS Safari zooms the page when a field is focused if its text is under 16 px. Never go below 17 px (the size the fields use), even for fields added later by script. */
+input, select, textarea { font-size: max(17px, 1em) !important; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
