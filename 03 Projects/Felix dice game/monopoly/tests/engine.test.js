@@ -63,11 +63,14 @@ function cardsOnly(action) {
 
 var PLAYERS3 = [{ name: 'Ann', human: true }, { name: 'Bob', human: false }, { name: 'Cy', human: false }];
 
+var EMPTY_CARDS = { chance: [], chest: [] };
+
 function game(opts) {
   opts = opts || {};
   return E.newGame(BOARD, opts.cards || FULL_CARDS, {
     players: opts.players || [{ name: 'Ann', human: true }, { name: 'Bob', human: false }],
-    seed: opts.seed === undefined ? 7 : opts.seed
+    seed: opts.seed === undefined ? 7 : opts.seed,
+    rules: opts.rules
   });
 }
 
@@ -120,7 +123,7 @@ test('landing on an unowned property gives pending buy; buy() moves the price', 
   var before = s.players[0].cash;
   E.buy(s);
   assert.strictEqual(s.players[0].cash, before - 60);
-  assert.strictEqual(s.bank.cash, E.BANK_START - 2 * 1500 + 60 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0 + 0 - 0);
+  assert.strictEqual(s.bank.cash, E.BANK_START - 2 * 1500 + 60);
   assert.strictEqual(s.props[1].owner, 0);
   assert.strictEqual(s.pending, null);
 });
@@ -267,17 +270,18 @@ test('utility rent is 4x, then 10x the last die roll', function () {
   assert.strictEqual(E.computeRent(s, 12), 50);
 });
 
-test('gotojail sends the player to jail; a 6 frees them', function () {
+test('gotojail sends the player to jail; doubles free them and move them', function () {
   var s = game();
   at(s, 0, 14);
-  E.roll(s, 4);           // 14 -> 18 gotojail
+  E.roll(s, [1, 3]);      // 14 -> 18 gotojail
   assert.strictEqual(s.players[0].inJail, true);
   assert.strictEqual(s.players[0].pos, 6);
   finish(s); turnOf(s, 1); at(s, 1, 10); E.roll(s, 1); finish(s); // Bob's turn in between (lands on C1, declined)
   turnOf(s, 0);
-  E.roll(s, 6);
+  E.roll(s, [3, 3]);      // doubles: out of jail, 6 -> 12
   assert.strictEqual(s.players[0].inJail, false);
   assert.strictEqual(s.players[0].pos, 12);
+  assert.strictEqual(s.hasRolled, true, 'a jail release by doubles gives no extra roll');
 });
 
 test('jail: waits two turns, then pays the fine on the third', function () {
@@ -300,11 +304,221 @@ test('endTurn is refused while a buy is still pending', function () {
   assert.throws(function () { E.endTurn(s); }, /finish the buy/);
 });
 
-test('an illegal roll (value 7, or rolling twice) throws', function () {
+test('an illegal roll (bad faces, bad total, or rolling twice) throws', function () {
   var s = game();
-  assert.throws(function () { E.roll(s, 7); }, /1 to 6/);
-  E.roll(s, 2);
-  assert.throws(function () { E.roll(s, 2); }, /already rolled/);
+  assert.throws(function () { E.roll(s, [7, 1]); }, /1 to 6/);
+  assert.throws(function () { E.roll(s, [1]); }, /1 to 6/);
+  assert.throws(function () { E.roll(s, 13); }, /1 to 12/);
+  assert.strictEqual(s.hasRolled, false, 'refused rolls change nothing');
+  E.roll(s, [1, 2]);
+  assert.throws(function () { E.roll(s, [1, 2]); }, /already rolled/);
+});
+
+// ---- two dice, doubles ----
+test('two dice: the roll is the sum of the faces', function () {
+  var s = game();
+  var ev = E.roll(s, [2, 3]);
+  assert.strictEqual(s.players[0].pos, 5);
+  assert.strictEqual(s.lastRoll, 5);
+  assert.strictEqual(s.players[0].doublesCount, 0);
+  var roll = ev.filter(function (e) { return e.kind === 'roll'; })[0];
+  assert.strictEqual(roll.value, 5);
+  assert.deepStrictEqual(roll.dice, [2, 3]);
+  assert.strictEqual(roll.doubles, false);
+});
+
+test('two dice: rollDice gives two faces 1..6 from the seeded rng, same seed same faces', function () {
+  var a = game({ seed: 11 }), b = game({ seed: 11 });
+  for (var k = 0; k < 50; k++) {
+    var d = E.rollDice(a);
+    assert.ok(Array.isArray(d) && d.length === 2, 'two faces');
+    d.forEach(function (f) { assert.ok(f >= 1 && f <= 6 && Math.floor(f) === f, 'face 1..6'); });
+    assert.deepStrictEqual(d, E.rollDice(b));
+  }
+});
+
+test('two dice: doubles give one more roll in the same turn', function () {
+  var s = game({ cards: EMPTY_CARDS });
+  var ev = E.roll(s, [1, 1]);     // 0 -> 2, doubles
+  assert.strictEqual(s.players[0].pos, 2);
+  assert.strictEqual(s.players[0].doublesCount, 1);
+  assert.strictEqual(s.hasRolled, false, 'may roll again');
+  assert.ok(ev.some(function (e) { return e.kind === 'roll_again'; }));
+  assert.throws(function () { E.endTurn(s); }, /roll first/, 'the turn cannot end before the extra roll');
+  E.roll(s, [1, 2]);              // 2 -> 5, not doubles: count resets
+  assert.strictEqual(s.players[0].pos, 5);
+  assert.strictEqual(s.players[0].doublesCount, 0);
+  finish(s);                      // declines the rail (buy pending), ends turn
+  assert.strictEqual(s.current, 1);
+});
+
+test('two dice: three doubles in a row send the player to jail (no move on the third)', function () {
+  var s = game({ cards: EMPTY_CARDS });
+  E.roll(s, [1, 1]);              // 0 -> 2
+  E.roll(s, [2, 2]);              // 2 -> 6 (Jail, just visiting)
+  var ev = E.roll(s, [3, 3]);     // third double: straight to jail
+  assert.strictEqual(s.players[0].inJail, true);
+  assert.strictEqual(s.players[0].pos, 6, 'jail square, not 6 + 6');
+  assert.strictEqual(s.players[0].doublesCount, 0, 'reset after jail');
+  assert.strictEqual(s.hasRolled, true, 'jail ends the turn');
+  assert.ok(ev.some(function (e) { return e.kind === 'triple_doubles'; }));
+  finish(s);
+  assert.strictEqual(s.current, 1);
+});
+
+test('two dice: doubles release from jail and move, without an extra roll', function () {
+  var s = game({ cards: EMPTY_CARDS });
+  s.players[0].inJail = true; s.players[0].pos = 6;
+  E.roll(s, [2, 2]);
+  assert.strictEqual(s.players[0].inJail, false);
+  assert.strictEqual(s.players[0].pos, 10);
+  assert.strictEqual(s.hasRolled, true);
+});
+
+test('two dice: a non-double in jail still waits', function () {
+  var s = game({ cards: EMPTY_CARDS });
+  s.players[0].inJail = true; s.players[0].pos = 6;
+  E.roll(s, [1, 2]);
+  assert.strictEqual(s.players[0].inJail, true);
+  assert.strictEqual(s.players[0].pos, 6);
+});
+
+// ---- family rules: Free time and pot ----
+test('family rules off: Free time pays nothing and the pot stays at 0', function () {
+  var s = game({ cards: EMPTY_CARDS });
+  assert.strictEqual(s.rules.familyRules, false);
+  at(s, 0, 7);
+  var before = s.players[0].cash;
+  E.roll(s, 3);                   // 7 -> 10 Free
+  assert.strictEqual(s.players[0].cash, before);
+  E.endTurn(s);
+  turnOf(s, 0); at(s, 0, 1);
+  E.roll(s, 3);                   // 1 -> 4 Tax 100
+  E.pay(s);
+  assert.strictEqual(s.rules.freeParkingPot, 0, 'no pot without family rules');
+});
+
+test('family rules, fixed: landing on Free time takes 75 from the bank', function () {
+  var s = game({ cards: EMPTY_CARDS, rules: { familyRules: true, freeParking: 'fixed', freeParkingFixed: 75 } });
+  at(s, 0, 7);
+  var before = s.players[0].cash, bank = s.bank.cash;
+  var ev = E.roll(s, 3);          // 7 -> 10 Free
+  assert.strictEqual(s.players[0].cash, before + 75);
+  assert.strictEqual(s.bank.cash, bank - 75);
+  assert.ok(ev.some(function (e) { return e.kind === 'free_parking' && e.amount === 75; }));
+});
+
+test('family rules, fixed: default amount is 75', function () {
+  var s = game({ cards: EMPTY_CARDS, rules: { familyRules: true } });
+  assert.strictEqual(s.rules.freeParking, 'fixed');
+  assert.strictEqual(s.rules.freeParkingFixed, 75);
+});
+
+test('family rules, pot: tax fills the pot; Free time takes the whole pot and resets it', function () {
+  var s = game({ cards: EMPTY_CARDS, rules: { familyRules: true, freeParking: 'pot' } });
+  at(s, 0, 1);
+  E.roll(s, 3);                   // 1 -> 4 Tax 100
+  assert.strictEqual(s.pending.type, 'tax');
+  E.pay(s);
+  assert.strictEqual(s.rules.freeParkingPot, 100);
+  E.endTurn(s);
+  turnOf(s, 1); at(s, 1, 7);
+  var bob = s.players[1].cash;
+  var ev = E.roll(s, 3);          // 7 -> 10 Free
+  assert.strictEqual(s.players[1].cash, bob + 100);
+  assert.strictEqual(s.rules.freeParkingPot, 0);
+  assert.ok(ev.some(function (e) { return e.kind === 'free_parking' && e.amount === 100; }));
+});
+
+test('family rules, pot: a jail fine goes into the pot', function () {
+  var s = game({ cards: EMPTY_CARDS, rules: { familyRules: true, freeParking: 'pot' } });
+  s.players[0].inJail = true; s.players[0].pos = 6; s.players[0].jailTurns = 2;
+  E.roll(s, [1, 2]);              // third turn: fine 50, then move 3
+  assert.strictEqual(s.players[0].inJail, false);
+  assert.strictEqual(s.rules.freeParkingPot, 50);
+});
+
+// ---- family rules: the two new card actions ----
+function cardGame(action, familyRules) {
+  return E.newGame(BOARD, cardsOnly(action), {
+    players: PLAYERS3, seed: 5, rules: familyRules === undefined ? undefined : { familyRules: familyRules }
+  });
+}
+// Ann (player 0) lands on Chance and draws the one test card.
+function drawTestCard(s) {
+  at(s, 0, 7);
+  E.roll(s, 1);                   // 7 -> 8 Chance
+  return E.drawCard(s);
+}
+
+test('takeHalfRichest, rules on: the richest pays half their cash to the bank', function () {
+  var s = cardGame({ type: 'takeHalfRichest' }, true);
+  s.players[1].cash = 3000;       // Bob is the richest
+  var bank = s.bank.cash;
+  drawTestCard(s);
+  assert.strictEqual(s.players[1].cash, 1500);
+  assert.strictEqual(s.players[0].cash, 1500, 'the current player is not charged');
+  assert.strictEqual(s.bank.cash, bank + 1500);
+});
+
+test('takeHalfRichest, rules on: nothing happens when the current player is the richest', function () {
+  var s = cardGame({ type: 'takeHalfRichest' }, true);
+  s.players[0].cash = 5000;
+  var ev = drawTestCard(s);
+  assert.strictEqual(s.players[0].cash, 5000);
+  assert.strictEqual(s.players[1].cash, 1500);
+  assert.ok(ev.some(function (e) { return e.kind === 'family_card' && /最富/.test(e.text); }));
+});
+
+test('takeHalfRichest, rules on: bankrupt players are skipped', function () {
+  var s = cardGame({ type: 'takeHalfRichest' }, true);
+  s.players[1].bankrupt = true; s.players[1].cash = 9000;
+  s.players[2].cash = 3000;       // Cy is the richest left
+  drawTestCard(s);
+  assert.strictEqual(s.players[2].cash, 1500);
+  assert.strictEqual(s.players[1].cash, 9000, 'bankrupt player untouched');
+});
+
+test('takeHalfRichest, rules off: does nothing and says the family rule is off', function () {
+  var s = cardGame({ type: 'takeHalfRichest' }, false);
+  s.players[1].cash = 3000;
+  var ev = drawTestCard(s);
+  assert.strictEqual(s.players[1].cash, 3000);
+  assert.ok(ev.some(function (e) { return e.kind === 'family_card' && /家庭规则关着/.test(e.text); }));
+});
+
+test('giveHalfPoorest, rules on: the current player gives half their cash to the poorest', function () {
+  var s = cardGame({ type: 'giveHalfPoorest' }, true);
+  s.players[0].cash = 1000; s.players[1].cash = 1500; s.players[2].cash = 400;
+  drawTestCard(s);
+  assert.strictEqual(s.players[0].cash, 500);
+  assert.strictEqual(s.players[2].cash, 900);
+  assert.strictEqual(s.players[1].cash, 1500);
+});
+
+test('giveHalfPoorest, rules on: nothing happens when nobody is poorer', function () {
+  var s = cardGame({ type: 'giveHalfPoorest' }, true);
+  s.players[0].cash = 300; s.players[1].cash = 1500; s.players[2].cash = 400;
+  var ev = drawTestCard(s);
+  assert.strictEqual(s.players[0].cash, 300);
+  assert.strictEqual(s.players[2].cash, 400);
+  assert.ok(ev.some(function (e) { return e.kind === 'family_card' && /不生效/.test(e.text); }));
+});
+
+test('giveHalfPoorest, rules on: bankrupt players are skipped', function () {
+  var s = cardGame({ type: 'giveHalfPoorest' }, true);
+  s.players[0].cash = 1000; s.players[1].cash = 1500; s.players[2].cash = 0; s.players[2].bankrupt = true;
+  drawTestCard(s);
+  assert.strictEqual(s.players[0].cash, 1000, 'no poorer live player, so nothing');
+});
+
+test('giveHalfPoorest, rules off: does nothing and says the family rule is off', function () {
+  var s = cardGame({ type: 'giveHalfPoorest' }, false);
+  s.players[0].cash = 1000; s.players[2].cash = 400;
+  var ev = drawTestCard(s);
+  assert.strictEqual(s.players[0].cash, 1000);
+  assert.strictEqual(s.players[2].cash, 400);
+  assert.ok(ev.some(function (e) { return e.kind === 'family_card' && /家庭规则关着/.test(e.text); }));
 });
 
 test('state is plain JSON and survives a round trip', function () {

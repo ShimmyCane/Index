@@ -27,6 +27,7 @@
   }
 
   function rollDie(state) { return 1 + Math.floor(rand(state) * 6); }
+  function rollDice(state) { return [rollDie(state), rollDie(state)]; }
 
   function shuffle(state, arr) {
     for (var i = arr.length - 1; i > 0; i--) {
@@ -118,6 +119,14 @@
     debit(state, from, amt);
     credit(state, to, amt);
   }
+  // Family rules, Free time pot: money paid to the bank in tax, fines and card penalties fills the pot.
+  // The pot is a count of money already held by the bank, so money stays conserved.
+  function potOn(state) {
+    return !!(state.rules && state.rules.familyRules && state.rules.freeParking === 'pot');
+  }
+  function toPot(state, amt) {
+    if (potOn(state) && amt > 0) state.rules.freeParkingPot += amt;
+  }
   // Bank pays a player, never more than the bank holds (the bank ledger never goes negative).
   function fromBank(state, to, amt, events) {
     var paid = Math.max(0, Math.min(amt, state.bank.cash));
@@ -182,6 +191,8 @@
     p.pos = jailIndex(state);
     p.inJail = true;
     p.jailTurns = 0;
+    p.doublesCount = 0;
+    state.hasRolled = true; // going to jail ends the turn: no extra roll
     events.push({ kind: 'jail', playerId: pid, text: p.name + ' 去监狱' });
   }
 
@@ -220,6 +231,23 @@
     }
   }
 
+  // Family rules only. Fixed: the bank pays a set amount. Pot: the player takes the whole pot.
+  function landOnFree(state, pid, events) {
+    var r = state.rules, p = state.players[pid];
+    if (!r || !r.familyRules) return;
+    if (r.freeParking === 'pot') {
+      var pot = r.freeParkingPot;
+      r.freeParkingPot = 0;
+      var got = fromBank(state, pid, pot, events);
+      events.push({ kind: 'free_parking', playerId: pid, amount: got, mode: 'pot',
+        text: p.name + ' 在免费停车拿走奖池 ' + moneyText(state, got) });
+    } else {
+      var paid = fromBank(state, pid, r.freeParkingFixed, events);
+      events.push({ kind: 'free_parking', playerId: pid, amount: paid, mode: 'fixed',
+        text: p.name + ' 在免费停车领取 ' + moneyText(state, paid) });
+    }
+  }
+
   function landOn(state, pid, i, events, fromCard) {
     var s = space(state, i), p = state.players[pid];
     events.push({ kind: 'land', playerId: pid, spaceId: i, text: p.name + ' 走到 ' + s.name });
@@ -231,6 +259,9 @@
         if (p.cash >= (s.amount || 0)) state.pending = { type: 'tax', spaceId: i, amount: s.amount || 0 };
         else setDebt(state, null, s.amount || 0, events);
         break;
+      case 'free':
+        landOnFree(state, pid, events);
+        break;
       case 'chance':
       case 'chest':
         if (!fromCard) drawToPending(state, s.type, pid, events);
@@ -241,7 +272,7 @@
         landOnOwnable(state, pid, i, events);
         break;
       default:
-        break; // start, jail (just visiting), free
+        break; // start, jail (just visiting)
     }
   }
 
@@ -281,6 +312,7 @@
     var pid = state.current;
     if (state.players[pid].cash >= amt) {
       transfer(state, pid, to, amt);
+      if (to === null) toPot(state, amt);
       events.push({ kind: 'pay', playerId: pid, to: to, amount: amt,
         text: state.players[pid].name + ' 付 ' + moneyText(state, amt) });
     } else {
@@ -323,9 +355,55 @@
     payOrDebt(state, null, cost, events);
   }
 
+  // Family-rule cards: they act only when state.rules.familyRules is on.
+  function familyCardOff(events, card) {
+    events.push({ kind: 'family_card', card: card, text: '家庭规则关着，这张卡不生效' });
+  }
+
+  // The richest non-bankrupt player pays half of their cash to the bank (card penalty: goes to the pot).
+  function takeHalfRichest(state, events) {
+    if (!state.rules || !state.rules.familyRules) return familyCardOff(events, 'takeHalfRichest');
+    var max = -1;
+    state.players.forEach(function (q) { if (!q.bankrupt && q.cash > max) max = q.cash; });
+    var cur = state.players[state.current];
+    if (cur.cash >= max) {
+      events.push({ kind: 'family_card', card: 'takeHalfRichest', playerId: state.current,
+        text: cur.name + ' 是最富的人，这张卡不扣钱' });
+      return;
+    }
+    var k = 0;
+    while (state.players[k].bankrupt || state.players[k].cash !== max) k++;
+    var rich = state.players[k], amt = Math.floor(rich.cash / 2);
+    transfer(state, k, null, amt);
+    toPot(state, amt);
+    events.push({ kind: 'family_card', card: 'takeHalfRichest', playerId: k, amount: amt,
+      text: rich.name + ' 是最富的人，交一半 ' + moneyText(state, amt) + ' 给银行' });
+  }
+
+  // The current player gives half of their cash to the poorest other non-bankrupt player, if that player is poorer.
+  function giveHalfPoorest(state, events) {
+    if (!state.rules || !state.rules.familyRules) return familyCardOff(events, 'giveHalfPoorest');
+    var cur = state.current, p = state.players[cur], min = Infinity, k = -1;
+    state.players.forEach(function (q, j) {
+      if (j === cur || q.bankrupt) return;
+      if (q.cash < min) { min = q.cash; k = j; }
+    });
+    if (k < 0 || min >= p.cash) {
+      events.push({ kind: 'family_card', card: 'giveHalfPoorest', playerId: cur,
+        text: '没有人比 ' + p.name + ' 穷，这张卡不生效' });
+      return;
+    }
+    var amt = Math.floor(p.cash / 2);
+    transfer(state, cur, k, amt);
+    events.push({ kind: 'family_card', card: 'giveHalfPoorest', playerId: cur, to: k, amount: amt,
+      text: p.name + ' 把一半 ' + moneyText(state, amt) + ' 给 ' + state.players[k].name });
+  }
+
   function applyAction(state, a, events) {
     var pid = state.current, p = state.players[pid];
     switch (a.type) {
+      case 'takeHalfRichest': takeHalfRichest(state, events); break;
+      case 'giveHalfPoorest': giveHalfPoorest(state, events); break;
       case 'moveTo': moveToSpace(state, pid, a.space, !!a.collectStart, events); break;
       case 'moveBy': moveBySteps(state, pid, a.steps, events); break;
       case 'pay':
@@ -361,6 +439,7 @@
     var b = clone(board);
     var c = clone(cards || { chance: [], chest: [] });
     var start = b.startMoney || 0;
+    var r = opts.rules || {};
     var state = {
       board: b,
       cards: { chance: c.chance || [], chest: c.chest || [] },
@@ -375,11 +454,17 @@
       lastRoll: 0,
       pending: null,
       over: false,
-      winner: null
+      winner: null,
+      rules: {
+        familyRules: !!r.familyRules,
+        freeParking: r.freeParking === 'pot' ? 'pot' : 'fixed',
+        freeParkingFixed: isInt(r.freeParkingFixed) ? r.freeParkingFixed : 75,
+        freeParkingPot: 0
+      }
     };
     list.forEach(function (p, k) {
       state.players.push({ name: p.name || ('Player ' + (k + 1)), human: !!p.human, cash: start,
-        pos: 0, inJail: false, jailTurns: 0, jailCards: 0, bankrupt: false });
+        pos: 0, inJail: false, jailTurns: 0, jailCards: 0, doublesCount: 0, bankrupt: false });
       state.bank.cash -= start;
     });
     b.spaces.forEach(function () { state.props.push({ owner: null, houses: 0, mortgaged: false }); });
@@ -392,23 +477,49 @@
   }
 
   // ---- public: dice and turn ----
+  // Dice: a pair [a, b] of faces 1..6 (two dice), or one number 1..12 (a total, never doubles).
+  function readDice(value) {
+    if (Array.isArray(value)) {
+      var a = value[0], b = value[1];
+      if (value.length !== 2 || !isInt(a) || !isInt(b) || a < 1 || a > 6 || b < 1 || b > 6) {
+        fail('each die must be a whole number 1 to 6');
+      }
+      return { total: a + b, a: a, b: b, doubles: a === b };
+    }
+    if (!isInt(value) || value < 1 || value > 12) fail('dice total must be 1 to 12');
+    return { total: value, a: null, b: null, doubles: false };
+  }
+
+  // Rolling two equal dice gives one more roll in the same turn, except a jail release by doubles
+  // (that roll only frees and moves). Three doubles in a row send the player to jail.
   function roll(state, value) {
     var pid = requireCurrent(state), p = state.players[pid];
     if (state.hasRolled) fail('already rolled this turn');
-    if (state.pending) fail('finish the pending step first');
-    if (!isInt(value) || value < 1 || value > 6) fail('dice value must be 1 to 6');
+    if (state.pending && state.pending.type !== 'rent') fail('finish the pending step first');
+    var d = readDice(value);
+    state.pending = null; // an unpaid rent note from the last landing does not block the next roll
     var events = [];
     state.hasRolled = true;
-    state.lastRoll = value;
-    events.push({ kind: 'roll', playerId: pid, value: value, text: p.name + ' 掷出 ' + value });
+    state.lastRoll = d.total;
+    var shown = d.a === null ? String(d.total) : d.a + ' 和 ' + d.b + (d.doubles ? '（双数）' : '，共 ' + d.total);
+    events.push({ kind: 'roll', playerId: pid, value: d.total, dice: d.a === null ? null : [d.a, d.b],
+      doubles: d.doubles, text: p.name + ' 掷出 ' + shown });
 
+    p.doublesCount = d.doubles ? p.doublesCount + 1 : 0;
+    if (p.doublesCount >= 3) {
+      events.push({ kind: 'triple_doubles', playerId: pid, text: p.name + ' 连续三次双数，去监狱' });
+      sendToJail(state, pid, events); // resets doublesCount and ends the turn
+      return events;
+    }
+
+    var wasJailed = p.inJail;
     if (p.inJail) {
       if (p.jailCards > 0) {
         p.jailCards -= 1; p.inJail = false; p.jailTurns = 0;
         events.push({ kind: 'jail_out', playerId: pid, how: 'card', text: p.name + ' 用出狱卡' });
-      } else if (value === 6) {
+      } else if (d.doubles) {
         p.inJail = false; p.jailTurns = 0;
-        events.push({ kind: 'jail_out', playerId: pid, how: 'six', text: p.name + ' 掷出 6，出狱' });
+        events.push({ kind: 'jail_out', playerId: pid, how: 'doubles', text: p.name + ' 掷出双数，出狱' });
       } else if (p.jailTurns + 1 < (state.board.maxJailTurns || 3)) {
         p.jailTurns += 1;
         events.push({ kind: 'jail_wait', playerId: pid, text: p.name + ' 在监狱里等' });
@@ -420,11 +531,16 @@
           return events;
         }
         transfer(state, pid, null, fine);
+        toPot(state, fine);
         p.inJail = false; p.jailTurns = 0;
         events.push({ kind: 'jail_out', playerId: pid, how: 'fine', amount: fine, text: p.name + ' 交了罚款，出狱' });
       }
     }
-    moveDice(state, pid, value, events);
+    moveDice(state, pid, d.total, events);
+    if (d.doubles && !wasJailed && !p.inJail && !p.bankrupt && !state.over) {
+      state.hasRolled = false; // one more roll this turn
+      events.push({ kind: 'roll_again', playerId: pid, text: p.name + ' 双数，再掷一次' });
+    }
     return events;
   }
 
@@ -438,6 +554,7 @@
       var c = (pid + k) % N;
       if (!state.players[c].bankrupt) { next = c; break; }
     }
+    state.players[pid].doublesCount = 0;
     state.pending = null;
     state.hasRolled = false;
     state.current = next;
@@ -473,6 +590,7 @@
     if (p.cash < pd.amount) fail('not enough cash: sell or mortgage first');
     var to = pd.type === 'debt' ? pd.to : null;
     transfer(state, pid, to, pd.amount);
+    if (to === null) toPot(state, pd.amount);
     state.pending = null;
     return [{ kind: 'pay', playerId: pid, to: to, amount: pd.amount,
       text: p.name + ' 付 ' + moneyText(state, pd.amount) }];
@@ -627,22 +745,26 @@
     var p = state.players[state.current];
     if (p.bankrupt) return endTurn(state);
     if (p.human) fail('the current player is a person, not a bot');
-    var events = [];
-    if (!state.hasRolled) events = events.concat(roll(state, rollDie(state)));
-    var guard = 0;
-    while (!state.over && state.pending && state.pending.type !== 'rent' && guard++ < 50) {
-      var pd = state.pending;
-      if (pd.type === 'buy') {
-        events = events.concat(p.cash - pd.price >= BOT_KEEP ? buy(state) : decline(state));
-      } else if (pd.type === 'card') {
-        events = events.concat(drawCard(state));
-      } else if (pd.type === 'tax' || pd.type === 'debt') {
-        events = events.concat(raiseCash(state, pd.amount));
-        if (p.cash >= pd.amount) events = events.concat(pay(state));
-        else events = events.concat(declareBankrupt(state));
-      } else {
-        break;
+    var events = [], rolls = 0;
+    while (!state.over && rolls++ < 5) {
+      if (!state.hasRolled) events = events.concat(roll(state, rollDice(state)));
+      var guard = 0;
+      while (!state.over && state.pending && state.pending.type !== 'rent' && guard++ < 50) {
+        var pd = state.pending;
+        if (pd.type === 'buy') {
+          events = events.concat(p.cash - pd.price >= BOT_KEEP ? buy(state) : decline(state));
+        } else if (pd.type === 'card') {
+          events = events.concat(drawCard(state));
+        } else if (pd.type === 'tax' || pd.type === 'debt') {
+          events = events.concat(raiseCash(state, pd.amount));
+          if (p.cash >= pd.amount) events = events.concat(pay(state));
+          else events = events.concat(declareBankrupt(state));
+        } else {
+          break;
+        }
       }
+      // A doubles roll leaves hasRolled false: roll again. Stop when the turn is done or blocked.
+      if (state.over || state.hasRolled || (state.pending && state.pending.type !== 'rent')) break;
     }
     if (state.over) return events;
     events = events.concat(buildWhatCan(state));
@@ -666,6 +788,7 @@
     computeRent: computeRent,
     botTurn: botTurn,
     rollDie: rollDie,
+    rollDice: rollDice,
     mortgageValue: mortgageValue,
     unmortgageCost: unmortgageCost,
     liquidValue: liquidValue,

@@ -88,3 +88,11 @@ One die, 1..6, the same as the routine game (artificial dice rolls from 0..6 the
 
 ## Loading
 The page loads `../vendor/three.min.js`, `data/board.js`, `data/cards.js`, `js/engine.js`, `js/dice3d.js`, `js/ui.js` as classic `<script>` tags, so it works from `file://` and from GitHub Pages. No `fetch` of JSON.
+
+## Round 2 decisions (2026-12-21)
+- Dice: TWO dice. Roll value = sum 2..12. Doubles = both dice equal. Engine: `roll(state, [a, b])` (array of two 1..6 faces). Three doubles in a row sends the player to jail (classic). Jail release: doubles, or a Get-out card, or after maxJailTurns pay the fine.
+- Family rules: `state.rules = { familyRules: bool, freeParking: 'fixed' | 'pot', freeParkingFixed: 75, freeParkingPot: 0 }`. With `freeParking: 'fixed'` landing on Free time (space 20) pays 75 from the bank (placeholder number, Felix chooses). With `'pot'` every fine and tax goes into the pot; landing on space 20 takes the whole pot; the pot then refills from fines and taxes.
+- New card actions (engine must handle both): `takeHalfRichest` (the richest player gives half of their cash to the bank) and `giveHalfPoorest` (the bank or the current player gives half of their cash to the poorest player). Both are optional per card and only applied when `state.rules.familyRules` is true; otherwise the card does nothing and says so in the log.
+- Cash denominations stay on the tray (100, 50, 20, 10, 5, 1): this is part of the tactile feel.
+- Board: 40 spaces. 3D board, toggle in settings: flat table (current) or 3D table with chairs; user can rotate and zoom in 3D.
+- Houses and hotels and piece tokens: 3D models (see models3d.js).

@@ -372,11 +372,12 @@
     if (!canRoll()) return;
     G.busy = true;
     renderAll();
-    var face = 1 + Math.floor(Math.random() * 6);
-    try { await Dice.roll(face); } catch (err) { reportError(err); }
-    var events = run("roll", function () { return E.roll(G.state, face); });
+    var faces = E.rollDice(G.state);            // two dice, from the game's own seeded random
+    try { await Dice.roll(faces[0]); } catch (err) { reportError(err); }
+    $("hint").textContent = "掷出 " + faces[0] + " 和 " + faces[1] + "，合计 " + (faces[0] + faces[1]) + "。";
+    var events = run("roll", function () { return E.roll(G.state, faces); });
     if (events) {
-      G.rolled = true;
+      G.rolled = !!G.state.hasRolled;           // a double gives one more roll in the same turn
       await syncPositions();
       logEvents(events);
     }
@@ -455,7 +456,8 @@
       if (events) {
         var rollEv = events.find(function (e) { return e && e.kind === "roll"; });
         if (rollEv) {
-          try { await Dice.roll(rollEv.value); } catch (err) { reportError(err); }
+          var shown = Array.isArray(rollEv.value) ? rollEv.value[0] : rollEv.value;
+          try { await Dice.roll(shown); } catch (err) { reportError(err); }
         }
         await syncPositions();
         logEvents(events);
@@ -492,6 +494,19 @@
   }
 
   // ---------- new game ----------
+  // Family rules (saved on this device) -> the engine's rules object.
+  function familyRulesForEngine() {
+    var fr = window.FelixFamilyRules ? window.FelixFamilyRules.load() : null;
+    if (!fr || !fr.enabled) return { familyRules: false };
+    var r = fr.rules || {};
+    return {
+      familyRules: true,
+      freeParking: r.freeParkingPot ? "pot" : "fixed",
+      freeParkingFixed: 75,
+      freeParkingPot: 0
+    };
+  }
+
   function newGame() {
     var names = ["费利克斯", "玩家二", "玩家三", "玩家四"];
     var count = G.settings.players;
@@ -502,7 +517,7 @@
     }
     var state;
     try {
-      state = E.newGame(BOARD, CARDS, { players: players, seed: Date.now() });
+      state = E.newGame(BOARD, CARDS, { players: players, seed: Date.now(), rules: familyRulesForEngine() });
     } catch (err) {
       reportError("newGame: " + (err && err.message ? err.message : err));
       return;
@@ -801,6 +816,7 @@
       sb.disabled = G.settings.mode !== "custom";
       seatsEl.appendChild(sb);
     }
+    if (window.FelixFamilyRules && $("family-link")) $("family-link").textContent = window.FelixFamilyRules.summary() + "（点开设置）";
     var pb = $("pause-btn");
     var anyBot = G.settings.seats.slice(0, G.settings.players).indexOf("computer") >= 0;
     pb.hidden = !anyBot;
