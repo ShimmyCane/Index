@@ -1,7 +1,7 @@
-// Placeholder board, 40 spaces, classic layout. Names and amounts are placeholders.
+// Placeholder board, 40 spaces, classic prices and rents. Names are placeholders.
 window.FELIX_BOARD = {
  "name": "占位棋盘（40 格）",
- "version": 2,
+ "version": 3,
  "currency": "币",
  "startMoney": 1500,
  "passStart": 200,
@@ -61,9 +61,9 @@ window.FELIX_BOARD = {
   {
    "id": 4,
    "type": "tax",
-   "name": "税 1",
+   "name": "收入税",
    "en": "Tax",
-   "amount": 100
+   "amount": 200
   },
   {
    "id": 5,
@@ -117,16 +117,16 @@ window.FELIX_BOARD = {
    "type": "property",
    "name": "读书 3",
    "group": "B",
-   "price": 100,
+   "price": 120,
    "rent": [
-    6,
-    30,
-    90,
-    270,
-    400,
-    550
+    8,
+    40,
+    100,
+    300,
+    450,
+    600
    ],
-   "mortgage": 50,
+   "mortgage": 60,
    "houseCost": 50
   },
   {
@@ -181,16 +181,16 @@ window.FELIX_BOARD = {
    "type": "property",
    "name": "写中文 3",
    "group": "C",
-   "price": 140,
+   "price": 160,
    "rent": [
-    10,
-    50,
-    150,
-    450,
-    625,
-    750
+    12,
+    60,
+    180,
+    500,
+    700,
+    900
    ],
-   "mortgage": 70,
+   "mortgage": 80,
    "houseCost": 100
   },
   {
@@ -245,16 +245,16 @@ window.FELIX_BOARD = {
    "type": "property",
    "name": "弹钢琴 3",
    "group": "D",
-   "price": 180,
+   "price": 200,
    "rent": [
-    14,
-    70,
-    200,
-    550,
-    750,
-    950
+    16,
+    80,
+    220,
+    600,
+    800,
+    1000
    ],
-   "mortgage": 90,
+   "mortgage": 100,
    "houseCost": 100
   },
   {
@@ -308,16 +308,16 @@ window.FELIX_BOARD = {
    "type": "property",
    "name": "刷牙洗脸 3",
    "group": "E",
-   "price": 220,
+   "price": 240,
    "rent": [
-    18,
-    90,
-    250,
-    700,
-    875,
-    1050
+    20,
+    100,
+    300,
+    750,
+    925,
+    1100
    ],
-   "mortgage": 110,
+   "mortgage": 120,
    "houseCost": 150
   },
   {
@@ -373,16 +373,16 @@ window.FELIX_BOARD = {
    "type": "property",
    "name": "玩 3",
    "group": "F",
-   "price": 260,
+   "price": 280,
    "rent": [
-    22,
-    110,
-    330,
-    800,
-    975,
-    1150
+    24,
+    120,
+    360,
+    850,
+    1025,
+    1200
    ],
-   "mortgage": 130,
+   "mortgage": 140,
    "houseCost": 150
   },
   {
@@ -436,16 +436,16 @@ window.FELIX_BOARD = {
    "type": "property",
    "name": "洗澡 3",
    "group": "G",
-   "price": 300,
+   "price": 320,
    "rent": [
-    26,
-    130,
-    390,
-    900,
-    1100,
-    1275
+    28,
+    150,
+    450,
+    1000,
+    1200,
+    1400
    ],
-   "mortgage": 150,
+   "mortgage": 160,
    "houseCost": 200
   },
   {
@@ -481,25 +481,25 @@ window.FELIX_BOARD = {
   {
    "id": 38,
    "type": "tax",
-   "name": "税 2",
+   "name": "奢侈税",
    "en": "Tax",
-   "amount": 200
+   "amount": 100
   },
   {
    "id": 39,
    "type": "property",
    "name": "讲故事 2",
    "group": "H",
-   "price": 350,
+   "price": 400,
    "rent": [
-    35,
-    175,
-    500,
-    1100,
-    1300,
-    1500
+    50,
+    200,
+    600,
+    1400,
+    1700,
+    2000
    ],
-   "mortgage": 175,
+   "mortgage": 200,
    "houseCost": 200
   }
  ]
