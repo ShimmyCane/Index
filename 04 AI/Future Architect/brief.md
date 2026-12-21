@@ -73,3 +73,15 @@ Updated 2026-11-29.
 - Scenarios: `03 Projects/Future Architect/06 Scenario Laboratory/architect scenarios (2026-12).md` (eight, architect's seat, steady and fast branches).
 - Linked from `schematic.md` section 5. Not yet on the game page.
 - Main open items: confirm EU Omnibus adoption; check the Mississippi rule text; read a sample E&O renewal endorsement; confirm the Sakana RSI Lab date.
+
+## Round 4 robotics and biology (2026-12-21)
+
+- Research: `03 Projects/Future Architect/01 Research Library/round 4 robotics and biology (2026-12)/` (index plus five entries; the badminton results are 2025 and early-2026 preprints).
+- Scenario bank: B1 to B5 appended to `06 Scenario Laboratory/architect scenarios (2026-12).md` (Part 2).
+- Open: no 2026 badminton news item confirmed; no dated field result for self-healing concrete; no construction-site dexterity pilot found.
+
+## Round 5 robots and jobs (2026-12-21)
+
+- Research: `03 Projects/Future Architect/01 Research Library/round 5 robots and jobs (2026-12)/` (index plus three entries). Company claims marked; no independent measurement found.
+- Scenario bank: C1 to C3 appended as Part 3 of `06 Scenario Laboratory/architect scenarios (2026-12).md`.
+- Open: productivity series (BLS or Census) for robotised trades; adoption data for hazardous-site robots.
