@@ -215,6 +215,42 @@
     });
   }
 
+  /* Quick add: one text box, like a text message. "pack lunch" then "tomorrow" on the next line. */
+  function quickSheet(listId) {
+    openSheet('New task', function (body) {
+      var box = el('textarea', 'sms-input');
+      box.rows = 3;
+      box.placeholder = 'pack lunch\ntomorrow';
+      box.setAttribute('aria-label', 'Task, then a date on the next line');
+      body.appendChild(box);
+      var prev = el('div', 'muted sms-preview');
+      prev.setAttribute('aria-live', 'polite');
+      body.appendChild(prev);
+      var err = el('div', 'muted');
+      err.setAttribute('role', 'alert');
+      body.appendChild(err);
+      function parsed() {
+        var p = FP.quickAdd.parse(box.value, new Date());
+        if (!p.ok) { prev.textContent = 'Type what to do first.'; return p; }
+        prev.textContent = p.title + (p.dueDate ? '  \u00B7  due ' + p.dueDate : '  \u00B7  no date') + (p.priority ? '  \u00B7  priority ' + p.priority : '');
+        return p;
+      }
+      box.addEventListener('input', parsed);
+      parsed();
+      var r = el('div', 'row');
+      r.appendChild(btn('Add', 'btn', function () {
+        var p = parsed();
+        if (!p.ok) { return; }
+        S.addTask({ title: p.title, dueDate: p.dueDate, priority: p.priority, notes: p.notes, listId: listId || null })
+          .then(function () { closeSheet(); scheduleRender(); }, function (e) {
+            err.textContent = e && e.message ? e.message : 'Could not add the task.';
+          });
+      }));
+      r.appendChild(btn('More options', 'btn-quiet', function () { closeSheet(); FP.detail.openNew(listId); }));
+      body.appendChild(r);
+    });
+  }
+
   function openDetail(id) { if (FP.detail && FP.detail.open) { FP.detail.open(id); } }
 
   /* ---------- cards ---------- */
@@ -320,7 +356,7 @@
     }
     if (FP.gestures) { FP.gestures.sortable(ul, { handleSelector: '.handle', onReorder: function (ids) { reorder(owner, ids); } }); }
     if (isMine && FP.detail && FP.detail.openNew) {
-      col.appendChild(btn('\uFF0B Add task', 'add-btn', function () { FP.detail.openNew(listId && listId !== 'none' ? listId : undefined); }));
+      col.appendChild(btn('\uFF0B Add task', 'add-btn', function () { quickSheet(listId && listId !== 'none' ? listId : undefined); }));
     }
     return col;
   }

@@ -21,7 +21,7 @@
    Variables: --paper --surface --ink --ink-soft --line --accent --accent-soft --warn --radius. */
 
 :root {
-  --paper: #f3f2ed;
+  --paper: #f2f1ec;
   --surface: #fdfcf9;
   --ink: #3b4045;
   --ink-soft: #7b8087;
@@ -235,3 +235,6 @@ button { cursor: pointer; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media print { .gear, .drawer, .errors, .bottomnav, .toast { display: none !important; } }
+/* quick add: one text box, like a text message */
+.sms-input { width: 100%; min-height: 96px; padding: 12px 14px; font-size: 17px; line-height: 1.35; color: var(--ink); background: var(--surface); border: var(--hair); border-radius: 18px; resize: none; }
+.sms-preview { min-height: 1.4em; font-size: 15px; }
