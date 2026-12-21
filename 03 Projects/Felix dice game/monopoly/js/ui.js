@@ -561,7 +561,7 @@
 
   // ---------- turn flow ----------
   function canRoll() {
-    return !!G.state && !G.busy && !G.gameOver && curHuman() && !pendingOf() && !G.rolled;
+    return !!G.state && !G.busy && !G.gameOver && curHuman() && !blockingPending() && !G.rolled;
   }
   function canEnd() {
     return !!G.state && !G.busy && !G.gameOver && curHuman() && G.rolled && !blockingPending();
@@ -621,6 +621,13 @@
     }
     G.busy = false;
     renderAll();
+  }
+
+  function doBankrupt() {
+    var events = run("bankrupt", function () { return E.declareBankrupt(G.state); });
+    logEvents(events);
+    renderAll();
+    checkEnd();
   }
 
   function doPayDebt() {
@@ -766,6 +773,8 @@
     var r = fr.rules || {};
     return {
       familyRules: true,
+      halfRichest: !!r.halfRichest,
+      halfPoorest: !!r.halfPoorest,
       freeParking: r.freeParkingPot ? "pot" : "fixed",
       freeParkingFixed: 75,
       freeParkingPot: 0
@@ -1006,7 +1015,7 @@
       if (n <= 0) return;
       var pile = document.createElement("div");
       pile.className = "pile " + TRAY_CLASS[d];
-      pile.title = n + " × " + d + " 币";
+      pile.title = d + " 币 × " + n + "（一共 " + (d * n) + " 币）";
       var layers = Math.min(n, 8);
       for (var i = 0; i < layers; i++) {
         var l = document.createElement("i");
@@ -1179,7 +1188,7 @@
     $("decline-btn").addEventListener("click", doDecline);
     $("card-ok").addEventListener("click", doDrawCard);
     $("debt-pay").addEventListener("click", doPayDebt);
-    $("debt-bankrupt").addEventListener("click", doPayDebt);   // the engine's pay() settles a debt that cannot be met
+    $("debt-bankrupt").addEventListener("click", doBankrupt);   // giving up: the player is marked out
     window.addEventListener("resize", function () { fitDice(); });
   }
 

@@ -393,8 +393,7 @@ test('family rules off: Free time pays nothing and the pot stays at 0', function
   assert.strictEqual(s.players[0].cash, before);
   E.endTurn(s);
   turnOf(s, 0); at(s, 0, 1);
-  E.roll(s, 3);                   // 1 -> 4 Tax 100
-  E.pay(s);
+  E.roll(s, 3);                   // 1 -> 4 Tax 100, paid on landing
   assert.strictEqual(s.rules.freeParkingPot, 0, 'no pot without family rules');
 });
 
@@ -417,9 +416,8 @@ test('family rules, fixed: default amount is 75', function () {
 test('family rules, pot: tax fills the pot; Free time takes the whole pot and resets it', function () {
   var s = game({ cards: EMPTY_CARDS, rules: { familyRules: true, freeParking: 'pot' } });
   at(s, 0, 1);
-  E.roll(s, 3);                   // 1 -> 4 Tax 100
-  assert.strictEqual(s.pending.type, 'tax');
-  E.pay(s);
+  E.roll(s, 3);                   // 1 -> 4 Tax 100, paid on landing
+  assert.strictEqual(s.pending, null);
   assert.strictEqual(s.rules.freeParkingPot, 100);
   E.endTurn(s);
   turnOf(s, 1); at(s, 1, 7);
@@ -441,7 +439,8 @@ test('family rules, pot: a jail fine goes into the pot', function () {
 // ---- family rules: the two new card actions ----
 function cardGame(action, familyRules) {
   return E.newGame(BOARD, cardsOnly(action), {
-    players: PLAYERS3, seed: 5, rules: familyRules === undefined ? undefined : { familyRules: familyRules }
+    players: PLAYERS3, seed: 5,
+    rules: familyRules === undefined ? undefined : { familyRules: familyRules, halfRichest: true, halfPoorest: true }
   });
 }
 // Ann (player 0) lands on Chance and draws the one test card.

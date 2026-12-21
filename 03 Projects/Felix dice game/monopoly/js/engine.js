@@ -256,8 +256,11 @@
         sendToJail(state, pid, events);
         break;
       case 'tax':
-        if (p.cash >= (s.amount || 0)) state.pending = { type: 'tax', spaceId: i, amount: s.amount || 0 };
-        else setDebt(state, null, s.amount || 0, events);
+        if (p.cash >= (s.amount || 0)) {
+          transfer(state, pid, null, s.amount || 0);
+          toPot(state, s.amount || 0);
+          events.push({ kind: 'pay', playerId: pid, to: null, amount: s.amount || 0, text: p.name + ' 付 ' + moneyText(state, s.amount || 0) });
+        } else setDebt(state, null, s.amount || 0, events);
         break;
       case 'free':
         landOnFree(state, pid, events);
@@ -362,7 +365,7 @@
 
   // The richest non-bankrupt player pays half of their cash to the bank (card penalty: goes to the pot).
   function takeHalfRichest(state, events) {
-    if (!state.rules || !state.rules.familyRules) return familyCardOff(events, 'takeHalfRichest');
+    if (!state.rules || !state.rules.familyRules || state.rules.halfRichest !== true) return familyCardOff(events, 'takeHalfRichest');
     var max = -1;
     state.players.forEach(function (q) { if (!q.bankrupt && q.cash > max) max = q.cash; });
     var cur = state.players[state.current];
@@ -382,7 +385,7 @@
 
   // The current player gives half of their cash to the poorest other non-bankrupt player, if that player is poorer.
   function giveHalfPoorest(state, events) {
-    if (!state.rules || !state.rules.familyRules) return familyCardOff(events, 'giveHalfPoorest');
+    if (!state.rules || !state.rules.familyRules || state.rules.halfPoorest !== true) return familyCardOff(events, 'giveHalfPoorest');
     var cur = state.current, p = state.players[cur], min = Infinity, k = -1;
     state.players.forEach(function (q, j) {
       if (j === cur || q.bankrupt) return;
@@ -457,6 +460,8 @@
       winner: null,
       rules: {
         familyRules: !!r.familyRules,
+        halfRichest: r.halfRichest === true,
+        halfPoorest: r.halfPoorest === true,
         freeParking: r.freeParking === 'pot' ? 'pot' : 'fixed',
         freeParkingFixed: isInt(r.freeParkingFixed) ? r.freeParkingFixed : 75,
         freeParkingPot: 0

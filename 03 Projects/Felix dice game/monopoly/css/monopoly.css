@@ -107,3 +107,6 @@ button:focus-visible { outline:3px solid #e0703f; outline-offset:2px; }
 .pile.b5 i { background: #f3e7a0; }
 .pile.coin i { background: #e0c27a; width: 26px; height: 9px; border-radius: 50%; left: 15px; }
 .pile-tag { position: absolute; left: 0; top: -14px; font-size: 12px; font-weight: 700; color: #2d3a2e; }
+
+/* the settings button stays on top of the error panel */
+.gear { z-index: 60; }
