@@ -695,6 +695,40 @@
     lists.push(l);
     return commit([{ k: 'ins', t: 'fp_lists', id: l.id, row: toRow('fp_lists', l, null, true) }], clone(l));
   }
+  function findList(id) { for (var i = 0; i < lists.length; i++) if (lists[i].id === id) return lists[i]; return null; }
+  function updateList(id, patch) {
+    var l = findList(id);
+    if (!l) return fail('List not found.', 'updateList');
+    patch = patch || {};
+    var keys = [];
+    if (Object.prototype.hasOwnProperty.call(patch, 'name')) {
+      var name = String(patch.name || '').trim();
+      if (!name) return fail('A list needs a name.', 'updateList');
+      for (var i = 0; i < lists.length; i++) if (lists[i].id !== id && lists[i].name === name) return fail('That list already exists.', 'updateList');
+      if (name !== l.name) { l.name = name; keys.push('name'); }
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'emoji')) {
+      var emoji = String(patch.emoji || '').trim() || null;
+      if (emoji !== l.emoji) { l.emoji = emoji; keys.push('emoji'); }
+    }
+    if (!keys.length) return Promise.resolve(clone(l));
+    return commit([{ k: 'upd', t: 'fp_lists', id: id, row: toRow('fp_lists', l, keys) }], clone(l));
+  }
+  /* Removing a list moves its tasks to "No list" (listId null), here and on the server. */
+  function removeList(id) {
+    var l = findList(id);
+    if (!l) return fail('List not found.', 'removeList');
+    var ops = [];
+    tasksA.forEach(function (t) {
+      if (t.listId === id) {
+        t.listId = null; t.updatedAt = nowIso();
+        ops.push({ k: 'upd', t: 'fp_tasks', id: t.id, row: toRow('fp_tasks', t, ['listId', 'updatedAt']) });
+      }
+    });
+    lists = lists.filter(function (x) { return x.id !== id; });
+    ops.push({ k: 'del', t: 'fp_lists', id: id });
+    return commit(ops, true).then(function () { return true; });
+  }
 
   /* ---------- messages and badge ---------- */
   function makeMessage(taskId, body) {
@@ -834,7 +868,7 @@
     members: function () { return clone(roster()); },
     me: me, partner: partner, setMe: setMe, setPartner: setPartner,
     setting: setting, setSetting: setSetting,
-    lists: listsOut, addList: addList,
+    lists: listsOut, addList: addList, updateList: updateList, removeList: removeList,
     tasks: function () { return tasksA.map(clone); }, task: task,
     ordered: ordered, topFive: topFive, counts: counts,
     addTask: addTask, updateTask: updateTask, reorder: reorder,

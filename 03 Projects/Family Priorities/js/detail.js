@@ -34,11 +34,11 @@
       '.fpd-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}' +
       '.fpd-actions .btn{min-height:44px}' +
       '.fpd-saved{font-size:.85em;min-height:1.2em}' +
-      '.fpd-thread{max-height:40vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px 0}' +
-      '.fpd-thread .bubble{max-width:80%;white-space:pre-wrap;overflow-wrap:anywhere}' +
-      '.fpd-thread .bubble.me{align-self:flex-end}' +
-      '.fpd-thread .bubble.them{align-self:flex-start}' +
-      '.fpd-time{display:block;font-size:.75em;opacity:.65;margin-top:2px}' +
+      '.fpd-thread{max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:8px 2px}' +
+      '.fpd-thread .msg{display:flex;flex-direction:column;align-items:flex-start;max-width:86%;align-self:flex-start}' +
+      '.fpd-thread .msg.me{align-self:flex-end;align-items:flex-end}' +
+      '.fpd-thread .bubble{white-space:pre-wrap;overflow-wrap:anywhere}' +
+      '.fpd-thread .msg-meta{font-size:14px;color:var(--ink-soft);margin:4px 6px 0}' +
       '.fpd-compose{display:flex;gap:8px;align-items:flex-end;margin-top:8px}' +
       '.fpd-compose textarea{flex:1;min-height:48px;resize:vertical}' +
       '.fpd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}';
@@ -74,7 +74,7 @@
     { key: 'dueDate', label: 'Due date', kind: 'date' },
     { key: 'price', label: 'Price', kind: 'number', step: '0.01' },
     { key: 'forTag', label: 'For', kind: 'for' },
-    { key: 'priority', label: 'Relative priority (1 to 5)', kind: 'priority', wide: true }
+    { key: 'priority', label: 'Priority (1 to 5, 5 is highest)', kind: 'priority', wide: true }
   ];
 
   function readValue(f, ctl) {
@@ -380,11 +380,11 @@
     }
     for (var i = 0; i < msgs.length; i++) {
       var m = msgs[i];
-      var b = el('div', 'bubble ' + (m.author === me ? 'me' : 'them'));
-      b.appendChild(el('span', '', m.body));
-      var tm = el('span', 'fpd-time muted', (m.author === me ? '' : m.author + ', ') + shortTime(m.createdAt));
-      b.appendChild(tm);
-      box.appendChild(b);
+      var mine = m.author === me;
+      var row = el('div', 'msg ' + (mine ? 'me' : 'them'));
+      row.appendChild(el('div', 'bubble ' + (mine ? 'me' : 'them'), m.body));
+      row.appendChild(el('div', 'msg-meta', (m.author || '') + ' \u00B7 ' + shortTime(m.createdAt)));
+      box.appendChild(row);
     }
     if (forceBottom || atBottom || grew) { box.scrollTop = box.scrollHeight; }
     if (msgs.length !== st.lastCount) {
