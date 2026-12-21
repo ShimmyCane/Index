@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5f1">
+<title>Family Priorities</title>
+<link rel="stylesheet" href="css/app.css?v=0.1.0-1">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <h1>Family Priorities</h1>
+    <span id="modepill" class="muted pill" hidden></span>
+    <span id="badge" class="badge" hidden aria-live="polite"></span>
+  </header>
+  <main id="main"><p class="muted center pad">Loading…</p></main>
+  <nav id="nav" class="bottomnav" aria-label="Screens">
+    <button type="button" data-screen="top">Top of mind</button>
+    <button type="button" data-screen="lists">Lists</button>
+    <button type="button" data-screen="done">Done</button>
+  </nav>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="errors" class="errors" hidden></div>
+
+<button type="button" id="gear" class="gear" aria-label="Settings" aria-expanded="false" aria-controls="drawer">⚙️</button>
+<aside id="drawer" class="drawer" hidden aria-label="Settings"></aside>
+
+<div id="sheet" class="overlay"></div>
+<div id="appsheet" class="overlay"></div>
+
+<script src="js/config.js?v=0.1.0-1"></script>
+<script src="js/store.js?v=0.1.0-1"></script>
+<script src="js/gestures.js?v=0.1.0-1"></script>
+<script src="js/detail.js?v=0.1.0-1"></script>
+<script src="js/shopping.js?v=0.1.0-1"></script>
+<script src="js/app.js?v=0.1.0-1"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () { window.FP.app.start(); });
+</script>
+</body>
+</html>

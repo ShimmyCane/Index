@@ -18,3 +18,10 @@
 - S11, S14 Prefixed tables, registered in `app_table_registry` in the same migration.
 - F11 Reuse the Family Habits look.
 - Privacy: this repo is public. No real task content, no health details, no private data in convo files or samples.
+
+## Build 0.1.0 (2026-12-21)
+- Built with four parallel agents against a written contract in `schematic.md` (SQL; data layer; shell, gestures; detail, shopping). The contract held; no file needed edits across agents.
+- Bug found only by a real touch test: `lostpointercapture` from a child bubbles to the card and cancels a swipe on touch (mouse never shows it). Fixed in `js/gestures.js`.
+- Database not applied: the Supabase tool's confirmation went unanswered. Test passes on local Postgres 16.
+- Known surprise: dragging a pending or due-soon task appears to snap back, because the ordering rule floats those above the rest.
+- Unverified: real phone, live sign-in, live database, polling.

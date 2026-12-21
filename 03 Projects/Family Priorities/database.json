@@ -1,0 +1,74 @@
+{
+  "project": "Family Priorities",
+  "database": {
+    "name": "Family",
+    "project_id": "twvqvutrcobedvuhnzxq",
+    "app_slug": "family-priorities"
+  },
+  "updated": "2026-12-21",
+  "tables": [
+    {
+      "name": "fp_lists",
+      "intent": "Named lists a task can belong to (seven seeded); read and written by the signed-in family login.",
+      "access": "signed-in read",
+      "status": "not verified",
+      "applied": null,
+      "rows": 0,
+      "files": [
+        "supabase/001_fp.sql",
+        "supabase/test_001_fp.sql",
+        "supabase/verify_001_fp.sql"
+      ]
+    },
+    {
+      "name": "fp_tasks",
+      "intent": "Shared tasks for the two partners with owner, hand-over state, priority, dates and sort key; read and written by the signed-in family login.",
+      "access": "signed-in read",
+      "status": "not verified",
+      "applied": null,
+      "rows": 0,
+      "files": [
+        "supabase/001_fp.sql",
+        "supabase/test_001_fp.sql",
+        "supabase/verify_001_fp.sql"
+      ]
+    },
+    {
+      "name": "fp_messages",
+      "intent": "The message thread under a task; read and written by the signed-in family login.",
+      "access": "signed-in read",
+      "status": "not verified",
+      "applied": null,
+      "rows": 0,
+      "files": [
+        "supabase/001_fp.sql",
+        "supabase/test_001_fp.sql",
+        "supabase/verify_001_fp.sql"
+      ]
+    },
+    {
+      "name": "fp_shopping",
+      "intent": "The shared shopping list with ticked items; read and written by the signed-in family login.",
+      "access": "signed-in read",
+      "status": "not verified",
+      "applied": null,
+      "rows": 0,
+      "files": [
+        "supabase/001_fp.sql",
+        "supabase/test_001_fp.sql",
+        "supabase/verify_001_fp.sql"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "fp_touch_updated_at",
+      "intent": "Trigger function that keeps fp_tasks.updated_at current.",
+      "status": "planned",
+      "files": [
+        "supabase/001_fp.sql"
+      ]
+    }
+  ],
+  "notes": "Written and tested on a local Postgres 16 (test passes, migration re-runs cleanly). NOT applied to the live Family project: the Supabase tool's confirmation went unanswered on 2026-12-21 and nothing ran. Paste order: test_001_fp.sql (expect 'FP TEST 001 PASS'), 001_fp.sql, verify_001_fp.sql. Until then the app works on the device only."
+}
