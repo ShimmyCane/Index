@@ -91,3 +91,17 @@ button:focus-visible { outline:3px solid #e0703f; outline-offset:2px; }
   .big { min-height:58px; font-size:21px; }
   .banner { font-size:20px; min-height:44px; }
 }
+
+/* cash tray: piles of bills and coins for the player whose turn it is */
+.tray-panel { padding: 8px 10px; }
+.tray-title { font-size: 15px; margin: 0 0 6px; }
+.cash-tray { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: flex-end; min-height: 60px; }
+.pile { position: relative; width: 56px; height: 34px; }
+.pile i { position: absolute; left: 0; bottom: 0; width: 56px; height: 14px; border-radius: 3px; border: 1.5px solid #2d3a2e; }
+.pile.b100 i { background: #bfe3c8; }
+.pile.b50 i { background: #cfe3f5; }
+.pile.b20 i { background: #f7c6d0; }
+.pile.b10 i { background: #ffd9a0; }
+.pile.b5 i { background: #f3e7a0; }
+.pile.coin i { background: #e0c27a; width: 26px; height: 9px; border-radius: 50%; left: 15px; }
+.pile-tag { position: absolute; left: 0; top: -14px; font-size: 12px; font-weight: 700; color: #2d3a2e; }

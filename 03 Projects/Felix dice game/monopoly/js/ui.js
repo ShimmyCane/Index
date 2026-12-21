@@ -255,6 +255,33 @@
     G.tokenLayer = tokenLayer;
   }
 
+  // Themed little objects, drawn in SVG. Each group has its own object (see the notes for names and looks).
+  var THEME_OBJECT = { A: "paper", B: "books", C: "notebook", D: "blocks", E: "toothbrush", F: "blocks", G: "bath", H: "book" };
+  function themedStack(parent, group, x, y, levels) {
+    var kind = THEME_OBJECT[group] || "blocks";
+    var col = GROUP_COLOURS[group] || "#c9b79c";
+    for (var l = 0; l < levels; l++) {
+      var yy = y - l * 9;
+      var g = svgEl("g", { class: "obj obj-" + kind });
+      if (kind === "toothbrush") {
+        g.appendChild(svgEl("rect", { x: x + 4, y: yy - 3, width: 4, height: 16, rx: 2, fill: "#ffffff", stroke: "#2d3a2e", "stroke-width": 1.2 }));
+        g.appendChild(svgEl("rect", { x: x, y: yy - 6, width: 12, height: 6, rx: 2, fill: col, stroke: "#2d3a2e", "stroke-width": 1.2 }));
+      } else if (kind === "bath") {
+        g.appendChild(svgEl("rect", { x: x - 2, y: yy - 4, width: 18, height: 10, rx: 4, fill: "#ffffff", stroke: "#2d3a2e", "stroke-width": 1.2 }));
+        g.appendChild(svgEl("rect", { x: x, y: yy - 2, width: 14, height: 3, rx: 1.5, fill: col }));
+      } else if (kind === "books" || kind === "book") {
+        g.appendChild(svgEl("rect", { x: x, y: yy - 8, width: 16, height: 8, rx: 1.5, fill: col, stroke: "#2d3a2e", "stroke-width": 1.2 }));
+        g.appendChild(svgEl("rect", { x: x, y: yy - 8, width: 3, height: 8, fill: "#2d3a2e" }));
+      } else if (kind === "paper" || kind === "notebook") {
+        g.appendChild(svgEl("rect", { x: x, y: yy - 8, width: 14, height: 9, rx: 1, fill: "#fffdf7", stroke: "#2d3a2e", "stroke-width": 1.2 }));
+        g.appendChild(svgEl("line", { x1: x + 3, y1: yy - 4, x2: x + 11, y2: yy - 4, stroke: col, "stroke-width": 1.6 }));
+      } else {
+        g.appendChild(svgEl("rect", { x: x, y: yy - 8, width: 12, height: 8, rx: 2, fill: col, stroke: "#2d3a2e", "stroke-width": 1.2 }));
+      }
+      parent.appendChild(g);
+    }
+  }
+
   function refreshBoard() {
     BOARD.spaces.forEach(function (s) {
       var el = G.cellEls[s.id];
@@ -271,15 +298,13 @@
       } else {
         el.owner.setAttribute("r", 0);
       }
-      // houses: small green squares, a red block for a hotel
+      // houses: themed little objects for each colour group (books, bathtubs, toothbrushes ...); a hotel is a tall stack
       while (el.houses.firstChild) el.houses.removeChild(el.houses.firstChild);
       var n = p ? p.houses : 0;
       if (n >= BOARD.maxHouses && n > 0) {
-        el.houses.appendChild(svgEl("rect", { x: 14, y: 66, width: 72, height: 12, rx: 3, class: "hotel" }));
+        themedStack(el.houses, s.group, 14, 40, 3);
       } else {
-        for (var k = 0; k < n; k++) {
-          el.houses.appendChild(svgEl("rect", { x: 14 + k * 16, y: 66, width: 12, height: 12, rx: 2, class: "house" }));
-        }
+        for (var k = 0; k < n; k++) themedStack(el.houses, s.group, 12 + k * 18, 62, 1);
       }
     });
   }
@@ -686,7 +711,44 @@
     $("modal-end").hidden = !G.gameOver;
   }
 
+  // Cash tray: the current player's money as stacks of bills and coins (greedy, biggest first).
+  var TRAY_DENOM = [100, 50, 20, 10, 5, 1];
+  var TRAY_CLASS = { 100: "b100", 50: "b50", 20: "b20", 10: "b10", 5: "b5", 1: "coin" };
+  function renderTray() {
+    var box = $("cash-tray");
+    if (!box || !G.state) return;
+    box.textContent = "";
+    var p = curP();
+    var left = Math.max(0, Math.floor(p.cash));
+    TRAY_DENOM.forEach(function (d) {
+      var n = Math.floor(left / d);
+      left -= n * d;
+      if (n <= 0) return;
+      var pile = document.createElement("div");
+      pile.className = "pile " + TRAY_CLASS[d];
+      pile.title = n + " × " + d + " 币";
+      var layers = Math.min(n, 8);
+      for (var i = 0; i < layers; i++) {
+        var l = document.createElement("i");
+        l.style.transform = "translate(" + (i % 2 ? 2 : -1) + "px," + (-i * 3) + "px)";
+        pile.appendChild(l);
+      }
+      var tag = document.createElement("span");
+      tag.className = "pile-tag";
+      tag.textContent = d + "×" + n;
+      pile.appendChild(tag);
+      box.appendChild(pile);
+    });
+    if (!box.firstChild) {
+      var none = document.createElement("p");
+      none.className = "muted";
+      none.textContent = "没有现金了。";
+      box.appendChild(none);
+    }
+  }
+
   function renderAll() {
+    renderTray();
     if (!G.state) return;
     renderBanner();
     renderPlayers();
