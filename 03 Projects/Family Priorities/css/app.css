@@ -21,7 +21,7 @@
    Variables: --paper --surface --ink --ink-soft --line --accent --accent-soft --warn --radius. */
 
 :root {
-  --paper: #f6f5f1;
+  --paper: #f5f4ef;
   --surface: #fdfcf9;
   --ink: #3b4045;
   --ink-soft: #7b8087;

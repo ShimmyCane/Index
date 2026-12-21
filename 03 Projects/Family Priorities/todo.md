@@ -2,10 +2,10 @@
 
 ## From the 2026-12-21 notes (not yet built)
 1. **Fit a narrow iPhone with no zoom.** Make everything fit at 375 px. Raise the text size and cut the width of the panels, cards and sheets. Make the task messages look like a messaging app. Check on a real iPhone that typing in a task and in a new task does not zoom the page. (Chromium shows all fields at 16 px already, so the cause is not yet confirmed.)
-2. **Call out priority.** Priority runs 1 to 5, and 5 is highest. Say so on the detail sheet and on the card ("Priority 5"). Ordering does not use priority yet.
+2. ~~**Call out priority.**~~ Done in 0.1.1: the card says "Priority 5" and the detail label says "1 to 5, 5 is highest". Ordering still does not use priority.
 3. **Tagline.** Agree the wording with Jimmy and Ying before adding one under the title.
 4. ~~**Cimarron list.**~~ Done 2026-12-21: added to `fp_lists` in the Family project (display order 8, no emoji).
-5. **List editor.** On the Lists tab, add a "New list" tile, and let each list be renamed, given an emoji, or deleted (its tasks move to "No list"). Needs `updateList` and `removeList` in `js/store.js`.
+5. ~~**List editor.**~~ Done in 0.1.1: "New list" tile, Edit on each list (rename, emoji, delete; its tasks move to "No list"). Tested in a headless browser at 375 px; not yet on a real phone.
 
 ## Still open from the plan
 6. Calendar (convo v0.2, "Calendar: how it could work"). Waiting on which calendar and whether a subscription feed is enough.

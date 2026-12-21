@@ -74,7 +74,7 @@
     { key: 'dueDate', label: 'Due date', kind: 'date' },
     { key: 'price', label: 'Price', kind: 'number', step: '0.01' },
     { key: 'forTag', label: 'For', kind: 'for' },
-    { key: 'priority', label: 'Relative priority (1 to 5)', kind: 'priority', wide: true }
+    { key: 'priority', label: 'Priority (1 to 5, 5 is highest)', kind: 'priority', wide: true }
   ];
 
   function readValue(f, ctl) {

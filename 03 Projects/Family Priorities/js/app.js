@@ -233,7 +233,11 @@
       var lab = diff < 0 ? 'Overdue ' + fmtDate(t.dueDate) : diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : fmtDate(t.dueDate);
       meta.appendChild(el('span', 'due' + (diff < 0 ? ' overdue' : diff <= windowDays() ? ' soon' : ''), lab));
     }
-    if (t.priority) { meta.appendChild(el('span', null, 'P' + t.priority)); }
+    if (t.priority) {
+      var pri = el('span', 'chip pri', 'Priority ' + t.priority);
+      pri.title = 'Priority runs 1 to 5, 5 is highest';
+      meta.appendChild(pri);
+    }
     if (t.status === 'pending' && t.handoffFrom) { meta.appendChild(el('span', 'from', 'from ' + t.handoffFrom)); }
     body.appendChild(meta);
     if (pendingMine) {
@@ -334,6 +338,53 @@
     main.appendChild(s);
   }
 
+  /* List editor: new, rename, emoji, delete. Tasks in a deleted list move to "No list". */
+  function listSheet(id) {
+    var l = null, ls = S.lists(), i;
+    for (i = 0; i < ls.length; i++) { if (ls[i].id === id) { l = ls[i]; } }
+    openSheet(l ? 'Edit list' : 'New list', function (body) {
+      var nameF = el('label', 'field');
+      nameF.appendChild(el('span', null, 'Name'));
+      var nameIn = el('input');
+      nameIn.type = 'text'; nameIn.maxLength = 40; nameIn.value = l ? l.name : '';
+      nameF.appendChild(nameIn);
+      body.appendChild(nameF);
+      var emF = el('label', 'field');
+      emF.appendChild(el('span', null, 'Emoji (optional)'));
+      var emIn = el('input');
+      emIn.type = 'text'; emIn.maxLength = 4; emIn.value = l && l.emoji ? l.emoji : '';
+      emF.appendChild(emIn);
+      body.appendChild(emF);
+      var err = el('div', 'muted');
+      err.setAttribute('role', 'alert');
+      body.appendChild(err);
+      var r = el('div', 'row');
+      r.appendChild(btn('Save', 'btn', function () {
+        var p = l ? S.updateList(l.id, { name: nameIn.value, emoji: emIn.value })
+          : S.addList(nameIn.value, emIn.value.trim() || null);
+        p.then(function () { closeSheet(); scheduleRender(); }, function (e) {
+          err.textContent = e && e.message ? e.message : 'Could not save.';
+        });
+      }));
+      r.appendChild(btn('Cancel', 'btn-quiet', closeSheet));
+      body.appendChild(r);
+      if (l) { body.appendChild(btn('Delete list', 'btn-danger', function () { listDeleteSheet(l); })); }
+    });
+  }
+  function listDeleteSheet(l) {
+    openSheet('Delete list?', function (body) {
+      body.appendChild(el('div', null, '\u201C' + l.name + '\u201D will be removed for both of you. Its tasks move to No list.'));
+      var r = el('div', 'row');
+      r.appendChild(btn('Delete list', 'btn-danger', function () {
+        run(S.removeList(l.id), 'removeList');
+        if (state.listId === l.id) { state.listId = null; }
+        closeSheet(); scheduleRender();
+      }));
+      r.appendChild(btn('Keep it', 'btn-quiet', closeSheet));
+      body.appendChild(r);
+    });
+  }
+
   function renderLists(main) {
     var s, i;
     if (state.listId === 'shopping') {
@@ -355,6 +406,7 @@
       var sb = el('div', 'subbar');
       sb.appendChild(btn('\u2039 Lists', 'btn-quiet', function () { state.listId = null; render(); }));
       sb.appendChild(el('h2', null, name));
+      if (state.listId !== 'none') { sb.appendChild(btn('Edit', 'btn-quiet small', function () { listSheet(state.listId); }, 'Edit list')); }
       s.appendChild(sb);
       buildCols(s, state.listId, false);
       main.appendChild(s);
@@ -375,6 +427,7 @@
     for (i = 0; i < ls.length; i++) {
       (function (l) { tile(l.emoji || '\u2022', l.name, counts[l.id] || 0, function () { state.listId = l.id; render(); }); }(ls[i]));
     }
+    tile('\u2795', 'New list', null, function () { listSheet(null); });
     if (counts.none) { tile('\u2022', 'No list', counts.none, function () { state.listId = 'none'; render(); }); }
     if (FP.shopping && FP.shopping.render) { tile('\uD83D\uDED2', 'Shopping', null, function () { state.listId = 'shopping'; render(); }); }
     s.appendChild(grid);
