@@ -125,7 +125,7 @@
     state.players[to].cash += paid;
     if (paid < amt) {
       events.push({ kind: 'bank_short', playerId: to, amount: amt - paid,
-        text: 'The bank is short, so it pays only ' + moneyText(state, paid) });
+        text: '银行钱不够，只付 ' + moneyText(state, paid) });
     }
     return paid;
   }
@@ -154,13 +154,13 @@
       if (state.props[i].owner === pid) state.props[i] = { owner: null, houses: 0, mortgaged: false };
     }
     events.push({ kind: 'bankrupt', playerId: pid, creditor: creditor,
-      text: p.name + ' is bankrupt' });
+      text: p.name + ' 破产了' });
     var active = [];
     state.players.forEach(function (q, k) { if (!q.bankrupt) active.push(k); });
     if (active.length === 1) {
       state.over = true;
       state.winner = active[0];
-      events.push({ kind: 'winner', playerId: active[0], text: state.players[active[0]].name + ' wins' });
+      events.push({ kind: 'winner', playerId: active[0], text: state.players[active[0]].name + ' 赢了' });
     }
   }
 
@@ -182,13 +182,13 @@
     p.pos = jailIndex(state);
     p.inJail = true;
     p.jailTurns = 0;
-    events.push({ kind: 'jail', playerId: pid, text: p.name + ' goes to jail' });
+    events.push({ kind: 'jail', playerId: pid, text: p.name + ' 去监狱' });
   }
 
   function collectSalary(state, pid, events) {
     var paid = fromBank(state, pid, state.board.passStart || 0, events);
     events.push({ kind: 'pass_start', playerId: pid, amount: paid,
-      text: state.players[pid].name + ' passes Start and collects ' + moneyText(state, paid) });
+      text: state.players[pid].name + ' 经过起点，领取 ' + moneyText(state, paid) });
   }
 
   function drawToPending(state, deck, pid, events) {
@@ -214,7 +214,7 @@
       transfer(state, pid, o.owner, amount);
       state.pending = { type: 'rent', spaceId: i, owner: o.owner, amount: amount };
       events.push({ kind: 'rent', playerId: pid, to: o.owner, spaceId: i, amount: amount,
-        text: state.players[pid].name + ' pays rent ' + moneyText(state, amount) + ' to ' + state.players[o.owner].name });
+        text: state.players[pid].name + ' 付租金 ' + moneyText(state, amount) + ' 给 ' + state.players[o.owner].name });
     } else {
       setDebt(state, o.owner, amount, events);
     }
@@ -222,7 +222,7 @@
 
   function landOn(state, pid, i, events, fromCard) {
     var s = space(state, i), p = state.players[pid];
-    events.push({ kind: 'land', playerId: pid, spaceId: i, text: p.name + ' lands on ' + s.name });
+    events.push({ kind: 'land', playerId: pid, spaceId: i, text: p.name + ' 走到 ' + s.name });
     switch (s.type) {
       case 'gotojail':
         sendToJail(state, pid, events);
@@ -282,7 +282,7 @@
     if (state.players[pid].cash >= amt) {
       transfer(state, pid, to, amt);
       events.push({ kind: 'pay', playerId: pid, to: to, amount: amt,
-        text: state.players[pid].name + ' pays ' + moneyText(state, amt) });
+        text: state.players[pid].name + ' 付 ' + moneyText(state, amt) });
     } else {
       setDebt(state, to, amt, events);
     }
@@ -298,7 +298,7 @@
       if (p.cash >= total) {
         others.forEach(function (k) { transfer(state, pid, k, a.amount); });
         events.push({ kind: 'pay_each', playerId: pid, amount: a.amount,
-          text: p.name + ' pays each player ' + moneyText(state, a.amount) });
+          text: p.name + ' 付给每人 ' + moneyText(state, a.amount) });
       } else {
         setDebt(state, null, total, events); // shortfall is owed to the bank (decision, see report)
       }
@@ -308,7 +308,7 @@
         if (take > 0) transfer(state, k, pid, take);
       });
       events.push({ kind: 'pay_each', playerId: pid, amount: a.amount,
-        text: 'Each player pays ' + p.name + ' ' + moneyText(state, -a.amount) });
+        text: '每人付给 ' + p.name + ' ' + moneyText(state, -a.amount) });
     }
   }
 
@@ -336,7 +336,7 @@
       case 'goToJail': sendToJail(state, pid, events); break;
       case 'getOutOfJail':
         p.jailCards += 1;
-        events.push({ kind: 'card_keep', playerId: pid, text: p.name + ' keeps a Get out of jail card' });
+        events.push({ kind: 'card_keep', playerId: pid, text: p.name + ' 留着一张出狱卡' });
         break;
       case 'repairs': applyRepairs(state, a, events); break;
       default: fail('unknown card action: ' + a.type);
@@ -400,18 +400,18 @@
     var events = [];
     state.hasRolled = true;
     state.lastRoll = value;
-    events.push({ kind: 'roll', playerId: pid, value: value, text: p.name + ' rolls ' + value });
+    events.push({ kind: 'roll', playerId: pid, value: value, text: p.name + ' 掷出 ' + value });
 
     if (p.inJail) {
       if (p.jailCards > 0) {
         p.jailCards -= 1; p.inJail = false; p.jailTurns = 0;
-        events.push({ kind: 'jail_out', playerId: pid, how: 'card', text: p.name + ' uses a Get out of jail card' });
+        events.push({ kind: 'jail_out', playerId: pid, how: 'card', text: p.name + ' 用出狱卡' });
       } else if (value === 6) {
         p.inJail = false; p.jailTurns = 0;
-        events.push({ kind: 'jail_out', playerId: pid, how: 'six', text: p.name + ' rolls a 6 and leaves jail' });
+        events.push({ kind: 'jail_out', playerId: pid, how: 'six', text: p.name + ' 掷出 6，出狱' });
       } else if (p.jailTurns + 1 < (state.board.maxJailTurns || 3)) {
         p.jailTurns += 1;
-        events.push({ kind: 'jail_wait', playerId: pid, text: p.name + ' waits in jail' });
+        events.push({ kind: 'jail_wait', playerId: pid, text: p.name + ' 在监狱里等' });
         return events;
       } else {
         var fine = state.board.jailFine || 0;
@@ -421,7 +421,7 @@
         }
         transfer(state, pid, null, fine);
         p.inJail = false; p.jailTurns = 0;
-        events.push({ kind: 'jail_out', playerId: pid, how: 'fine', amount: fine, text: p.name + ' pays the jail fine' });
+        events.push({ kind: 'jail_out', playerId: pid, how: 'fine', amount: fine, text: p.name + ' 交了罚款，出狱' });
       }
     }
     moveDice(state, pid, value, events);
@@ -442,7 +442,7 @@
     state.hasRolled = false;
     state.current = next;
     state.turn += 1;
-    return [{ kind: 'turn', playerId: next, turn: state.turn, text: state.players[next].name + ' to play' }];
+    return [{ kind: 'turn', playerId: next, turn: state.turn, text: state.players[next].name + ' 轮到' }];
   }
 
   // ---- public: buying and paying ----
@@ -455,14 +455,14 @@
     state.props[pd.spaceId].owner = pid;
     state.pending = null;
     return [{ kind: 'buy', playerId: pid, spaceId: pd.spaceId, price: pd.price,
-      text: p.name + ' buys ' + space(state, pd.spaceId).name + ' for ' + moneyText(state, pd.price) }];
+      text: p.name + ' 买下 ' + space(state, pd.spaceId).name + '，价格 ' + moneyText(state, pd.price) }];
   }
 
   function decline(state) {
     var pid = requireCurrent(state), pd = state.pending;
     if (!pd || pd.type !== 'buy') fail('nothing to decline here');
     state.pending = null;
-    return [{ kind: 'decline', playerId: pid, spaceId: pd.spaceId, text: state.players[pid].name + ' skips buying' }];
+    return [{ kind: 'decline', playerId: pid, spaceId: pd.spaceId, text: state.players[pid].name + ' 不买' }];
   }
 
   // Pays a pending tax or debt. Sign convention is positive = pays.
@@ -475,7 +475,7 @@
     transfer(state, pid, to, pd.amount);
     state.pending = null;
     return [{ kind: 'pay', playerId: pid, to: to, amount: pd.amount,
-      text: p.name + ' pays ' + moneyText(state, pd.amount) }];
+      text: p.name + ' 付 ' + moneyText(state, pd.amount) }];
   }
 
   function drawCard(state) {
@@ -517,7 +517,7 @@
     var events = [];
     var paid = fromBank(state, pid, mortgageValue(state, i), events);
     events.push({ kind: 'mortgage', playerId: pid, spaceId: i, amount: paid,
-      text: state.players[pid].name + ' mortgages ' + space(state, i).name + ' for ' + moneyText(state, paid) });
+      text: state.players[pid].name + ' 抵押 ' + space(state, i).name + '，得到 ' + moneyText(state, paid) });
     return events;
   }
 
@@ -538,7 +538,7 @@
     transfer(state, pid, null, cost);
     state.props[i].mortgaged = false;
     return [{ kind: 'unmortgage', playerId: pid, spaceId: i, amount: cost,
-      text: state.players[pid].name + ' pays ' + moneyText(state, cost) + ' to lift the mortgage on ' + space(state, i).name }];
+      text: state.players[pid].name + ' 付 ' + moneyText(state, cost) + ' 赎回 ' + space(state, i).name }];
   }
 
   function buildProblem(state, i) {
@@ -549,7 +549,7 @@
     var members = groupMembers(state, i);
     if (!ownsAll(state, pid, members)) return 'you need the whole colour group';
     if (members.some(function (k) { return state.props[k].mortgaged; })) return 'a property in this group is mortgaged';
-    if (o.houses >= maxLevel(state)) return 'already has a hotel';
+    if (o.houses >= maxLevel(state)) return '已经有旅馆了';
     var least = Math.min.apply(null, members.map(function (k) { return state.props[k].houses; }));
     if (o.houses > least) return 'build evenly across the group';
     if (state.players[pid].cash < houseCost(state, i)) return 'not enough cash';
@@ -564,9 +564,9 @@
     transfer(state, pid, null, cost);
     state.props[i].houses += 1;
     var level = state.props[i].houses;
-    var what = level === maxLevel(state) ? 'a hotel' : 'house ' + level;
+    var what = level === maxLevel(state) ? '一座旅馆' : '第 ' + level + ' 栋房子';
     return [{ kind: 'build', playerId: pid, spaceId: i, level: level, cost: cost,
-      text: state.players[pid].name + ' builds ' + what + ' on ' + space(state, i).name }];
+      text: state.players[pid].name + ' 在 ' + space(state, i).name + ' 盖 ' + what }];
   }
 
   function sellProblem(state, i) {
@@ -586,7 +586,7 @@
     var events = [];
     var paid = fromBank(state, pid, refund(houseCost(state, i)), events);
     events.push({ kind: 'sell', playerId: pid, spaceId: i, amount: paid,
-      text: state.players[pid].name + ' sells a house on ' + space(state, i).name + ' for ' + moneyText(state, paid) });
+      text: state.players[pid].name + ' 卖掉 ' + space(state, i).name + ' 上的房子，得到 ' + moneyText(state, paid) });
     return events;
   }
 

@@ -22,11 +22,11 @@
   var SETTINGS_KEY = "felix_monopoly_settings";
   var LOG_MAX = 120;
   // Classic proportions: corner squares are CORNER wide and deep; side spaces are SIDE wide and CORNER deep.
-  // The board is square: SIZE = 2 x CORNER + 5 x SIDE.
-  var CORNER = 150, SIDE = 89, SIZE = 2 * CORNER + 5 * SIDE;
+  // The board is square: SIZE = 2 x CORNER + 9 x SIDE (40 spaces: 4 corners and 9 per side).
+  var CORNER = 150, SIDE = 89, SPACES = 40, SIZE = 2 * CORNER + 9 * SIDE;
 
   var PLAYER_COLOURS = ["#e0703f", "#4a9e8a", "#6b8fd6", "#c9a03a"];
-  var GROUP_COLOURS = { A: "#f7a8a0", B: "#cfe5d2", C: "#cfe3f5", rail: "#d9d4c7", utility: "#e6e6d9" };
+  var GROUP_COLOURS = { A: "#f7a8a0", B: "#cfe5d2", C: "#cfe3f5", D: "#f5d5a8", E: "#f9e7a0", F: "#d6eec8", G: "#c8e6f5", H: "#d6cdef", rail: "#d9d4c7", utility: "#e6e6d9" };
   var TYPE_FILL = { start: "#d6f2ea", chance: "#ffd9bf", chest: "#ffe9a8", tax: "#e4dcf5", free: "#e6f0d9", jail: "#f3c9e0", gotojail: "#f7a8a0" };
   var TYPE_LABEL = { start: "起点", chance: "机会", chest: "宝箱", tax: "税", free: "休息", jail: "监狱", gotojail: "去监狱" };
   var BLOCKING = { buy: true, card: true, debt: true };
@@ -185,13 +185,13 @@
   function cellBox(id) {
     var E = SIZE - CORNER;      // where the bottom and right edges start
     if (id === 0) return { x: E, y: E, w: CORNER, h: CORNER };
-    if (id === 6) return { x: 0, y: E, w: CORNER, h: CORNER };
-    if (id === 12) return { x: 0, y: 0, w: CORNER, h: CORNER };
-    if (id === 18) return { x: E, y: 0, w: CORNER, h: CORNER };
-    if (id >= 1 && id <= 5) return { x: E - SIDE * id, y: E, w: SIDE, h: CORNER };
-    if (id >= 7 && id <= 11) return { x: 0, y: E - SIDE * (id - 6), w: CORNER, h: SIDE };
-    if (id >= 13 && id <= 17) return { x: CORNER + SIDE * (id - 13), y: 0, w: SIDE, h: CORNER };
-    return { x: E, y: CORNER + SIDE * (id - 19), w: CORNER, h: SIDE };
+    if (id === 10) return { x: 0, y: E, w: CORNER, h: CORNER };
+    if (id === 20) return { x: 0, y: 0, w: CORNER, h: CORNER };
+    if (id === 30) return { x: E, y: 0, w: CORNER, h: CORNER };
+    if (id >= 1 && id <= 9) return { x: E - SIDE * id, y: E, w: SIDE, h: CORNER };
+    if (id >= 11 && id <= 19) return { x: 0, y: E - SIDE * (id - 10), w: CORNER, h: SIDE };
+    if (id >= 21 && id <= 29) return { x: CORNER + SIDE * (id - 21), y: 0, w: SIDE, h: CORNER };
+    return { x: E, y: CORNER + SIDE * (id - 31), w: CORNER, h: SIDE };
   }
   function svgEl(name, attrs) {
     var e = document.createElementNS(SVGNS, name);
@@ -314,9 +314,9 @@
   async function animatePiece(i, to) {
     var from = G.shown[i];
     if (from === undefined || from === null) { G.shown[i] = to; drawTokens(); return; }
-    var steps = (to - from + 24) % 24;
+    var steps = (to - from + SPACES) % SPACES;
     for (var k = 0; k < steps; k++) {
-      G.shown[i] = (G.shown[i] + 1) % 24;
+      G.shown[i] = (G.shown[i] + 1) % SPACES;
       drawTokens();
       await wait(STEP_MS);
     }

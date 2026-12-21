@@ -2,8 +2,8 @@
 window.FELIX_CARDS = {
   "chance": [
     { "id": "c1", "text": "占位：前进到起点，领取 200 币。", "action": { "type": "moveTo", "space": 0, "collectStart": true } },
-    { "id": "c2", "text": "占位：前进到 地产 C1。", "action": { "type": "moveTo", "space": 13, "collectStart": false } },
-    { "id": "c3", "text": "占位：前进到 地产 A1，经过起点时领取 200 币。", "action": { "type": "moveTo", "space": 1, "collectStart": true } },
+    { "id": "c2", "text": "占位：前进到 写中文 1。", "action": { "type": "moveTo", "space": 11, "collectStart": false } },
+    { "id": "c3", "text": "占位：前进到 做作业 1，经过起点时领取 200 币。", "action": { "type": "moveTo", "space": 1, "collectStart": true } },
     { "id": "c4", "text": "占位：前进 3 格。", "action": { "type": "moveBy", "steps": 3 } },
     { "id": "c5", "text": "占位：前进 5 格。", "action": { "type": "moveBy", "steps": 5 } },
     { "id": "c6", "text": "占位：收到 50 币。", "action": { "type": "pay", "amount": -50 } },
@@ -16,8 +16,8 @@ window.FELIX_CARDS = {
   ],
   "chest": [
     { "id": "k1", "text": "占位：前进到起点，领取 200 币。", "action": { "type": "moveTo", "space": 0, "collectStart": true } },
-    { "id": "k2", "text": "占位：前往监狱探访（只是路过）。", "action": { "type": "moveTo", "space": 6, "collectStart": false } },
-    { "id": "k3", "text": "占位：前进到 车站 4。", "action": { "type": "moveTo", "space": 23, "collectStart": false } },
+    { "id": "k2", "text": "占位：前往练琴室（只是路过）。", "action": { "type": "moveTo", "space": 10, "collectStart": false } },
+    { "id": "k3", "text": "占位：前进到 出行 3。", "action": { "type": "moveTo", "space": 25, "collectStart": false } },
     { "id": "k4", "text": "占位：收到 100 币。", "action": { "type": "pay", "amount": -100 } },
     { "id": "k5", "text": "占位：收到 200 币。", "action": { "type": "pay", "amount": -200 } },
     { "id": "k6", "text": "占位：付 50 币。", "action": { "type": "pay", "amount": 50 } },
