@@ -66,3 +66,16 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 - [ ] 10 Record (Claude)
 
 Open items that travel with the project: the 24 new passage questions need a person's spot-check; the reading grade estimates are rough; the live build has not been checked from the build session.
+
+## Athena's Sing Along → ShimmyCane/Athena-s-Piano-Companion   (started 2026-12-21)
+Merged into the existing Piano Companion repo, now named Athena's Musical Companion (the repo name stays so its Pages address does not change). No new repo was created.
+- [x] 1 Ready check (Claude): paths inside the folder (only a self-link to `play along/`); privacy scan on the folder: 0 block, nothing flagged; the 14 review hits are other projects.
+- [x] 2 Prepare the folder (Claude): copied into `sing/` with `ai/` (brief, lessons, planning); its own CLAUDE.md, schematic, convo, research, archive, tests and SQL come with it. Node tests pass (songs, chord, duet, savefile, smf, smfwrite, sustain, take).
+- [x] 3 Copy into its own folder (Claude did it, not Jimmy: the copy is `sing/` in the existing repo, as Jimmy asked)
+- [x] 4 Create the public repo and push: not needed; Jimmy asked to merge into `ShimmyCane/Athena-s-Piano-Companion`, merged as a8e9a73 (PR #4).
+- [x] 5 Turn on GitHub Pages: already on for that repo. Checked 2026-12-21: `/`, `/sing/index.html` and `/sing/play%20along/index.html` return 200 with no page errors at 390 px.
+- [x] 6 Database pointers (Claude): `app_table_registry` rows for app `sing-along` (`sg_notes`, `sg_version_log`) now name `ShimmyCane/Athena-s-Piano-Companion`. Tables, data and policies unchanged. No auth redirect change needed (the origin is the same).
+- [x] 7 Home page link (Claude): the Athena section tile is now "Athena's Musical Companion" (same address). The Sing Along tile in Learning is removed: the Sing along page is a tile inside the Musical Companion's home.
+- [ ] 8 Other pointers (Claude): done here: projects schematic, AI schematic, before-merge checklist. Not changed: `04 AI/lessons_pool.md`, `patterns.md`, old reviews (history). Not needed: `THIRD-PARTY.md` has no Sing rows. Still open: PR #408 (the earlier Sing tile) is superseded and closed.
+- [ ] 9 Remove from the nursery (Claude): next PR, after this one is merged and checked: `03 Projects/Athena's Sing Along` and `04 AI/Athena's Sing Along`.
+- [ ] 10 Record (Claude): after step 9.

@@ -8,4 +8,4 @@ Jimmy's rule (2026-12-14): every change to a nursery page gets these steps befor
 4. **Run the smoke test** (phone, tablet and laptop widths, no errors) and say what was not checked (a real device, a real child's voice, a live sign-in).
 5. **Then merge.** The change is small and reviewed, so it can merge straight away; a larger draft stays a draft.
 
-Projects with a version log: Athena's Sing Along (`03 Projects/Athena's Sing Along/version log.md`). Add others when they get one.
+Projects with a version log: Athena's Sing Along, now `sing/version log.md` in `ShimmyCane/Athena-s-Piano-Companion` (graduated 2026-12-21). Add others when they get one.
