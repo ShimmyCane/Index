@@ -78,7 +78,8 @@
   // ---------- state and settings ----------
   var G = {
     state: null,
-    settings: { players: 2, hotseat: false, sound: true, showErrors: false },
+    settings: { mode: "vs", players: 2, seats: ["human", "computer", "computer", "computer"], sound: true, showErrors: false },
+    paused: false,
     busy: false,
     rolled: false,
     gameOver: false,
@@ -94,13 +95,25 @@
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function $(id) { return document.getElementById(id); }
 
+  // Each mode sets the seats for the chosen player count. "custom" keeps the seats as they are.
+  function applyMode(mode) {
+    G.settings.mode = mode;
+    var n = G.settings.players;
+    var seats = ["human", "computer", "computer", "computer"];
+    if (mode === "auto") seats = ["computer", "computer", "computer", "computer"];
+    if (mode === "friends") seats = ["human", "human", "human", "human"];
+    if (mode !== "custom") G.settings.seats = seats;
+    G.settings.players = n;
+  }
+
   function loadSettings() {
     try {
       var raw = localStorage.getItem(SETTINGS_KEY);
       if (raw) {
         var s = JSON.parse(raw);
         G.settings.players = [2, 3, 4].indexOf(s.players) >= 0 ? s.players : 2;
-        G.settings.hotseat = !!s.hotseat;
+        G.settings.mode = ["auto", "vs", "friends", "custom"].indexOf(s.mode) >= 0 ? s.mode : (s.hotseat ? "friends" : "vs");
+        if (Array.isArray(s.seats) && s.seats.length === 4) G.settings.seats = s.seats.map(function (x) { return x === "computer" ? "computer" : "human"; });
         G.settings.sound = s.sound !== false;
         G.settings.showErrors = !!s.showErrors;
       }
@@ -399,8 +412,8 @@
 
   // Bots: play whole turns one after another, with a pause between them.
   async function runBotsIfNeeded() {
-    if (G.busy || G.gameOver) return;
-    while (!G.gameOver && !curHuman()) {
+    if (G.busy || G.gameOver || G.paused) return;
+    while (!G.gameOver && !curHuman() && !G.paused) {
       G.busy = true;
       showBanner();
       renderAll();
@@ -452,7 +465,7 @@
     var count = G.settings.players;
     var players = [];
     for (var i = 0; i < count; i++) {
-      var human = i === 0 ? true : G.settings.hotseat;
+      var human = G.settings.seats[i] === "human";
       players.push({ name: names[i], human: human });
     }
     var state;
@@ -704,7 +717,25 @@
     document.querySelectorAll("#players-count button").forEach(function (b) {
       setPressed(b, Number(b.getAttribute("data-count")) === G.settings.players);
     });
-    setPressed($("hotseat"), G.settings.hotseat);
+    document.querySelectorAll("#mode-row button").forEach(function (b) {
+      setPressed(b, b.getAttribute("data-mode") === G.settings.mode);
+    });
+    var seatsEl = $("seats");
+    seatsEl.textContent = "";
+    var names = ["费利克斯", "玩家二", "玩家三", "玩家四"];
+    for (var i = 0; i < G.settings.players; i++) {
+      var sb = document.createElement("button");
+      sb.type = "button";
+      sb.setAttribute("data-seat", String(i));
+      sb.setAttribute("aria-pressed", G.settings.seats[i] === "human" ? "true" : "false");
+      sb.textContent = names[i] + "：" + (G.settings.seats[i] === "human" ? "人" : "电脑");
+      sb.disabled = G.settings.mode !== "custom";
+      seatsEl.appendChild(sb);
+    }
+    var pb = $("pause-btn");
+    var anyBot = G.settings.seats.slice(0, G.settings.players).indexOf("computer") >= 0;
+    pb.hidden = !anyBot;
+    pb.textContent = G.paused ? "继续" : "暂停";
     $("sound-toggle").textContent = "骰子声音：" + (G.settings.sound ? "开" : "关");
     setPressed($("sound-toggle"), G.settings.sound);
     $("show-errors").checked = G.settings.showErrors;
@@ -721,14 +752,30 @@
     document.querySelectorAll("#players-count button").forEach(function (b) {
       b.addEventListener("click", function () {
         G.settings.players = Number(b.getAttribute("data-count"));
+        applyMode(G.settings.mode);
         saveSettings();
         renderSettings();
       });
     });
-    $("hotseat").addEventListener("click", function () {
-      G.settings.hotseat = !G.settings.hotseat;
+    document.querySelectorAll("#mode-row button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        applyMode(b.getAttribute("data-mode"));
+        saveSettings();
+        renderSettings();
+      });
+    });
+    $("seats").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-seat]");
+      if (!b || G.settings.mode !== "custom") return;
+      var i = Number(b.getAttribute("data-seat"));
+      G.settings.seats[i] = G.settings.seats[i] === "human" ? "computer" : "human";
       saveSettings();
       renderSettings();
+    });
+    $("pause-btn").addEventListener("click", function () {
+      G.paused = !G.paused;
+      renderSettings();
+      if (!G.paused) runBotsIfNeeded();
     });
     $("sound-toggle").addEventListener("click", function () {
       G.settings.sound = !G.settings.sound;

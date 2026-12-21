@@ -25,6 +25,7 @@
       <div class="dock-actions">
         <button id="roll-btn" class="big" type="button">掷骰子</button>
         <button id="end-btn" class="big alt" type="button">结束回合</button>
+        <button id="pause-btn" class="big alt" type="button" hidden>暂停</button>
       </div>
       <p id="hint" class="dock-hint" aria-live="polite"></p>
 
@@ -101,16 +102,22 @@
 
   <details open>
     <summary>游戏</summary>
+    <p class="muted">模式</p>
+    <div class="set-row" id="mode-row">
+      <button type="button" data-mode="auto" aria-pressed="false">自动演示（电脑对电脑）</button>
+      <button type="button" data-mode="vs" aria-pressed="false">和电脑玩</button>
+      <button type="button" data-mode="friends" aria-pressed="false">和朋友（同一台）</button>
+      <button type="button" data-mode="custom" aria-pressed="false">自定义座位</button>
+    </div>
     <p class="muted">玩家人数</p>
     <div class="set-row" id="players-count">
       <button type="button" data-count="2" aria-pressed="false">2 人</button>
       <button type="button" data-count="3" aria-pressed="false">3 人</button>
       <button type="button" data-count="4" aria-pressed="false">4 人</button>
     </div>
-    <div class="set-row">
-      <button id="hotseat" type="button" aria-pressed="false">所有人自己玩</button>
-    </div>
-    <p class="muted">关着时，第 2 位起是电脑。人数和这个选项在下次“新游戏”时生效。</p>
+    <p class="muted">座位（点一下切换：人 / 电脑；选“自定义座位”后才能改）</p>
+    <div class="set-row" id="seats"></div>
+    <p class="muted">模式和人数在下次“新游戏”时生效。自动演示时可以随时暂停。</p>
     <div class="set-row">
       <button id="new-game" type="button">新游戏</button>
     </div>
