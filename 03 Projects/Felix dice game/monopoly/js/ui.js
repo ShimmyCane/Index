@@ -21,7 +21,9 @@
   var BOT_DELAY = 800;        // before a bot starts its turn
   var SETTINGS_KEY = "felix_monopoly_settings";
   var LOG_MAX = 120;
-  var SIZE = 700, CELL = 100;   // SVG board: 7 x 7 cells round the edge, centre left open
+  // Classic proportions: corner squares are CORNER wide and deep; side spaces are SIDE wide and CORNER deep.
+  // The board is square: SIZE = 2 x CORNER + 5 x SIDE.
+  var CORNER = 150, SIDE = 89, SIZE = 2 * CORNER + 5 * SIDE;
 
   var PLAYER_COLOURS = ["#e0703f", "#4a9e8a", "#6b8fd6", "#c9a03a"];
   var GROUP_COLOURS = { A: "#f7a8a0", B: "#cfe5d2", C: "#cfe3f5", rail: "#d9d4c7", utility: "#e6e6d9" };
@@ -178,31 +180,35 @@
   }
 
   // ---------- board (SVG, built once; refreshed on each change) ----------
-  // Space id -> cell on the 7 x 7 ring. 0 is bottom-right; ids run left along the bottom, up the left side,
-  // right along the top, and down the right side (clockwise on screen).
-  function cellXY(id) {
-    var col, row;
-    if (id <= 6) { col = 6 - id; row = 6; }
-    else if (id <= 12) { col = 0; row = 12 - id; }
-    else if (id <= 18) { col = id - 12; row = 0; }
-    else { col = 6; row = id - 18; }
-    return { x: col * CELL, y: row * CELL };
+  // Space id -> its box on the ring, in board units (classic layout). 0 is bottom-right;
+  // ids run left along the bottom, up the left side, right along the top, and down the right side (clockwise).
+  function cellBox(id) {
+    var E = SIZE - CORNER;      // where the bottom and right edges start
+    if (id === 0) return { x: E, y: E, w: CORNER, h: CORNER };
+    if (id === 6) return { x: 0, y: E, w: CORNER, h: CORNER };
+    if (id === 12) return { x: 0, y: 0, w: CORNER, h: CORNER };
+    if (id === 18) return { x: E, y: 0, w: CORNER, h: CORNER };
+    if (id >= 1 && id <= 5) return { x: E - SIDE * id, y: E, w: SIDE, h: CORNER };
+    if (id >= 7 && id <= 11) return { x: 0, y: E - SIDE * (id - 6), w: CORNER, h: SIDE };
+    if (id >= 13 && id <= 17) return { x: CORNER + SIDE * (id - 13), y: 0, w: SIDE, h: CORNER };
+    return { x: E, y: CORNER + SIDE * (id - 19), w: CORNER, h: SIDE };
   }
   function svgEl(name, attrs) {
     var e = document.createElementNS(SVGNS, name);
     Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
     return e;
   }
-  function shortName(name) {
+  function shortName(name, max) {
     var n = String(name);
-    return n.length > 8 ? n.slice(0, 7) + "…" : n;
+    max = max || 8;
+    return n.length > max ? n.slice(0, max - 1) + "…" : n;
   }
 
   function buildBoard() {
     var svg = $("board");
     svg.textContent = "";
     // centre
-    svg.appendChild(svgEl("rect", { x: CELL, y: CELL, width: SIZE - 2 * CELL, height: SIZE - 2 * CELL, rx: 24, class: "centre" }));
+    svg.appendChild(svgEl("rect", { x: CORNER, y: CORNER, width: SIZE - 2 * CORNER, height: SIZE - 2 * CORNER, rx: 24, class: "centre" }));
     var title = svgEl("text", { x: SIZE / 2, y: SIZE / 2 - 110, class: "centre-title" });
     title.textContent = BOARD.name || "大富翁";
     svg.appendChild(title);
@@ -211,30 +217,31 @@
     svg.appendChild(sub);
 
     BOARD.spaces.forEach(function (s) {
-      var xy = cellXY(s.id);
-      var g = svgEl("g", { class: "cell" + (isProperty(s) ? "" : " corner"), transform: "translate(" + xy.x + "," + xy.y + ")" });
-      var bg = svgEl("rect", { x: 0, y: 0, width: CELL, height: CELL, rx: 6, class: "cell-bg", fill: TYPE_FILL[s.type] || "#fffdf7" });
+      var bx = cellBox(s.id);
+      var narrow = bx.w < 120;
+      var g = svgEl("g", { class: "cell" + (isProperty(s) ? "" : " corner"), transform: "translate(" + bx.x + "," + bx.y + ")" });
+      var bg = svgEl("rect", { x: 0, y: 0, width: bx.w, height: bx.h, rx: 6, class: "cell-bg", fill: TYPE_FILL[s.type] || "#fffdf7" });
       g.appendChild(bg);
       if (isProperty(s)) {
-        var band = svgEl("rect", { x: 0, y: 0, width: CELL, height: 18, class: "band", fill: GROUP_COLOURS[s.group] || "#eee" });
+        var band = svgEl("rect", { x: 0, y: 0, width: bx.w, height: 16, class: "band", fill: GROUP_COLOURS[s.group] || "#eee" });
         g.appendChild(band);
       }
       var titleEl = svgEl("title", {});
       titleEl.textContent = s.name + (s.en ? " (" + s.en + ")" : "");
       g.appendChild(titleEl);
-      var name = svgEl("text", { x: CELL / 2, y: 38, class: "name" });
-      name.textContent = isProperty(s) ? shortName(s.name) : (s.name || TYPE_LABEL[s.type] || "");
+      var name = svgEl("text", { x: bx.w / 2, y: 38, class: "name" });
+      name.textContent = isProperty(s) ? shortName(s.name, narrow ? 5 : 8) : (s.name || TYPE_LABEL[s.type] || "");
       g.appendChild(name);
-      var price = svgEl("text", { x: CELL / 2, y: 56, class: "price" });
+      var price = svgEl("text", { x: bx.w / 2, y: 56, class: "price" });
       if (isProperty(s)) price.textContent = s.price + " 币";
       else if (s.type === "tax") price.textContent = "付 " + s.amount + " 币";
       else price.textContent = TYPE_LABEL[s.type] || "";
       g.appendChild(price);
-      var mort = svgEl("text", { x: CELL / 2, y: 56, class: "mort" });
+      var mort = svgEl("text", { x: bx.w / 2, y: 56, class: "mort" });
       mort.style.display = "none";
       mort.textContent = "抵押中";
       g.appendChild(mort);
-      var owner = svgEl("circle", { cx: CELL - 12, cy: 9, r: 0, class: "owner-dot" });
+      var owner = svgEl("circle", { cx: bx.w - 12, cy: 9, r: 0, class: "owner-dot" });
       g.appendChild(owner);
       var houses = svgEl("g", { class: "houses" });
       g.appendChild(houses);
@@ -294,7 +301,7 @@
         G.tokens[i] = t;
       }
       var pos = G.shown[i] !== undefined ? G.shown[i] : p.pos;
-      var xy = cellXY(pos);
+      var xy = cellBox(pos);
       var slotX = 20 + i * 20;     // up to four pieces side by side along the bottom of a space
       var slotY = 86;
       t.style.transform = "translate(" + (xy.x + slotX) + "px," + (xy.y + slotY) + "px)";
