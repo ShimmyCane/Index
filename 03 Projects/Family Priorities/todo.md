@@ -4,7 +4,7 @@
 1. **Fit a narrow iPhone with no zoom.** Make everything fit at 375 px. Raise the text size and cut the width of the panels, cards and sheets. Make the task messages look like a messaging app. Check on a real iPhone that typing in a task and in a new task does not zoom the page. (Chromium shows all fields at 16 px already, so the cause is not yet confirmed.)
 2. **Call out priority.** Priority runs 1 to 5, and 5 is highest. Say so on the detail sheet and on the card ("Priority 5"). Ordering does not use priority yet.
 3. **Tagline.** Agree the wording with Jimmy and Ying before adding one under the title.
-4. **Cimarron list.** Add a list named "Cimarron". Not yet done: the Supabase connector was removed from the session, so the list has to be added by hand (SQL in the convo or from the app once signed in).
+4. ~~**Cimarron list.**~~ Done 2026-12-21: added to `fp_lists` in the Family project (display order 8, no emoji).
 5. **List editor.** On the Lists tab, add a "New list" tile, and let each list be renamed, given an emoji, or deleted (its tasks move to "No list"). Needs `updateList` and `removeList` in `js/store.js`.
 
 ## Still open from the plan
