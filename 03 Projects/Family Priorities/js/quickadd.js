@@ -1,7 +1,8 @@
 /* Family Priorities: quick add. Parses a short text such as
      "pack lunch" / "Tomorrow"      -> title "pack lunch", due tomorrow
      "pack Felix lunch" / "3 d"     -> title "pack Felix lunch", due in 3 days
-     "pack lunch 12/23 **"          -> title "pack lunch", due 23 Dec, priority 5
+     "pack lunch 12/23 **"          -> title "pack lunch", due 23 Dec, priority 2
+     "pack lunch 12/23 2"           -> the same, priority 2
    window.FP.quickAdd = { parse(text, today) }. Plain ES5, no libraries. */
 (function () {
   'use strict';
@@ -67,7 +68,7 @@
     today = today || new Date();
     var raw = String(text || '').replace(/\r/g, '');
     var lines = raw.split('\n').map(function (l) { return l.replace(/^\s+|\s+$/g, ''); }).filter(function (l) { return l.length; });
-    var titleParts = [], notes = [], due = null, priority = null, i, line, took, stars;
+    var titleParts = [], notes = [], due = null, priority = null, i, line, took, stars, n;
 
     for (i = 0; i < lines.length; i++) {
       line = lines[i];
@@ -76,8 +77,12 @@
       if (took && !took.rest.replace(/\s+/g, '') && !due) { due = took.date; continue; }
       // trailing priority stars and date at the end of a line
       line = line.replace(/\s+$/, '');
-      stars = /(?:^|\s)\*\*?$/.exec(line);
-      if (stars) { priority = 5; line = line.slice(0, stars.index).replace(/\s+$/, ''); }
+      // priority at the end: "**" or "*" = that many stars; "2*" or a bare "2" = 2. Only 1 to 5 count.
+      stars = /(?:^|\s)(\d?)(\*+)$/.exec(line) || /(?:^|\s)(\d)$/.exec(line);
+      if (stars) {
+        n = stars[2] !== undefined ? (stars[1] ? parseInt(stars[1], 10) : stars[2].length) : parseInt(stars[1], 10);
+        if (n >= 1 && n <= 5) { priority = n; line = line.slice(0, stars.index).replace(/\s+$/, ''); }
+      }
       for (;;) {
         took = takeDateAtEnd(line, today);
         if (!took) { break; }
