@@ -1,7 +1,7 @@
-// Placeholder board, 40 spaces, classic prices and rents. Names are placeholders.
+// Placeholder board, 40 spaces, classic prices and rents. Names are placeholders to refine from notes.
 window.FELIX_BOARD = {
  "name": "占位棋盘（40 格）",
- "version": 3,
+ "version": 4,
  "currency": "币",
  "startMoney": 1500,
  "passStart": 200,
@@ -21,7 +21,7 @@ window.FELIX_BOARD = {
   {
    "id": 1,
    "type": "property",
-   "name": "做作业 1",
+   "name": "做数学题",
    "group": "A",
    "price": 60,
    "rent": [
@@ -44,7 +44,7 @@ window.FELIX_BOARD = {
   {
    "id": 3,
    "type": "property",
-   "name": "做作业 2",
+   "name": "做拼音题",
    "group": "A",
    "price": 60,
    "rent": [
@@ -68,14 +68,14 @@ window.FELIX_BOARD = {
   {
    "id": 5,
    "type": "rail",
-   "name": "出行 1",
+   "name": "坐校车",
    "price": 200,
    "mortgage": 100
   },
   {
    "id": 6,
    "type": "property",
-   "name": "读书 1",
+   "name": "读恐龙书",
    "group": "B",
    "price": 100,
    "rent": [
@@ -98,7 +98,7 @@ window.FELIX_BOARD = {
   {
    "id": 8,
    "type": "property",
-   "name": "读书 2",
+   "name": "读太空书",
    "group": "B",
    "price": 100,
    "rent": [
@@ -115,7 +115,7 @@ window.FELIX_BOARD = {
   {
    "id": 9,
    "type": "property",
-   "name": "读书 3",
+   "name": "读海洋书",
    "group": "B",
    "price": 120,
    "rent": [
@@ -138,7 +138,7 @@ window.FELIX_BOARD = {
   {
    "id": 11,
    "type": "property",
-   "name": "写中文 1",
+   "name": "写一个字",
    "group": "C",
    "price": 140,
    "rent": [
@@ -162,7 +162,7 @@ window.FELIX_BOARD = {
   {
    "id": 13,
    "type": "property",
-   "name": "写中文 2",
+   "name": "写一句话",
    "group": "C",
    "price": 140,
    "rent": [
@@ -179,7 +179,7 @@ window.FELIX_BOARD = {
   {
    "id": 14,
    "type": "property",
-   "name": "写中文 3",
+   "name": "写一段话",
    "group": "C",
    "price": 160,
    "rent": [
@@ -196,14 +196,14 @@ window.FELIX_BOARD = {
   {
    "id": 15,
    "type": "rail",
-   "name": "出行 2",
+   "name": "骑自行车",
    "price": 200,
    "mortgage": 100
   },
   {
    "id": 16,
    "type": "property",
-   "name": "弹钢琴 1",
+   "name": "弹小星星",
    "group": "D",
    "price": 180,
    "rent": [
@@ -226,7 +226,7 @@ window.FELIX_BOARD = {
   {
    "id": 18,
    "type": "property",
-   "name": "弹钢琴 2",
+   "name": "弹欢乐颂",
    "group": "D",
    "price": 180,
    "rent": [
@@ -243,7 +243,7 @@ window.FELIX_BOARD = {
   {
    "id": 19,
    "type": "property",
-   "name": "弹钢琴 3",
+   "name": "弹小夜曲",
    "group": "D",
    "price": 200,
    "rent": [
@@ -266,7 +266,7 @@ window.FELIX_BOARD = {
   {
    "id": 21,
    "type": "property",
-   "name": "刷牙洗脸 1",
+   "name": "刷草莓牙",
    "group": "E",
    "price": 220,
    "rent": [
@@ -289,7 +289,7 @@ window.FELIX_BOARD = {
   {
    "id": 23,
    "type": "property",
-   "name": "刷牙洗脸 2",
+   "name": "刷薄荷牙",
    "group": "E",
    "price": 220,
    "rent": [
@@ -306,7 +306,7 @@ window.FELIX_BOARD = {
   {
    "id": 24,
    "type": "property",
-   "name": "刷牙洗脸 3",
+   "name": "洗泡泡脸",
    "group": "E",
    "price": 240,
    "rent": [
@@ -323,14 +323,14 @@ window.FELIX_BOARD = {
   {
    "id": 25,
    "type": "rail",
-   "name": "出行 3",
+   "name": "坐地铁",
    "price": 200,
    "mortgage": 100
   },
   {
    "id": 26,
    "type": "property",
-   "name": "玩 1",
+   "name": "搭积木",
    "group": "F",
    "price": 260,
    "rent": [
@@ -347,7 +347,7 @@ window.FELIX_BOARD = {
   {
    "id": 27,
    "type": "property",
-   "name": "玩 2",
+   "name": "开小火车",
    "group": "F",
    "price": 260,
    "rent": [
@@ -371,7 +371,7 @@ window.FELIX_BOARD = {
   {
    "id": 29,
    "type": "property",
-   "name": "玩 3",
+   "name": "拼拼图",
    "group": "F",
    "price": 280,
    "rent": [
@@ -394,7 +394,7 @@ window.FELIX_BOARD = {
   {
    "id": 31,
    "type": "property",
-   "name": "洗澡 1",
+   "name": "泡泡浴",
    "group": "G",
    "price": 300,
    "rent": [
@@ -411,7 +411,7 @@ window.FELIX_BOARD = {
   {
    "id": 32,
    "type": "property",
-   "name": "洗澡 2",
+   "name": "鸭子澡",
    "group": "G",
    "price": 300,
    "rent": [
@@ -434,7 +434,7 @@ window.FELIX_BOARD = {
   {
    "id": 34,
    "type": "property",
-   "name": "洗澡 3",
+   "name": "小船澡",
    "group": "G",
    "price": 320,
    "rent": [
@@ -451,7 +451,7 @@ window.FELIX_BOARD = {
   {
    "id": 35,
    "type": "rail",
-   "name": "出行 4",
+   "name": "坐飞机",
    "price": 200,
    "mortgage": 100
   },
@@ -464,7 +464,7 @@ window.FELIX_BOARD = {
   {
    "id": 37,
    "type": "property",
-   "name": "讲故事 1",
+   "name": "小熊故事",
    "group": "H",
    "price": 350,
    "rent": [
@@ -488,7 +488,7 @@ window.FELIX_BOARD = {
   {
    "id": 39,
    "type": "property",
-   "name": "讲故事 2",
+   "name": "小兔故事",
    "group": "H",
    "price": 400,
    "rent": [
