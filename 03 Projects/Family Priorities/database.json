@@ -1,0 +1,74 @@
+{
+  "project": "Family Priorities",
+  "database": {
+    "name": "Family",
+    "project_id": "twvqvutrcobedvuhnzxq",
+    "app_slug": "family-priorities"
+  },
+  "updated": "2026-12-21",
+  "tables": [
+    {
+      "name": "fp_lists",
+      "intent": "Named lists a task can belong to (seven seeded); read and written by the signed-in family login.",
+      "access": "signed-in read",
+      "status": "applied",
+      "applied": "2026-12-21",
+      "rows": 7,
+      "files": [
+        "supabase/001_fp.sql",
+        "supabase/test_001_fp.sql",
+        "supabase/verify_001_fp.sql"
+      ]
+    },
+    {
+      "name": "fp_tasks",
+      "intent": "Shared tasks for the two partners with owner, hand-over state, priority, dates and sort key; read and written by the signed-in family login.",
+      "access": "signed-in read",
+      "status": "applied",
+      "applied": "2026-12-21",
+      "rows": 0,
+      "files": [
+        "supabase/001_fp.sql",
+        "supabase/test_001_fp.sql",
+        "supabase/verify_001_fp.sql"
+      ]
+    },
+    {
+      "name": "fp_messages",
+      "intent": "The message thread under a task; read and written by the signed-in family login.",
+      "access": "signed-in read",
+      "status": "applied",
+      "applied": "2026-12-21",
+      "rows": 0,
+      "files": [
+        "supabase/001_fp.sql",
+        "supabase/test_001_fp.sql",
+        "supabase/verify_001_fp.sql"
+      ]
+    },
+    {
+      "name": "fp_shopping",
+      "intent": "The shared shopping list with ticked items; read and written by the signed-in family login.",
+      "access": "signed-in read",
+      "status": "applied",
+      "applied": "2026-12-21",
+      "rows": 0,
+      "files": [
+        "supabase/001_fp.sql",
+        "supabase/test_001_fp.sql",
+        "supabase/verify_001_fp.sql"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "fp_touch_updated_at",
+      "intent": "Trigger function that keeps fp_tasks.updated_at current.",
+      "status": "planned",
+      "files": [
+        "supabase/001_fp.sql"
+      ]
+    }
+  ],
+  "notes": "Applied to the Family project on 2026-12-21 as migration family_priorities_fp, after test_001_fp.sql passed (FP TEST 001 PASS: checks=16 fail=0) and left nothing behind. Verify read back: lists=7, RLS on for all four, two policies each, anon blocked, registry_rows=6, nothing unregistered."
+}

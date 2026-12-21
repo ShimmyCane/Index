@@ -7,6 +7,15 @@ When to use
 - A convo round has several questions, or a child is the one answering.
 - Jimmy asks for an applet, an answer page or a way to answer a convo on a page.
 
+Five or more questions: the answer-form file (added 2026-12-21)
+When a convo round has **5 or more questions**, always hand Jimmy a self-contained HTML answer form he can open, fill in and paste back into the chat. Do this by default; do not wait to be asked, and do not rely on a published page or a database.
+1. Write the round in `convo vX.Y.md` first, in the format `convo_html.py` reads: `N. **Title:** question`, then indented `- option` lines, `[multi]` in front of an option for pick-many, `(suggested)` at the end of the recommended one, and a `## What I found first` bullet list.
+2. Run `python3 "02 Refs/Skills/scripts/convo_html.py" "03 Projects/<Project>/convo/convo vX.Y.md"`. It writes `convo vX.Y.html` next to the convo file. Under 5 questions it writes nothing: ask in chat.
+3. Tell Jimmy the file path (inside the working folder so the app can open it) and the three steps: open it, tap **Copy answers**, paste into the chat.
+4. The form works offline and saves on the device as he goes. It has a suggested tag, an "Other, in my own words" box per question and "Not sure yet" by default. It needs no sign-in.
+5. When the pasted answers arrive, copy them into a new `convo vX.Y+1.md` under "Answers", exactly as pasted, and note any that differ from the suggestion. Never edit the question file. Commit the `.html` with the convo (it holds questions only, no personal data).
+The published-page route below (steps 1 to 10) is for rounds that need saved answers on a shared page, for example when a child answers.
+
 Command
 `/convo-applet <Project> [vX.Y]`. With no version, use the latest `convo vX.Y.md` in `03 Projects/<Project>/convo/`.
 

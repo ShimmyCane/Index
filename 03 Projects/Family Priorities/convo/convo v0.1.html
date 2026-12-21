@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Priorities: convo v0.1 (answer form)</title>
+<style>
+:root{--ink:#2f2d3d;--paper:#fffdf7;--sun:#ffe9a8;--mint:#c9efd9;--line:#2f2d3d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.45 system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:18px 14px 150px}
+h1{font-size:1.45rem;margin:.2em 0}.sub{color:#555;margin:0 0 12px}
+.ctx{border:2.5px solid var(--line);border-radius:16px;background:#fff;padding:8px 14px;margin:12px 0}
+.ctx summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}.ctx li{margin:.3em 0;font-size:.92rem}
+.q{border:2.5px solid var(--line);border-radius:18px;background:#fff;padding:14px;margin:16px 0;box-shadow:0 4px 0 var(--line)}
+.q h2{font-size:1.05rem;margin:0 0 4px}.q p{margin:0 0 8px}
+.opt{display:flex;gap:12px;align-items:flex-start;min-height:52px;padding:10px 12px;border:2.5px solid var(--line);border-radius:14px;margin:8px 0;cursor:pointer;background:var(--paper)}
+.opt:has(input:checked){background:var(--sun)}
+.opt input{width:24px;height:24px;margin-top:2px;flex:none}
+.tag{font-size:.72rem;background:var(--mint);border:2px solid var(--line);border-radius:99px;padding:0 8px;margin-left:6px;white-space:nowrap}
+textarea{width:100%;min-height:60px;margin-top:8px;padding:10px;border:2.5px solid var(--line);border-radius:14px;font:inherit;background:#fff}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2.5px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-weight:700;min-height:52px;padding:0 20px;border:2.5px solid var(--line);border-radius:14px;background:var(--sun);color:var(--ink);box-shadow:0 4px 0 var(--line);cursor:pointer}
+button.alt{background:#fff}#st{font-size:.9rem;min-width:140px}
+</style></head><body><main>
+<h1 id="h"></h1>
+<p class="sub">Answer what you can. Leave the rest. Tap <b>Copy answers</b> at the bottom, then paste into the chat. Your answers are saved on this device as you go.</p>
+<div id="ctx"></div><div id="qs"></div>
+</main>
+<div class="bar"><span id="st"></span><button id="copy" type="button">Copy answers</button><button class="alt" id="clear" type="button">Clear</button></div>
+<script>
+var DATA = {"title": "Family Priorities: convo v0.1", "context": ["This is a new nursery seed. It lives in the **Family** database and uses the one shared family login, like Family Habits.", "Family Habits already has the people: `family_members` (name, avatar, colour, role). \"Who are you?\" and \"who else?\" can read from it. Nothing needs copying.", "What to Cook already has a shopping list table (`wtc_shopping`: name, quantity, unit, ticked). Shopping here can be a view of that list instead of a second one.", "Family Habits is plain HTML and JavaScript with Supabase, no build step. A new seed here would follow the same stack.", "With **one shared login**, the database cannot tell the two of you apart. \"Who are you?\" is a setting on each device, and anything marked private is hidden on screen only, not locked. Question 4 is about that.", "Nothing about \"Family Priorities\" exists yet, so there is nothing to migrate."], "questions": [{"n": 1, "title": "Look and track", "text": "This is a grown-up tool, not a kids' game. Which look?", "options": ["Track A with the Family Habits look (Quicksand, pastel, bold borders, big touch targets)", "Track B: denser and more formal, more words and options on screen", "Calmer than both: very little colour, plain lists"], "multi": false, "suggested": ["Track A with the Family Habits look (Quicksand, pastel, bold borders, big touch targets)"]}, {"n": 2, "title": "Devices", "text": "Where will you use it? Pick every one you will really use.", "options": ["Phone", "iPad", "Computer"], "multi": true, "suggested": ["Phone"]}, {"n": 3, "title": "Who you are", "text": "One shared login, then a setting for \"Who are you?\" and \"Who do you plan with?\", remembered on each device. The people come from the family roster. Is that right?", "options": ["Yes. Pick any two people from the family roster, remembered per device", "Yes, but fixed to the two parents only", "No, I want a separate login for each of us (more work, and then privacy is real)"], "multi": false, "suggested": ["Yes. Pick any two people from the family roster, remembered per device"]}, {"n": 4, "title": "Private tasks", "text": "Some things are yours alone (private work, gifts). With one login, what should \"private\" mean?", "options": ["Everything is visible to both of you. No private tasks in version one", "A \"hide from partner\" switch that hides it on screen only. It is not locked, and anyone using the shared login could still see it.", "Private tasks wait until we have separate logins"], "multi": false, "suggested": ["Everything is visible to both of you. No private tasks in version one"]}, {"n": 5, "title": "Layout", "text": "You on the right, your partner on the left, each showing a top five. On a phone that is two narrow columns.", "options": ["Side by side on iPad and computer. On a phone, one column at a time with a swipe or a tab between \"mine\" and \"theirs\"", "Side by side everywhere, even on a phone, with smaller cards", "One combined list in a chat style, your cards on the right and theirs on the left"], "multi": false, "suggested": ["Side by side on iPad and computer. On a phone, one column at a time with a swipe or a tab between \"mine\" and \"theirs\""]}, {"n": 6, "title": "Swipe left, hand over", "text": "A card swiped left goes to your partner and lands at the top of their list. What happens next on their side?", "options": ["It shows \"from you\" at the top. They can reply with: Got it, Not now (pick a date), or Send back with a note", "It just appears at the top. No replies.", "It needs to be accepted before it counts as theirs"], "multi": false, "suggested": ["It shows \"from you\" at the top. They can reply with: Got it, Not now (pick a date), or Send back with a note"]}, {"n": 7, "title": "Swipe right, options", "text": "Which options should open? Pick any.", "options": ["Completed", "Archive", "Abandoned", "Snooze until a date", "Move to another list", "Delete for good"], "multi": true, "suggested": []}, {"n": 8, "title": "No nagging", "text": "You want to communicate well without being nagged. Which of these are in, and which are out?", "options": ["A small badge for \"new from your partner\", no sound, no pop-up", "A quiet once-a-day summary, only if you turn it on", "The sender sees \"waiting for a reply\" after a few days. The receiver is not pinged.", "A reminder on a task that only its owner can set for themselves", "Phone push notifications"], "multi": true, "suggested": ["A small badge for \"new from your partner\", no sound, no pop-up", "The sender sees \"waiting for a reply\" after a few days. The receiver is not pinged.", "A reminder on a task that only its owner can set for themselves"]}, {"n": 9, "title": "Talking inside a task", "text": "Your idea is chat-like. How much chat?", "options": ["A short message thread inside each task", "Only a notes box on each task. The chat look is just the layout.", "One running chat for everything, with tasks pinned in it"], "multi": false, "suggested": ["A short message thread inside each task"]}, {"n": 10, "title": "What a task holds", "text": "Pick everything you want on a task. Title is always there.", "options": ["Notes", "Which list it belongs to", "Anticipated timeline: start and finish", "Anticipated hours", "Due date", "Checklist of smaller steps", "A link or a photo", "A price, for things to buy", "Who it is for (you, partner, a child, the house)"], "multi": true, "suggested": ["Notes", "Which list it belongs to", "Anticipated timeline: start and finish", "Anticipated hours"]}, {"n": 11, "title": "Top five, and order", "text": "How is the top five chosen?", "options": ["By your own drag order only. Whatever you hand over goes to the top. The first five are the top five", "By a priority number you set (1 to 5), then by due date", "By drag order, but a due date can pull a task up on its own"], "multi": false, "suggested": ["By your own drag order only. Whatever you hand over goes to the top. The first five are the top five"]}, {"n": 12, "title": "Many lists, quick switching", "text": "You named home daily living, home garden, home repair, professional, private, children, purchases, gifts and shopping. How should they work?", "options": ["They are tags on one pool of tasks. A row of tabs filters them, and the default \"Top of mind\" view mixes all lists", "They are separate lists. You pick one and see only that list.", "Top of mind first, and each list is a page you open on purpose"], "multi": false, "suggested": ["They are tags on one pool of tasks. A row of tabs filters them, and the default \"Top of mind\" view mixes all lists"]}, {"n": 13, "title": "Shopping and gifts", "text": "Shopping already exists in What to Cook.", "options": ["Show the What to Cook shopping list here as a view, and keep one list only", "Make a separate shopping list here and link them later", "Leave shopping out of version one. Gifts are a list per person, added later."], "multi": false, "suggested": ["Show the What to Cook shopping list here as a view, and keep one list only"]}, {"n": 14, "title": "Children's things", "text": "Items about the children (a form, a dentist visit) are for the two of you to plan, not for the children to use. Right?", "options": ["Right. Children do not use this app. They are a list and a \"for\" tag", "Later a child may get their own column"], "multi": false, "suggested": ["Right. Children do not use this app. They are a list and a \"for\" tag"]}, {"n": 15, "title": "Calendar", "text": "When it links to a calendar, which one?", "options": ["Not in version one. Just keep real dates so it can link later", "Google Calendar", "Apple Calendar", "Something else"], "multi": false, "suggested": ["Not in version one. Just keep real dates so it can link later"]}, {"n": 16, "title": "Repeating things", "text": "This is for new things, not repeating ones. When something turns out to repeat, what then?", "options": ["Nothing. It stays here. Repeating things go in Family Habits by hand", "A \"make this a habit\" button that sends it to Family Habits, later"], "multi": false, "suggested": ["Nothing. It stays here. Repeating things go in Family Habits by hand"]}, {"n": 17, "title": "Finished things", "text": "Completed, archived and abandoned tasks.", "options": ["Keep them all, with the reason and the date. Hidden by default, and a \"Done\" view to look back. A 30-day undo", "Keep them 90 days and then clear them", "Keep only completed ones"], "multi": false, "suggested": ["Keep them all, with the reason and the date. Hidden by default, and a \"Done\" view to look back. A 30-day undo"]}, {"n": 18, "title": "Name and database", "text": "Planned: the project is \"Family Priorities\", its tables start with `fp_` in the Family database, and they are registered in the app registry in the same step. Is that right?", "options": ["Yes", "Different name: write it in the box"], "multi": false, "suggested": ["Yes"]}, {"n": 19, "title": "First build", "text": "What is the smallest first build that would already be useful? Pick what must be in it.", "options": ["Two columns with the top five, and \"Who are you?\"", "Swipe left to hand over, swipe right for options", "Drag to reorder", "Task detail with timeline and hours", "Lists and tabs", "Chat thread in a task", "Shopping", "Calendar"], "multi": true, "suggested": ["Two columns with the top five, and \"Who are you?\"", "Swipe left to hand over, swipe right for options", "Drag to reorder", "Task detail with timeline and hours"]}]};
+var KEY = 'convo-answers:' + DATA.title;
+var saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+function $(s) { return document.querySelector(s); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+$('#h').textContent = DATA.title;
+if (DATA.context.length) $('#ctx').innerHTML = '<details class="ctx"><summary>What I found first</summary><ul>' + DATA.context.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></details>';
+$('#qs').innerHTML = DATA.questions.map(function (q) {
+  var t = q.multi ? 'checkbox' : 'radio';
+  var opts = q.options.map(function (o) {
+    var s = q.suggested.indexOf(o) >= 0 ? '<span class="tag">suggested</span>' : '';
+    return '<label class="opt"><input type="' + t + '" name="q' + q.n + '" value="' + esc(o) + '"><span>' + esc(o) + s + '</span></label>';
+  }).join('');
+  return '<section class="q" data-n="' + q.n + '"><h2>' + q.n + '. ' + esc(q.title) + '</h2><p>' + esc(q.text) + '</p>' + opts +
+    '<textarea placeholder="Other, in my own words (optional)"></textarea></section>';
+}).join('');
+function read() {
+  var out = {};
+  document.querySelectorAll('.q').forEach(function (s) {
+    out[s.dataset.n] = { picks: [].map.call(s.querySelectorAll('input:checked'), function (i) { return i.value; }), note: s.querySelector('textarea').value.trim() };
+  });
+  return out;
+}
+document.querySelectorAll('.q').forEach(function (s) {
+  var v = saved[s.dataset.n] || { picks: [], note: '' };
+  s.querySelectorAll('input').forEach(function (i) { i.checked = v.picks.indexOf(i.value) >= 0; });
+  s.querySelector('textarea').value = v.note || '';
+});
+function status() {
+  var r = read(), n = Object.keys(r).filter(function (k) { return r[k].picks.length || r[k].note; }).length;
+  $('#st').textContent = n + ' of ' + DATA.questions.length + ' answered';
+}
+document.addEventListener('input', function () { try { localStorage.setItem(KEY, JSON.stringify(read())); } catch (e) {} status(); });
+function answers() {
+  var r = read();
+  return 'ANSWERS to ' + DATA.title + '\n\n' + DATA.questions.map(function (q) {
+    var v = r[q.n], a = v.picks.length ? v.picks.join('; ') : 'Not sure yet';
+    return q.n + '. ' + q.title + '\n   - Answer: ' + a + (v.note ? '\n   - In my words: ' + v.note : '');
+  }).join('\n\n');
+}
+$('#copy').onclick = function () {
+  var t = answers();
+  function ok() { $('#st').textContent = 'Copied. Paste it into the chat.'; }
+  function fallback() { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { $('#st').textContent = 'Select the text and copy it.'; } }
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+};
+$('#clear').onclick = function () { if (confirm('Clear all answers on this page?')) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); } };
+status();
+</script></body></html>
