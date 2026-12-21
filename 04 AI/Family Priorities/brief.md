@@ -22,6 +22,6 @@
 ## Build 0.1.0 (2026-12-21)
 - Built with four parallel agents against a written contract in `schematic.md` (SQL; data layer; shell, gestures; detail, shopping). The contract held; no file needed edits across agents.
 - Bug found only by a real touch test: `lostpointercapture` from a child bubbles to the card and cancels a swipe on touch (mouse never shows it). Fixed in `js/gestures.js`.
-- Database not applied: the Supabase tool's confirmation went unanswered. Test passes on local Postgres 16.
+- Database applied 2026-12-21 after the rolled-back test passed on the live project (the earlier attempt's confirmation went unanswered; the retry worked).
 - Known surprise: dragging a pending or due-soon task appears to snap back, because the ordering rule floats those above the rest.
 - Unverified: real phone, live sign-in, live database, polling.

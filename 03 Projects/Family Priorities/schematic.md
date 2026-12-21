@@ -4,7 +4,7 @@ Track: A (touch targets, ⚙️ drawer, offline first), with a **quiet look**: o
 
 Purpose: a shared task list for two partners. Each sees their own top five and the other's at a glance. A task is handed over by swipe and has to be accepted, instead of being nagged about.
 
-Status: MVP 0.1.0 built (2026-12-21). Works on the device without sign-in; database SQL written and tested locally, not yet applied to the Family project. Decisions are in `convo/convo v0.2.md`. Read that first.
+Status: MVP 0.1.0 built (2026-12-21). Works on the device without sign-in; database applied to the Family project 2026-12-21 (tested first, then verified read-only). Decisions are in `convo/convo v0.2.md`. Read that first.
 
 ## What it is, and is not
 - For new things the two of you want from each other. **Not** for repeating chores (Family Habits).
