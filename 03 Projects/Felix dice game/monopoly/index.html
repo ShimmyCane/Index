@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大富翁（占位）</title>
+<link rel="stylesheet" href="../css/table.css?v=0.4.0">
+<link rel="stylesheet" href="css/monopoly.css?v=0.4.0">
+</head>
+
+<body>
+
+<div class="rotate" id="rotate">请把设备横过来玩。</div>
+
+<div class="stage" id="stage">
+  <div class="board-wrap" id="board-wrap">
+    <svg id="board" viewBox="0 0 1101 1101" role="group" aria-label="棋盘"></svg>
+    <div id="board3d" class="board3d" hidden aria-label="3D 桌面"></div>
+    <div id="dice" class="dice3d" role="button" tabindex="0" aria-label="骰子：点击掷一次，或拖动后松手"></div>
+  </div>
+
+  <aside class="side" id="side" aria-label="玩家和记录">
+    <p id="banner" class="banner" role="status">准备开始</p>
+
+    <section class="panel tray-panel" id="tray-panel" aria-label="现金盘">
+      <h2 class="tray-title">现金盘（轮到的人）</h2>
+      <div id="cash-tray" class="cash-tray"></div>
+    </section>
+    <section class="panel" id="dock" aria-label="现在做什么">
+      <div class="dock-actions">
+        <button id="roll-btn" class="big" type="button">掷骰子</button>
+        <button id="end-btn" class="big alt" type="button">结束回合</button>
+        <button id="pause-btn" class="big alt" type="button" hidden>暂停</button>
+      </div>
+      <p id="hint" class="dock-hint" aria-live="polite"></p>
+
+      <div id="buy-box" class="buy-box" hidden>
+        <p id="buy-text"></p>
+        <div class="chips">
+          <button id="buy-btn" class="big btn-small" type="button">买下</button>
+          <button id="decline-btn" class="big btn-small alt" type="button">不买</button>
+        </div>
+      </div>
+
+      <div id="build-box" class="build-box" hidden>
+        <p>盖房子（整组都是自己的）</p>
+        <div id="build-list" class="chips"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="players-panel" aria-label="玩家">
+      <h3>玩家</h3>
+      <div id="players"></div>
+    </section>
+
+    <details class="panel" id="mine-panel">
+      <summary>我的地产（抵押 / 赎回）</summary>
+      <div id="mine-list"></div>
+    </details>
+
+    <details class="panel" id="log-panel" open>
+      <summary>记录（最新在上）</summary>
+      <ol id="log-list" class="log-list"></ol>
+    </details>
+  </aside>
+</div>
+
+<!-- Card popup: the card text, then OK (the engine draws the card) -->
+<div id="modal-card" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="card-title">
+  <div class="card">
+    <p id="card-deck" class="deck"></p>
+    <h2 id="card-title">抽到一张牌</h2>
+    <p id="card-text" class="ctext"></p>
+    <button id="card-ok" class="big" type="button">好的</button>
+  </div>
+</div>
+
+<!-- Debt: sell or mortgage to pay, or go bankrupt -->
+<div id="modal-debt" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="debt-title">
+  <div class="card">
+    <h2 id="debt-title">要付钱</h2>
+    <p id="debt-text" class="ctext"></p>
+    <p id="debt-cash" class="muted"></p>
+    <div id="debt-props"></div>
+    <div class="dock-actions">
+      <button id="debt-pay" class="big" type="button">付清</button>
+      <button id="debt-bankrupt" class="big alt" type="button" hidden>认输（破产）</button>
+    </div>
+  </div>
+</div>
+
+<!-- End of game -->
+<div id="modal-end" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="end-title">
+  <div class="card">
+    <h2 id="end-title">游戏结束</h2>
+    <p id="end-text" class="ctext"></p>
+    <button id="end-new" class="big" type="button">新游戏</button>
+  </div>
+</div>
+
+<button id="gear" class="gear" type="button" aria-label="设置" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="#2d3a2e" stroke-width="1.6"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#2d3a2e" stroke-width="1.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.1 5.1l2.1 2.1M16.8 16.8l2.1 2.1M5.1 18.9l2.1-2.1M16.8 7.2l2.1-2.1" stroke="#2d3a2e" stroke-width="2" stroke-linecap="round"/></svg></button>
+
+<aside id="drawer" class="drawer" hidden>
+  <h2>设置</h2>
+
+  <a class="switch-link" href="../index.html">切换到日常游戏</a>
+
+  <details open>
+    <summary>游戏</summary>
+    <p class="muted">模式</p>
+    <div class="set-row" id="mode-row">
+      <button type="button" data-mode="auto" aria-pressed="false">自动演示（电脑对电脑）</button>
+      <button type="button" data-mode="vs" aria-pressed="false">和电脑玩</button>
+      <button type="button" data-mode="friends" aria-pressed="false">和朋友（同一台）</button>
+      <button type="button" data-mode="custom" aria-pressed="false">自定义座位</button>
+    </div>
+    <p class="muted">玩家人数</p>
+    <div class="set-row" id="players-count">
+      <button type="button" data-count="2" aria-pressed="false">2 人</button>
+      <button type="button" data-count="3" aria-pressed="false">3 人</button>
+      <button type="button" data-count="4" aria-pressed="false">4 人</button>
+    </div>
+    <p class="muted">座位（点一下切换：人 / 电脑；选“自定义座位”后才能改）</p>
+    <div class="set-row" id="seats"></div>
+    <p class="muted">模式和人数在下次“新游戏”时生效。自动演示时可以随时暂停。</p>
+    <div class="set-row">
+      <button id="new-game" type="button">新游戏</button>
+    </div>
+    <div class="set-row">
+      <button id="view3d-btn" type="button" aria-pressed="false">3D 桌面：关</button>
+    </div>
+    <div class="set-row">
+      <a id="family-link" class="switch-link" href="family_rules.html">家庭规则：关（点开设置）</a>
+    </div>
+  </details>
+
+  <details>
+    <summary>声音</summary>
+    <div class="set-row">
+      <button id="sound-toggle" type="button" aria-pressed="true">骰子声音：开</button>
+    </div>
+  </details>
+
+  <details>
+    <summary>说明</summary>
+    <p class="muted">掷骰子，走格子。停在没人的地产上可以买；别人的地产要付租金。钱不够时抵押地产。占位内容，名字和钱数以后再改。</p>
+  </details>
+
+  <details>
+    <summary>版本</summary>
+    <p class="version">大富翁 0.4.0（占位）</p>
+  </details>
+
+  <details>
+    <summary>显示错误</summary>
+    <label class="muted"><input id="show-errors" type="checkbox"> 在页面底部显示错误</label>
+  </details>
+</aside>
+
+<section id="errors" class="errors" hidden aria-live="polite">
+  <h2>这台设备上的错误</h2>
+  <div id="error-list"></div>
+</section>
+
+<script src="../vendor/three.min.js?v=0.4.0"></script>
+<script src="data/board.js?v=0.4.0"></script>
+<script src="data/cards.js?v=0.4.0"></script>
+<script src="js/engine.js?v=0.4.0"></script>
+<script src="js/dice3d.js?v=0.4.0"></script>
+<script src="js/models3d.js?v=0.4.0"></script>
+<script src="js/scene3d.js?v=0.4.0"></script>
+<script src="js/dice_physics.js?v=0.4.0"></script>
+<script src="js/family_rules.js?v=0.4.0"></script>
+<script src="js/ui.js?v=0.4.0"></script>
+</body>
+</html>

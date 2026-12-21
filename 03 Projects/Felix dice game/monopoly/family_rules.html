@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>家庭规则（占位）</title>
+<link rel="stylesheet" href="../css/table.css?v=0.1.0">
+<style>
+  html, body { height:auto; min-height:100%; overflow-x:hidden; overflow-y:auto; }
+  body { margin:0; font-size:17px; }
+  * { max-width:100%; }
+  .page { max-width:760px; margin:0 auto; padding:14px 14px 48px; }
+  h1 { font-size:26px; margin:6px 0 10px; }
+  .how { background:#e3f1e6; border:2.5px solid var(--ink, #2d3a2e); border-radius:18px; box-shadow:0 4px 0 #b9cfbe; padding:12px 16px; margin-bottom:14px; }
+  .how h2 { font-size:18px; margin:0 0 4px; }
+  .how p { margin:0; font-size:16px; }
+  .card { background:#fffdf7; border:2.5px solid #2d3a2e; border-radius:18px; box-shadow:0 4px 0 #c9a474; padding:12px 14px; margin-bottom:12px; }
+  .master { display:flex; align-items:center; justify-content:space-between; gap:12px; background:#ffe2d1; }
+  .master h2 { font-size:21px; margin:0; }
+  .switch { min-height:56px; min-width:112px; border:2.5px solid #2d3a2e; border-radius:28px; background:#fffdf7; font:inherit; font-size:18px; font-weight:700; padding:6px 16px; cursor:pointer; box-shadow:0 3px 0 #2d3a2e; }
+  .switch[aria-checked="true"] { background:#c9ecd9; }
+  .group-tag { display:inline-block; font-size:14px; font-weight:700; background:#fbe3a6; border:2px solid #2d3a2e; border-radius:10px; padding:1px 8px; margin-bottom:4px; }
+  .rule { display:flex; align-items:flex-start; gap:12px; min-height:48px; cursor:pointer; }
+  .rule input[type="checkbox"] { flex:0 0 auto; width:30px; height:30px; margin:4px 0 0; accent-color:#4f9d74; cursor:pointer; }
+  .rule-body { flex:1 1 auto; min-width:0; }
+  .rule-title { font-size:19px; font-weight:700; display:block; }
+  .rule-text { font-size:16px; display:block; margin-top:2px; }
+  .ph { display:inline-block; font-size:13px; font-weight:700; background:#fff; border:2px dashed #b06a3c; color:#7a4420; border-radius:8px; padding:0 6px; margin-left:4px; }
+  .rounds { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:10px; font-size:17px; }
+  .rounds input { min-height:48px; width:120px; font:inherit; font-size:18px; border:2.5px solid #2d3a2e; border-radius:12px; padding:4px 10px; background:#fff; }
+  .off .rule, .off .rounds { opacity:.55; }
+  .foot { font-size:15px; margin:10px 4px 0; }
+  .back { display:inline-block; min-height:48px; line-height:48px; padding:0 16px; border:2.5px solid #2d3a2e; border-radius:14px; background:#ffd9bf; color:#2d3a2e; text-decoration:none; font-weight:700; box-shadow:0 3px 0 #c9a474; }
+  @media (min-width: 700px) and (orientation: landscape) {
+    .page { max-width:960px; }
+    .cards { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+    .cards .card { margin-bottom:12px; }
+  }
+</style>
+</head>
+<body>
+<main class="page" id="family-rules-page">
+  <a class="back" href="index.html">回到大富翁</a>
+  <h1>家庭规则（占位）</h1>
+
+  <section class="card how" aria-label="怎么玩">
+    <h2>怎么玩</h2>
+    <p>先把上面的开关打开，再勾选想用的规则。家里大家商量着来，每次改动都会自动保存。金额都是占位数字，之后可以改。</p>
+  </section>
+
+  <section class="card master" aria-label="家庭规则总开关">
+    <h2>家庭规则</h2>
+    <button id="fr-master" class="switch" type="button" role="switch" aria-checked="false">
+      <span id="fr-master-text">关</span>
+    </button>
+  </section>
+
+  <div class="cards">
+    <section class="card" aria-label="休息时间规则">
+      <span class="group-tag">1 和 2 只选一个（或都不选）</span>
+      <label class="rule" for="rule-freeParkingFixed">
+        <input type="checkbox" id="rule-freeParkingFixed">
+        <span class="rule-body">
+          <span class="rule-title">休息时间有钱拿</span>
+          <span class="rule-text">停在休息时间（第 20 格）就从银行领 75 币<span class="ph">占位</span>。</span>
+        </span>
+      </label>
+    </section>
+
+    <section class="card" aria-label="休息时间钱罐规则">
+      <span class="group-tag">1 和 2 只选一个（或都不选）</span>
+      <label class="rule" for="rule-freeParkingPot">
+        <input type="checkbox" id="rule-freeParkingPot">
+        <span class="rule-body">
+          <span class="rule-title">休息时间的钱罐</span>
+          <span class="rule-text">罚款和税都放进钱罐。停在休息时间的人拿走整个钱罐，钱罐清零后再从罚款重新攒。</span>
+        </span>
+      </label>
+    </section>
+
+    <section class="card" aria-label="劫富济贫">
+      <label class="rule" for="rule-halfRichest">
+        <input type="checkbox" id="rule-halfRichest">
+        <span class="rule-body">
+          <span class="rule-title">劫富济贫（机会卡）</span>
+          <span class="rule-text">有一张机会卡：最富的人把一半现金交给银行。</span>
+        </span>
+      </label>
+    </section>
+
+    <section class="card" aria-label="帮帮最穷的人">
+      <label class="rule" for="rule-halfPoorest">
+        <input type="checkbox" id="rule-halfPoorest">
+        <span class="rule-body">
+          <span class="rule-title">帮帮最穷的人（机会卡）</span>
+          <span class="rule-text">有一张机会卡：抽到的人把一半现金交给最穷的人。</span>
+        </span>
+      </label>
+    </section>
+
+    <section class="card" aria-label="一直玩下去">
+      <label class="rule" for="rule-keepPlaying">
+        <input type="checkbox" id="rule-keepPlaying">
+        <span class="rule-body">
+          <span class="rule-title">一直玩下去</span>
+          <span class="rule-text">没有人破产前，游戏不结束。只有到了下面设定的回合数才结束。</span>
+        </span>
+      </label>
+      <div class="rounds">
+        <label for="fr-rounds">回合上限</label>
+        <input id="fr-rounds" type="number" inputmode="numeric" min="1" max="9999" step="1" value="100">
+        <span class="ph">占位 100 回合</span>
+      </div>
+    </section>
+  </div>
+
+  <p class="foot">关掉总开关，规则都不生效，但勾选会保留。</p>
+</main>
+<script src="js/family_rules.js?v=0.1.0"></script>
+</body>
+</html>

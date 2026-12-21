@@ -85,3 +85,10 @@ From `04 AI/Felix dice game/brief.md` (chosen from the lessons index, track Fami
 ## Open questions
 
 See `convo/convo v0.1.md`, questions 1 to 10.
+
+## Monopoly-style game (0.3.0, placeholder)
+
+- `monopoly/index.html`: the second game, reached from the routine game's settings (游戏) and back from its own settings. Board of 24 spaces with placeholder properties, bank, cash, mortgage, houses, chance and chest. Dice as in the routine game.
+- `monopoly/js/engine.js`: rules, no DOM. `monopoly/tests/engine.test.js`: 22 tests (`node tests/engine.test.js`).
+- `monopoly/data/board.js`, `monopoly/data/cards.js`: placeholder names and amounts (classic scripts, work from file://).
+- `monopoly/CONTRACT.md`: data format and engine API shared by the build agents.

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>棋子设计（占位）</title>
+<link rel="stylesheet" href="../css/table.css?v=0.3.1">
+<style>
+  body { margin:0; font-family: system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif; color:#2d3a2e; overflow:auto; }
+  header { padding:12px 16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  h1 { font-size:22px; margin:0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; padding:6px 16px; }
+  button { min-height:48px; padding:6px 14px; border:0; border-radius:12px; background:#ffd9bf; font:inherit; cursor:pointer; }
+  button[aria-pressed="true"] { background:#d6f2ea; font-weight:700; }
+  .tk-stage { display:flex; flex-wrap:wrap; gap:18px; padding:10px 16px 40px; }
+  figure { margin:0; background:#fffdf7; border-radius:18px; box-shadow:0 4px 14px rgba(45,58,46,.18); padding:12px; text-align:center; }
+  figcaption { font-size:15px; margin-top:4px; }
+  svg { width:180px; height:180px; display:block; }
+  .note { padding:0 16px; font-size:14px; max-width:760px; }
+</style>
+</head>
+<body>
+<header><h1>棋子设计（占位）</h1><span class="note">选形状和颜色，每个都是一个 3D 感的小棋子。点“换一批”随机配色。</span></header>
+<div class="row" id="shapes"></div>
+<div class="row" id="colours"></div>
+<div class="row"><button id="reshuffle" type="button">换一批</button></div>
+<div class="tk-stage" id="stage"></div>
+<p class="note">说明：这些是占位形状。之后可以按 Felix 的喜好（小熊、小兔、小火车、小船、小飞机、牙刷、泡泡浴……）替换成真的造型。</p>
+<script>
+(function () {
+  var SHAPES = {
+    "小熊": "bear", "小兔": "bunny", "小火车": "train", "小船": "boat", "小飞机": "plane", "牙刷": "brush"
+  };
+  var COLOURS = ["#e0703f", "#4a9e8a", "#6b8fd6", "#c9a03a", "#c78bd6", "#f7a8a0", "#8fd6a8"];
+  var state = { shape: "小熊", colour: COLOURS[0] };
+
+  // Simple 3D feel: a body with a highlight, a shadow ellipse under it, and an outline. All SVG.
+  function shade(hex, amt) {
+    var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    function c(v) { return Math.max(0, Math.min(255, Math.round(v + amt))); }
+    return "#" + [c(r), c(g), c(b)].map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join("");
+  }
+  function body(kind, col) {
+    var hi = shade(col, 60), lo = shade(col, -55);
+    var defs = '<defs><radialGradient id="g" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + hi + '"/><stop offset="0.7" stop-color="' + col + '"/><stop offset="1" stop-color="' + lo + '"/></radialGradient></defs>';
+    var shadow = '<ellipse cx="90" cy="158" rx="48" ry="10" fill="#2d3a2e" opacity="0.22"/>';
+    var s = 'stroke="#2d3a2e" stroke-width="3"';
+    var art = "";
+    if (kind === "bear") art = '<circle cx="90" cy="96" r="44" fill="url(#g)" ' + s + '/><circle cx="56" cy="58" r="16" fill="url(#g)" ' + s + '/><circle cx="124" cy="58" r="16" fill="url(#g)" ' + s + '/><circle cx="76" cy="92" r="4" fill="#2d3a2e"/><circle cx="104" cy="92" r="4" fill="#2d3a2e"/><ellipse cx="90" cy="110" rx="9" ry="6" fill="#fff" ' + s + '/>';
+    if (kind === "bunny") art = '<ellipse cx="90" cy="108" rx="38" ry="40" fill="url(#g)" ' + s + '/><ellipse cx="72" cy="50" rx="10" ry="30" fill="url(#g)" ' + s + '/><ellipse cx="108" cy="50" rx="10" ry="30" fill="url(#g)" ' + s + '/><circle cx="78" cy="102" r="4" fill="#2d3a2e"/><circle cx="102" cy="102" r="4" fill="#2d3a2e"/><circle cx="90" cy="116" r="4" fill="#f7a8a0"/>';
+    if (kind === "train") art = '<rect x="40" y="90" width="100" height="50" rx="10" fill="url(#g)" ' + s + '/><rect x="58" y="60" width="50" height="34" rx="8" fill="url(#g)" ' + s + '/><circle cx="62" cy="146" r="12" fill="#2d3a2e"/><circle cx="118" cy="146" r="12" fill="#2d3a2e"/>';
+    if (kind === "boat") art = '<path d="M30 110 L150 110 L130 146 L50 146 Z" fill="url(#g)" ' + s + '/><rect x="84" y="60" width="6" height="52" fill="#2d3a2e"/><path d="M90 64 L124 100 L90 100 Z" fill="#fffdf7" ' + s + '/>';
+    if (kind === "plane") art = '<path d="M90 40 L100 96 L150 116 L150 128 L100 116 L96 140 L110 150 L110 158 L90 152 L70 158 L70 150 L84 140 L80 116 L30 128 L30 116 L80 96 Z" fill="url(#g)" ' + s + '/>';
+    if (kind === "brush") art = '<rect x="72" y="66" width="36" height="92" rx="10" fill="url(#g)" ' + s + '/><rect x="62" y="40" width="56" height="34" rx="10" fill="#fffdf7" ' + s + '/><line x1="74" y1="48" x2="74" y2="66" stroke="#2d3a2e" stroke-width="3"/><line x1="90" y1="48" x2="90" y2="66" stroke="#2d3a2e" stroke-width="3"/><line x1="106" y1="48" x2="106" y2="66" stroke="#2d3a2e" stroke-width="3"/>';
+    return '<svg viewBox="0 0 180 180">' + defs + shadow + art + '</svg>';
+  }
+  function button(label, pressed, onclick) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", pressed ? "true" : "false");
+    b.addEventListener("click", onclick);
+    return b;
+  }
+  function render() {
+    var shapes = document.getElementById("shapes"); shapes.textContent = "";
+    Object.keys(SHAPES).forEach(function (name) {
+      shapes.appendChild(button(name, state.shape === name, function () { state.shape = name; render(); }));
+    });
+    var cols = document.getElementById("colours"); cols.textContent = "";
+    COLOURS.forEach(function (c) {
+      var b = button("", state.colour === c, function () { state.colour = c; render(); });
+      b.style.background = c; b.style.minWidth = "48px";
+      cols.appendChild(b);
+    });
+    var stage = document.getElementById("stage"); stage.textContent = "";
+    // the chosen piece, and the same piece in each player's colour
+    var main = document.createElement("figure");
+    main.innerHTML = body(SHAPES[state.shape], state.colour) + '<figcaption>' + state.shape + '（选中）</figcaption>';
+    stage.appendChild(main);
+    COLOURS.slice(0, 4).forEach(function (c, i) {
+      var f = document.createElement("figure");
+      f.innerHTML = body(SHAPES[state.shape], c) + '<figcaption>玩家' + (i + 1) + '</figcaption>';
+      stage.appendChild(f);
+    });
+  }
+  document.getElementById("reshuffle").addEventListener("click", function () {
+    var pick = COLOURS[Math.floor(Math.random() * COLOURS.length)];
+    state.colour = pick; render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
