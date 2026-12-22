@@ -47,6 +47,12 @@
         if (seed.length) await upsert('vl_ops', seed.map((e) => this.entryRow(e)), 'ignore');
       },
       entryRow: (e) => ({ id: e.id, model_id: cfg.model, seq: e.seq, status: e.status, rev: e.rev === undefined ? null : e.rev, batch: e.batch || null, author: e.author, sheet_id: e.sheet_id || null, note: e.note || null, op: e.op }),
+      // Every project the owner has, and a new name for one (it is kept on the board and on the model).
+      listBoards: () => call('/rest/v1/vl_boards?select=id,name,updated_at&order=updated_at.desc'),
+      async renameBoard(id, name) {
+        await upsert('vl_boards', [{ id, name, updated_at: new Date().toISOString() }]);
+        await upsert('vl_models', [{ id, name, units: 'in' }]);
+      },
       pushSheet: (row) => upsert('vl_sheets', [Object.assign({ board_id: cfg.board }, row)]),
       listSheets: () => call(`/rest/v1/vl_sheets?board_id=eq.${cfg.board}&select=${LIGHT}`),
       getSheet: async (id) => (await call(`/rest/v1/vl_sheets?id=eq.${encodeURIComponent(id)}&select=*`))[0] || null,

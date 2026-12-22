@@ -13,7 +13,7 @@
   const board = $('#board'), ctx = board.getContext('2d');
   let dpr = 1;
   const state = { sheets: [], entries: [], view: { x: -40, y: -40, z: 0.8 }, active: '' };
-  const prefs = { invention: 'blank', fingerDraw: false, notes: [] };   // shared by every invention
+  const prefs = { invention: 'blank', fingerDraw: false, notes: [], projects: [] };   // shared by every project; invention is the open one
   let tool = 'pencil', viewRev = null, penSeen = false;
   const cache = new Map();                        // sheet id -> { card, preview } pictures
   let cloud, view3d;
@@ -53,7 +53,7 @@
     state.sheets = [];
     state.reply = '';
     const add = (key, kind, x, y, letter) => state.sheets.push(newSheet(kind, x, y, `${which}-${key}`, letter));
-    if (which === 'blank') { add('A', 'sheet', 0, 0, 'A'); add('view', 'view', 680, 0); }
+    if (!V.isExample(which)) { add('A', 'sheet', 0, 0, 'A'); add('view', 'view', 680, 0); }
     else { add('A', 'front', 0, 0, 'A'); add('view', 'view', 680, 0); add('B', 'side', 0, 540, 'B'); add('C', 'top', 680, 540, 'C'); }
     state.active = `${which}-A`;
     state.view = { x: -40, y: -40, z: 0.8 };
@@ -95,7 +95,9 @@
   }
 
   let saveTimer = 0, sendTimer = 0;
-  const snapshotState = () => ({ sheets: state.sheets, entries: state.entries, view: state.view, active: state.active, reply: state.reply });
+  // Pictures on the screen cannot be stored; the sheet keeps the picture's data instead.
+  const stored = (st) => ({ sheets: st.sheets.map((s) => { const c = Object.assign({}, s); delete c.thumb; delete c.fetching; return c; }), entries: st.entries, view: st.view, active: st.active, reply: st.reply });
+  const snapshotState = () => stored(state);
   const saveNow = () => Promise.all([V.store.put(`state:${prefs.invention}`, snapshotState()), V.store.put('prefs', prefs)]);
   function save() {
     clearTimeout(saveTimer);
@@ -109,27 +111,125 @@
     if (cloud.signedIn()) { clearTimeout(sendTimer); sendTimer = setTimeout(() => syncSheets().catch(fail), 3000); }
   }
 
-  // Each invention keeps its own sheets and parts. Switching puts one away and brings the other out.
+  // Each project keeps its own sheets and parts. Switching puts one away and brings the other out.
+  const nameOf = (id) => V.projectName(prefs.projects, id);
+  const thumbOf = (s) => { if (s.preview) { s.thumb = new Image(); s.thumb.onload = draw; s.thumb.src = s.preview; } };
+  // A project that is in the database but not on this device is read from there, never started afresh over it.
+  async function load(which) {
+    if (!cloud.signedIn()) { toast(`“${nameOf(which)}” is in the database. Sign in (⚙️) to load it.`); return null; }
+    cloud.use(which, nameOf(which));
+    try {
+      const st = { sheets: [], entries: await cloud.listEntries(), view: { x: -40, y: -40, z: 0.8 }, active: '', reply: '' };
+      for (const r of await cloud.listSheets()) { const s = { id: r.id, strokes: [], speech: [], takes: [], note: '' }; adopt(s, r); st.sheets.push(s); }
+      st.sheets.sort((x, y) => (x.letter ? V.letterIndex(x.letter) : 1e6) - (y.letter ? V.letterIndex(y.letter) : 1e6));
+      st.active = (st.sheets[0] || {}).id || '';
+      return st;
+    } catch (e) { toast(`Could not load “${nameOf(which)}”. Are you online?`); return null; }
+  }
   async function open(which) {
     if (V.voice.current()) await record();
+    let opened = false;
     await queued(async () => {
       clearTimeout(saveTimer);
       clearTimeout(sendTimer);
       if (state.sheets.length) await saveNow().catch(fail);
       const saved = await V.store.get(`state:${which}`).catch(() => null);
+      const entry = prefs.projects.find((p) => p.id === which);
+      let remote = null;
+      if (!(saved && saved.sheets) && entry && entry.inDb && (cloud.signedIn() || which !== V.FIRST_PROJECT)) {
+        remote = await load(which);
+        if (!remote) { cloud.use(prefs.invention, nameOf(prefs.invention)); renderProjects(); return; }
+      }
       prefs.invention = which;
       Object.assign(state, { sheets: [], entries: [], reply: '' });
-      if (saved && saved.sheets) Object.assign(state, saved); else firstBoard(which);
+      if (saved && saved.sheets) { Object.assign(state, saved); state.sheets.forEach((s) => { if (s.partial) thumbOf(s); }); }
+      else if (remote && remote.sheets.length) Object.assign(state, remote);
+      else { firstBoard(which); if (remote && remote.entries.length) state.entries = remote.entries; }
       for (const s of state.sheets) delete s.fetching;
       viewRev = null; stroke = null; gesture = null; queue = []; cache.clear();
       if (view3d) view3d.forget();
-      cloud.use(which, V.SEEDS[which].name);
-      $('#invention').value = which;
+      cloud.use(which, nameOf(which));
+      renderProjects();
       changed();
       if (!saved) fit(state.sheets);
-      if (!saved && which === 'blank') toast('Draw on sheet A, then say or type what it is: “this is a plan”.');
+      if (!saved && !remote && !V.isExample(which)) toast('Draw on sheet A, then say or type what it is: “this is a plan”.');
+      opened = true;
     });
-    if (cloud.signedIn()) await refresh();
+    if (opened && cloud.signedIn()) await refresh();
+  }
+
+  // ---------- projects --------------------------------------------------------
+  function renderProjects() {
+    const now = prefs.invention;
+    const option = (value, text) => el('option', { value }, text);
+    $('#invention').replaceChildren(
+      ...prefs.projects.map((p) => option(p.id, p.name)),
+      ...Object.keys(V.SEEDS).filter(V.isExample).map((id) => option(id, `Example: ${V.SEEDS[id].name.toLowerCase()}`)),
+      option('+new', '＋ New project'));
+    $('#invention').value = now;
+    const field = $('#projectName'), example = V.isExample(now);
+    if (document.activeElement !== field) field.value = nameOf(now);
+    field.disabled = $('#renameProject').disabled = example;
+    $('#projectList').replaceChildren(...prefs.projects.map((p) => el('li', null,
+      button(`${p.name} · ${p.inDb ? (p.rename ? 'in the database, new name waiting' : 'in the database') : 'on this device only'}`,
+        () => open(p.id).catch(fail), { class: p.id === now ? 'rev on' : 'rev', 'data-project': p.id }))));
+  }
+  async function newProject() {
+    const id = V.newProjectId();
+    prefs.projects.push({ id, name: V.nextName(prefs.projects), inDb: false });
+    await open(id);
+    save();
+    syncProjects();
+  }
+  function renameProject() {
+    const entry = prefs.projects.find((p) => p.id === prefs.invention), name = V.cleanName($('#projectName').value);
+    if (!entry || !name || name === entry.name) { renderProjects(); return; }
+    Object.assign(entry, { name, rename: true });
+    $('#projectName').blur();
+    renderProjects();
+    save();
+    syncProjects();
+  }
+  // Puts one stored project into the database while another stays on the screen.
+  async function saveStored(id) {
+    const st = await V.store.get(`state:${id}`).catch(() => null);
+    if (!st || !st.sheets) return;
+    const entry = prefs.projects.find((p) => p.id === id);
+    // Your own project: anything not yet sent. An example: only what was changed by hand.
+    const waiting = st.sheets.some((s) => s.dirty && !s.partial && (entry || s.updated)) || st.entries.some((e) => e.dirty);
+    if (!waiting && !(entry && !entry.inDb)) return;
+    cloud.use(id, nameOf(id));
+    await doSync(st, id);
+    await pushEntries(st);
+    await V.store.put(`state:${id}`, stored(st));
+    if (entry) entry.inDb = true;
+  }
+  // When signed in: learn which projects the database has, send new names, and save every project kept here.
+  async function syncProjects() {
+    if (!cloud.signedIn()) return;
+    try {
+      await queued(async () => {
+        try {
+          prefs.projects = V.mergeProjects(prefs.projects, await cloud.listBoards());
+          renderProjects();
+          const others = prefs.projects.map((p) => p.id).concat(Object.keys(V.SEEDS).filter(V.isExample)).filter((id) => id !== prefs.invention);
+          for (const id of others) await saveStored(id);
+          const open = prefs.projects.find((p) => p.id === prefs.invention);
+          if (open && !open.inDb) { await doSync(); await pushEntries(); open.inDb = true; }
+          // New names go last, so a project counts as saved only once its sheets are there.
+          for (const p of prefs.projects.filter((x) => x.rename)) {
+            const name = p.name;
+            await cloud.renameBoard(p.id, name);
+            p.inDb = true;
+            if (p.name === name) delete p.rename;
+          }
+        } finally {
+          cloud.use(prefs.invention, nameOf(prefs.invention));
+          renderProjects();
+          save();
+        }
+      });
+    } catch (e) { fail(e); }
   }
 
   // ---------- messages ------------------------------------------------------
@@ -458,23 +558,31 @@
   for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, (e) => e.preventDefault(), { passive: false });
 
   // ---------- the database ---------------------------------------------------
-  function row(s) {
-    const small = picture(s, 'card').toDataURL('image/jpeg', 0.7);
+  function row(s, st) {
+    const small = previewOf(s, st || state);
     return {
       id: s.id, letter: s.letter || null, kind: s.kind, def: s.def || null, name: s.name, rect: s.rect, win: s.win,
       strokes: s.strokes, speech: s.speech, takes: s.takes, note: s.note, status: s.status, reply: s.reply,
       made_at: s.made_at, preview: small, package: s.package || null, updated_at: s.updated || nowIso(),
     };
   }
+  // The small picture, drawn from the sheet's own project. A 3-D view off the screen keeps the one it had.
+  function previewOf(s, st) {
+    if (st === state) return (s.preview = picture(s, 'card').toDataURL('image/jpeg', 0.7));
+    if (s.kind === 'view') return s.preview || null;
+    const shown = W0;
+    W0 = { model: V.replay(st.entries), marked: new Set(), ghost: null, ghostIds: new Set() };
+    try { return (s.preview = picture(s, 'card').toDataURL('image/jpeg', 0.7)); } finally { W0 = shown; }
+  }
   // A sheet is only sent after this device has compared it with the database, so an empty or older copy here
   // never overwrites work done elsewhere. Syncing and switching inventions take turns.
   let chain = Promise.resolve();
-  const queued = (job) => (chain = chain.catch(() => {}).then(job));
-  const syncSheets = () => queued(doSync);
+  const queued = (job) => (chain = chain.catch(() => {}).then(() => job()));
+  const syncSheets = () => queued(() => doSync());
   const sameTime = (a, b) => !!a && !!b && Date.parse(a) === Date.parse(b);
   function adopt(s, r) {                        // show its small picture now; load the rest when zoomed in
-    Object.assign(s, { letter: r.letter || null, kind: r.kind, def: r.def || null, name: r.name, rect: r.rect, win: r.win, status: r.status, reply: r.reply || '', made_at: r.made_at, seen: r.updated_at, updated: r.updated_at, partial: true, dirty: false });
-    if (r.preview) { s.thumb = new Image(); s.thumb.onload = draw; s.thumb.src = r.preview; }
+    Object.assign(s, { letter: r.letter || null, kind: r.kind, def: r.def || null, name: r.name, rect: r.rect, win: r.win, status: r.status, reply: r.reply || '', made_at: r.made_at, seen: r.updated_at, updated: r.updated_at, partial: true, dirty: false, preview: r.preview || null });
+    thumbOf(s);
     cache.delete(s.id);
   }
   function merge(s, full) {                     // changed here and elsewhere: keep every stroke and sentence
@@ -490,18 +598,18 @@
     s.updated = nowIso();
     cache.delete(s.id);
   }
-  async function doSync() {
-    await cloud.prepare(V.seedEntries(prefs.invention));
+  async function doSync(st = state, id = prefs.invention) {
+    await cloud.prepare(V.seedEntries(id));
     for (const r of await cloud.listSheets()) {
-      let s = sheetById(r.id);
+      let s = st.sheets.find((x) => x.id === r.id);
       if (s && sameTime(s.seen, r.updated_at)) continue;
       if (s && !s.partial && s.dirty && s.updated) { const full = await cloud.getSheet(r.id); if (full) merge(s, full); continue; }
-      if (!s) { s = { id: r.id, strokes: [], speech: [], takes: [], note: '' }; state.sheets.push(s); }
+      if (!s) { s = { id: r.id, strokes: [], speech: [], takes: [], note: '' }; st.sheets.push(s); }
       adopt(s, r);
     }
-    for (const s of state.sheets.filter((x) => x.dirty && !x.partial)) {
+    for (const s of st.sheets.filter((x) => x.dirty && !x.partial)) {
       const before = s.updated;
-      const r = row(s);
+      const r = row(s, st);
       await cloud.pushSheet(r);
       for (const k of s.takes.filter((x) => !x.sent)) {
         const blob = await V.store.get(`audio:${k.id}`);
@@ -525,8 +633,8 @@
     changed();
   }
   // Operations changed here are marked until the database has them.
-  async function pushEntries() {
-    const mine = state.entries.filter((e) => e.dirty);
+  async function pushEntries(st = state) {
+    const mine = st.entries.filter((e) => e.dirty);
     if (!mine.length) return;
     await cloud.pushEntries(mine);
     mine.forEach((e) => { delete e.dirty; });
@@ -562,7 +670,7 @@
 
   // ---------- the AI ----------------------------------------------------------
   const ASK = 'We are inventing something together. Below is my drawing board as JSON: lettered sheets (each with what I said it is, what I said or typed, and my strokes read as lines, circles and boxes in inches) and the 3-D model so far. Units are inches: x is width, y is depth (front to back), z is up. Reply with JSON only, so I can paste it back: {"reply": "what you built, what you left as a sketch and any question you have, naming sheets by letter", "operations": [ ... ]}. Add a part with {"op":"add","id","shape","name","color", ...}: shape "box" {"center":[x,y,z],"size":[x,y,z],"turn":[degrees about x,y,z]}; "rod" {"from":[x,y,z],"to":[x,y,z],"d"}; "disc" or "ring" {"center","axis":"x"|"y"|"z","d","t"}; "cone" {"center" of its base,"d","h","sides"}; "ball" {"center","d"}. Colours: wood, darkwood, metal, black, red, green, blue, yellow, white, glass. Also {"op":"modify","id","set":{}} and {"op":"delete","id"}. New ids must be unused. Every part touches the ground or another part. On each operation add "sheet": the letter and "strokes": the "stroke" ids it came from. If a sheet is not defined or a stroke is unclear, ask in the reply instead of guessing.';
-  const boardPackage = () => V.packageBoard(V.withProposals(state.entries).model, state.sheets, V.SEEDS[prefs.invention].name);
+  const boardPackage = () => V.packageBoard(V.withProposals(state.entries).model, state.sheets, nameOf(prefs.invention));
   const packageOf = (s) => V.packageSheet(V.withProposals(state.entries).model, s);
 
   // Every sheet with something new on it goes to the database.
@@ -714,7 +822,7 @@
     const rev = V.revision(state.entries);
     const rows = [];
     for (let r = rev; r >= 0; r--) {
-      const start = prefs.invention === 'blank' ? 'A blank board' : `The starting ${V.SEEDS[prefs.invention].name.toLowerCase()}`;
+      const start = V.isExample(prefs.invention) ? `The starting ${V.SEEDS[prefs.invention].name.toLowerCase()}` : 'A blank board';
       const what = r === 0 ? start : state.entries.filter((e) => e.status === 'accepted' && e.rev === r).map((e) => V.describe(e.op)).join('; ');
       const on = viewRev === r || (viewRev === null && r === rev);
       rows.push(el('li', null, button(`${r}. ${what}`, () => { viewRev = r === rev ? null : r; changed(); }, { class: on ? 'rev on' : 'rev' })));
@@ -743,7 +851,7 @@
     });
     $('#talk').addEventListener('click', () => record().catch(fail));
     $('#fit').addEventListener('click', () => fit(state.sheets));
-    $('#refresh').addEventListener('click', refresh);
+    $('#refresh').addEventListener('click', () => refresh().then(syncProjects));
     $('#panelToggle').addEventListener('click', () => { document.body.classList.toggle('panel-closed'); resize(); });
     $('#note').addEventListener('input', (e) => {
       const s = active();
@@ -777,11 +885,15 @@
         $('#password').value = '';
         account();
         await refresh();
+        await syncProjects();
       } catch (err) { fail(err); }
     });
     $('#signOut').addEventListener('click', () => { cloud.signOut(); account(); status(); });
     $('#finger').addEventListener('change', (e) => { prefs.fingerDraw = e.target.checked; save(); });
-    $('#invention').addEventListener('change', (e) => open(e.target.value).catch(fail));
+    $('#invention').addEventListener('change', (e) => (e.target.value === '+new' ? newProject() : open(e.target.value)).catch(fail));
+    $('#newProject').addEventListener('click', () => newProject().catch(fail));
+    $('#renameProject').addEventListener('click', renameProject);
+    $('#projectName').addEventListener('keydown', (e) => { if (e.key === 'Enter') renameProject(); });
     $('#applyReply').addEventListener('click', () => { try { applyReply($('#replyBox').value); $('#replyBox').value = ''; $('#copyBox').hidden = true; } catch (e) { fail(e); } });
     $('#saveNote').addEventListener('click', async () => {
       const body = $('#feedback').value.trim();
@@ -837,15 +949,21 @@
     let kept = null;
     try { kept = await V.store.get('prefs'); } catch (e) { fail(new Error('This browser will not keep anything after you close it.')); }
     if (kept) Object.assign(prefs, kept);
-    if (!V.SEEDS[prefs.invention]) prefs.invention = 'blank';
+    prefs.projects = V.projectList(prefs.projects);
+    if (!V.isExample(prefs.invention)) {          // a project not yet on this device needs a sign-in to open
+      const entry = prefs.projects.find((p) => p.id === prefs.invention);
+      const here = entry && (!entry.inDb || cloud.signedIn() || await V.store.get(`state:${entry.id}`).catch(() => null));
+      if (!here) prefs.invention = V.FIRST_PROJECT;
+    }
     document.body.classList.toggle('panel-closed', window.innerWidth < 900);
     $('#build').textContent = $('#build2').textContent = `v${BUILD}`;
     wire();
     setTool('pencil');
     resize();
     await open(prefs.invention);
+    syncProjects();
     // for the browser tests
-    window.vellum = { state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, level, cache, view3d, open };
+    window.vellum = { state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open };
   }
   start().catch(fail);
 })();
