@@ -1,6 +1,6 @@
 # Drawing on Vellum: AI brief
 
-**Started:** 2026-12-22. **Status:** test build v0.4.0, draft pull request, not merged. Database applied to the Architecture project.
+**Started:** 2026-12-22. **Status:** test build v0.5.0, merged to the live site. Database applied to the Architecture project.
 
 ## What it is
 A test bench for inventing together. Lettered sheets (A, B, C…), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.
@@ -16,7 +16,7 @@ A test bench for inventing together. Lettered sheets (A, B, C…), each defined 
 - A Miro-like endless roll: any number of sheets and views, overlaid, staggered or folded to their names.
 
 ## Waiting on the owner
-Convo v0.2 (letters, sheet words, first invention) and v0.3 (overlay, delete). Merge, to try it on the iPad.
+Convo v0.2 (letters, sheet words, first invention), and a try on a real iPad with sign-in.
 
 ## When asked to build
 Read `03 Projects/Drawing on Vellum/AI_BUILD.md`. A pasted Copy for AI block needs only a JSON reply.

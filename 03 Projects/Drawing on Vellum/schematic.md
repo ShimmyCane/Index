@@ -2,7 +2,7 @@
 
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
 **Purpose:** A test bench for inventing together: you draw and talk on lettered sheets, an AI proposes the 3-D model, you accept what is right.
-**Status:** test build v0.4.0 (2026-12-22). Not merged. Database **applied** (Architecture project).
+**Status:** test build v0.5.0 (2026-12-22). Merged to the live site. Database **applied** (Architecture project).
 **Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.3.md`. **History:** `version log.md`.
 
 ## Try it
@@ -18,11 +18,15 @@ Signed in (⚙️), steps 4 and 5 can instead be **Send to the database**, then 
 
 ## Projects
 
-The header picks the project; **🗂️ Projects** names, renames and adds them. Each is a `vl_boards` and `vl_models` row with the same id. Signed in, projects kept on the device are saved and the database's projects are listed; one not on this device is read from the database. A project cannot be deleted yet.
+The header picks the project; **🗂️ Projects** names, renames and adds them. Each is a `vl_boards` and `vl_models` row with the same id. Signed in, projects kept on the device are saved and the database's projects are listed; one not on this device is read from the database. A project can be archived (restorable) or deleted.
 
 ## The roll
 
-Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap, and a tap brings one forward. ▾ folds a sheet to its name (a folded sheet is not painted or loaded). ◑ makes it see-through, like trace over the sheet below. **📚 Sheets** lists them all, with Fold others, Unfold all, Stagger and Spread. Order, fold, see-through and view angle are kept in `sheet.rect`. A sheet cannot be deleted yet.
+Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap, and a tap brings one forward. ▾ folds a sheet to its name (a folded sheet is not painted or loaded). ◑ makes it see-through, like trace over the sheet below. **📚 Sheets** lists them all, with Fold others, Unfold all, Stagger and Spread. Order, fold, see-through and view angle are kept in `sheet.rect`.
+
+**Lay over** puts a sheet on another at the same scale with the same origin, locked together (`rect.on`); **Lift off** separates them.
+
+**Archive** hides and can be restored. **Delete** asks first, then clears the drawing, words and recordings for good; the model's operation log stays.
 
 ## The one rule that makes two-way work
 
@@ -90,13 +94,13 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `js/derive.js`, `js/paint.js`, `js/view3d.js` | Flat views, painting, the 3-D view (three.js r160 in `vendor/`) |
 | `js/ink.js` | Letters, spoken definitions, reading strokes, the package, checking a reply |
 | `js/voice.js`, `js/store.js`, `js/cloud.js`, `js/app.js` | Recording, device storage, database, the page's behaviour |
-| `js/projects.js`, `js/board.js` | Projects; the roll of sheets |
+| `js/projects.js`, `js/board.js`, `js/overlay.js`, `js/remove.js` | Projects; the roll of sheets; layers; archive and delete |
 | `tools/check_ops.js`, `AI_BUILD.md` | How a Claude session writes proposals |
 | `tests/test_core.js`, `tests/smoke.js` | Logic tests (Node) and browser check (Playwright) |
 
 ## Tests and limits
 
-- [x] 26 logic tests (`tests/test_*.js`).
+- [x] 35 logic tests (`tests/test_*.js`).
 - [x] Browser checks (`tests/smoke*.js`) at laptop, iPad and phone sizes with pen and touch events, stand-ins for speech and the database, no errors. 70 sheets paint in about 1 ms headless.
 - [x] The security test passed on the live database, rolled back, before the script was applied.
 - [ ] A real iPad and Apple Pencil. [ ] Live speech recognition. [ ] A real sign-in and database.

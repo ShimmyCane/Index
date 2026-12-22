@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Drawing on Vellum</title>
-  <link rel="stylesheet" href="css/vellum.css?b=0.4.0">
+  <link rel="stylesheet" href="css/vellum.css?b=0.5.0">
 </head>
 <body>
   <header>
@@ -49,6 +49,9 @@
         <div class="row"><button id="addView" type="button">＋ 3-D view</button></div>
         <div class="row"><button id="foldOthers" type="button">Fold others</button><button id="unfoldAll" type="button">Unfold all</button></div>
         <div class="row"><button id="stagger" type="button">Stagger</button><button id="spread" type="button">Spread</button></div>
+        <label for="layBase">Lay the sheet in use over</label>
+        <select id="layBase"></select>
+        <div class="row"><button id="layOver" type="button">Lay over</button><button id="liftOff" type="button">Lift off</button></div>
         <ul id="sheetList" class="sheets"></ul>
         <div class="row"><button id="archiveSheet" type="button">Archive sheet</button><button id="deleteSheet" type="button">Delete sheet…</button></div>
         <div id="archivedSheetsBox" hidden><h4>Archived</h4><ul id="archivedSheets" class="list"></ul></div>
@@ -136,18 +139,19 @@
   <div id="toast" role="status" hidden></div>
   <div id="errors" hidden><div><strong>Problems</strong><button id="closeErrors" type="button">Clear</button></div><ul id="errorList"></ul></div>
 
-  <script src="vendor/three/three.min.js?b=0.4.0"></script>
-  <script src="js/model.js?b=0.4.0"></script>
-  <script src="js/derive.js?b=0.4.0"></script>
-  <script src="js/ink.js?b=0.4.0"></script>
-  <script src="js/paint.js?b=0.4.0"></script>
-  <script src="js/view3d.js?b=0.4.0"></script>
-  <script src="js/store.js?b=0.4.0"></script>
-  <script src="js/voice.js?b=0.4.0"></script>
-  <script src="js/cloud.js?b=0.4.0"></script>
-  <script src="js/projects.js?b=0.4.0"></script>
-  <script src="js/board.js?b=0.4.0"></script>
-  <script src="js/remove.js?b=0.4.0"></script>
-  <script src="js/app.js?b=0.4.0"></script>
+  <script src="vendor/three/three.min.js?b=0.5.0"></script>
+  <script src="js/model.js?b=0.5.0"></script>
+  <script src="js/derive.js?b=0.5.0"></script>
+  <script src="js/ink.js?b=0.5.0"></script>
+  <script src="js/paint.js?b=0.5.0"></script>
+  <script src="js/view3d.js?b=0.5.0"></script>
+  <script src="js/store.js?b=0.5.0"></script>
+  <script src="js/voice.js?b=0.5.0"></script>
+  <script src="js/cloud.js?b=0.5.0"></script>
+  <script src="js/projects.js?b=0.5.0"></script>
+  <script src="js/board.js?b=0.5.0"></script>
+  <script src="js/remove.js?b=0.5.0"></script>
+  <script src="js/overlay.js?b=0.5.0"></script>
+  <script src="js/app.js?b=0.5.0"></script>
 </body>
 </html>

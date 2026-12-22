@@ -22,3 +22,9 @@ Named projects, and the roll of sheets. See `schematic.md`.
    - Answer:
 2. **Deleting:** sheets and projects can be folded but not deleted. Do you want delete, or an archive?
    - Answer:
+
+## Your answer
+
+> Yes to all
+
+**How I read it:** yes to merging, to delete and archive, and to sheets that lock together at the same scale. Built in v0.5.0.
