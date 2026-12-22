@@ -20,7 +20,8 @@
 
   // ---------- data ----------------------------------------------------------
   const sheetById = (id) => state.sheets.find((s) => s.id === id);
-  const active = () => sheetById(state.active);
+  const active = () => { const s = sheetById(state.active); return s && !V.sheetHidden(s) ? s : undefined; };
+  const shownSheets = () => V.shownSheets(state.sheets);          // not archived, not deleted
   const isDrawing = (s) => s.kind !== 'view';
   const KINDS = { sheet: 'not defined yet', front: 'Front elevation', side: 'Side elevation', top: 'Plan', sketch: 'Sketch', view: '3-D view' };
   const title = (s) => (s.letter ? `${s.letter} · ${s.name}` : s.name);
@@ -60,9 +61,9 @@
   }
   const nextLetter = () => V.letter(state.sheets.reduce((m, s) => (s.letter ? Math.max(m, V.letterIndex(s.letter)) : m), -1) + 1);
   function addSheet() {
-    const letter = nextLetter(), [x, y] = B.freeSpot(state.sheets);
+    const letter = nextLetter(), [x, y] = B.freeSpot(shownSheets());
     const s = newSheet('sheet', x, y, `${prefs.invention}-${letter}`, letter);
-    s.rect.z = B.nextZ(state.sheets);
+    s.rect.z = B.nextZ(shownSheets());
     state.sheets.push(s);
     state.active = s.id;
     fit([s]);
@@ -78,7 +79,7 @@
     cache.delete(s.id);
     place(s, { folded: !s.rect.folded });
   }
-  function raise(s) { if (B.front(state.sheets, s)) { touch(s); draw(); } }
+  function raise(s) { if (B.front(shownSheets(), s)) { touch(s); draw(); } }
   const sheetActions = {
     fold,
     see: (s) => { cache.delete(s.id); place(s, { see: !s.rect.see }); },
@@ -89,19 +90,19 @@
     },
   };
   function foldOthers() {
-    for (const s of state.sheets) if (s.id !== state.active && !s.rect.folded) fold(s);
+    for (const s of shownSheets()) if (s.id !== state.active && !s.rect.folded) fold(s);
   }
-  function unfoldAll() { for (const s of state.sheets) if (s.rect.folded) fold(s); }
+  function unfoldAll() { for (const s of shownSheets()) if (s.rect.folded) fold(s); }
   function arrange(how) {
-    how(state.sheets).forEach(touch);
-    fit(state.sheets); panels();
+    how(shownSheets()).forEach(touch);
+    fit(shownSheets()); panels();
   }
   // Another look at the same model, with its own camera.
   function addView() {
-    const [x, y] = B.freeSpot(state.sheets);
+    const [x, y] = B.freeSpot(shownSheets());
     const s = newSheet('view', x, y, `${prefs.invention}-${uid('view')}`);
-    const turn = state.sheets.filter((q) => q.kind === 'view').length;
-    s.rect.z = B.nextZ(state.sheets);
+    const turn = shownSheets().filter((q) => q.kind === 'view').length;
+    s.rect.z = B.nextZ(shownSheets());
     s.rect.cam = { theta: ANGLE.theta + turn * 1.57, phi: ANGLE.phi };
     state.sheets.push(s);
     state.active = s.id;
@@ -177,7 +178,7 @@
     await queued(async () => {
       clearTimeout(saveTimer);
       clearTimeout(sendTimer);
-      if (state.sheets.length) await saveNow().catch(fail);
+      if (state.sheets.length && !isGone(prefs.invention)) await saveNow().catch(fail);
       const saved = await V.store.get(`state:${which}`).catch(() => null);
       const entry = prefs.projects.find((p) => p.id === which);
       let remote = null;
@@ -191,12 +192,13 @@
       else if (remote && remote.sheets.length) Object.assign(state, remote);
       else { firstBoard(which); if (remote && remote.entries.length) state.entries = remote.entries; }
       for (const s of state.sheets) delete s.fetching;
+      if (!active()) state.active = (shownSheets()[0] || {}).id || '';
       viewRev = null; stroke = null; gesture = null; queue = []; cache.clear();
       if (view3d) view3d.forget();
       cloud.use(which, nameOf(which));
       renderProjects();
       changed();
-      if (!saved) fit(state.sheets);
+      if (!saved) fit(shownSheets());
       if (!saved && !remote && !V.isExample(which)) toast('Draw on sheet A, then say or type what it is: “this is a plan”.');
       opened = true;
     });
@@ -208,14 +210,20 @@
     const now = prefs.invention;
     const option = (value, text) => el('option', { value }, text);
     $('#invention').replaceChildren(
-      ...prefs.projects.map((p) => option(p.id, p.name)),
+      ...V.visibleProjects(prefs.projects).map((p) => option(p.id, p.name)),
       ...Object.keys(V.SEEDS).filter(V.isExample).map((id) => option(id, `Example: ${V.SEEDS[id].name.toLowerCase()}`)),
       option('+new', '＋ New project'));
     $('#invention').value = now;
     const field = $('#projectName'), example = V.isExample(now);
     if (document.activeElement !== field) field.value = nameOf(now);
     field.disabled = $('#renameProject').disabled = example;
-    $('#projectList').replaceChildren(...prefs.projects.map((p) => el('li', null,
+    $('#archiveProject').disabled = $('#deleteProject').disabled = example || V.visibleProjects(prefs.projects).length < 2;
+    const away = prefs.projects.filter((p) => p.archived && !p.deleted);
+    $('#archivedProjectsBox').hidden = !away.length;
+    $('#archivedProjects').replaceChildren(...away.map((p) => el('li', null, el('span', null, p.name), el('div', { class: 'row' },
+      button('Restore', () => archiveProject(p.id, false), { 'data-restore': p.id }),
+      button('Delete…', () => askDeleteProject(p.id), { 'data-delete': p.id })))));
+    $('#projectList').replaceChildren(...V.visibleProjects(prefs.projects).map((p) => el('li', null,
       button(`${p.name} · ${p.inDb ? (p.rename ? 'in the database, new name waiting' : 'in the database') : 'on this device only'}`,
         () => open(p.id).catch(fail), { class: p.id === now ? 'rev on' : 'rev', 'data-project': p.id }))));
   }
@@ -257,24 +265,123 @@
         try {
           prefs.projects = V.mergeProjects(prefs.projects, await cloud.listBoards());
           renderProjects();
-          const others = prefs.projects.map((p) => p.id).concat(Object.keys(V.SEEDS).filter(V.isExample)).filter((id) => id !== prefs.invention);
+          for (const p of prefs.projects.filter((x) => x.deleted)) {
+            if (await V.store.get(`state:${p.id}`).catch(() => null)) await clearDevice(p.id);
+            if (p.purge) await purgeProject(p);
+          }
+          const others = prefs.projects.filter((p) => !p.deleted).map((p) => p.id).concat(Object.keys(V.SEEDS).filter(V.isExample)).filter((id) => id !== prefs.invention);
           for (const id of others) await saveStored(id);
           const open = prefs.projects.find((p) => p.id === prefs.invention);
-          if (open && !open.inDb) { await doSync(); await pushEntries(); open.inDb = true; }
+          if (open && !open.inDb && !open.deleted) { await doSync(); await pushEntries(); open.inDb = true; }
           // New names go last, so a project counts as saved only once its sheets are there.
-          for (const p of prefs.projects.filter((x) => x.rename)) {
+          for (const p of prefs.projects.filter((x) => x.rename && !x.deleted)) {
             const name = p.name;
             await cloud.renameBoard(p.id, name);
             p.inDb = true;
             if (p.name === name) delete p.rename;
           }
+          for (const p of prefs.projects.filter((x) => x.flag && !x.deleted)) {
+            const at = p.archAt;
+            await cloud.flagBoard(p.id, p.name, { archived: !!p.archived, archAt: at });
+            p.inDb = true;
+            if (p.archAt === at) delete p.flag;
+          }
         } finally {
           cloud.use(prefs.invention, nameOf(prefs.invention));
           renderProjects();
+          await V.store.put('prefs', prefs).catch(fail);      // what was learned is not left to a timer
           save();
         }
       });
+      await leave();                                // outside the queue: opening takes its own turn
     } catch (e) { fail(e); }
+  }
+
+  // ---------- archive and delete (js/remove.js) ------------------------------
+  const entryOf = (id) => prefs.projects.find((p) => p.id === id);
+  const isGone = (id) => !!(entryOf(id) || {}).deleted;
+  const forget = (takes) => Promise.all(takes.map((t) => V.store.del(`audio:${t}`).catch(fail)));
+  function ask(text, run) {
+    $('#confirmText').textContent = text;
+    $('#confirm').hidden = false;
+    $('#confirmYes').onclick = () => { $('#confirm').hidden = true; Promise.resolve(run()).catch(fail); };
+    $('#confirmNo').onclick = () => { $('#confirm').hidden = true; };
+  }
+  function after(s) {                                // a sheet has left the roll, or come back
+    cache.delete(s.id);
+    if (!active()) state.active = (shownSheets()[0] || {}).id || '';
+    touch(s); panels(); draw();
+    if (cloud.signedIn()) syncSheets().catch(fail);
+  }
+  async function archiveSheet(s, on) {
+    if (!s) return;
+    if (V.voice.current()) await record();
+    s.rect = Object.assign({}, s.rect, { archived: on, archAt: nowIso() });
+    if (!on) { s.rect.z = B.nextZ(shownSheets()); state.active = s.id; }
+    after(s);
+  }
+  function askDeleteSheet(s) {
+    if (!s) return;
+    ask(`Delete ${s.letter ? `sheet ${title(s)}` : s.name}? Its drawing, words and recordings are removed everywhere. This cannot be undone.`, async () => {
+      if (V.voice.current()) await record();
+      await forget(V.wipe(s));                     // the database row says which were uploaded
+      after(s);
+      await saveNow();
+    });
+  }
+  // The open project was put away: go to another.
+  async function leave() {
+    const entry = entryOf(prefs.invention);
+    if (V.isExample(prefs.invention) || (entry && !entry.deleted && !entry.archived)) return;
+    prefs.projects = V.projectList(prefs.projects);
+    await open(V.visibleProjects(prefs.projects)[0].id);
+  }
+  // A deleted project leaves nothing on this device.
+  async function clearDevice(id) {
+    const st = id === prefs.invention ? state : await V.store.get(`state:${id}`).catch(() => null);
+    if (st && st.sheets) await forget(st.sheets.flatMap((s) => V.wipe(s)));
+    if (id === prefs.invention) { state.entries = []; cache.clear(); }
+    await V.store.del(`state:${id}`).catch(fail);
+  }
+  async function archiveProject(id, on) {
+    const p = entryOf(id);
+    if (!p || (on && V.visibleProjects(prefs.projects).length < 2)) return;
+    Object.assign(p, { archived: on, archAt: nowIso(), flag: true });
+    if (on && id === prefs.invention) await leave();
+    renderProjects(); save();
+    await syncProjects();
+  }
+  function askDeleteProject(id) {
+    const p = entryOf(id);
+    if (!p || (!p.archived && V.visibleProjects(prefs.projects).length < 2)) return;
+    ask(`Delete the project “${p.name}”? All its drawings, words and recordings are removed everywhere. This cannot be undone.`, async () => {
+      if (V.voice.current()) await record();
+      clearTimeout(saveTimer); clearTimeout(sendTimer);
+      await queued(async () => {
+        Object.assign(p, { deleted: true, purge: true, rename: false, flag: false });
+        await V.store.put('prefs', prefs);                 // the mark is kept before anything else
+        await clearDevice(id);
+      });
+      await leave();
+      renderProjects(); save();
+      await syncProjects();
+    });
+  }
+  // In the database: mark the project first, so other devices stop writing to it, then empty each sheet.
+  async function purgeProject(p) {
+    cloud.use(p.id, p.name);
+    await cloud.flagBoard(p.id, p.name, { deleted: true });
+    let clean = true;
+    for (const r of await cloud.listSheets()) {
+      const full = await cloud.getSheet(r.id);
+      if (!full) continue;
+      for (const t of V.wipe(full)) clean = (await dropAudio(full.id, t)) && clean;
+      if (clean) await cloud.pushSheet(V.tombstoneRow(full, nowIso()));      // else keep the list of recordings, to retry
+    }
+    if (clean) delete p.purge;
+  }
+  async function dropAudio(sheetId, take) {
+    try { await cloud.removeAudio(`${sheetId}/${take}`); return true; } catch (e) { return /not.?found/i.test(e.message); }
   }
 
   // ---------- messages ------------------------------------------------------
@@ -312,7 +419,7 @@
   // A tiny sheet has none (use the Sheets panel); a folded one unfolds from its control or a second tap.
   const foldable = (r) => r.w >= 96 && r.bar >= 12;
   function hit(x, y) {
-    const list = B.ordered(state.sheets).reverse();           // the top sheet first
+    const list = B.ordered(shownSheets()).reverse();           // the top sheet first
     for (const s of list) {
       const r = screenRect(s), base = r.y + r.bar;
       if (foldable(r) && x >= r.x + r.w - 44 && x <= r.x + r.w && y >= Math.min(r.y, base - 44) && y <= base) return { sheet: s, rect: r, bar: true, control: true };
@@ -381,7 +488,7 @@
     setTimeout(() => {
       const job = queue.shift();                 // opening another invention empties the queue
       const s = job && sheetById(job.id);
-      if (s && !s.partial && !s.rect.folded && onScreen(screenRect(s))) {
+      if (s && !V.sheetHidden(s) && !s.partial && !s.rect.folded && onScreen(screenRect(s))) {
         const hold = cache.get(job.id) || {};
         hold[job.lv] = { canvas: picture(s, job.lv), key: contentKey(s) };
         cache.set(job.id, hold);
@@ -413,7 +520,7 @@
     for (let x = ((-state.view.x * z) % step + step) % step; x < v.w; x += step) for (let y = ((-state.view.y * z) % step + step) % step; y < v.h; y += step) ctx.fillRect(x - 1, y - 1, 2, 2);
     let live3d = null;
     const seen = new Set();
-    for (const s of B.ordered(state.sheets)) {       // bottom first
+    for (const s of B.ordered(shownSheets())) {      // bottom first
       const r = screenRect(s);
       if (!onScreen(r)) continue;
       seen.add(s.id);
@@ -432,7 +539,7 @@
         note = 'loading…';
       } else if (lv === 'live') {
         // the live 3-D sits above the canvas, so only a view with nothing lying over it may be live
-        if (s.kind === 'view' && on && view3d && !s.rect.see && !B.covered(state.sheets, s)) live3d = { s, r };
+        if (s.kind === 'view' && on && view3d && !s.rect.see && !B.covered(shownSheets(), s)) live3d = { s, r };
         else paintBody(ctx, s, r.body, 'live');
       } else {
         const held = cache.get(s.id) || {}, have = held[lv], stand = have || held.card;
@@ -483,7 +590,7 @@
       ctx.textBaseline = 'alphabetic';
     }
     place3d(live3d);
-    B.trim(cache, state.sheets, seen);
+    B.trim(cache, shownSheets(), seen);
     queue = queue.filter((q) => seen.has(q.id));
     paintMs = performance.now() - began;
     build();
@@ -506,7 +613,7 @@
       W0 = null;
       mkey = modelKey();
       const now = current().model;                     // a bigger invention needs a bigger window
-      for (const s of state.sheets) if (s.win && s.kind !== 'view') s.win = V.growWindow(now, s);
+      for (const s of shownSheets()) if (s.win && s.kind !== 'view') s.win = V.growWindow(now, s);
     }
     draw();
     if (model !== false) panels();
@@ -673,6 +780,7 @@
     s.speech = add(s.speech, full.speech, (x) => `${x.take}|${x.t}|${x.text}`);
     s.takes = add(s.takes, full.takes, (x) => x.id);
     s.note = s.note || full.note || '';
+    s.rect = V.mergeFlags(s.rect, full.rect);                // archived elsewhere since we last looked
     s.reply = full.reply || s.reply;
     if (!s.def && full.def) Object.assign(s, { kind: full.kind, name: full.name, def: full.def, win: full.win });
     if (Date.parse(full.updated_at) > Date.parse(s.updated)) s.status = full.status;
@@ -681,24 +789,52 @@
     cache.delete(s.id);
   }
   async function doSync(st = state, id = prefs.invention) {
+    if (isGone(id)) return;
+    const there = await cloud.getBoard(id);
+    if (there && there.view && there.view.deleted) {          // deleted on another device: send nothing
+      const p = entryOf(id);
+      if (p) Object.assign(p, { deleted: true, rename: false, flag: false });
+      return;
+    }
     await cloud.prepare(V.seedEntries(id));
     for (const r of await cloud.listSheets()) {
       let s = st.sheets.find((x) => x.id === r.id);
       if (s && sameTime(s.seen, r.updated_at)) continue;
+      if (s && V.sheetDeleted(s)) continue;                 // deleted here: the tombstone below replaces the row
+      if (V.sheetDeleted(r)) {                              // deleted elsewhere: it wins over anything kept here
+        if (!s) { s = { id: r.id, strokes: [], speech: [], takes: [], note: '' }; st.sheets.push(s); }
+        adopt(s, r);
+        await forget(V.wipe(s));
+        delete s.purge;
+        continue;
+      }
       if (s && !s.partial && s.dirty && s.updated) { const full = await cloud.getSheet(r.id); if (full) merge(s, full); continue; }
       if (!s) { s = { id: r.id, strokes: [], speech: [], takes: [], note: '' }; st.sheets.push(s); }
-      const moved = s.partial && s.dirty ? s.rect : null;        // moved or folded here before it was loaded
+      const moved = s.partial && s.dirty ? V.mergeFlags(s.rect, r.rect) : null;        // moved or folded here before it was loaded
       adopt(s, r);
       if (moved) Object.assign(s, { rect: moved, dirty: true, updated: nowIso() });
     }
+    // A deleted sheet: remove its recordings, then send a row with nothing in it but the mark.
+    for (const s of st.sheets.filter((x) => x.dirty && V.sheetDeleted(x))) {
+      const full = await cloud.getSheet(s.id);
+      const takes = [...new Set((s.purge || []).concat(((full && full.takes) || []).map((k) => k.id)))];
+      const left = [];
+      for (const t of takes) if (!(await dropAudio(s.id, t))) left.push(t);
+      await forget(takes);
+      const updated_at = s.updated || nowIso();
+      await cloud.pushSheet(V.tombstoneRow(s, updated_at));
+      s.seen = updated_at;
+      s.purge = left;
+      s.dirty = left.length > 0;                            // try the recordings again next time
+    }
     // A sheet not loaded yet can still be moved or folded: send only what is known, so its drawing is left alone.
-    for (const s of st.sheets.filter((x) => x.dirty && x.partial)) {
+    for (const s of st.sheets.filter((x) => x.dirty && x.partial && !V.sheetDeleted(x))) {
       const updated_at = s.updated || nowIso();
       await cloud.pushSheet({ id: s.id, letter: s.letter || null, kind: s.kind, def: s.def || null, name: s.name, rect: s.rect, win: s.win, status: s.status, reply: s.reply, made_at: s.made_at, updated_at });
       s.seen = updated_at;
       s.dirty = false;
     }
-    for (const s of st.sheets.filter((x) => x.dirty && !x.partial)) {
+    for (const s of st.sheets.filter((x) => x.dirty && !x.partial && !V.sheetDeleted(x))) {
       const before = s.updated;
       const r = row(s, st);
       await cloud.pushSheet(r);
@@ -718,13 +854,15 @@
     s.fetching = true;
     try {
       const r = await cloud.getSheet(s.id);
-      if (r) Object.assign(s, { strokes: r.strokes || [], speech: r.speech || [], takes: r.takes || [], note: r.note || '', package: r.package, partial: false });
+      if (r && V.sheetDeleted(r)) await forget(V.wipe(s));
+      else if (r && !V.sheetDeleted(s)) Object.assign(s, { strokes: r.strokes || [], speech: r.speech || [], takes: r.takes || [], note: r.note || '', package: r.package, partial: false });
     } catch (e) { fail(e); }
     s.fetching = false;
     changed();
   }
   // Operations changed here are marked until the database has them.
   async function pushEntries(st = state) {
+    if (st === state && isGone(prefs.invention)) return;
     const mine = st.entries.filter((e) => e.dirty);
     if (!mine.length) return;
     await cloud.pushEntries(mine);
@@ -761,12 +899,12 @@
 
   // ---------- the AI ----------------------------------------------------------
   const ASK = 'We are inventing something together. Below is my drawing board as JSON: lettered sheets (each with what I said it is, what I said or typed, and my strokes read as lines, circles and boxes in inches) and the 3-D model so far. Units are inches: x is width, y is depth (front to back), z is up. Reply with JSON only, so I can paste it back: {"reply": "what you built, what you left as a sketch and any question you have, naming sheets by letter", "operations": [ ... ]}. Add a part with {"op":"add","id","shape","name","color", ...}: shape "box" {"center":[x,y,z],"size":[x,y,z],"turn":[degrees about x,y,z]}; "rod" {"from":[x,y,z],"to":[x,y,z],"d"}; "disc" or "ring" {"center","axis":"x"|"y"|"z","d","t"}; "cone" {"center" of its base,"d","h","sides"}; "ball" {"center","d"}. Colours: wood, darkwood, metal, black, red, green, blue, yellow, white, glass. Also {"op":"modify","id","set":{}} and {"op":"delete","id"}. New ids must be unused. Every part touches the ground or another part. On each operation add "sheet": the letter and "strokes": the "stroke" ids it came from. If a sheet is not defined or a stroke is unclear, ask in the reply instead of guessing.';
-  const boardPackage = () => V.packageBoard(V.withProposals(state.entries).model, state.sheets, nameOf(prefs.invention));
+  const boardPackage = () => V.packageBoard(V.withProposals(state.entries).model, shownSheets(), nameOf(prefs.invention));
   const packageOf = (s) => V.packageSheet(V.withProposals(state.entries).model, s);
 
   // A folded or far-off sheet from another device may not be loaded yet; fetch those before packaging.
   async function loadAll() {
-    const waiting = state.sheets.filter((s) => s.partial);
+    const waiting = shownSheets().filter((s) => s.partial);
     if (!waiting.length || !cloud.signedIn()) return;
     await Promise.all(waiting.map((s) => fetchSheet(s)));
     if (waiting.some((s) => s.partial)) toast('Some sheets could not be loaded and are left out.');
@@ -774,7 +912,7 @@
   // Every sheet with something new on it goes to the database.
   async function send() {
     await loadAll();
-    const ready = state.sheets.filter((s) => !s.partial && V.hasSomething(s));
+    const ready = shownSheets().filter((s) => !s.partial && V.hasSomething(s));
     if (!ready.length) { toast('Draw or say something on a sheet first.'); return; }
     for (const s of ready) { s.package = packageOf(s); s.status = 'sent'; s.reply = ''; touch(s); }
     panels(); draw();
@@ -796,19 +934,19 @@
     const r = V.readReply(V.withProposals(state.entries).model, text);
     const batch = uid('b');
     let seq = state.entries.reduce((m, e) => Math.max(m, e.seq), 0);
-    const sheetOf = (op) => state.sheets.find((s) => op.sheet && s.letter === op.sheet)
-      || state.sheets.find((s) => (op.strokes || []).some((id) => s.strokes.some((q) => q.id === id))) || active();
+    const sheetOf = (op) => shownSheets().find((s) => op.sheet && s.letter === op.sheet)
+      || shownSheets().find((s) => (op.strokes || []).some((id) => s.strokes.some((q) => q.id === id))) || active();
     const added = r.ops.map((op) => ({ id: uid('e'), seq: ++seq, status: 'proposed', rev: null, batch, author: 'ai', sheet_id: (sheetOf(op) || {}).id || null, note: '', op }));
     state.entries = state.entries.concat(added);
     state.reply = [r.reply, r.refused.length ? `Could not build ${r.refused.join('; ')}` : ''].filter(Boolean).join(' ');
-    for (const s of state.sheets.filter((q) => added.some((e) => e.sheet_id === q.id))) { s.status = 'read'; touch(s); }
+    for (const s of shownSheets().filter((q) => added.some((e) => e.sheet_id === q.id))) { s.status = 'read'; touch(s); }
     sync(added);
     toast(`${added.length} proposal${added.length === 1 ? '' : 's'}${r.refused.length ? `, ${r.refused.length} refused` : ''}.`);
   }
   // Strokes an accepted operation came from fade, and are not sent again.
   function markStrokes(entries, built) {
     const ids = new Set(entries.flatMap((e) => e.op.strokes || []));
-    for (const s of state.sheets) {
+    for (const s of shownSheets()) {
       if (s.partial || !s.strokes.some((q) => ids.has(q.id))) continue;
       s.strokes.forEach((q) => { if (!ids.has(q.id)) return; if (built) q.built = true; else delete q.built; });
       touch(s);
@@ -841,9 +979,9 @@
   // A sentence as it arrives while recording. It goes on the sheet it names, or the one in use, and may define it.
   function hear(said) {
     const d = V.readDefinition(said.text);
-    let s = (d && d.letter && state.sheets.find((q) => q.letter === d.letter)) || active();
+    let s = (d && d.letter && shownSheets().find((q) => q.letter === d.letter)) || active();
     if (!s || s.kind === 'view' || s.partial) s = takeSheet;
-    if (!s) return;
+    if (!s || V.sheetHidden(s)) return;
     s.speech.push(said);
     if (d && d.letter && s.letter !== d.letter) toast(`There is no sheet ${d.letter} yet.`);
     if (d && (!d.letter || d.letter === s.letter)) { define(s, d.kind, `said: “${d.words}”`); toast(`Sheet ${s.letter}: ${KINDS[d.kind]}.`); }
@@ -854,7 +992,7 @@
     if (V.voice.current()) {
       const done = await V.voice.stop();
       const s = takeSheet;
-      if (done && s && done.blob) {
+      if (done && s && !V.sheetDeleted(s) && done.blob) {
         s.takes.push({ id: done.id, ms: done.ms });
         await V.store.put(`audio:${done.id}`, done.blob).catch(fail);
         touch(s);
@@ -863,7 +1001,8 @@
       return;
     }
     let s = active();
-    if (!s || s.kind === 'view') s = state.sheets.find((q) => q.kind !== 'view');
+    if (!s || s.kind === 'view') s = shownSheets().find((q) => q.kind !== 'view');
+    if (!s) { toast('Add a sheet first.'); return; }
     takeSheet = s;
     const take = await V.voice.start(hear);
     if (!take) { toast('The microphone is not available. Type in the box, or use the keyboard microphone.'); return; }
@@ -905,8 +1044,14 @@
     $('#talk').setAttribute('aria-pressed', String(on));
     $('#heard').replaceChildren(...((s && s.speech) || []).map((w) => el('li', null, w.text)));
     $('#takes').replaceChildren(...((s && s.takes) || []).map((k, i) => button(`▶ Recording ${i + 1} (${Math.round(k.ms / 1000)} s)`, () => play(k.id))));
-    B.list($('#sheetList'), state.sheets, state.active, title, sheetActions);
-    $('#sheetCount').textContent = ` (${state.sheets.length})`;
+    B.list($('#sheetList'), shownSheets(), state.active, title, sheetActions);
+    $('#sheetCount').textContent = ` (${shownSheets().length})`;
+    $('#archiveSheet').disabled = $('#deleteSheet').disabled = !s;
+    const away = state.sheets.filter((q) => V.sheetArchived(q));
+    $('#archivedSheetsBox').hidden = !away.length;
+    $('#archivedSheets').replaceChildren(...B.byName(away).map((q) => el('li', null, el('span', null, title(q)), el('div', { class: 'row' },
+      button('Restore', () => archiveSheet(q, false).catch(fail), { 'data-restore': q.id }),
+      button('Delete…', () => askDeleteSheet(q), { 'data-delete': q.id })))));
     $('#reply').textContent = [s && s.reply, state.reply].filter(Boolean).map((x) => `AI: ${x}`).join(' ');
 
     const props = state.entries.filter((e) => e.status === 'proposed').sort((a, b) => a.seq - b.seq);
@@ -916,7 +1061,7 @@
       el('span', null, V.describe(e.op)), problems[e.id] ? el('em', null, ` Cannot be built: ${problems[e.id]}`) : null,
       el('div', { class: 'row' },
         button('Accept', () => acceptIds([e.id]), { class: 'go', disabled: !!problems[e.id] }),
-        button('Refine', () => { reject([e.id]); state.active = sheetById(e.sheet_id) ? e.sheet_id : state.active; const t = active(); t.status = 'draft'; panels(); draw(); $('#note').focus(); toast('Say what to change, then send the sheet again.'); }),
+        button('Refine', () => { reject([e.id]); const to = sheetById(e.sheet_id); state.active = to && !V.sheetHidden(to) ? e.sheet_id : state.active; const t = active(); if (t) t.status = 'draft'; panels(); draw(); $('#note').focus(); toast('Say what to change, then send the sheet again.'); }),
         button('Keep as sketch', () => reject([e.id])))))
       : [el('li', { class: 'quiet' }, 'Nothing waiting.')]));
     $('#acceptAll').hidden = props.length < 2;
@@ -958,7 +1103,11 @@
       touch(s); panels(); draw();
     });
     $('#talk').addEventListener('click', () => record().catch(fail));
-    $('#fit').addEventListener('click', () => fit(state.sheets));
+    $('#fit').addEventListener('click', () => fit(shownSheets()));
+    $('#archiveSheet').addEventListener('click', () => archiveSheet(active(), true).catch(fail));
+    $('#deleteSheet').addEventListener('click', () => askDeleteSheet(active()));
+    $('#archiveProject').addEventListener('click', () => archiveProject(prefs.invention, true).catch(fail));
+    $('#deleteProject').addEventListener('click', () => askDeleteProject(prefs.invention));
     $('#refresh').addEventListener('click', () => refresh().then(syncProjects));
     $('#panelToggle').addEventListener('click', () => { document.body.classList.toggle('panel-closed'); resize(); });
     $('#note').addEventListener('input', (e) => {
@@ -1028,7 +1177,7 @@
       if (e.key === 'p') setTool('pencil');
       if (e.key === 'h') setTool('hand');
       if (e.key === 'e') setTool('erase');
-      if (e.key === 'f') fit(state.sheets);
+      if (e.key === 'f') fit(shownSheets());
     });
     window.addEventListener('resize', resize);
   }
@@ -1063,8 +1212,8 @@
     prefs.projects = V.projectList(prefs.projects);
     if (!V.isExample(prefs.invention)) {          // a project not yet on this device needs a sign-in to open
       const entry = prefs.projects.find((p) => p.id === prefs.invention);
-      const here = entry && (!entry.inDb || cloud.signedIn() || await V.store.get(`state:${entry.id}`).catch(() => null));
-      if (!here) prefs.invention = V.FIRST_PROJECT;
+      const here = entry && !entry.deleted && !entry.archived && (!entry.inDb || cloud.signedIn() || await V.store.get(`state:${entry.id}`).catch(() => null));
+      if (!here) prefs.invention = V.visibleProjects(prefs.projects)[0].id;
     }
     document.body.classList.toggle('panel-closed', window.innerWidth < 900);
     $('#build').textContent = $('#build2').textContent = `v${BUILD}`;

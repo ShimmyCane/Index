@@ -18,5 +18,5 @@
     t.oncomplete = () => resolve(req.result);
     t.onerror = t.onabort = () => reject(t.error || new Error('This device could not save.'));
   }));
-  V.store = { get: (k) => run('readonly', (s) => s.get(k)), put: (k, v) => run('readwrite', (s) => s.put(v, k)), clear: () => run('readwrite', (s) => s.clear()) };
+  V.store = { get: (k) => run('readonly', (s) => s.get(k)), put: (k, v) => run('readwrite', (s) => s.put(v, k)), del: (k) => run('readwrite', (s) => s.delete(k)), clear: () => run('readwrite', (s) => s.clear()) };
 })(window);
