@@ -83,6 +83,9 @@ Drag turns it. Two fingers slide and pinch; on a desktop Shift, the middle or th
 - **🧊** shows the model under a plan or an elevation (`rect.model`). It is off until asked for, except in the two examples. In ✥, **Model only** moves the model under the lines: the lines stay on the screen and take the inches of the model now under them, so what the AI reads stays true.
 - **◑** sets the opacity (`rect.fade`, `rect.see`). **🔓** appears when the sheet in use lies over another, and locks it there. A 3-D view can be laid over a drawing, or a drawing over it; the Pencil draws through it. A 3-D view keeps its own perspective, so it lines up by eye, not by inches.
 
+### Notes
+The notes list is in ⚙️ settings, under the note box, with the done ones behind a tick box. The side panels hold the sheets and the views only.
+
 ### Saving
 Every change is kept on the device within a second. The database gets it three seconds after a pause, never later than a minute after the first unsaved change, and is checked every minute while the page is in use (`js/autosave.js`). The light: green **AUTOSAVE ON**; yellow **LOCAL ONLY** (not signed in, offline, or a save failed); red **ISSUES** (this device cannot keep a copy, or the project is heavy: over 60,000 points on a sheet, 400,000 in all, or 1,500 parts). Tap it for the reason.
 

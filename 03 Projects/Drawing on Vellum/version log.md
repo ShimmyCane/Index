@@ -2,6 +2,8 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 0.8.0 | 2026-12-22 | `#eff4f6` | The Notes list moved from the side panel into ⚙️ settings, under the note box. |
+| 0.8.0 | 2026-12-22 | `#eff4f6` | The Notes list moved from the side into ⚙️ settings, under the note box. |
 | 0.7.0 | 2026-12-22 | `#f1f5f7` | From your nine notes: slide and zoom in 3-D; ◑ opacity and 🔓 lock on the sheet in use, 3-D views can be overlaid; ◢ stretches a panel; ✥ moves a drawing inside its frame; ⤓ saves the model as DXF, GLB or JSON; sheets can be renamed; 🧊 shows the model under a drawing only when asked, and it can be moved on its own; the grid is only the grid, up to 100'; quick deletes; the AUTOSAVE ON / LOCAL ONLY / ISSUES light, with a save at least once a minute. |
 | 0.6.0 | 2026-12-22 | `#f3f7f0` | From your notes: ⤢ maximizes a sheet, a stack or a 3-D view. Each 3-D view steps through versions, can be pinned to one, and has its own Refresh. The Notes panel lists open and done notes. |
 | 0.5.0 | 2026-12-22 | `#f6f7ec` | Archive or delete sheets and projects. Lay one sheet over another at the same scale, locked together. |
