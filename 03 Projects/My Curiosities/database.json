@@ -5,17 +5,83 @@
   "status": "live",
   "note": "Applied to the live project 2026-12-22 (migration mc_tutor) from supabase/001_mc_tutor.sql, then loaded with topics, profiles and questions. 31 of 31 access checks pass live. Two layers: 'app' = a signed-in family role may read and write; 'tutor' = no browser access.",
   "tables": [
-    { "name": "mc_profiles", "layer": "app", "intent": "One row per person plus one for the family: first name, optional age band, a few kind words the person may read, and the date they confirmed it.", "status": "live" },
-    { "name": "mc_topics", "layer": "app", "intent": "The shared topic map, loaded from research/topics.json. No notes about people. Read only in the app.", "status": "live" },
-    { "name": "mc_profile_topics", "layer": "app", "intent": "One row per person and topic: interest 1 to 5, the lens, and whether it is suggested, active, resting, done or not for me.", "status": "live" },
-    { "name": "mc_rooms", "layer": "app", "intent": "Rooms with a name, per person. Rooms move as interests change.", "status": "live" },
-    { "name": "mc_room_topics", "layer": "app", "intent": "Which topics sit in which room.", "status": "live" },
-    { "name": "mc_capstones", "layer": "app", "intent": "Finished or planned things: kind, name, date, memory, topics used.", "status": "live" },
-    { "name": "mc_prompts", "layer": "app", "intent": "One question at a time for a person: text, options, why, hint, status. The app may only change the status.", "status": "live" },
-    { "name": "mc_responses", "layer": "app", "intent": "What a person answered, as written, with the time.", "status": "live" },
-    { "name": "mc_observations", "layer": "tutor", "intent": "What the tutor has noticed about a person. Each row says whether it was said, observed or inferred, how sure, and where it came from.", "status": "live" },
-    { "name": "mc_plans", "layer": "tutor", "intent": "The tutor's plan per person: ask, next step, together, explore, idea.", "status": "live" },
-    { "name": "mc_rules", "layer": "tutor", "intent": "Rules the tutor reads first.", "status": "live" },
-    { "name": "mc_runs", "layer": "tutor", "intent": "Each tutor run: status and a short note.", "status": "live" }
+    {
+      "name": "mc_profiles",
+      "layer": "app",
+      "intent": "One row per person plus one for the family: first name, optional age band, a few kind words the person may read, and the date they confirmed it.",
+      "status": "live"
+    },
+    {
+      "name": "mc_topics",
+      "layer": "app",
+      "intent": "The shared topic map, loaded from research/topics.json. No notes about people. Read only in the app.",
+      "status": "live"
+    },
+    {
+      "name": "mc_profile_topics",
+      "layer": "app",
+      "intent": "One row per person and topic: interest 1 to 5, the lens, and whether it is suggested, active, resting, done or not for me.",
+      "status": "live"
+    },
+    {
+      "name": "mc_rooms",
+      "layer": "app",
+      "intent": "Rooms with a name, per person. Rooms move as interests change.",
+      "status": "live"
+    },
+    {
+      "name": "mc_room_topics",
+      "layer": "app",
+      "intent": "Which topics sit in which room.",
+      "status": "live"
+    },
+    {
+      "name": "mc_capstones",
+      "layer": "app",
+      "intent": "Finished or planned things: kind, name, date, memory, topics used.",
+      "status": "live"
+    },
+    {
+      "name": "mc_prompts",
+      "layer": "app",
+      "intent": "One question at a time for a person: text, options, why, hint, status. The app may only change the status.",
+      "status": "live"
+    },
+    {
+      "name": "mc_responses",
+      "layer": "app",
+      "intent": "What a person answered, as written, with the time.",
+      "status": "live"
+    },
+    {
+      "name": "mc_observations",
+      "layer": "tutor",
+      "intent": "What the tutor has noticed about a person. Each row says whether it was said, observed or inferred, how sure, and where it came from.",
+      "status": "live"
+    },
+    {
+      "name": "mc_plans",
+      "layer": "tutor",
+      "intent": "The tutor's plan per person: ask, next step, together, explore, idea.",
+      "status": "live"
+    },
+    {
+      "name": "mc_rules",
+      "layer": "tutor",
+      "intent": "Rules the tutor reads first.",
+      "status": "live"
+    },
+    {
+      "name": "mc_runs",
+      "layer": "tutor",
+      "intent": "Each tutor run: status and a short note.",
+      "status": "live"
+    },
+    {
+      "name": "mc_repo_notes",
+      "layer": "tutor",
+      "intent": "Notes from the tutor to each repo, read and answered by Claude Code sessions. Nothing about a person.",
+      "status": "live"
+    }
   ]
 }

@@ -47,3 +47,7 @@ Creating a repo · merging · deleting anything · changing a home page · writi
 
 - The singing part of the piano companion stays separate until a more mature version (decided 2026-12-14).
 - Points, streaks and worksheets.
+
+## Notes to repos (2026-12-22)
+
+The tutor writes each repo's notes to `mc_repo_notes` (`../supabase/002_mc_repo_notes.sql`). A session in that repo reads them with the `tutor-notes` skill (`02 Refs/Skills/tutor_notes.md`) and writes back a status and reply, which the tutor reads at the next review. A note never holds anything about a person. GitHub tickets stay for longer work, and a note links to its ticket.
