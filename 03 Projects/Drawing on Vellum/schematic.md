@@ -2,7 +2,7 @@
 
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
 **Purpose:** A test bench for inventing together: you draw and talk on lettered sheets, an AI proposes the 3-D model, you accept what is right.
-**Status:** test build v0.11.0 (2026-12-22). Database **applied** (Architecture project).
+**Status:** test build v0.12.0 (2026-12-22). Database **applied** (Architecture project).
 **Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.6.md`, answered on `ideas/index.html`. **History:** `version log.md`.
 
 ## Try it
@@ -116,7 +116,7 @@ For each sheet with something on it: letter, what it is and how you said it, wha
 
 ## V1
 
-⚙️ → **Open V1** opens `v1/`, a full copy of build 0.10.0 on the same saved projects. So a newer build may **add** fields to a sheet, and never rename, remove or give a new meaning to one V1 uses. V1 does not show pictures, but keeps them. A sheet with pictures that is deleted in V1 leaves its picture files in the private bucket.
+⚙️ → **Open V1** opens `v1/`, a full copy of build 0.11.0 on the same saved projects. So a newer build may **add** fields to a sheet, and never rename, remove or give a new meaning to one V1 uses. V1 does not show pictures, but keeps them. A sheet with pictures that is deleted in V1 leaves its picture files in the private bucket.
 
 ## Ideas and research
 

@@ -2,7 +2,8 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
-| 0.11.0 | 2026-12-22 | `#edf5f2` | 🖼️ Insert: photos and pasted snips, sketch details from your library at true size, and splats as a picture you can turn again. The first version is kept: ⚙️ → Open V1. ⚙️ → Ideas to pick from: twelve sketches of the table, the sheets, the tools and the tests. |
+| 0.12.0 | 2026-12-22 | `#edf5f2` | 🖼️ Insert: photos and pasted snips, sketch details from your library at true size, and splats as a picture you can turn again. The first version is kept: ⚙️ → Open V1. ⚙️ → Ideas to pick from: twelve sketches of the table, the sheets, the tools and the tests. |
+| 0.11.0 | 2026-12-22 | `#eef4f7` | The animation's two skates now work as one skater: side by side, each pushes out to the side on the ice, then lifts its blade and swings through, the other skate doing the opposite. The skater leans into each curve. Track is smoothed more, so pencil jitter and stroke joins do not kink the path. The panel has ＋ and − to zoom from inside it. |
 | 0.10.0 | 2026-12-22 | `#eef5f4` | The animation runs the model itself: any version (tick several to compare) on the track drawn on sheet G, two copies, one per foot. Lock on each 3-D view (no turning, zooming or moving). The bar under a 3-D view has 🎬 and 🔒. The buttons on a sheet shrink as it is zoomed out and go under a quarter of the page width. The version log is in ⚙️ settings. |
 | 0.9.0 | 2026-12-22 | `#eef5f5` | 🎬 on a 3-D view (upper right, left of ⤢) opens an animation panel: Figure 8 track, two wooden-soled skates on the ice, each lifting its blade on the push. Play, Pause, Stop, a lap slider; plays two laps, then waits for Play. Drag to turn, pinch or scroll to zoom. |
 | 0.8.0 | 2026-12-22 | `#eff4f6` | The Notes list moved from the side panel into ⚙️ settings, under the note box. |

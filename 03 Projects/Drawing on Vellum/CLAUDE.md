@@ -6,7 +6,7 @@
 - **Database:** `database.json` (script in `supabase/`; applied 2026-12-22)
 - **Building the model from sheets:** `AI_BUILD.md` ("build my Vellum sheets", or a pasted **Copy for AI** block)
 - **Tests:** `node tests/test_*.js` and `node tests/smoke*.js <screenshot dir>`, one file at a time
-- **V1:** `v1/` is a frozen copy of 0.10.0 on the same saved data. Never edit it. Newer builds only add fields to a sheet; `node tests/smoke_v1.js` checks both ways.
+- **V1:** `v1/` is a frozen copy of 0.11.0 on the same saved data. Never edit it. Newer builds only add fields to a sheet; `node tests/smoke_v1.js` checks both ways.
 - **Ideas and research:** `ideas/index.html` (sketches the owner picks from), `research/README.md`
 - **Version log:** `version log.md`. Bump `BUILD` in `js/app.js` and every `?b=` in `index.html` together.
 - **AI notes:** `04 AI/Drawing on Vellum/` (Claude's working folder)

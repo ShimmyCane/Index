@@ -18,7 +18,7 @@
 - **Read the notes again just before merging.** Two more had come in while the first seven were being built, and one changed how a feature just built should behave.
 - **Move the model under the drawing by re-reading the drawing.** An offset stored beside the strokes would make every size and touched part wrong for the AI. Giving the strokes new inches keeps one truth.
 
-## 2026-12-22 (0.11.0)
+## 2026-12-22 (0.12.0)
 - **Chain the privacy scan to the commit with `&&`.** Run as separate lines, the scan said BLOCK and the commit went ahead. It had not been pushed, so it was redone.
 - **One written contract before parallel builders.** The record's shape, the function names and who may touch which file, in one page. Three builders then worked in one folder without a conflict.
 - **A list copied before an upload is stale after it.** Writing it back undid whatever moved, came or went meanwhile. Change one item by its id instead.

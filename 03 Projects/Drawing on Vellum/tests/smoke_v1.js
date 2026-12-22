@@ -30,7 +30,7 @@ const shots = process.argv[2];
     assert.match(await page.textContent('h1'), /V1/);
     const seen = await page.evaluate((id) => { const v = window.vellum, s = v.state.sheets.find((x) => x.id === id); return { strokes: s.strokes.map((k) => k.id), later: s.rect.later, build: document.querySelector('#build').textContent, projects: v.prefs.projects.length }; }, id);
     assert.deepStrictEqual(seen.strokes, ['st-v1'], 'V1 shows the same drawing');
-    assert.strictEqual(seen.build, 'v0.10.0');
+    assert.strictEqual(seen.build, 'v0.11.0');
     assert.ok(seen.projects >= 2, 'V1 lists the same projects');
 
     // V1 moves the sheet; the field it does not know must survive.

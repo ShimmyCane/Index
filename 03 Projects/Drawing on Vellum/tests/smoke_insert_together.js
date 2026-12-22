@@ -54,7 +54,7 @@ async function run(browser, [width, height]) {
   await shot('library'); await p.click('.dl-put:not([disabled])'); await many(2);
   const on = (await list())[1], said = /Real size: (.+?) by (.+?)(?=Scale|$)/.exec(facts), inches = (t) => p.evaluate((x) => window.VL.pics.inches(x), t.trim());
   assert.ok(said && Math.abs(await inches(said[1]) - on.w) < 0.1 && Math.abs(await inches(said[2]) - on.h) < 0.1, `${T}: on the sheet it is the size the library says: ${said && said.slice(1)} against ${on.w} by ${on.h}`);
-  await until(() => p.isVisible('#pickBar'), 'the detail is picked'); assert.ok(!(await p.isVisible('#pickHandle')), `${T}: a detail keeps its true size, so it has no resize handle`);
+  await until(async () => (await p.isVisible('#pickBar')) && (await p.textContent('#pickName')) === 'Sill detail', 'the detail is picked'); assert.ok(!(await p.isVisible('#pickHandle')), `${T}: a detail keeps its true size, so it has no resize handle`);
 
   // 3. A splat from the list, turned a little, then put on the sheet.
   await p.click('#insertOpen'); await p.click('#insertSplat'); await p.click('.splat-list button');
