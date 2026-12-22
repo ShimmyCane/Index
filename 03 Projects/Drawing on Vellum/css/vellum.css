@@ -6,6 +6,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 header { position: fixed; inset: 0 0 auto 0; height: 60px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: var(--card); border-bottom: 2px solid var(--line); z-index: 4; }
 h1 { font: 700 18px Georgia, serif; margin: 0 auto 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 button, select, .home { min-height: 48px; min-width: 48px; padding: 0 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.linkButton { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); text-decoration: none; }
 .home { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 button.go { background: var(--ink); color: var(--card); }
 button:disabled { opacity: 0.4; cursor: default; }
