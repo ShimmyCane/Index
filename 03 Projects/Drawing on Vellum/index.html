@@ -22,6 +22,13 @@
   <canvas id="board" aria-label="The board of sheets"></canvas>
   <div id="live3d" hidden><canvas aria-label="3-D view: drag to turn, pinch to zoom"></canvas></div>
 
+  <button id="maxOpen" type="button" title="Maximize this sheet" aria-label="Maximize this sheet" hidden>⤢</button>
+  <div id="maxBar" hidden>
+    <strong id="maxName"></strong>
+    <span id="maxLayers" role="group" aria-label="Which layer to draw on"></span>
+    <button id="maxClose" type="button" class="go" title="Back to the board (Esc)">✕ Close</button>
+  </div>
+
   <nav id="tools" aria-label="Drawing tools">
     <button type="button" data-tool="pencil" title="Pencil (P)">✏️<small>Pencil</small></button>
     <button type="button" data-tool="hand" title="Move (H)">✋<small>Move</small></button>
@@ -152,6 +159,7 @@
   <script src="js/board.js?b=0.5.0"></script>
   <script src="js/remove.js?b=0.5.0"></script>
   <script src="js/overlay.js?b=0.5.0"></script>
+  <script src="js/max.js?b=0.5.0"></script>
   <script src="js/app.js?b=0.5.0"></script>
 </body>
 </html>

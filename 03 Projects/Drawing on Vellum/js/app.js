@@ -184,7 +184,7 @@
 
   let saveTimer = 0, sendTimer = 0;
   // Pictures on the screen cannot be stored; the sheet keeps the picture's data instead.
-  const stored = (st) => ({ sheets: st.sheets.map((s) => { const c = Object.assign({}, s); delete c.thumb; delete c.fetching; return c; }), entries: st.entries, view: st.view, active: st.active, reply: st.reply });
+  const stored = (st) => ({ sheets: st.sheets.map((s) => { const c = Object.assign({}, s); delete c.thumb; delete c.fetching; return c; }), entries: st.entries, view: max && st === state ? max.view : st.view, active: st.active, reply: st.reply });
   const snapshotState = () => stored(state);
   const saveNow = () => Promise.all([V.store.put(`state:${prefs.invention}`, snapshotState()), V.store.put('prefs', prefs)]);
   function save() {
@@ -216,6 +216,7 @@
   }
   async function open(which) {
     if (V.voice.current()) await record();
+    unmax();
     let opened = false;
     await queued(async () => {
       clearTimeout(saveTimer);
@@ -447,6 +448,62 @@
 
   // ---------- board geometry -------------------------------------------------
   const size = () => ({ w: board.clientWidth, h: board.clientHeight });
+
+  // ---------- maximize (js/max.js): one sheet, or one stack, fills the screen --
+  let max = null;                                  // { id, view, size }: the board as it was
+  const maxStack = () => { const s = max && shownSheets().find((q) => q.id === max.id); return s ? O.stack(shownSheets(), s) : []; };
+  // The sheet being drawn on: the chosen one of the stack, else the top one.
+  const maxSheet = () => { const all = maxStack(); return all.find((s) => s.id === state.active) || B.ordered(all).pop(); };
+  const zoomLimit = (z) => (max ? V.max.clamp(z, V.max.fit(maxSheet().rect, size()).z) : Math.min(Math.max(z, 0.05), 8));
+  function settleInput() {                          // nothing half done is carried across
+    if (stroke) endStroke();
+    gesture = null;
+    pointers.clear();
+  }
+  function reshape(on) {                            // the board takes the whole window, or gives it back
+    document.body.classList.toggle('maxed', on);
+    shown = null;
+    resize();
+  }
+  function maximize(s) {
+    if (max || !s || s.rect.folded) return;
+    settleInput();
+    max = { id: s.id, view: Object.assign({}, state.view), size: size() };
+    state.active = s.id;
+    $('#drawer').hidden = true;
+    reshape(true);
+    state.view = V.max.fit(s.rect, size());
+    panels();
+    draw();
+  }
+  function unmax() {
+    if (!max) return;
+    settleInput();
+    const was = max;
+    max = null;
+    reshape(false);
+    state.view = V.max.back(was.view, was.size, size());
+    draw();
+    save();
+  }
+  // The Close bar while maximized, or the ⤢ button on the sheet in use.
+  function maxControls() {
+    const bar = $('#maxBar'), open = $('#maxOpen');
+    bar.hidden = !max;
+    if (max) {
+      const all = maxStack(), on = maxSheet(), name = (s) => (s.letter ? `${s.letter} · ${s.name}` : s.name);
+      $('#maxName').textContent = name(on);
+      const key = all.length < 2 ? '' : all.map((s) => `${s.id}|${name(s)}|${s === on}`).join();
+      if ($('#maxLayers').dataset.key !== key) {
+        $('#maxLayers').dataset.key = key;
+        $('#maxLayers').replaceChildren(...(key ? all : []).map((s) => button(s.letter || s.name, () => { state.active = s.id; panels(); draw(); },
+          { 'data-layer': s.id, 'aria-pressed': String(s === on), 'aria-label': `Draw on ${name(s)}` })));
+      }
+    }
+    const s = !max && active(), at = s && !s.rect.deleted && !s.rect.archived && V.max.spot(screenRect(s), size());
+    open.hidden = !at;
+    if (at) Object.assign(open.style, { left: `${at[0]}px`, top: `${at[1] + board.offsetTop}px` });
+  }
   function screenRect(s) {
     const k = state.view.z, folded = !!s.rect.folded;
     const x = (s.rect.x - state.view.x) * k, y = (s.rect.y - state.view.y) * k;
@@ -461,6 +518,10 @@
   // A tiny sheet has none (use the Sheets panel); a folded one unfolds from its control or a second tap.
   const foldable = (r) => r.w >= 96 && r.bar >= 12;
   function hit(x, y) {
+    if (max) {                                       // only the maximized sheet: no titles, no carrying, no folding
+      const s = maxSheet(), r = s && screenRect(s);
+      return r && x >= r.x && x <= r.x + r.w && y >= r.body.y && y <= r.body.y + r.h ? { sheet: s, rect: r, bar: false } : null;
+    }
     const list = B.ordered(shownSheets()).reverse();           // the top sheet first
     for (const s of list) {
       const r = screenRect(s), base = r.y + r.bar;
@@ -471,6 +532,7 @@
   }
   const toInches = (s, r, x, y) => [s.win.u0 + (x - r.body.x) * s.win.w / r.body.w, s.win.v0 + (y - r.body.y) * s.win.w / r.body.w];
   function fit(list) {
+    if (max) { state.view = V.max.fit(maxSheet().rect, size()); changed(false); return; }
     if (!list.length) return;
     const { x0, y0, x1, y1 } = B.bounds(list);
     const v = size();
@@ -553,6 +615,7 @@
   function paintBoard() {
     const began = performance.now();
     drawQueued = false;
+    if (max && !maxStack().length) unmax();           // archived or deleted elsewhere meanwhile
     const v = size(), z = state.view.z;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingQuality = 'high';
@@ -564,13 +627,14 @@
     for (let x = ((-state.view.x * z) % step + step) % step; x < v.w; x += step) for (let y = ((-state.view.y * z) % step + step) % step; y < v.h; y += step) ctx.fillRect(x - 1, y - 1, 2, 2);
     let live3d = null;
     const seen = new Set();
-    for (const s of B.ordered(shownSheets())) {      // bottom first
+    const used = active(), usedStack = !max && used && !used.rect.deleted && !used.rect.archived ? O.stack(shownSheets(), used) : [];
+    for (const s of B.ordered(max ? maxStack() : shownSheets())) {      // bottom first
       const r = screenRect(s);
       if (!onScreen(r)) continue;
       seen.add(s.id);
-      const lv = level(s, r);
-      const on = s.id === state.active;
-      if (!s.rect.see) { ctx.fillStyle = 'rgba(45,42,38,0.18)'; ctx.fillRect(r.x + 4, r.y + 5, r.w, r.bar + r.h); }
+      const lv = max ? 'live' : level(s, r);         // maximized is always drawn from the lines, so it stays crisp
+      const on = s.id === (max ? maxSheet().id : state.active);
+      if (!s.rect.see && !max) { ctx.fillStyle = 'rgba(45,42,38,0.18)'; ctx.fillRect(r.x + 4, r.y + 5, r.w, r.bar + r.h); }
       let note = '';
       if (s.partial && lv === 'live' && !r.folded) fetchSheet(s);
       if (r.folded) { /* only its name: nothing is painted, built or fetched */ }
@@ -583,7 +647,7 @@
         note = 'loading…';
       } else if (lv === 'live') {
         // the live 3-D sits above the canvas, so only a view with nothing lying over it may be live
-        if (s.kind === 'view' && on && view3d && !s.rect.see && !B.covered(shownSheets(), s)) live3d = { s, r };
+        if (s.kind === 'view' && on && view3d && !s.rect.see && (max || !B.covered(shownSheets(), s))) live3d = { s, r };
         else paintBody(ctx, s, r.body, 'live');
       } else {
         const held = cache.get(s.id) || {}, have = held[lv], stand = have || held.card;
@@ -593,6 +657,12 @@
           note = have ? 'updating…' : 'drawing…';
           if (!queue.some((q) => q.id === s.id && q.lv === lv)) queue.push({ id: s.id, lv });
         }
+      }
+      if (max) {                                     // no title bar: the bar at the top names the sheet
+        ctx.strokeStyle = '#2d2a26';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(r.x, r.body.y, r.w, r.h);
+        continue;
       }
       // title bar
       ctx.fillStyle = on ? '#2d2a26' : '#f4efe2';
@@ -608,7 +678,8 @@
       const stale = viewRev !== null ? ` · revision ${viewRev}` : s.made_at !== null && s.made_at !== V.revision(state.entries) ? ` · drawn on revision ${s.made_at}, model is at ${V.revision(state.entries)}` : '';
       const tag = s.status === 'sent' ? ' · waiting for the AI' : '';
       ctx.save();
-      ctx.beginPath(); ctx.rect(r.x, r.y, r.w - control, r.bar); ctx.clip();
+      const room = usedStack.includes(s) && V.max.spot(r, v) ? V.max.BUTTON + 2 : 0;     // the ⤢ button's place
+      ctx.beginPath(); ctx.rect(r.x, r.y, r.w - control - room, r.bar); ctx.clip();
       let left = r.x + 10 * z;
       if (s.letter) {                                   // the letter is how you name a sheet when you talk
         ctx.font = `800 ${font * 1.15}px system-ui, sans-serif`;
@@ -622,7 +693,7 @@
         ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
       }
       ctx.fillText(s.name + O.note(shownSheets(), s) + tag + stale, left, mid);
-      if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - control - 8 * z, mid); ctx.textAlign = 'left'; }
+      if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - control - room - 8 * z, mid); ctx.textAlign = 'left'; }
       ctx.restore();
       if (control) {
         ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
@@ -634,6 +705,7 @@
       ctx.textBaseline = 'alphabetic';
     }
     place3d(live3d);
+    maxControls();
     B.trim(cache, shownSheets(), seen);
     queue = queue.filter((q) => seen.has(q.id));
     paintMs = performance.now() - began;
@@ -681,8 +753,9 @@
     addPoint(e);
   }
   function addPoint(e) {
-    const [x, y] = at(e), p = toInches(stroke.s, screenRect(stroke.s), x, y);
-    stroke.ink.pts.push([Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100, e.pointerType === 'pen' ? Math.round(e.pressure * 100) / 100 : 0.5]);
+    const [x, y] = at(e), r = screenRect(stroke.s), p = toInches(stroke.s, r, x, y);
+    const fine = r.body.w / stroke.s.win.w > 100 ? 1000 : 100;        // zoomed right in, a finer grain of inches
+    stroke.ink.pts.push([Math.round(p[0] * fine) / fine, Math.round(p[1] * fine) / fine, e.pointerType === 'pen' ? Math.round(e.pressure * 100) / 100 : 0.5]);
     if (stroke.ink.pts.length === 2) stroke.s.strokes.push(stroke.ink);
     draw();
   }
@@ -714,7 +787,7 @@
     gesture = { kind: 'pinch', v: Object.assign({}, state.view), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1 };
   }
   function zoomAt(x, y, z) {
-    const v = state.view, to = Math.min(Math.max(z, 0.05), 8);
+    const v = state.view, to = zoomLimit(z);
     const bx = v.x + x / v.z, by = v.y + y / v.z;
     state.view = { z: to, x: bx - x / to, y: by - y / to };
     draw();
@@ -747,7 +820,7 @@
     if (!g) return;
     if (g.kind === 'pinch' && pointers.size === 2) {
       const [a, b] = [...pointers.values()];
-      const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z = Math.min(Math.max(g.v.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d, 0.05), 8);
+      const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z = zoomLimit(g.v.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d);
       state.view = { z, x: g.v.x + g.c[0] / g.v.z - c[0] / z, y: g.v.y + g.c[1] / g.v.z - c[1] / z };
       draw();
     } else if (g.id === e.pointerId) {
@@ -1224,14 +1297,16 @@
       location.reload();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') $('#drawer').hidden = true;
+      if (e.key === 'Escape') { if (max && $('#drawer').hidden && $('#confirm').hidden) unmax(); $('#drawer').hidden = true; }
       if (/^(input|textarea|select)$/i.test(e.target.tagName)) return;
       if (e.key === 'p') setTool('pencil');
       if (e.key === 'h') setTool('hand');
       if (e.key === 'e') setTool('erase');
       if (e.key === 'f') fit(shownSheets());
     });
-    window.addEventListener('resize', resize);
+    $('#maxOpen').addEventListener('click', () => maximize(active()));
+    $('#maxClose').addEventListener('click', unmax);
+    window.addEventListener('resize', () => { resize(); if (max && maxSheet()) state.view = V.max.fit(maxSheet().rect, size()); });
   }
   function account() {
     const on = cloud.signedIn();
