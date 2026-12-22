@@ -151,10 +151,6 @@ test('defining a sheet puts the origin in place without moving the drawing', () 
     onPaper(s).forEach((p, i) => { near(p[0], before[i][0], 'across', 0.001); near(p[1], before[i][1], 'down', 0.001); });
     near(-s.win.v0 / s.win.h, ground, `${kind} origin`);
   }
-  const s = JSON.parse(JSON.stringify(sheet)), before = onPaper(s);
-  V.rescale(s, 80);
-  onPaper(s).forEach((p, i) => near(p[1], before[i][1], 'same place', 0.001));
-  near(s.strokes[0].pts[0][0], -8, 'twice the paper, twice the inches');
 });
 
 test('the board package lists every sheet with something on it, by letter', () => {

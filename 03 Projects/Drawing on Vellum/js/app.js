@@ -3,8 +3,8 @@
 (function () {
   'use strict';
   const V = window.VL;
-  const BUILD = '0.7.0';
-  const B = V.board, { W, H, BAR } = B;           // a sheet on the board, in board units (js/board.js)
+  const BUILD = '0.9.0';
+  const B = V.board, F = V.frame, { BAR } = B;     // panels on the board, in board units (js/board.js, js/frame.js)
   const LOD = { card: 240, live: 1000 };          // on-screen widths where the detail changes
   const $ = (s) => document.querySelector(s);
   const uid = (p) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -16,6 +16,7 @@
   const prefs = { invention: 'blank', fingerDraw: false, notes: [], projects: [] };   // shared by every project; invention is the open one
   let tool = 'pencil', viewRev = null, penSeen = false;
   let turnedId = null, allVersions = false, remoteNotes = null, doneNotes = false, barNews = null, refreshing = false, renders = 0;
+  let inside = null, modelOnly = false, quietUntil = 0;              // the sheet whose drawing is being moved in its frame; deleting without asking until then
   const versions = new Map(), stills = new Map();   // past models, and pictures of the 3-D views held on one
   const cache = new Map();                        // sheet id -> { card, preview } pictures
   let cloud, view3d, anim = null;
@@ -26,7 +27,9 @@
   const shownSheets = () => V.shownSheets(state.sheets);          // not archived, not deleted
   const isDrawing = (s) => s.kind !== 'view';
   const KINDS = { sheet: 'not defined yet', front: 'Front elevation', side: 'Side elevation', top: 'Plan', sketch: 'Sketch', view: '3-D view' };
-  const title = (s) => (s.letter ? `${s.letter} · ${s.name}` : s.name);
+  // A name of your own keeps what the sheet is beside it: "Boot (side elevation)".
+  const named = (s) => (s.rect.named && s.kind !== 'sheet' && s.kind !== 'view' ? `${s.name} (${KINDS[s.kind].toLowerCase()})` : s.name);
+  const title = (s) => (s.letter ? `${s.letter} · ${named(s)}` : s.name);
 
   // What the sheets show: the model, any proposals on top, or an earlier revision being looked at.
   function world() {
@@ -55,7 +58,8 @@
   }
   const modelKey = () => `${viewRev}|${state.entries.map((e) => `${e.id}:${e.status[0]}${e.rev ?? ''}`).join(',')}`;
   let mkey = '';
-  const contentKey = (s) => `${!!s.rect.see}|${s.kind === 'view' ? JSON.stringify([s.rect.cam || null, s.rect.ver ?? null]) : ''}|${held(s) ? worldOf(s).sig : mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w]}`;
+  const partsKey = (s) => (held(s) ? `v${worldOf(s).sig}` : `m${mkey}`);
+  const contentKey = (s) => `${s.rect.see ? F.paper(s.rect) : 1}|${B.dims(s).w}x${B.dims(s).h}|${s.rect.model ? 1 : 0}|${s.rect.grid || 0}|${s.kind === 'view' ? JSON.stringify([s.rect.cam || null, s.rect.ver ?? null]) : ''}|${held(s) ? worldOf(s).sig : mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w, s.win.h]}`;
 
   function newSheet(kind, x, y, id, letter) {
     const s = { id, letter: letter || null, kind, name: KINDS[kind], def: null, rect: { x, y }, strokes: [], speech: [], takes: [], note: '', made_at: null, status: 'draft', reply: '', dirty: true };
@@ -67,7 +71,11 @@
     state.entries = V.seedEntries(which);
     state.sheets = [];
     state.reply = '';
-    const add = (key, kind, x, y, letter) => state.sheets.push(newSheet(kind, x, y, `${which}-${key}`, letter));
+    const add = (key, kind, x, y, letter) => {
+      const s = newSheet(kind, x, y, `${which}-${key}`, letter);
+      if (canUnder(s)) s.rect.model = true;           // an example is there to show its drawings
+      state.sheets.push(s);
+    };
     if (!V.isExample(which)) { add('A', 'sheet', 0, 0, 'A'); add('view', 'view', 680, 0); }
     else { add('A', 'front', 0, 0, 'A'); add('view', 'view', 680, 0); add('B', 'side', 0, 540, 'B'); add('C', 'top', 680, 540, 'C'); }
     state.active = `${which}-A`;
@@ -122,8 +130,10 @@
   function renderOverlay() {
     const s = active(), pick = $('#layBase');
     const could = s ? B.ordered(shownSheets()).reverse().filter((b) => O.target(shownSheets(), s, b) === b) : [];
+    could.sort((x, y) => (x.kind === 'view') - (y.kind === 'view'));      // drawings first, then 3-D views
     could.sort((x, y) => B.overlaps(s, y) - B.overlaps(s, x));
-    const keep = pick.value;
+    const keep = s && pick.dataset.sheet === s.id ? pick.value : '';      // a choice made for this sheet
+    pick.dataset.sheet = s ? s.id : '';
     pick.replaceChildren(...(could.length ? could : [null]).map((b) => el('option', { value: b ? b.id : '' }, b ? title(b) : 'no sheet to lie on')));
     if (could.some((b) => b.id === keep)) pick.value = keep;
     pick.disabled = $('#layOver').disabled = !could.length;
@@ -162,7 +172,7 @@
   }
   // The one renderer draws every view: lend it this sheet's angle, then give it back.
   const ANGLE = { theta: -0.75, phi: 1.12 };      // until a view has been turned by hand
-  const angleOf = (s) => Object.assign({ radius: 90, span: 0 }, ANGLE, s.rect.cam);
+  const angleOf = (s) => Object.assign({ radius: 90, span: 0, pan: [0, 0, 0] }, ANGLE, s.rect.cam);
   function withCamera(s, paint) {
     if (s.id === liveId) return paint();
     const keep = Object.assign({}, view3d.camera);
@@ -170,7 +180,7 @@
     const out = paint();
     Object.assign(view3d.camera, keep);
     const live = liveId && sheetById(liveId);       // the live view gets its own parts back
-    if (live) { const w = worldOf(live); view3d.set(w.model.parts, w.marked); }
+    if (live) { const w = worldOf(live); view3d.set(w.model.parts, w.marked, partsKey(live)); }
     view3d.draw();
     return out;
   }
@@ -183,13 +193,13 @@
     s.def = kind === 'sheet' ? null : { how };
     if (s.kind !== kind) {
       s.kind = kind;
-      s.name = KINDS[kind];
+      if (!s.rect.named) s.name = KINDS[kind];
       if (kind !== 'sketch' && kind !== 'sheet') {
         const model = current().model;
         if (layers.length > 1) {                     // shift them all alike, so their lines still match
           if (s === layers[0] && layers.some((q) => q.strokes.length)) layers.forEach((q) => V.reframe(q, kind));
-        } else if (s.strokes.length) V.reframe(s, kind); else s.win = V.defaultWindow(model, s);
-        s.win = V.growWindow(model, s);
+        } else if (s.strokes.length) V.reframe(s, kind); else { delete s.rect.hand; s.win = V.defaultWindow(model, s); }
+        if (s.rect.model) s.win = V.growWindow(model, s);
         if (layers.length > 1) { O.settle(shownSheets()); layers.forEach((q) => { cache.delete(q.id); touch(q); }); }
       }
       cache.delete(s.id);
@@ -203,7 +213,9 @@
   // Pictures on the screen cannot be stored; the sheet keeps the picture's data instead.
   const stored = (st) => ({ sheets: st.sheets.map((s) => { const c = Object.assign({}, s); delete c.thumb; delete c.fetching; return c; }), entries: st.entries, view: max && st === state ? max.view : st.view, active: st.active, reply: st.reply });
   const snapshotState = () => stored(state);
-  const saveNow = () => Promise.all([V.store.put(`state:${prefs.invention}`, snapshotState()), V.store.put('prefs', prefs)]);
+  const saver = { storage: true, error: '', since: 0, saved: 0, used: Date.now() };       // what the light goes by (js/autosave.js)
+  const saveNow = () => Promise.all([V.store.put(`state:${prefs.invention}`, snapshotState()), V.store.put('prefs', prefs)])
+    .then(() => { saver.storage = true; status(); }, (e) => { saver.storage = false; status(); throw e; });
   function save() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => saveNow().catch(fail), 300);
@@ -213,7 +225,23 @@
     s.dirty = true;
     s.updated = nowIso();
     save();
-    if (cloud.signedIn()) { clearTimeout(sendTimer); sendTimer = setTimeout(() => syncSheets().catch(fail), 3000); }
+    if (!saver.since) saver.since = Date.now();
+    if (cloud.signedIn()) { clearTimeout(sendTimer); sendTimer = setTimeout(autosave, V.autosave.wait(Date.now(), saver.since)); }
+    status();
+  }
+  // What is still only here, of the open project.
+  const waiting = () => state.sheets.some((s) => s.dirty && s.updated) || state.entries.some((e) => e.dirty);
+  // Bring the database up to date. A failed save shows on the light and is tried again; it does not interrupt.
+  async function autosave() {
+    if (!cloud.signedIn()) { status(); return; }
+    try {
+      if (waiting()) await queued(async () => { await doSync(); await pushEntries(); });
+      else await cloud.getBoard(prefs.invention);         // nothing to send: only make sure it is there
+      saver.error = '';
+      saver.saved = Date.now();
+    } catch (e) { saver.error = e.message; }
+    if (!waiting()) saver.since = 0;
+    status();
   }
 
   // Each project keeps its own sheets and parts. Switching puts one away and brings the other out.
@@ -361,8 +389,10 @@
   const entryOf = (id) => prefs.projects.find((p) => p.id === id);
   const isGone = (id) => !!(entryOf(id) || {}).deleted;
   const forget = (takes) => Promise.all(takes.map((t) => V.store.del(`audio:${t}`).catch(fail)));
-  function ask(text, run) {
+  function ask(text, run, quiet) {                 // quiet: also offer not to be asked again for a minute
     $('#confirmText').textContent = text;
+    $('#confirmQuiet').hidden = !quiet;
+    $('#confirmQuiet').onclick = () => { quietUntil = Date.now() + 60000; $('#confirmYes').onclick(); };
     $('#confirm').hidden = false;
     $('#confirmYes').onclick = () => { $('#confirm').hidden = true; Promise.resolve(run()).catch(fail); };
     $('#confirmNo').onclick = () => { $('#confirm').hidden = true; };
@@ -371,7 +401,7 @@
     cache.delete(s.id);
     if (!active()) state.active = (shownSheets()[0] || {}).id || '';
     touch(s); panels(); draw();
-    if (cloud.signedIn()) syncSheets().catch(fail);
+    if (cloud.signedIn()) autosave();
   }
   async function archiveSheet(s, on) {
     if (!s) return;
@@ -382,12 +412,17 @@
   }
   function askDeleteSheet(s) {
     if (!s) return;
-    ask(`Delete ${s.letter ? `sheet ${title(s)}` : s.name}? Its drawing, words and recordings are removed everywhere. This cannot be undone.`, async () => {
+    const what = s.letter ? `sheet ${title(s)}` : s.name;
+    const run = async () => {
       if (V.voice.current()) await record();
       await forget(V.wipe(s));                     // the database row says which were uploaded
       after(s);
+      const left = Math.ceil((quietUntil - Date.now()) / 1000);
+      if (left > 0) toast(`Deleted ${what}. No warning for ${left} more seconds.`);
       await saveNow();
-    });
+    };
+    if (Date.now() < quietUntil) { run().catch(fail); return; }
+    ask(`Delete ${what}? Its drawing, words and recordings are removed everywhere. This cannot be undone.`, run, true);
   }
   // The open project was put away: go to another.
   async function leave() {
@@ -460,7 +495,13 @@
     $('#errors').hidden = false;
   }
   function status() {
-    $('#pill').textContent = cloud.signedIn() ? (state.sheets.some((s) => s.dirty && s.updated) ? 'Saving…' : 'Saved to the database') : 'Saved on this device';
+    const now = V.autosave.light({ signedIn: cloud.signedIn(), online: navigator.onLine !== false, error: saver.error, since: waiting() ? saver.since : 0, saved: saver.saved,
+      storage: saver.storage, warnings: V.autosave.warnings(shownSheets(), current().model.parts.length), time: Date.now() });
+    const pill = $('#pill');
+    if (pill.dataset.level !== now.level) pill.dataset.level = now.level;
+    if (pill.lastChild.textContent !== now.text) pill.lastChild.textContent = now.text;
+    pill.title = now.why;
+    return now;
   }
 
   // ---------- board geometry -------------------------------------------------
@@ -508,8 +549,12 @@
     const bar = $('#maxBar'), open = $('#maxOpen');
     bar.hidden = !max;
     if (max) {
-      const all = maxStack(), on = maxSheet(), name = (s) => (s.letter ? `${s.letter} · ${s.name}` : s.name);
+      const all = maxStack(), on = maxSheet(), name = title;
       $('#maxName').textContent = name(on);
+      $('#maxUnder').hidden = !canUnder(on);
+      $('#maxUnder').setAttribute('aria-pressed', String(!!on.rect.model));
+      $('#maxInside').hidden = !isDrawing(on);
+      $('#maxInside').setAttribute('aria-pressed', String(inside === on.id));
       const key = all.length < 2 ? '' : all.map((s) => `${s.id}|${name(s)}|${s === on}`).join();
       if ($('#maxLayers').dataset.key !== key) {
         $('#maxLayers').dataset.key = key;
@@ -521,14 +566,152 @@
     open.hidden = !at;
     if (at) Object.assign(open.style, { left: `${at[0]}px`, top: `${at[1] + board.offsetTop}px` });
     // the 🎬 animation button sits just left of ⤢ on a 3-D view
-    const animBtn = $('#animOpen'), onView = !!(s && at && s.kind === 'view');
-    animBtn.hidden = !onView;
-    if (onView) Object.assign(animBtn.style, { left: `${Math.max(at[0] - V.max.BUTTON - 6, 4)}px`, top: `${at[1] + board.offsetTop}px` });
+    // It goes in the first free place after the chips on the sheet in use (chips() below), and only when there is room.
+    const animBtn = $('#animOpen'), onView = !!(s && at && s.kind === 'view'), slot = onView ? chipsOf(s, screenRect(s)).length + 1 : 0;
+    const animX = onView ? at[0] - 50 * slot : 0;
+    animBtn.hidden = !onView || animX < 4;
+    if (!animBtn.hidden) Object.assign(animBtn.style, { left: `${animX}px`, top: `${at[1] + board.offsetTop}px` });
+    chips(at ? s : null, at);
+  }
+  // ---------- the buttons on the sheet in use: see-through, lock, move inside, stretch --
+  // What it could be locked over: the panel it covers most.
+  const under = (s) => B.ordered(shownSheets()).reverse().filter((b) => O.target(shownSheets(), s, b) === b && B.overlaps(s, b))
+    .sort((a, b) => Math.hypot(a.rect.x - s.rect.x, a.rect.y - s.rect.y) - Math.hypot(b.rect.x - s.rect.x, b.rect.y - s.rect.y))[0];
+  const canUnder = (s) => ['front', 'side', 'top'].includes(s.kind) && !s.partial;
+  // Which buttons there is room for, the first ones first.
+  function chipsOf(s, r) {
+    const want = ['fade', O.base(shownSheets(), s) || under(s) ? 'lock' : '', canUnder(s) ? 'under' : '', isDrawing(s) ? 'inside' : ''].filter(Boolean);
+    return want.slice(0, Math.max(0, Math.floor((r.w - 210) / 50)));
+  }
+  function chips(s, at) {
+    const v = size(), r = s && screenRect(s), have = s ? chipsOf(s, r) : [];
+    for (const key of ['fade', 'lock', 'under', 'inside']) {
+      const chip = $(`#${key}Open`), i = have.indexOf(key), x = at && at[0] - 50 * (i + 1);
+      chip.hidden = i < 0 || x < Math.max(r.x, 4);
+      if (!chip.hidden) Object.assign(chip.style, { left: `${x}px`, top: `${at[1] + board.offsetTop}px` });
+    }
+    if (have.includes('lock')) {
+      const on = O.base(shownSheets(), s), to = on || under(s), chip = $('#lockOpen'), says = on ? `Locked over ${title(on)}. Tap to unlock` : `Lock over ${title(to)}`;
+      chip.textContent = on ? '🔒' : '🔓';
+      chip.title = says;
+      chip.setAttribute('aria-label', says);
+      chip.setAttribute('aria-pressed', String(!!on));
+    }
+    $('#insideOpen').setAttribute('aria-pressed', String(!!s && inside === s.id));
+    $('#underOpen').setAttribute('aria-pressed', String(!!s && !!s.rect.model));
+    const grip = $('#grip'), corner = s && !r.folded && r.w >= (s.kind === 'view' ? 290 : 120) && [r.x + r.w, r.body.y + r.body.h];
+    grip.hidden = !corner || corner[0] < 48 || corner[1] < 48 || corner[0] > v.w || corner[1] > v.h || max;
+    if (!grip.hidden) Object.assign(grip.style, { left: `${corner[0] - 48}px`, top: `${corner[1] - 48 + board.offsetTop}px` });
+    // While the drawing is being moved in its frame
+    const on = inside && (max ? maxSheet() : active()), bar = $('#insideBar');
+    if (inside && (!on || on.id !== inside || on.rect.folded)) inside = null;
+    bar.hidden = !inside;
+    if (inside) {
+      const choice = together(on).some((q) => q.rect.model);
+      if (!choice) modelOnly = false;
+      $('#insideWhat').hidden = !choice;
+      for (const b of document.querySelectorAll('[data-moves]')) b.setAttribute('aria-pressed', String((b.dataset.moves === 'model') === modelOnly));
+      const says = `Drag to place the ${modelOnly ? 'model under your lines' : 'drawing'} · pinch or scroll to zoom`;
+      if ($('#insideSays').textContent !== says) $('#insideSays').textContent = says;
+      const q = screenRect(on), half = bar.offsetWidth / 2 + 6, low = q.body.y + q.body.h;
+      Object.assign(bar.style, { left: `${Math.min(Math.max(q.x + q.w / 2, half), Math.max(v.w - half, v.w / 2))}px`, top: `${(low + bar.offsetHeight + 90 < v.h ? low + bar.offsetHeight + 8 : Math.min(Math.max(low, bar.offsetHeight + 60), v.h - 80) - 6) + board.offsetTop}px` });      // under the panel if there is room
+    }
+    if (!s && !max) $('#fadeBox').hidden = true;
+  }
+  const inUse = () => (max ? maxSheet() : active());
+  function lockChip(s) {
+    if (!O.base(shownSheets(), s)) { layOver(s, under(s)); return; }
+    const kept = s.rect.fade;                        // unlocked where it lies, still see-through
+    O.lift(s, [s.rect.x + 30, s.rect.y + 30]);
+    Object.assign(s.rect, { see: true, z: B.nextZ(shownSheets()) }, kept === undefined ? {} : { fade: kept });
+    cache.delete(s.id);
+    touch(s); panels(); draw();
+  }
+  function fadeChip(s, from) {
+    const box = $('#fadeBox');
+    if (!box.hidden) { box.hidden = true; return; }
+    const b = from.getBoundingClientRect();
+    box.hidden = false;
+    Object.assign(box.style, { left: `${Math.max(8, Math.min(b.left, window.innerWidth - 278))}px`, top: `${b.bottom + 6}px` });
+    showFade(s);
+  }
+  function showFade(s) {
+    const n = Math.round(F.paper(s.rect) * 100);
+    $('#fade').value = n;
+    $('#fadeSaid').textContent = n >= 99 ? 'Solid' : `${n}%`;
+  }
+  function insideChip(s) {
+    if (!isDrawing(s) || !loaded(O.stack(shownSheets(), s))) return;
+    settleInput();
+    inside = inside === s.id ? null : s.id;
+    modelOnly = false;
+    raise(s); draw();
+  }
+  // Turning the model on also opens the ✥ bar, ready to place it under the lines already drawn.
+  function showUnder(s, on) {
+    const layers = O.stack(shownSheets(), s);
+    if (!canUnder(s) || !loaded(layers)) { panels(); return; }
+    settleInput();
+    s.rect = Object.assign({}, s.rect, { model: on });
+    if (!on) { delete s.rect.model; if (inside === s.id) inside = null; } else {
+      const model = current().model, win = V.growWindow(model, { kind: s.kind, win: s.win, rect: B.dims(s) });      // all of it in sight, placed by hand or not
+      for (const q of together(s)) { q.win = Object.assign({}, win); cache.delete(q.id); touch(q); }
+      if (!model.parts.length) toast('Nothing is built yet, so there is no model to show.');
+      else { inside = s.id; modelOnly = together(s).some((q) => (q.strokes || []).length); }
+    }
+    cache.delete(s.id);
+    raise(s); touch(s); panels(); draw();
+  }
+  // The drawings of a stack move together, so a tracing stays on what it traces.
+  const together = (s) => O.stack(shownSheets(), s).filter(isDrawing);
+  function moveInside(from, du, dv, k, about) {
+    for (const [q, win] of from) {
+      q.win = F.shift(win, du, dv, k, about);
+      if (from.strokes) q.strokes = F.carry(from.strokes.get(q), win, q.win);
+      if (!q.rect.hand) q.rect = Object.assign({}, q.rect, { hand: true });
+    }
+    draw();
+  }
+  function windowsOf(s) {
+    const all = together(s), from = new Map(all.map((q) => [q, Object.assign({}, q.win)]));
+    if (inside && modelOnly) from.strokes = new Map(all.map((q) => [q, q.strokes || []]));
+    return from;
+  }
+  function centre(s) {
+    const all = together(s), d = B.dims(s), boxes = [];
+    for (const q of all) {
+      q.rect = Object.assign({}, q.rect); delete q.rect.hand;
+      const marks = (q.strokes || []).flatMap((x) => x.pts);
+      if (current().model.parts.length && q.rect.model && canUnder(q)) boxes.push(V.defaultWindow(current().model, q));
+      if (marks.length) { const us = marks.map((p) => p[0]), vs = marks.map((p) => p[1]), at = [us, vs].map((n) => n.reduce((m, x) => [Math.min(m[0], x), Math.max(m[1], x)], [Infinity, -Infinity])); boxes.push({ u0: at[0][0], v0: at[1][0], w: at[0][1] - at[0][0], h: at[1][1] - at[1][0] }); }
+    }
+    const win = F.cover(boxes.length ? boxes : [V.defaultWindow(current().model, s)], d.w / d.h);
+    for (const q of all) { q.win = Object.assign({}, win); cache.delete(q.id); touch(q); }
+    changed();
+  }
+  // ---------- the model as a file (js/export3d.js) -------------------------------
+  let exporting = null;
+  function askExport(id) {
+    exporting = sheetById(id);
+    const w = exporting && worldOf(exporting);
+    if (!w || !w.model.parts.length) { toast('Nothing is built yet, so there is nothing to save.'); return; }
+    $('#exportText').textContent = `Save version ${V.versions.shown(exporting.rect, V.revision(state.entries), viewRev)} of “${nameOf(prefs.invention)}” as a file: ${w.model.parts.length} parts, in inches.${w.marked.size ? ' Proposals you have not accepted yet are included.' : ''}`;
+    $('#exportBox').hidden = false;
+  }
+  function exportAs(kind) {
+    const w = worldOf(exporting), version = V.versions.shown(exporting.rect, V.revision(state.entries), viewRev), E = V.export3d, name = E.fileName(nameOf(prefs.invention), version, kind);
+    const data = kind === 'json' ? E.json(w.model.parts, { project: nameOf(prefs.invention), version }) : E[kind](view3d.triangles(w.model.parts));
+    const url = URL.createObjectURL(new Blob([data], { type: { json: 'application/json', dxf: 'image/vnd.dxf', glb: 'model/gltf-binary' }[kind] }));
+    const a = el('a', { href: url, download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    $('#exportBox').hidden = true;
+    toast(`Saved ${name}.`);
   }
   function screenRect(s) {
     const k = state.view.z, folded = !!s.rect.folded;
     const x = (s.rect.x - state.view.x) * k, y = (s.rect.y - state.view.y) * k;
-    const w = folded ? Math.max(B.TAB * k, 96) : W * k;
+    const { w: W, h: H } = B.dims(s), w = folded ? Math.max(B.TAB * k, 96) : W * k;
     const tall = Math.max(BAR * k, folded ? 22 : 14);        // the title as drawn: a name stays readable far out
     return { x, y, w, h: folded ? 0 : H * k, bar: tall, folded, body: { x, y: y + tall, w, h: folded ? 0 : H * k } };
   }
@@ -544,9 +727,11 @@
       return r && x >= r.x && x <= r.x + r.w && y >= r.body.y && y <= r.body.y + r.h ? { sheet: s, rect: r, bar: false } : null;
     }
     const list = B.ordered(shownSheets()).reverse();           // the top sheet first
-    for (const s of list) {
+    for (let s of list) {
       const r = screenRect(s), base = r.y + r.bar;
       if (foldable(r) && x >= r.x + r.w - 44 && x <= r.x + r.w && y >= Math.min(r.y, base - 44) && y <= base) return { sheet: s, rect: r, bar: true, control: true };
+      const on = active();                            // a 3-D view laid over the drawing in use lets the Pencil through
+      if (s.kind === 'view' && y >= base && on && isDrawing(on) && O.stack(shownSheets(), on).includes(s)) s = on;
       if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= base + r.h) return { sheet: s, rect: r, bar: y < base };
     }
     return null;
@@ -569,38 +754,36 @@
     c.save();
     c.beginPath(); c.rect(box.x, box.y, box.w, box.h); c.clip();
     c.fillStyle = V.PAPER;
-    c.globalAlpha = s.rect.see && !opaque ? 0.35 : 1;          // tracing paper: what lies under shows
+    c.globalAlpha = opaque ? 1 : F.paper(s.rect);          // tracing paper: what lies under shows
     c.fillRect(box.x, box.y, box.w, box.h);
-    c.globalAlpha = 1;
+    c.globalAlpha = opaque ? 1 : F.ink(s.rect);
     const w = worldOf(s);
-    if (s.kind === 'view') {
+    if (lv === 'paper') { /* the live 3-D goes on top */ }
+    else if (s.kind === 'view') {
       if (view3d) {
-        const still = stillOf(s, w, Math.round(Math.min(box.w, 1600)));
-        c.globalAlpha = s.rect.see && !opaque ? 0.6 : 1;
-        c.drawImage(still, box.x, box.y, box.w, box.h);
-        c.globalAlpha = 1;
+        c.drawImage(stillOf(s, w, box.w * (c === ctx ? dpr : 1), opaque), box.x, box.y, box.w, box.h);
       } else { c.fillStyle = V.INK; c.font = '14px system-ui'; c.fillText('3-D is not available in this browser.', box.x + 12, box.y + 24); }
     } else {
-      let lines = V.derive(w.model, s);              // a layer leaves the grid and axis names to the sheet below
+      const under = !!s.rect.model;                  // the model shows under a drawing only when asked for
+      let lines = V.derive(under ? w.model : V.emptyModel(), s);              // a layer leaves the grid and axis names to the sheet below
       if (O.base(shownSheets(), s)) lines = lines.filter((p) => p.k !== 'grid' && p.k !== 'label');
       V.paintDrawing(c, lines, s.win, box, { level: lv, marked: w.marked });
-      if (w.ghostIds.size) V.paintDrawing(c, V.derive(w.ghost, s).filter((p) => w.ghostIds.has(p.id)), s.win, box, { level: lv, ghost: true });
+      if (under && w.ghostIds.size) V.paintDrawing(c, V.derive(w.ghost, s).filter((p) => w.ghostIds.has(p.id)), s.win, box, { level: lv, ghost: true });
       V.paintStrokes(c, s.strokes || [], s.win, box);
       if (s.kind === 'sheet' && !(s.strokes || []).length && lv !== 'card' && !s.rect.see) hint(c, box, ['Draw here.', 'Then say “this is a plan” or “this is an elevation”.']);
     }
-    if (s.kind === 'view' && !w.model.parts.length && lv !== 'card') hint(c, box, ['Nothing built yet.']);
+    if (s.kind === 'view' && !w.model.parts.length && lv !== 'card' && lv !== 'paper') hint(c, box, ['Nothing built yet.']);
     c.restore();
   }
-  // A view held on a version is drawn once and kept; it is drawn again only when its angle or size changes.
-  function stillOf(s, w, width) {
-    const key = held(s) && `${s.id}|${width}|${JSON.stringify(s.rect.cam || null)}|${w.sig}`;
-    if (key && stills.has(key)) return stills.get(key);
+  // A view is baked: drawn once as a picture and kept, one for each view, no bigger than it is shown. It is drawn
+  // again only when its angle, its parts or its size step changes, and forgotten when it leaves the screen.
+  function stillOf(s, w, wide, opaque) {
+    const width = [256, 640, 1200, 1600].find((n) => n >= wide) || 1600, d = B.dims(s), through = !!s.rect.see && !opaque;
+    const key = `${width}|${through}|${contentKey(s)}`, kept = stills.get(s.id);
+    if (kept && kept.key === key) return kept.canvas;
     renders++;
-    const out = withCamera(s, () => { view3d.set(w.model.parts, w.marked); return view3d.snapshot(width, width * H / W); });
-    if (key) {
-      if (stills.size >= 24) stills.delete(stills.keys().next().value);
-      stills.set(key, out);
-    }
+    const out = withCamera(s, () => { view3d.set(w.model.parts, w.marked, partsKey(s)); return view3d.snapshot(width, width * d.h / d.w, through); });
+    if (width > 256) stills.set(s.id, { key, canvas: out });
     return out;
   }
   function hint(c, box, lines) {
@@ -615,7 +798,7 @@
   function picture(s, lv, opaque) {
     const width = lv === 'card' ? 256 : 1200;
     const c = document.createElement('canvas');
-    c.width = width; c.height = Math.round(width * H / W);
+    c.width = width; c.height = Math.round(width * B.dims(s).h / B.dims(s).w);
     paintBody(c.getContext('2d'), s, { x: 0, y: 0, w: c.width, h: c.height }, lv, opaque);
     return c;
   }
@@ -658,14 +841,16 @@
     ctx.fillStyle = '#c9c0ac';
     for (let x = ((-state.view.x * z) % step + step) % step; x < v.w; x += step) for (let y = ((-state.view.y * z) % step + step) % step; y < v.h; y += step) ctx.fillRect(x - 1, y - 1, 2, 2);
     let live3d = null;
-    const seen = new Set(), bars = [];
+    const seen = new Set(), near = new Set(), bars = [];
+    const carried = gesture && gesture.kind === 'inside' ? O.stack(shownSheets(), gesture.s) : [];
     if (turnedId !== state.active) turnedId = null;
     const used = active(), usedStack = !max && used && !used.rect.deleted && !used.rect.archived ? O.stack(shownSheets(), used) : [];
     for (const s of B.ordered(max ? maxStack() : shownSheets())) {      // bottom first
       const r = screenRect(s);
       if (!onScreen(r)) continue;
       seen.add(s.id);
-      const lv = max ? 'live' : level(s, r);         // maximized is always drawn from the lines, so it stays crisp
+      const lv = max || carried.includes(s) ? 'live' : level(s, r);         // maximized is always drawn from the lines, so it stays crisp
+      if (lv !== 'card') near.add(s.id);
       const on = s.id === (max ? maxSheet().id : state.active);
       if (!s.rect.see && !max) { ctx.fillStyle = 'rgba(45,42,38,0.18)'; ctx.fillRect(r.x + 4, r.y + 5, r.w, r.bar + r.h); }
       let note = '';
@@ -680,12 +865,15 @@
         note = 'loading…';
       } else if (lv === 'live') {
         // the live 3-D sits above the canvas, so only a view with nothing lying over it may be live
-        if (s.kind === 'view' && on && view3d && !s.rect.see && (!s.rect.pin || turnedId === s.id) && (max || !B.covered(shownSheets(), s))) live3d = { s, r };
-        else paintBody(ctx, s, r.body, 'live');
+        if (s.kind === 'view' && on && view3d && (!s.rect.pin || turnedId === s.id) && (max || !B.covered(shownSheets(), s))) {
+          live3d = { s, r };
+          if (liveId !== s.id) wake();
+          paintBody(ctx, s, r.body, Date.now() > restAt ? 'live' : 'paper');       // left alone, it is a picture too
+        } else paintBody(ctx, s, r.body, 'live');
       } else {
         const held = cache.get(s.id) || {}, have = held[lv], stand = have || held.card;
         if (stand) ctx.drawImage(stand.canvas, r.body.x, r.body.y, r.body.w, r.body.h);
-        else { ctx.globalAlpha = s.rect.see ? 0.35 : 1; ctx.fillStyle = V.PAPER; ctx.fillRect(r.body.x, r.body.y, r.body.w, r.body.h); ctx.globalAlpha = 1; }
+        else { ctx.globalAlpha = F.paper(s.rect); ctx.fillStyle = V.PAPER; ctx.fillRect(r.body.x, r.body.y, r.body.w, r.body.h); ctx.globalAlpha = 1; }
         if (!have || have.key !== contentKey(s)) {
           note = have ? 'updating…' : 'drawing…';
           if (!queue.some((q) => q.id === s.id && q.lv === lv)) queue.push({ id: s.id, lv });
@@ -712,7 +900,7 @@
       const stale = held(s) ? ` · ${V.versions.label(s.rect, V.revision(state.entries), viewRev)}` : viewRev !== null ? ` · revision ${viewRev}` : s.made_at !== null && s.made_at !== V.revision(state.entries) ? ` · drawn on revision ${s.made_at}, model is at ${V.revision(state.entries)}` : '';
       const tag = s.status === 'sent' ? ' · waiting for the AI' : '';
       ctx.save();
-      const room = usedStack.includes(s) && V.max.spot(r, v) ? V.max.BUTTON + 2 : 0;     // the ⤢ button's place
+      const room = usedStack.includes(s) && V.max.spot(r, v) ? (V.max.BUTTON + 2) * (1 + chipsOf(used, r).length) : 0;     // the buttons' place
       ctx.beginPath(); ctx.rect(r.x, r.y, r.w - control - room, r.bar); ctx.clip();
       let left = r.x + 10 * z;
       if (s.letter) {                                   // the letter is how you name a sheet when you talk
@@ -726,7 +914,7 @@
         ctx.font = `600 ${font}px system-ui, sans-serif`;
         ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
       }
-      ctx.fillText(s.name + O.note(shownSheets(), s) + tag + stale, left, mid);
+      ctx.fillText(named(s) + O.note(shownSheets(), s) + tag + stale, left, mid);
       if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - control - room - 8 * z, mid); ctx.textAlign = 'left'; }
       ctx.restore();
       if (control) {
@@ -737,16 +925,28 @@
         ctx.textAlign = 'left';
       }
       ctx.textBaseline = 'alphabetic';
+      if (inside === s.id) { ctx.strokeStyle = '#e0962e'; ctx.lineWidth = 5; ctx.strokeRect(r.x + 3, r.body.y + 3, r.w - 6, r.h - 6); }
     }
     place3d(live3d);
     maxControls();
     V.versions.bars($('#viewbars'), bars);
-    B.trim(cache, shownSheets(), seen);
+    B.trim(cache, shownSheets(), seen, near);
+    for (const id of stills.keys()) if (!near.has(id)) stills.delete(id);
     queue = queue.filter((q) => seen.has(q.id));
     paintMs = performance.now() - began;
     build();
   }
-  // The one live 3-D view sits over the active 3-D sheet.
+  // The one live 3-D view sits over the active 3-D sheet. Twenty seconds after the last touch it rests: the board
+  // shows its picture and the live one gives its memory back. The next touch wakes it.
+  const REST = 20000;
+  let restAt = 0, restTimer = 0;
+  function wake() {
+    const slept = Date.now() > restAt;
+    restAt = Date.now() + REST;
+    clearTimeout(restTimer);
+    restTimer = setTimeout(draw, REST + 60);
+    if (slept) draw();
+  }
   function place3d(at) {
     const holder = $('#live3d');
     if (!at || !view3d) { holder.hidden = true; liveId = null; return; }
@@ -754,8 +954,13 @@
     holder.hidden = false;
     Object.assign(holder.style, { left: `${r.body.x}px`, top: `${r.body.y + board.offsetTop}px`, width: `${r.body.w}px`, height: `${r.body.h}px` });
     if (liveId !== at.s.id) { liveId = at.s.id; Object.assign(view3d.camera, angleOf(at.s)); }
-    view3d.set(w.model.parts, w.marked);
-    view3d.size(Math.min(r.body.w * dpr, 2000), Math.min(r.body.w * dpr, 2000) * H / W);
+    const rest = Date.now() > restAt, wide = Math.min(r.body.w * dpr, 2000);
+    holder.dataset.rest = String(rest);
+    holder.style.opacity = rest ? 0 : F.ink(at.s.rect);
+    if (rest) { view3d.size(2, 2); return; }
+    view3d.set(w.model.parts, w.marked, partsKey(at.s));
+    view3d.clear(!!at.s.rect.see);
+    view3d.size(wide, wide * r.body.h / r.body.w);
     view3d.draw();
   }
 
@@ -765,7 +970,7 @@
     return {
       id: s.id, left: r.body.x, width: r.w, bottom: r.body.y + r.h + board.offsetTop,
       label: barNews && barNews.id === s.id ? barNews.text : V.versions.label(s.rect, latest, viewRev),
-      back: v > 0, forward: v < latest, pinned: !!s.rect.pin, turn: !!s.rect.pin && !!view3d && turnedId !== s.id && !s.rect.see, busy: refreshing,
+      back: v > 0, forward: v < latest, pinned: !!s.rect.pin, turn: !!s.rect.pin && !!view3d && turnedId !== s.id, busy: refreshing,
     };
   }
   function news(id, text) {
@@ -776,6 +981,13 @@
   async function barPress(id, act) {
     const s = sheetById(id);
     if (!s) return;
+    if (act === 'export') { askExport(id); return; }
+    if (act === 'centre') {
+      s.rect = Object.assign({}, s.rect, { cam: Object.assign({}, s.rect.cam, { span: 0, pan: [0, 0, 0] }) });
+      if (liveId === id) Object.assign(view3d.camera, { span: 0, pan: [0, 0, 0] });
+      wake(); touch(s); draw();
+      return;
+    }
     if (act === 'turn') { state.active = turnedId = id; panels(); draw(); return; }
     if (act === 'refresh') {
       news(id, 'Refreshing…');
@@ -825,7 +1037,7 @@
       versions.clear();
       mkey = modelKey();
       const now = current().model;                     // a bigger invention needs a bigger window
-      for (const s of shownSheets()) if (s.win && s.kind !== 'view') s.win = V.growWindow(now, s);
+      for (const s of shownSheets()) if (s.win && s.kind !== 'view' && s.rect.model) s.win = V.growWindow(now, s);
       O.settle(shownSheets());
     }
     draw();
@@ -880,6 +1092,8 @@
     if (gesture && gesture.kind === 'sheet' && gesture.moved) touch(gesture.s);
     const [a, b] = [...pointers.values()];
     dropStroke();
+    const s = inside && inUse();
+    if (s) { gesture = { kind: 'inside', pinch: true, s, from: windowsOf(s), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1 }; return; }
     gesture = { kind: 'pinch', v: Object.assign({}, state.view), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1 };
   }
   function zoomAt(x, y, z) {
@@ -905,6 +1119,12 @@
     if (e.pointerType === 'pen') gesture = null;
     const draws = e.pointerType === 'pen' || (e.pointerType === 'mouse' && e.button === 0) || (e.pointerType === 'touch' && prefs.fingerDraw && !penSeen);
     if (h && h.bar) { gesture = { kind: 'sheet', id: e.pointerId, s: h.sheet, from: [x, y], rect: Object.assign({}, h.sheet.rect), control: h.control, moved: false }; return; }
+    if (h && isDrawing(h.sheet) && !h.sheet.partial && (inside === h.sheet.id || (e.shiftKey && e.pointerType === 'mouse'))) {
+      if (!loaded(O.stack(shownSheets(), h.sheet))) return;
+      if (state.active !== h.sheet.id) { state.active = h.sheet.id; panels(); }
+      gesture = { kind: 'inside', id: e.pointerId, s: h.sheet, from: windowsOf(h.sheet), at: [x, y], moved: false };
+      return;
+    }
     if (h && draws && tool !== 'hand' && isDrawing(h.sheet) && viewRev === null && !h.sheet.partial) { startStroke(e, h); return; }
     gesture = { kind: 'pan', id: e.pointerId, from: [x, y], v: Object.assign({}, state.view), h, moved: false };
   });
@@ -914,6 +1134,19 @@
     if (stroke && e.pointerId === stroke.id) { (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(addPoint); return; }
     const g = gesture;
     if (!g) return;
+    if (g.kind === 'inside') {
+      const r = screenRect(g.s), win = g.from.get(g.s);
+      if (g.pinch && pointers.size === 2) {
+        const [a, b] = [...pointers.values()], c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], k = (Math.hypot(a[0] - b[0], a[1] - b[1]) || 1) / g.d;
+        const p = [win.u0 + (g.c[0] - r.body.x) * win.w / r.body.w, win.v0 + (g.c[1] - r.body.y) * win.w / r.body.w], per = win.w / k / r.body.w;
+        moveInside(g.from, (c[0] - g.c[0]) * per, (c[1] - g.c[1]) * per, k, p);
+        g.moved = true;
+      } else if (g.id === e.pointerId) {
+        if (Math.hypot(x - g.at[0], y - g.at[1]) > 3) g.moved = true;
+        if (g.moved) moveInside(g.from, (x - g.at[0]) * win.w / r.body.w, (y - g.at[1]) * win.w / r.body.w);
+      }
+      return;
+    }
     if (g.kind === 'pinch' && pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z = zoomLimit(g.v.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d);
@@ -937,6 +1170,13 @@
     if (stroke && e.pointerId === stroke.id) { endStroke(); return; }
     const g = gesture;
     if (!g) return;
+    if (g.kind === 'inside') {
+      if (g.pinch ? pointers.size >= 2 : g.id !== e.pointerId) return;
+      gesture = null;
+      if (g.moved) { [...g.from.keys()].forEach((q) => { cache.delete(q.id); touch(q); }); panels(); }
+      draw();
+      return;
+    }
     if (g.kind === 'pinch') { if (pointers.size < 2) { gesture = null; save(); } return; }
     if (g.id !== e.pointerId) return;
     gesture = null;
@@ -958,7 +1198,18 @@
   board.addEventListener('pointerup', lift);
   board.addEventListener('pointercancel', lift);
   board.addEventListener('contextmenu', (e) => e.preventDefault());
-  board.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = at(e); zoomAt(x, y, state.view.z * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))); }, { passive: false });
+  let wheelTimer = 0;
+  board.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const [x, y] = at(e), by = e.deltaY || e.deltaX, h = hit(x, y), s = h && !h.bar && isDrawing(h.sheet) && !h.sheet.partial && h.sheet;
+    if (s && (inside === s.id || e.shiftKey) && loaded(O.stack(shownSheets(), s))) {       // zoom the drawing in its frame
+      moveInside(windowsOf(s), 0, 0, Math.exp(-by * (e.ctrlKey ? 0.01 : 0.0015)), toInches(s, h.rect, x, y));
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => { together(s).forEach((q) => { cache.delete(q.id); touch(q); }); panels(); }, 250);
+      return;
+    }
+    zoomAt(x, y, state.view.z * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
+  }, { passive: false });
   for (const g of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(g, (e) => e.preventDefault(), { passive: false });
 
   // ---------- the database ---------------------------------------------------
@@ -1108,7 +1359,9 @@
         toast(said);
       });
       await loadNotes();
-    } catch (e) { fail(e); }
+      Object.assign(saver, { error: '', saved: Date.now(), since: waiting() ? saver.since : 0 });
+    } catch (e) { saver.error = e.message; fail(e); }
+    status();
     btn.disabled = refreshing = false;
     draw();
     return said;
@@ -1118,7 +1371,9 @@
     state.entries.forEach((e) => { if (ids.has(e.id) && e.author !== 'seed') e.dirty = true; });
     changed();
     if (!cloud.signedIn()) return;
-    try { await queued(async () => { await doSync(); await pushEntries(); save(); }); } catch (e) { fail(e); }
+    if (!saver.since) saver.since = Date.now();
+    await autosave();
+    save();
   }
 
   // ---------- the AI ----------------------------------------------------------
@@ -1255,14 +1510,20 @@
     const drawing = !!s && isDrawing(s) && !s.partial;
     $('#sheetName').textContent = !s ? 'No sheet' : s.letter ? `Sheet ${title(s)}` : s.name;
     if (s && document.activeElement !== note) note.value = s.note || '';
-    for (const id of ['#note', '#define', '#paper']) $(id).disabled = !drawing;
+    for (const id of ['#note', '#define', '#grid']) $(id).disabled = !drawing;
+    const label = $('#rename');
+    label.disabled = !s || !!s.partial;
+    if (document.activeElement !== label) label.value = s ? s.name : '';
+    $('#underlay').disabled = !drawing || !canUnder(s);
+    $('#underlay').checked = !!s && !!s.rect.model;
     $('#record').disabled = !drawing && !V.voice.current();
     $('#define').value = drawing && s.kind !== 'sheet' ? s.kind : '';
     $('#defHow').textContent = drawing && s.def ? `Defined: ${s.def.how}` : '';
-    const paper = $('#paper').options[0];
-    paper.value = drawing ? String(s.win.w) : '';
-    paper.textContent = drawing ? `${V.formatLength(s.win.w)} wide` : '';
-    $('#paper').selectedIndex = 0;
+    const grid = $('#grid'), step = drawing ? O.stack(shownSheets(), s).find(isDrawing).rect.grid || '' : '', listed = [...grid.options].some((q) => q.value === String(step));
+    grid.options[grid.options.length - 1].textContent = listed ? 'Custom…' : `Custom: ${V.formatLength(step)}`;
+    if (grid.dataset.sheet !== (s ? s.id : '') || document.activeElement !== grid) grid.value = listed ? String(step) : 'custom';
+    if (grid.dataset.sheet !== (s ? s.id : '')) $('#gridCustom').hidden = true;
+    grid.dataset.sheet = s ? s.id : '';
     const on = !!V.voice.current();
     $('#record').textContent = on ? '■ Stop recording' : '🎙 Record';
     $('#talk').innerHTML = on ? '■<small>Stop</small>' : '🎙<small>Talk</small>';
@@ -1329,14 +1590,40 @@
     $('#liftOff').addEventListener('click', () => liftOff(active()));
     $('#live3d').addEventListener('wheel', () => draw(), { passive: true });
     $('#define').addEventListener('change', (e) => define(active(), e.target.value || 'sheet', 'picked from the list'));
-    $('#paper').addEventListener('change', (e) => {
-      const s = active(), width = Number(e.target.value);
-      if (!s || !width || width === s.win.w) return;
-      const layers = O.stack(shownSheets(), s);
-      if (layers.length > 1 && !loaded(layers)) { panels(); return; }
-      for (const q of layers) { V.rescale(q, width); cache.delete(q.id); touch(q); }
+    // The grid is only the grid: the drawing keeps its inches. The sheet zooms if the squares would not show.
+    const setGrid = (step) => {
+      const s = active();
+      $('#gridCustom').hidden = true;
+      if (!s || !isDrawing(s) || !loaded(O.stack(shownSheets(), s))) { panels(); return; }
+      const all = together(s), win = step ? F.forGrid(s.win, step) : s.win;
+      for (const q of all) {
+        q.rect = Object.assign({}, q.rect, { grid: step });
+        if (!step) delete q.rect.grid;
+        if (win !== s.win) q.rect.hand = true;
+      }
+      for (const q of all) { q.win = Object.assign({}, win); cache.delete(q.id); touch(q); }
+      $('#grid').blur();
       panels(); draw();
+    };
+    $('#grid').addEventListener('change', (e) => {
+      if (e.target.value === 'custom') { $('#gridCustom').hidden = false; $('#gridSize').focus(); return; }
+      setGrid(Number(e.target.value) || 0);
     });
+    const custom = () => { const step = F.gridSize($('#gridSize').value, $('#gridUnit').value); if (step) setGrid(step); else toast('Type a size, for example 25 feet.'); };
+    $('#gridSet').addEventListener('click', custom);
+    $('#gridSize').addEventListener('keydown', (e) => { if (e.key === 'Enter') custom(); });
+    $('#rename').addEventListener('change', (e) => {
+      const s = active(), name = e.target.value.trim();
+      if (!s || s.partial || name === s.name) { panels(); return; }
+      s.rect = Object.assign({}, s.rect, { named: !!name });
+      if (!name) delete s.rect.named;
+      s.name = name || KINDS[s.kind] || '3-D view';
+      cache.delete(s.id);
+      touch(s); panels(); draw();
+    });
+    $('#rename').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+    $('#underlay').addEventListener('change', (e) => { const s = active(); if (s) showUnder(s, e.target.checked); });
+    for (const b of document.querySelectorAll('[data-moves]')) b.addEventListener('click', () => { modelOnly = b.dataset.moves === 'model'; draw(); });
     $('#talk').addEventListener('click', () => record().catch(fail));
     $('#fit').addEventListener('click', () => fit(shownSheets()));
     $('#archiveSheet').addEventListener('click', () => archiveSheet(active(), true).catch(fail));
@@ -1411,6 +1698,8 @@
       location.reload();
     });
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$('#exportBox').hidden) { $('#exportBox').hidden = true; return; }
+      if (e.key === 'Escape' && inside) { inside = null; draw(); return; }
       if (e.key === 'Escape') { if (max && $('#drawer').hidden && $('#confirm').hidden) unmax(); $('#drawer').hidden = true; }
       if (/^(input|textarea|select)$/i.test(e.target.tagName)) return;
       if (e.key === 'p') setTool('pencil');
@@ -1418,6 +1707,56 @@
       if (e.key === 'e') setTool('erase');
       if (e.key === 'f') fit(shownSheets());
     });
+    for (const b of document.querySelectorAll('[data-do]')) b.addEventListener('click', () => {
+      const s = inUse();
+      if (!s) return;
+      if (b.dataset.do !== 'fade') $('#fadeBox').hidden = true;
+      if (b.dataset.do === 'fade') fadeChip(s, b); else if (b.dataset.do === 'lock') lockChip(s); else if (b.dataset.do === 'under') showUnder(s, !s.rect.model); else insideChip(s);
+    });
+    $('#fade').addEventListener('input', (e) => {
+      const s = inUse();
+      if (!s) return;
+      s.rect = F.fade(s.rect, e.target.value / 100);
+      cache.delete(s.id);
+      showFade(s); wake(); draw();
+    });
+    $('#fade').addEventListener('change', () => { const s = inUse(); if (s) { touch(s); panels(); } });
+    document.addEventListener('pointerdown', (e) => { saver.used = Date.now(); if (!e.target.closest('#fadeBox, [data-do="fade"]')) $('#fadeBox').hidden = true; }, true);
+    $('#insideDone').addEventListener('click', () => { inside = null; draw(); });
+    $('#insideCentre').addEventListener('click', () => { const s = inUse(); if (s && isDrawing(s)) centre(s); });
+    // Stretching: the corner is dragged, the upper left stays.
+    let pull = null;
+    const grip = $('#grip');
+    grip.addEventListener('pointerdown', (e) => {
+      const s = active();
+      if (!s) return;
+      e.preventDefault();
+      try { grip.setPointerCapture(e.pointerId); } catch (err) { /* synthetic event */ }
+      const stack = O.stack(shownSheets(), s);
+      pull = { id: e.pointerId, stack, at: [e.clientX, e.clientY], size: B.dims(s), was: new Map(stack.map((q) => [q, Object.assign({ win: isDrawing(q) && q.win ? Object.assign({}, q.win) : null }, B.dims(q))])) };
+    });
+    grip.addEventListener('pointermove', (e) => {
+      if (!pull || e.pointerId !== pull.id) return;
+      const z = state.view.z;
+      F.stretch(pull.was, pull.size.w + (e.clientX - pull.at[0]) / z, pull.size.h + (e.clientY - pull.at[1]) / z);
+      wake(); draw();
+    });
+    const drop = (e) => { if (!pull || e.pointerId !== pull.id) return; pull.stack.forEach((q) => { cache.delete(q.id); touch(q); }); pull = null; panels(); draw(); };
+    grip.addEventListener('pointerup', drop);
+    grip.addEventListener('pointercancel', drop);
+    $('#live3d').addEventListener('pointerdown', wake, true);
+    $('#live3d').addEventListener('pointermove', (e) => { if (e.buttons) wake(); }, true);
+    $('#live3d').addEventListener('wheel', wake, { capture: true, passive: true });
+    $('#exportBox').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-file]');
+      if (b) { try { exportAs(b.dataset.file); } catch (err) { fail(err); } } else if (e.target.id === 'exportBox' || e.target.id === 'exportClose') $('#exportBox').hidden = true;
+    });
+    $('#pill').addEventListener('click', () => toast(status().why));
+    // At least once a minute while the page is in use, and at once when it is put away or comes back online.
+    setInterval(() => { if (!document.hidden && (waiting() || Date.now() - saver.used < 5 * V.autosave.EVERY)) autosave(); else status(); }, V.autosave.EVERY);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { saveNow().catch(() => {}); if (waiting()) autosave(); } });
+    window.addEventListener('online', autosave);
+    window.addEventListener('offline', status);
     $('#maxOpen').addEventListener('click', () => maximize(active()));
     $('#animOpen').addEventListener('click', () => { if (anim) anim.open(); });
     $('#maxClose').addEventListener('click', unmax);
@@ -1467,7 +1806,7 @@
     syncProjects();
     loadNotes().catch(fail);
     // for the browser tests
-    window.vellum = { state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, stats: () => ({ paintMs, renders }), draw };
+    window.vellum = { askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
   }
   start().catch(fail);
 })();

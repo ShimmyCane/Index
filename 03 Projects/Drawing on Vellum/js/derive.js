@@ -15,7 +15,7 @@
   };
   const free = (kind) => kind === 'sheet' || kind === 'sketch';
   const AXES_SAID = { front: 'across: width · up: height', side: 'across: depth · up: height', top: 'across: width · up: depth' };
-  const ASPECT = 640 / 460;
+  const aspectOf = (sheet) => ((sheet.rect && sheet.rect.w) || 640) / ((sheet.rect && sheet.rect.h) || 460);     // the shape of its frame
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const AXIS = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 
@@ -120,13 +120,13 @@
     return out;
   }
 
-  const gridStep = (w) => (w <= 24 ? 1 : w <= 60 ? 2 : w <= 150 ? 6 : 12);
+  const gridStep = (w) => (w <= 24 ? 1 : w <= 60 ? 2 : w <= 150 ? 6 : [12, 24, 60, 120, 240, 600].find((n) => w <= n * 25) || 1200);
 
   // The drawing of one sheet: a grid, the ground, the parts, the overall sizes. Coordinates are sheet inches.
   function derive(model, sheet) {
     const f = VIEWS[sheet.kind];
     if (!f) return [];
-    const win = sheet.win, out = [{ k: 'grid', step: gridStep(win.w) }];
+    const win = sheet.win, out = [{ k: 'grid', step: (sheet.rect && sheet.rect.grid) || gridStep(win.w) }];
     if (sheet.kind === 'sheet') out.push({ k: 'guide', v: win.v0 + win.h * 0.86, text: 'ground line, for elevations' });
     if (free(sheet.kind)) return out;
     out.push({ k: 'label', text: AXES_SAID[sheet.kind] });
@@ -147,7 +147,7 @@
 
   // The window that shows the whole model on a sheet, with room for the sizes.
   function defaultWindow(model, sheet) {
-    const f = VIEWS[sheet.kind] || VIEWS.front;
+    const f = VIEWS[sheet.kind] || VIEWS.front, ASPECT = aspectOf(sheet);
     const all = free(sheet.kind) ? [] : model.parts.flatMap((p) => points(p).outer.map((q) => toSheet(f, q)));
     if (!all.length) {
       const w = 40, h = w / ASPECT;
@@ -161,7 +161,8 @@
 
   // A sheet's window only ever grows, so that what was drawn stays put while the model gets bigger.
   function growWindow(model, sheet) {
-    if (free(sheet.kind) || !VIEWS[sheet.kind] || !model.parts.length) return sheet.win;
+    if (free(sheet.kind) || !VIEWS[sheet.kind] || !model.parts.length || (sheet.rect && sheet.rect.hand)) return sheet.win;   // placed by hand: left alone
+    const ASPECT = aspectOf(sheet);
     const need = defaultWindow(model, sheet), now = sheet.win;
     const inner = { u0: need.u0 + need.w * 0.08, v0: need.v0 + need.h * 0.08, u1: need.u0 + need.w * 0.92, v1: need.v0 + need.h * 0.92 };
     if (inner.u0 >= now.u0 && inner.v0 >= now.v0 && inner.u1 <= now.u0 + now.w && inner.v1 <= now.v0 + now.h) return now;
@@ -180,13 +181,7 @@
     for (const s of sheet.strokes) for (const p of s.pts) { p[0] = Math.round((p[0] + du) * 100) / 100; p[1] = Math.round((p[1] + dv) * 100) / 100; }
     sheet.win = win;
   }
-  // "This paper is 8 ft wide": the drawing keeps its place on the paper and takes the new size.
-  function rescale(sheet, width) {
-    const k = width / sheet.win.w;
-    sheet.win = { u0: sheet.win.u0 * k, v0: sheet.win.v0 * k, w: width, h: sheet.win.h * k };
-    for (const s of sheet.strokes) for (const p of s.pts) { p[0] = Math.round(p[0] * k * 100) / 100; p[1] = Math.round(p[1] * k * 100) / 100; }
-  }
 
-  Object.assign(V, { reframe, rescale, VIEWS, rotate, points, bounds, floating, toSheet, toModel, hull, outline, derive, defaultWindow, growWindow });
+  Object.assign(V, { reframe, VIEWS, rotate, points, bounds, floating, toSheet, toModel, hull, outline, derive, defaultWindow, growWindow });
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

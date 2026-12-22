@@ -155,7 +155,7 @@ const picture = (d, id) => d.page.evaluate((id) => {
   ok('each 3-D view has its own Refresh, which says when you are not signed in');
 
   await signIn(p);
-  await p.waitForFunction(() => document.querySelector('#pill').textContent === 'Saved to the database');
+  await p.waitForFunction(() => document.querySelector('#pill').textContent === 'AUTOSAVE ON');
   await p.click('#closeDrawer');
   await calmly();
   await press(p, VIEW, 'refresh');
@@ -259,19 +259,19 @@ const picture = (d, id) => d.page.evaluate((id) => {
   fake.db.vl_notes.set('n-1', { id: 'n-1', sheet_id: VIEW, body: 'Make the view bigger <b>please</b>', status: 'new', created_at: '2026-01-02T00:00:00Z' });
   fake.db.vl_notes.set('n-2', { id: 'n-2', sheet_id: null, body: 'Already handled', status: 'done', created_at: '2026-01-01T00:00:00Z' });
   await p.evaluate(() => window.vellum.refresh());
+  await p.click('#gear');
   await p.waitForFunction(() => document.querySelector('#noteCount').textContent === ' (1)');
   assert.deepStrictEqual(await p.locator('#noteList .body').allTextContents(), ['Make the view bigger <b>please</b>']);
-  await p.click('#gear');
   await p.fill('#feedback', 'A second note');
   await p.click('#saveNote');
-  await p.click('#closeDrawer');
   await p.waitForFunction(() => document.querySelector('#noteCount').textContent === ' (2)');
   await p.check('#showDone');
   assert.strictEqual(await p.locator('#noteList .body').count(), 3);
   assert.strictEqual(fake.db.vl_notes.size, 3);
   await p.locator('#noteList').scrollIntoViewIfNeeded();
+  await p.click('#closeDrawer');
   await shot(ipad, '3-notes');
-  ok('open notes are listed, done ones behind a tick box');
+  ok('open notes are listed in settings, done ones behind a tick box');
 
   assert.deepStrictEqual(fake.problems, []);
   assert.deepStrictEqual(ipad.errors, []);
