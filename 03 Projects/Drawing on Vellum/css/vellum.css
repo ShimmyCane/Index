@@ -1,5 +1,5 @@
 /* Drawing on Vellum: paper and ink (studio track). Targets at least 48 px for the iPad. */
-:root { --ink: #2d2a26; --paper: #f6f7ec; --card: #fffdf7; --line: #2d2a26; --red: #c2461f; --side: 320px; color-scheme: light; }
+:root { --ink: #2d2a26; --paper: #f3f7f0; --card: #fffdf7; --line: #2d2a26; --red: #c2461f; --side: 320px; color-scheme: light; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; overscroll-behavior: none; }
@@ -47,6 +47,15 @@ textarea, input[type="text"], input[type="email"], input[type="password"] { widt
 .list em { color: var(--red); }
 .rev { width: 100%; text-align: left; white-space: normal; padding: 6px 10px; }
 .rev.on { background: #ffe3a8; }
+.ver { display: flex; gap: 6px; }
+.ver .rev { flex: 1; min-width: 0; }
+#noteList .body { white-space: pre-wrap; overflow-wrap: anywhere; }
+#noteList .done .body { text-decoration: line-through; }
+.viewbar { position: fixed; z-index: 1; transform: translateY(-100%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; padding: 4px; pointer-events: none; }
+.viewbar span { flex-basis: 100%; text-align: center; font-size: 12px; font-weight: 700; }
+.viewbar span b { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; }
+.viewbar button { pointer-events: auto; min-height: 44px; min-width: 44px; padding: 0 6px; }
+.viewbar button[aria-pressed="true"] { background: #ffe3a8; }
 .quiet { opacity: 0.6; }
 .heard { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
 .reply { font-size: 14px; margin: 8px 0 0; }
@@ -67,9 +76,20 @@ textarea, input[type="text"], input[type="email"], input[type="password"] { widt
 @media (max-width: 640px) { header .build, header .pill { display: none; } }
 @media (max-width: 700px) { h1 { display: none; } header { justify-content: flex-end; } .home { margin-right: auto; } }
 @media (max-width: 500px) { header { gap: 5px; padding: 0 5px; } header button, header select { padding: 0 6px; } #invention { max-width: 120px; } #refresh .word { display: none; } #tools { gap: 3px; left: 5px; } #tools button { min-width: 48px; padding: 0 2px; } }
-@media print { header, #tools, #side, #gear, #drawer, #toast, #errors, #live3d { display: none !important; } #board { position: static; width: 100%; height: 100vh; } }
+@media print { header, #tools, #side, #gear, #drawer, #toast, #errors, #live3d, #viewbars { display: none !important; } #board { position: static; width: 100%; height: 100vh; } }
 #confirm { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(45,42,38,0.45); }
 #confirm[hidden] { display: none; }
 #confirm > div { max-width: 420px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 14px; }
 button.danger { background: var(--red); border-color: var(--red); color: #fff; }
 @media print { #confirm { display: none !important; } }
+/* maximize: the board takes the window; the drawing tools stay */
+#maxOpen { position: fixed; z-index: 2; width: 48px; height: 48px; padding: 0; font-size: 22px; line-height: 1; }
+#maxBar { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px; z-index: 6; display: flex; align-items: center; justify-content: flex-end; gap: 6px; pointer-events: none; }
+#maxName { margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 4px 10px; }
+#maxLayers { display: flex; gap: 4px; pointer-events: auto; overflow-x: auto; max-width: 55%; }
+#maxLayers button[aria-pressed="true"] { background: #ffe3a8; }
+#maxClose { pointer-events: auto; }
+body.maxed header, body.maxed #side, body.maxed #gear, body.maxed #drawer { display: none; }
+body.maxed #board { top: 0; left: 0; width: 100%; height: 100%; }
+body.maxed #tools, body.maxed:not(.panel-closed) #tools { bottom: 10px; }
+@media print { #maxOpen, #maxBar { display: none !important; } }

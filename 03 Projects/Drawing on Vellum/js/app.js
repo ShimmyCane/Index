@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V = window.VL;
-  const BUILD = '0.5.0';
+  const BUILD = '0.6.0';
   const B = V.board, { W, H, BAR } = B;           // a sheet on the board, in board units (js/board.js)
   const LOD = { card: 240, live: 1000 };          // on-screen widths where the detail changes
   const $ = (s) => document.querySelector(s);
@@ -15,6 +15,8 @@
   const state = { sheets: [], entries: [], view: { x: -40, y: -40, z: 0.8 }, active: '' };
   const prefs = { invention: 'blank', fingerDraw: false, notes: [], projects: [] };   // shared by every project; invention is the open one
   let tool = 'pencil', viewRev = null, penSeen = false;
+  let turnedId = null, allVersions = false, remoteNotes = null, doneNotes = false, barNews = null, refreshing = false, renders = 0;
+  const versions = new Map(), stills = new Map();   // past models, and pictures of the 3-D views held on one
   const cache = new Map();                        // sheet id -> { card, preview } pictures
   let cloud, view3d;
 
@@ -39,9 +41,21 @@
   }
   let W0 = null;                                  // the world, computed once per change
   const current = () => W0 || (W0 = world());
+  // A 3-D view that was stepped back or pinned shows that version, with no proposals. Any other shows the latest.
+  const held = (s) => s.kind === 'view' && s.rect.ver !== undefined;
+  function worldOf(s) {
+    if (!held(s)) return current();
+    const v = Math.min(s.rect.ver, V.revision(state.entries));
+    let w = versions.get(v);
+    if (!w) {
+      const model = V.replay(state.entries, v);
+      versions.set(v, w = { model, marked: new Set(), ghost: null, ghostIds: new Set(), sig: JSON.stringify(model.parts) });
+    }
+    return w;
+  }
   const modelKey = () => `${viewRev}|${state.entries.map((e) => `${e.id}:${e.status[0]}${e.rev ?? ''}`).join(',')}`;
   let mkey = '';
-  const contentKey = (s) => `${!!s.rect.see}|${s.kind === 'view' ? JSON.stringify(s.rect.cam || null) : ''}|${mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w]}`;
+  const contentKey = (s) => `${!!s.rect.see}|${s.kind === 'view' ? JSON.stringify([s.rect.cam || null, s.rect.ver ?? null]) : ''}|${held(s) ? worldOf(s).sig : mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w]}`;
 
   function newSheet(kind, x, y, id, letter) {
     const s = { id, letter: letter || null, kind, name: KINDS[kind], def: null, rect: { x, y }, strokes: [], speech: [], takes: [], note: '', made_at: null, status: 'draft', reply: '', dirty: true };
@@ -134,26 +148,29 @@
     new Set(moved.concat(O.settle(shownSheets()))).forEach(touch);
     fit(shownSheets()); panels();
   }
-  // Another look at the same model, with its own camera.
-  function addView() {
+  // Another look at the same model, with its own camera. Given a version, the new view is pinned to it.
+  function addView(ver) {
     const [x, y] = B.freeSpot(shownSheets());
     const s = newSheet('view', x, y, `${prefs.invention}-${uid('view')}`);
     const turn = shownSheets().filter((q) => q.kind === 'view').length;
     s.rect.z = B.nextZ(shownSheets());
     s.rect.cam = { theta: ANGLE.theta + turn * 1.57, phi: ANGLE.phi };
+    if (Number.isInteger(ver)) Object.assign(s.rect, { ver, pin: true });
     state.sheets.push(s);
     state.active = s.id;
     fit([s]); touch(s); panels();
   }
   // The one renderer draws every view: lend it this sheet's angle, then give it back.
   const ANGLE = { theta: -0.75, phi: 1.12 };      // until a view has been turned by hand
-  const angleOf = (s) => Object.assign({}, ANGLE, s.rect.cam);
+  const angleOf = (s) => Object.assign({ radius: 90, span: 0 }, ANGLE, s.rect.cam);
   function withCamera(s, paint) {
     if (s.id === liveId) return paint();
     const keep = Object.assign({}, view3d.camera);
     Object.assign(view3d.camera, angleOf(s));
     const out = paint();
     Object.assign(view3d.camera, keep);
+    const live = liveId && sheetById(liveId);       // the live view gets its own parts back
+    if (live) { const w = worldOf(live); view3d.set(w.model.parts, w.marked); }
     view3d.draw();
     return out;
   }
@@ -184,7 +201,7 @@
 
   let saveTimer = 0, sendTimer = 0;
   // Pictures on the screen cannot be stored; the sheet keeps the picture's data instead.
-  const stored = (st) => ({ sheets: st.sheets.map((s) => { const c = Object.assign({}, s); delete c.thumb; delete c.fetching; return c; }), entries: st.entries, view: st.view, active: st.active, reply: st.reply });
+  const stored = (st) => ({ sheets: st.sheets.map((s) => { const c = Object.assign({}, s); delete c.thumb; delete c.fetching; return c; }), entries: st.entries, view: max && st === state ? max.view : st.view, active: st.active, reply: st.reply });
   const snapshotState = () => stored(state);
   const saveNow = () => Promise.all([V.store.put(`state:${prefs.invention}`, snapshotState()), V.store.put('prefs', prefs)]);
   function save() {
@@ -216,6 +233,7 @@
   }
   async function open(which) {
     if (V.voice.current()) await record();
+    unmax();
     let opened = false;
     await queued(async () => {
       clearTimeout(saveTimer);
@@ -447,6 +465,62 @@
 
   // ---------- board geometry -------------------------------------------------
   const size = () => ({ w: board.clientWidth, h: board.clientHeight });
+
+  // ---------- maximize (js/max.js): one sheet, or one stack, fills the screen --
+  let max = null;                                  // { id, view, size }: the board as it was
+  const maxStack = () => { const s = max && shownSheets().find((q) => q.id === max.id); return s ? O.stack(shownSheets(), s) : []; };
+  // The sheet being drawn on: the chosen one of the stack, else the top one.
+  const maxSheet = () => { const all = maxStack(); return all.find((s) => s.id === state.active) || B.ordered(all).pop(); };
+  const zoomLimit = (z) => (max ? V.max.clamp(z, V.max.fit(maxSheet().rect, size()).z) : Math.min(Math.max(z, 0.05), 8));
+  function settleInput() {                          // nothing half done is carried across
+    if (stroke) endStroke();
+    gesture = null;
+    pointers.clear();
+  }
+  function reshape(on) {                            // the board takes the whole window, or gives it back
+    document.body.classList.toggle('maxed', on);
+    shown = null;
+    resize();
+  }
+  function maximize(s) {
+    if (max || !s || s.rect.folded) return;
+    settleInput();
+    max = { id: s.id, view: Object.assign({}, state.view), size: size() };
+    state.active = s.id;
+    $('#drawer').hidden = true;
+    reshape(true);
+    state.view = V.max.fit(s.rect, size());
+    panels();
+    draw();
+  }
+  function unmax() {
+    if (!max) return;
+    settleInput();
+    const was = max;
+    max = null;
+    reshape(false);
+    state.view = V.max.back(was.view, was.size, size());
+    draw();
+    save();
+  }
+  // The Close bar while maximized, or the ⤢ button on the sheet in use.
+  function maxControls() {
+    const bar = $('#maxBar'), open = $('#maxOpen');
+    bar.hidden = !max;
+    if (max) {
+      const all = maxStack(), on = maxSheet(), name = (s) => (s.letter ? `${s.letter} · ${s.name}` : s.name);
+      $('#maxName').textContent = name(on);
+      const key = all.length < 2 ? '' : all.map((s) => `${s.id}|${name(s)}|${s === on}`).join();
+      if ($('#maxLayers').dataset.key !== key) {
+        $('#maxLayers').dataset.key = key;
+        $('#maxLayers').replaceChildren(...(key ? all : []).map((s) => button(s.letter || s.name, () => { state.active = s.id; panels(); draw(); },
+          { 'data-layer': s.id, 'aria-pressed': String(s === on), 'aria-label': `Draw on ${name(s)}` })));
+      }
+    }
+    const s = !max && active(), at = s && !s.rect.deleted && !s.rect.archived && V.max.spot(screenRect(s), size());
+    open.hidden = !at;
+    if (at) Object.assign(open.style, { left: `${at[0]}px`, top: `${at[1] + board.offsetTop}px` });
+  }
   function screenRect(s) {
     const k = state.view.z, folded = !!s.rect.folded;
     const x = (s.rect.x - state.view.x) * k, y = (s.rect.y - state.view.y) * k;
@@ -461,6 +535,10 @@
   // A tiny sheet has none (use the Sheets panel); a folded one unfolds from its control or a second tap.
   const foldable = (r) => r.w >= 96 && r.bar >= 12;
   function hit(x, y) {
+    if (max) {                                       // only the maximized sheet: no titles, no carrying, no folding
+      const s = maxSheet(), r = s && screenRect(s);
+      return r && x >= r.x && x <= r.x + r.w && y >= r.body.y && y <= r.body.y + r.h ? { sheet: s, rect: r, bar: false } : null;
+    }
     const list = B.ordered(shownSheets()).reverse();           // the top sheet first
     for (const s of list) {
       const r = screenRect(s), base = r.y + r.bar;
@@ -471,6 +549,7 @@
   }
   const toInches = (s, r, x, y) => [s.win.u0 + (x - r.body.x) * s.win.w / r.body.w, s.win.v0 + (y - r.body.y) * s.win.w / r.body.w];
   function fit(list) {
+    if (max) { state.view = V.max.fit(maxSheet().rect, size()); changed(false); return; }
     if (!list.length) return;
     const { x0, y0, x1, y1 } = B.bounds(list);
     const v = size();
@@ -489,11 +568,10 @@
     c.globalAlpha = s.rect.see && !opaque ? 0.35 : 1;          // tracing paper: what lies under shows
     c.fillRect(box.x, box.y, box.w, box.h);
     c.globalAlpha = 1;
-    const w = current();
+    const w = worldOf(s);
     if (s.kind === 'view') {
       if (view3d) {
-        view3d.set(w.model.parts, w.marked);
-        const still = withCamera(s, () => view3d.snapshot(Math.min(box.w, 1600), Math.min(box.w, 1600) * H / W));
+        const still = stillOf(s, w, Math.round(Math.min(box.w, 1600)));
         c.globalAlpha = s.rect.see && !opaque ? 0.6 : 1;
         c.drawImage(still, box.x, box.y, box.w, box.h);
         c.globalAlpha = 1;
@@ -508,6 +586,18 @@
     }
     if (s.kind === 'view' && !w.model.parts.length && lv !== 'card') hint(c, box, ['Nothing built yet.']);
     c.restore();
+  }
+  // A view held on a version is drawn once and kept; it is drawn again only when its angle or size changes.
+  function stillOf(s, w, width) {
+    const key = held(s) && `${s.id}|${width}|${JSON.stringify(s.rect.cam || null)}|${w.sig}`;
+    if (key && stills.has(key)) return stills.get(key);
+    renders++;
+    const out = withCamera(s, () => { view3d.set(w.model.parts, w.marked); return view3d.snapshot(width, width * H / W); });
+    if (key) {
+      if (stills.size >= 24) stills.delete(stills.keys().next().value);
+      stills.set(key, out);
+    }
+    return out;
   }
   function hint(c, box, lines) {
     const size = Math.max(9, box.w * 0.028);
@@ -553,6 +643,7 @@
   function paintBoard() {
     const began = performance.now();
     drawQueued = false;
+    if (max && !maxStack().length) unmax();           // archived or deleted elsewhere meanwhile
     const v = size(), z = state.view.z;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingQuality = 'high';
@@ -563,14 +654,16 @@
     ctx.fillStyle = '#c9c0ac';
     for (let x = ((-state.view.x * z) % step + step) % step; x < v.w; x += step) for (let y = ((-state.view.y * z) % step + step) % step; y < v.h; y += step) ctx.fillRect(x - 1, y - 1, 2, 2);
     let live3d = null;
-    const seen = new Set();
-    for (const s of B.ordered(shownSheets())) {      // bottom first
+    const seen = new Set(), bars = [];
+    if (turnedId !== state.active) turnedId = null;
+    const used = active(), usedStack = !max && used && !used.rect.deleted && !used.rect.archived ? O.stack(shownSheets(), used) : [];
+    for (const s of B.ordered(max ? maxStack() : shownSheets())) {      // bottom first
       const r = screenRect(s);
       if (!onScreen(r)) continue;
       seen.add(s.id);
-      const lv = level(s, r);
-      const on = s.id === state.active;
-      if (!s.rect.see) { ctx.fillStyle = 'rgba(45,42,38,0.18)'; ctx.fillRect(r.x + 4, r.y + 5, r.w, r.bar + r.h); }
+      const lv = max ? 'live' : level(s, r);         // maximized is always drawn from the lines, so it stays crisp
+      const on = s.id === (max ? maxSheet().id : state.active);
+      if (!s.rect.see && !max) { ctx.fillStyle = 'rgba(45,42,38,0.18)'; ctx.fillRect(r.x + 4, r.y + 5, r.w, r.bar + r.h); }
       let note = '';
       if (s.partial && lv === 'live' && !r.folded) fetchSheet(s);
       if (r.folded) { /* only its name: nothing is painted, built or fetched */ }
@@ -583,7 +676,7 @@
         note = 'loading…';
       } else if (lv === 'live') {
         // the live 3-D sits above the canvas, so only a view with nothing lying over it may be live
-        if (s.kind === 'view' && on && view3d && !s.rect.see && !B.covered(shownSheets(), s)) live3d = { s, r };
+        if (s.kind === 'view' && on && view3d && !s.rect.see && (!s.rect.pin || turnedId === s.id) && (max || !B.covered(shownSheets(), s))) live3d = { s, r };
         else paintBody(ctx, s, r.body, 'live');
       } else {
         const held = cache.get(s.id) || {}, have = held[lv], stand = have || held.card;
@@ -593,6 +686,13 @@
           note = have ? 'updating…' : 'drawing…';
           if (!queue.some((q) => q.id === s.id && q.lv === lv)) queue.push({ id: s.id, lv });
         }
+      }
+      if (s.kind === 'view' && !r.folded && r.w >= 180 && (max || !B.covered(shownSheets(), s))) bars.push(barOf(s, r));
+      if (max) {                                     // no title bar: the bar at the top names the sheet
+        ctx.strokeStyle = '#2d2a26';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(r.x, r.body.y, r.w, r.h);
+        continue;
       }
       // title bar
       ctx.fillStyle = on ? '#2d2a26' : '#f4efe2';
@@ -605,10 +705,11 @@
       ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
       ctx.font = `600 ${font}px system-ui, sans-serif`;
       ctx.textBaseline = 'middle';
-      const stale = viewRev !== null ? ` · revision ${viewRev}` : s.made_at !== null && s.made_at !== V.revision(state.entries) ? ` · drawn on revision ${s.made_at}, model is at ${V.revision(state.entries)}` : '';
+      const stale = held(s) ? ` · ${V.versions.label(s.rect, V.revision(state.entries), viewRev)}` : viewRev !== null ? ` · revision ${viewRev}` : s.made_at !== null && s.made_at !== V.revision(state.entries) ? ` · drawn on revision ${s.made_at}, model is at ${V.revision(state.entries)}` : '';
       const tag = s.status === 'sent' ? ' · waiting for the AI' : '';
       ctx.save();
-      ctx.beginPath(); ctx.rect(r.x, r.y, r.w - control, r.bar); ctx.clip();
+      const room = usedStack.includes(s) && V.max.spot(r, v) ? V.max.BUTTON + 2 : 0;     // the ⤢ button's place
+      ctx.beginPath(); ctx.rect(r.x, r.y, r.w - control - room, r.bar); ctx.clip();
       let left = r.x + 10 * z;
       if (s.letter) {                                   // the letter is how you name a sheet when you talk
         ctx.font = `800 ${font * 1.15}px system-ui, sans-serif`;
@@ -622,7 +723,7 @@
         ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
       }
       ctx.fillText(s.name + O.note(shownSheets(), s) + tag + stale, left, mid);
-      if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - control - 8 * z, mid); ctx.textAlign = 'left'; }
+      if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - control - room - 8 * z, mid); ctx.textAlign = 'left'; }
       ctx.restore();
       if (control) {
         ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
@@ -634,6 +735,8 @@
       ctx.textBaseline = 'alphabetic';
     }
     place3d(live3d);
+    maxControls();
+    V.versions.bars($('#viewbars'), bars);
     B.trim(cache, shownSheets(), seen);
     queue = queue.filter((q) => seen.has(q.id));
     paintMs = performance.now() - began;
@@ -643,18 +746,79 @@
   function place3d(at) {
     const holder = $('#live3d');
     if (!at || !view3d) { holder.hidden = true; liveId = null; return; }
-    const r = at.r, w = current();
+    const r = at.r, w = worldOf(at.s);
     holder.hidden = false;
     Object.assign(holder.style, { left: `${r.body.x}px`, top: `${r.body.y + board.offsetTop}px`, width: `${r.body.w}px`, height: `${r.body.h}px` });
-    view3d.set(w.model.parts, w.marked);
     if (liveId !== at.s.id) { liveId = at.s.id; Object.assign(view3d.camera, angleOf(at.s)); }
+    view3d.set(w.model.parts, w.marked);
     view3d.size(Math.min(r.body.w * dpr, 2000), Math.min(r.body.w * dpr, 2000) * H / W);
     view3d.draw();
+  }
+
+  // ---------- versions of the model, on each 3-D view -----------------------------
+  function barOf(s, r) {
+    const latest = V.revision(state.entries), v = V.versions.shown(s.rect, latest, viewRev);
+    return {
+      id: s.id, left: r.body.x, width: r.w, bottom: r.body.y + r.h + board.offsetTop,
+      label: barNews && barNews.id === s.id ? barNews.text : V.versions.label(s.rect, latest, viewRev),
+      back: v > 0, forward: v < latest, pinned: !!s.rect.pin, turn: !!s.rect.pin && !!view3d && turnedId !== s.id && !s.rect.see, busy: refreshing,
+    };
+  }
+  function news(id, text) {
+    barNews = { id, text };
+    setTimeout(() => { if (barNews && barNews.text === text) { barNews = null; draw(); } }, 4500);
+    draw();
+  }
+  async function barPress(id, act) {
+    const s = sheetById(id);
+    if (!s) return;
+    if (act === 'turn') { state.active = turnedId = id; panels(); draw(); return; }
+    if (act === 'refresh') {
+      news(id, 'Refreshing…');
+      news(id, await refresh());
+      return syncProjects();
+    }
+    const latest = V.revision(state.entries);
+    s.rect = act === 'pin' ? V.versions.pin(s.rect, !s.rect.pin, latest, viewRev) : V.versions.step(s.rect, act === 'back' ? -1 : 1, latest, viewRev);
+    barNews = null;
+    cache.delete(s.id);
+    touch(s);
+    draw();
+  }
+
+  // ---------- notes for improvement ------------------------------------------------
+  const noteRow = (n) => ({ id: n.id, sheet_id: n.sheet_id, body: n.body.slice(0, 4000), build: n.build, created_at: n.created_at || nowIso() });
+  async function sendNote(n) {
+    await cloud.pushNote(noteRow(n));
+    n.sent = true;
+    if (remoteNotes && !remoteNotes.some((x) => x.id === n.id)) remoteNotes.push(Object.assign(noteRow(n), { status: n.status || 'new' }));
+  }
+  // Send what is still only here, then read the list (with what has been marked done).
+  async function loadNotes() {
+    if (!cloud.signedIn()) return;
+    for (const n of prefs.notes.filter((x) => !x.sent)) await sendNote(n);
+    remoteNotes = await cloud.listNotes();
+    const there = new Map(remoteNotes.map((n) => [n.id, n]));
+    for (const n of prefs.notes) if (there.has(n.id)) n.status = there.get(n.id).status;
+    save();
+    noteList();
+  }
+  function noteList() {
+    const list = V.versions.notes(prefs.notes, cloud.signedIn() ? remoteNotes : null);
+    const open = list.filter((n) => n.status !== 'done').length;
+    $('#noteCount').textContent = open ? ` (${open})` : '';
+    const rows = list.filter((n) => doneNotes || n.status !== 'done').map((n) => {
+      const s = n.sheet_id && sheetById(n.sheet_id);
+      const about = [s ? title(s) : '', n.status === 'done' ? 'done' : '', n.unsent ? 'not sent yet' : ''].filter(Boolean).join(' · ');
+      return el('li', { class: n.status === 'done' ? 'done' : null }, el('span', { class: 'body' }, n.body), about && el('div', { class: 'quiet small' }, about));
+    });
+    $('#noteList').replaceChildren(...(rows.length ? rows : [el('li', { class: 'quiet' }, 'No open notes.')]));
   }
 
   function changed(model) {
     if (model !== false) {
       W0 = null;
+      versions.clear();
       mkey = modelKey();
       const now = current().model;                     // a bigger invention needs a bigger window
       for (const s of shownSheets()) if (s.win && s.kind !== 'view') s.win = V.growWindow(now, s);
@@ -681,8 +845,9 @@
     addPoint(e);
   }
   function addPoint(e) {
-    const [x, y] = at(e), p = toInches(stroke.s, screenRect(stroke.s), x, y);
-    stroke.ink.pts.push([Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100, e.pointerType === 'pen' ? Math.round(e.pressure * 100) / 100 : 0.5]);
+    const [x, y] = at(e), r = screenRect(stroke.s), p = toInches(stroke.s, r, x, y);
+    const fine = r.body.w / stroke.s.win.w > 100 ? 1000 : 100;        // zoomed right in, a finer grain of inches
+    stroke.ink.pts.push([Math.round(p[0] * fine) / fine, Math.round(p[1] * fine) / fine, e.pointerType === 'pen' ? Math.round(e.pressure * 100) / 100 : 0.5]);
     if (stroke.ink.pts.length === 2) stroke.s.strokes.push(stroke.ink);
     draw();
   }
@@ -714,7 +879,7 @@
     gesture = { kind: 'pinch', v: Object.assign({}, state.view), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1 };
   }
   function zoomAt(x, y, z) {
-    const v = state.view, to = Math.min(Math.max(z, 0.05), 8);
+    const v = state.view, to = zoomLimit(z);
     const bx = v.x + x / v.z, by = v.y + y / v.z;
     state.view = { z: to, x: bx - x / to, y: by - y / to };
     draw();
@@ -747,7 +912,7 @@
     if (!g) return;
     if (g.kind === 'pinch' && pointers.size === 2) {
       const [a, b] = [...pointers.values()];
-      const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z = Math.min(Math.max(g.v.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d, 0.05), 8);
+      const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z = zoomLimit(g.v.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d);
       state.view = { z, x: g.v.x + g.c[0] / g.v.z - c[0] / z, y: g.v.y + g.c[1] / g.v.z - c[1] / z };
       draw();
     } else if (g.id === e.pointerId) {
@@ -917,24 +1082,32 @@
   }
   // The Refresh button: send what changed here, then bring in the AI's work and anything drawn elsewhere.
   async function refresh() {
-    if (!cloud.signedIn()) { toast('Sign in (⚙️) to get the AI’s work, or paste its reply there.'); return; }
+    if (!cloud.signedIn()) { toast('Sign in (⚙️) to get the AI’s work, or paste its reply there.'); return 'Sign in (⚙️) to refresh'; }
+    if (refreshing) return 'Refreshing…';
     const btn = $('#refresh');
-    btn.disabled = true;
+    let said = 'Could not refresh';
+    btn.disabled = refreshing = true;
     try {
       await queued(async () => {
         await doSync();
         await pushEntries();
         const remote = await cloud.listEntries();
-        const had = new Set(state.entries.filter((e) => e.status === 'proposed').map((e) => e.id));
+        const had = new Set(state.entries.filter((e) => e.status === 'proposed').map((e) => e.id)), was = V.revision(state.entries);
         const byId = new Map(state.entries.map((e) => [e.id, e]));
         for (const e of remote) byId.set(e.id, e);
         state.entries = [...byId.values()];
         const fresh = state.entries.filter((e) => e.status === 'proposed' && !had.has(e.id)).length;
+        const now = V.revision(state.entries);
         changed();
-        toast(fresh ? `${fresh} new proposal${fresh > 1 ? 's' : ''} from the AI.` : 'Up to date. Nothing new from the AI yet.');
+        const parts = [fresh && `${fresh} new proposal${fresh > 1 ? 's' : ''} from the AI`, now !== was && `the model is now v${now}`].filter(Boolean);
+        said = parts.length ? `${parts.join(', ')}.` : 'Up to date. Nothing new from the AI yet.';
+        toast(said);
       });
+      await loadNotes();
     } catch (e) { fail(e); }
-    btn.disabled = false;
+    btn.disabled = refreshing = false;
+    draw();
+    return said;
   }
   async function sync(entries) {
     const ids = new Set(entries.map((e) => e.id));
@@ -1116,14 +1289,20 @@
     $('#acceptAll').hidden = props.length < 2;
 
     const rev = V.revision(state.entries);
-    const rows = [];
-    for (let r = rev; r >= 0; r--) {
+    const rows = [], made = new Map();
+    for (const e of state.entries) if (e.status === 'accepted') { if (!made.has(e.rev)) made.set(e.rev, []); made.get(e.rev).push(e); }
+    for (let r = rev; r >= (allVersions ? 0 : Math.max(0, rev - 4)); r--) {       // the last five changes
       const start = V.isExample(prefs.invention) ? `The starting ${V.SEEDS[prefs.invention].name.toLowerCase()}` : 'A blank board';
-      const what = r === 0 ? start : state.entries.filter((e) => e.status === 'accepted' && e.rev === r).map((e) => V.describe(e.op)).join('; ');
+      const did = (made.get(r) || []).sort((a, b) => a.seq - b.seq);
+      const what = r === 0 ? start : did.slice(0, 3).map((e) => V.describe(e.op)).join('; ') + (did.length > 3 ? `; and ${did.length - 3} more` : '');
       const on = viewRev === r || (viewRev === null && r === rev);
-      rows.push(el('li', null, button(`${r}. ${what}`, () => { viewRev = r === rev ? null : r; changed(); }, { class: on ? 'rev on' : 'rev' })));
+      rows.push(el('li', { class: 'ver' }, button(`${r}. ${what}`, () => { viewRev = r === rev ? null : r; changed(); }, { class: on ? 'rev on' : 'rev' }),
+        button('📌', () => addView(r), { 'data-pin': r, 'aria-label': `Pin version ${r} to a new 3-D view`, title: 'Pin in a new 3-D view' })));
     }
     $('#revisions').replaceChildren(...rows);
+    $('#allVersions').hidden = rev < 5;
+    $('#allVersions').textContent = allVersions ? 'Show the last 5' : `Show all (${rev + 1})`;
+    noteList();
     $('#back').hidden = viewRev === null;
     $('#undoModel').disabled = !rev;
   }
@@ -1137,7 +1316,7 @@
     for (const b of document.querySelectorAll('[data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
     $('#undoStroke').addEventListener('click', () => { const s = active(); if (s && s.strokes.length) { s.strokes.pop(); touch(s); draw(); panels(); } });
     $('#addSheet').addEventListener('click', addSheet);
-    $('#addView').addEventListener('click', addView);
+    $('#addView').addEventListener('click', () => addView());
     $('#foldOthers').addEventListener('click', foldOthers);
     $('#unfoldAll').addEventListener('click', unfoldAll);
     $('#stagger').addEventListener('click', () => arrange(B.stagger));
@@ -1178,6 +1357,9 @@
     $('#acceptAll').addEventListener('click', () => acceptIds(state.entries.filter((e) => e.status === 'proposed').map((e) => e.id)));
     $('#back').addEventListener('click', () => { viewRev = null; changed(); });
     $('#undoModel').addEventListener('click', undoModel);
+    $('#viewbars').addEventListener('click', (e) => { const b = e.target.closest('button[data-act]'); if (b) barPress(b.parentElement.dataset.view, b.dataset.act).catch(fail); });
+    $('#allVersions').addEventListener('click', () => { allVersions = !allVersions; panels(); });
+    $('#showDone').addEventListener('change', (e) => { doneNotes = e.target.checked; noteList(); });
     for (const head of document.querySelectorAll('.panelHead')) head.addEventListener('click', () => {
       const open = head.parentElement.dataset.collapsed === 'true';
       head.parentElement.dataset.collapsed = String(!open);
@@ -1197,7 +1379,7 @@
         await syncProjects();
       } catch (err) { fail(err); }
     });
-    $('#signOut').addEventListener('click', () => { cloud.signOut(); account(); status(); });
+    $('#signOut').addEventListener('click', () => { cloud.signOut(); remoteNotes = null; account(); status(); noteList(); });
     $('#finger').addEventListener('change', (e) => { prefs.fingerDraw = e.target.checked; save(); });
     $('#invention').addEventListener('change', (e) => (e.target.value === '+new' ? newProject() : open(e.target.value)).catch(fail));
     $('#newProject').addEventListener('click', () => newProject().catch(fail));
@@ -1207,12 +1389,13 @@
     $('#saveNote').addEventListener('click', async () => {
       const body = $('#feedback').value.trim();
       if (!body) return;
-      const n = { id: uid('n'), sheet_id: state.active, body, build: BUILD };
+      const n = { id: uid('n'), sheet_id: state.active, body, build: BUILD, created_at: nowIso() };
       prefs.notes.push(n);
       $('#feedback').value = '';
       save();
       toast('Note saved.');
-      if (cloud.signedIn()) try { await cloud.pushNote(n); } catch (e) { fail(e); }
+      noteList();
+      if (cloud.signedIn()) try { await sendNote(n); save(); noteList(); } catch (e) { fail(e); }
     });
     $('#check').addEventListener('click', async () => {
       try { const c = await cloud.check(); $('#checkResult').textContent = `The database answers: ${c.sheets} sheets, ${c.operations} operations.`; }
@@ -1224,14 +1407,16 @@
       location.reload();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') $('#drawer').hidden = true;
+      if (e.key === 'Escape') { if (max && $('#drawer').hidden && $('#confirm').hidden) unmax(); $('#drawer').hidden = true; }
       if (/^(input|textarea|select)$/i.test(e.target.tagName)) return;
       if (e.key === 'p') setTool('pencil');
       if (e.key === 'h') setTool('hand');
       if (e.key === 'e') setTool('erase');
       if (e.key === 'f') fit(shownSheets());
     });
-    window.addEventListener('resize', resize);
+    $('#maxOpen').addEventListener('click', () => maximize(active()));
+    $('#maxClose').addEventListener('click', unmax);
+    window.addEventListener('resize', () => { resize(); if (max && maxSheet()) state.view = V.max.fit(maxSheet().rect, size()); });
   }
   function account() {
     const on = cloud.signedIn();
@@ -1274,8 +1459,9 @@
     resize();
     await open(prefs.invention);
     syncProjects();
+    loadNotes().catch(fail);
     // for the browser tests
-    window.vellum = { state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, stats: () => ({ paintMs }), draw };
+    window.vellum = { state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, stats: () => ({ paintMs, renders }), draw };
   }
   start().catch(fail);
 })();

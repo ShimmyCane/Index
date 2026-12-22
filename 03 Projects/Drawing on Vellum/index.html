@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Drawing on Vellum</title>
-  <link rel="stylesheet" href="css/vellum.css?b=0.5.0">
+  <link rel="stylesheet" href="css/vellum.css?b=0.6.0">
 </head>
 <body>
   <header>
@@ -21,6 +21,13 @@
 
   <canvas id="board" aria-label="The board of sheets"></canvas>
   <div id="live3d" hidden><canvas aria-label="3-D view: drag to turn, pinch to zoom"></canvas></div>
+
+  <button id="maxOpen" type="button" title="Maximize this sheet" aria-label="Maximize this sheet" hidden>⤢</button>
+  <div id="maxBar" hidden>
+    <strong id="maxName"></strong>
+    <span id="maxLayers" role="group" aria-label="Which layer to draw on"></span>
+    <button id="maxClose" type="button" class="go" title="Back to the board (Esc)">✕ Close</button>
+  </div>
 
   <nav id="tools" aria-label="Drawing tools">
     <button type="button" data-tool="pencil" title="Pencil (P)">✏️<small>Pencil</small></button>
@@ -99,13 +106,24 @@
       </div>
     </section>
     <section class="panel" data-collapsed="false">
-      <button class="panelHead" type="button" aria-expanded="true">🕘 <span>Revisions</span><i>▾</i></button>
+      <button class="panelHead" type="button" aria-expanded="true">🕘 <span>Versions</span><i>▾</i></button>
       <div class="panelBody">
         <ul id="revisions" class="list"></ul>
+        <div class="row"><button id="allVersions" type="button" hidden>Show all</button></div>
         <div class="row"><button id="back" type="button" hidden>Back to now</button><button id="undoModel" type="button">Undo last accept</button></div>
       </div>
     </section>
+    <section class="panel" data-collapsed="false">
+      <button class="panelHead" type="button" aria-expanded="true">📝 <span>Notes<span id="noteCount"></span></span><i>▾</i></button>
+      <div class="panelBody">
+        <ul id="noteList" class="list"></ul>
+        <label class="tick"><input id="showDone" type="checkbox"> Show done notes too</label>
+        <p class="quiet small">Write a new note under ⚙️.</p>
+      </div>
+    </section>
   </aside>
+
+  <div id="viewbars"></div>
 
   <button id="gear" type="button" aria-label="Settings">⚙️</button>
   <div id="drawer" hidden>
@@ -139,19 +157,21 @@
   <div id="toast" role="status" hidden></div>
   <div id="errors" hidden><div><strong>Problems</strong><button id="closeErrors" type="button">Clear</button></div><ul id="errorList"></ul></div>
 
-  <script src="vendor/three/three.min.js?b=0.5.0"></script>
-  <script src="js/model.js?b=0.5.0"></script>
-  <script src="js/derive.js?b=0.5.0"></script>
-  <script src="js/ink.js?b=0.5.0"></script>
-  <script src="js/paint.js?b=0.5.0"></script>
-  <script src="js/view3d.js?b=0.5.0"></script>
-  <script src="js/store.js?b=0.5.0"></script>
-  <script src="js/voice.js?b=0.5.0"></script>
-  <script src="js/cloud.js?b=0.5.0"></script>
-  <script src="js/projects.js?b=0.5.0"></script>
-  <script src="js/board.js?b=0.5.0"></script>
-  <script src="js/remove.js?b=0.5.0"></script>
-  <script src="js/overlay.js?b=0.5.0"></script>
-  <script src="js/app.js?b=0.5.0"></script>
+  <script src="vendor/three/three.min.js?b=0.6.0"></script>
+  <script src="js/model.js?b=0.6.0"></script>
+  <script src="js/derive.js?b=0.6.0"></script>
+  <script src="js/ink.js?b=0.6.0"></script>
+  <script src="js/paint.js?b=0.6.0"></script>
+  <script src="js/view3d.js?b=0.6.0"></script>
+  <script src="js/store.js?b=0.6.0"></script>
+  <script src="js/voice.js?b=0.6.0"></script>
+  <script src="js/cloud.js?b=0.6.0"></script>
+  <script src="js/projects.js?b=0.6.0"></script>
+  <script src="js/board.js?b=0.6.0"></script>
+  <script src="js/versions.js?b=0.6.0"></script>
+  <script src="js/remove.js?b=0.6.0"></script>
+  <script src="js/overlay.js?b=0.6.0"></script>
+  <script src="js/max.js?b=0.6.0"></script>
+  <script src="js/app.js?b=0.6.0"></script>
 </body>
 </html>

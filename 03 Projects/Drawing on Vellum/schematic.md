@@ -2,8 +2,8 @@
 
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
 **Purpose:** A test bench for inventing together: you draw and talk on lettered sheets, an AI proposes the 3-D model, you accept what is right.
-**Status:** test build v0.5.0 (2026-12-22). Merged to the live site. Database **applied** (Architecture project).
-**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.3.md`. **History:** `version log.md`.
+**Status:** test build v0.6.0 (2026-12-22). On the live site. Database **applied** (Architecture project).
+**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.4.md`. **History:** `version log.md`.
 
 ## Try it
 
@@ -25,6 +25,8 @@ The header picks the project; **🗂️ Projects** names, renames and adds them.
 Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap, and a tap brings one forward. ▾ folds a sheet to its name (a folded sheet is not painted or loaded). ◑ makes it see-through, like trace over the sheet below. **📚 Sheets** lists them all, with Fold others, Unfold all, Stagger and Spread. Order, fold, see-through and view angle are kept in `sheet.rect`.
 
 **Lay over** puts a sheet on another at the same scale with the same origin, locked together (`rect.on`); **Lift off** separates them.
+
+**⤢** (upper right of the sheet in use) maximizes it, with everything laid over it, up to 24 times the whole-sheet size; ✕ Close or Escape returns to the same board view (`js/max.js`).
 
 **Archive** hides and can be restored. **Delete** asks first, then clears the drawing, words and recordings for good; the model's operation log stays.
 
@@ -67,6 +69,10 @@ A part is one of: **box** (board), **rod**, **disc** (wheel), **ring** (rim), **
 
 Flat views are the outline of each part, nearest last, with overall width and height. Hidden lines and sections are not drawn.
 
+### Versions
+
+A version is a revision of the operation log, so nothing is copied and older versions are always there. Each 3-D view shows the latest, or steps back and forward with ◀ ▶. 📌 pins it to a version: it becomes a still picture until **Turn**. The Versions panel lists the last 5 changes, with Show all. The pin is kept in `sheet.rect` (`ver`, `pin`). A pin follows the version number, so after Undo last accept and a new accept the same number can show different parts. Sheets, operations and notes are read 1000 rows at a time (`js/versions.js`, `js/cloud.js`).
+
 ## Low resolution until you zoom in
 
 | On screen | Shown |
@@ -95,6 +101,7 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `js/ink.js` | Letters, spoken definitions, reading strokes, the package, checking a reply |
 | `js/voice.js`, `js/store.js`, `js/cloud.js`, `js/app.js` | Recording, device storage, database, the page's behaviour |
 | `js/projects.js`, `js/board.js`, `js/overlay.js`, `js/remove.js` | Projects; the roll of sheets; layers; archive and delete |
+| `js/versions.js`, `js/max.js` | Versions and pins on the 3-D views, the notes list; maximize |
 | `tools/check_ops.js`, `AI_BUILD.md` | How a Claude session writes proposals |
 | `tests/test_core.js`, `tests/smoke.js` | Logic tests (Node) and browser check (Playwright) |
 
