@@ -22,8 +22,7 @@
     holder.rotation.x = -Math.PI / 2; // model Z up -> scene Y up
     scene.add(holder);
     const target = new THREE.Vector3(0, 12, 0);
-    const cam = { theta: -0.75, phi: 1.12, radius: 90 };
-    let span = 0;
+    const cam = { theta: -0.75, phi: 1.12, radius: 90, span: 0 };   // span: the size the distance was set for
 
     function place() {
       cam.phi = Math.min(Math.max(cam.phi, 0.08), 1.5);
@@ -85,7 +84,7 @@
       const size3 = b ? Math.max(...b.max.map((n, i) => n - b.min[i])) : 30;
       if (b) target.set((b.min[0] + b.max[0]) / 2, (b.min[2] + b.max[2]) / 2, -(b.min[1] + b.max[1]) / 2);
       else target.set(0, 8, 0);
-      if (!span || size3 > span * 1.2 || size3 < span / 1.2) { span = size3; cam.radius = size3 * 2.25; }
+      if (!cam.span || size3 > cam.span * 1.2 || size3 < cam.span / 1.2) { cam.span = size3; cam.radius = size3 * 2.25; }
     }
     function size(w, h) {
       renderer.setPixelRatio(1);
@@ -124,6 +123,6 @@
     canvas.addEventListener('pointercancel', up);
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); e.stopPropagation(); cam.radius *= Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)); draw(); }, { passive: false });
 
-    return { set, size, draw, snapshot, forget: () => { span = 0; }, camera: cam, meshes: () => holder.children.filter((c) => c.isMesh) };
+    return { set, size, draw, snapshot, forget: () => { cam.span = 0; }, camera: cam, meshes: () => holder.children.filter((c) => c.isMesh) };
   };
 })(window);

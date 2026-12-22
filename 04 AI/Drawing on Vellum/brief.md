@@ -15,8 +15,11 @@ A test bench for inventing together. Lettered sheets (A, B, C…), each defined 
 - Each project saves to and loads from the database.
 - A Miro-like endless roll: any number of sheets and views, overlaid, staggered or folded to their names.
 
+## Status (0.6.0)
+First real project: Rabbit Skates, six sheets, sent and saved from a signed-in device. Model v1 (first build) and v2 (one blade, floppy ears) are in the database. Three notes from the test were built: maximize, versions with pins and Refresh, a list of notes.
+
 ## Waiting on the owner
-Convo v0.2 (letters, sheet words, first invention), and a try on a real iPad with sign-in.
+Convo v0.4 (is the zigzag the V or W he meant; a pin after an undo; notes per project). Still open from v0.2: letters and sheet words.
 
 ## When asked to build
 Read `03 Projects/Drawing on Vellum/AI_BUILD.md`. A pasted Copy for AI block needs only a JSON reply.

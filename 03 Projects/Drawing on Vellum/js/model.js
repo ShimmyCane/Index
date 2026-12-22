@@ -71,7 +71,11 @@
 
   // Returns a new model. Throws an Error in plain words when the operation cannot be applied.
   function applyOp(model, op) {
-    const m = clone(model);
+    return change(clone(model), op);
+  }
+  // The same, on the model given: nothing is altered unless the whole operation can be. Replaying a long log
+  // copies nothing, so thousands of operations stay quick.
+  function change(m, op) {
     if (!op || typeof op.op !== 'string') throw new Error('not an operation');
     if (!op.id || typeof op.id !== 'string') throw new Error(`${op.op} needs an id`);
     if (op.op === 'add') {
@@ -102,7 +106,7 @@
     let model = emptyModel();
     const skipped = [];
     for (const e of entries.filter((x) => x.status === 'accepted' && (upTo === undefined || x.rev <= upTo)).sort(order)) {
-      try { model = applyOp(model, e.op); } catch (err) { skipped.push({ id: e.id, reason: err.message }); }
+      try { model = change(model, e.op); } catch (err) { skipped.push({ id: e.id, reason: err.message }); }
     }
     model.skipped = skipped;
     return model;
@@ -115,7 +119,7 @@
     for (const e of entries.filter((x) => x.status === 'proposed').sort((a, b) => a.seq - b.seq)) {
       try {
         const gone = e.op.op === 'delete' ? find(model, e.op.id) : null;
-        model = applyOp(model, e.op);
+        model = change(model, e.op);
         if (e.op.op === 'add') added.add(e.op.id);
         else if (e.op.op === 'modify') changed.add(e.op.id);
         else if (gone) removed.push(gone);
@@ -133,7 +137,7 @@
     const refused = {};
     const next = entries.map((e) => Object.assign({}, e));
     for (const e of next.filter((x) => x.status === 'proposed' && ids.includes(x.id)).sort((a, b) => a.seq - b.seq)) {
-      try { model = applyOp(model, e.op); e.status = 'accepted'; e.rev = rev; } catch (err) { refused[e.id] = err.message; }
+      try { model = change(model, e.op); e.status = 'accepted'; e.rev = rev; } catch (err) { refused[e.id] = err.message; }
     }
     return { entries: next, refused };
   }

@@ -43,7 +43,14 @@ This is a collaboration, a few steps at a time. Build what the sheets show, ask 
    node "03 Projects/Drawing on Vellum/tools/check_ops.js" ops.json reply.json <board_id> A,B
    ```
    Fix anything `REFUSED`. Look at each `WARNING` (a part with nothing holding it up). Then run the printed SQL.
+   Asked to "save as v2" (or a new version): accept instead. Any open proposals become the version before; the new version is one `rev`, with `delete` operations for the parts it replaces, then the new parts. Nothing is removed from the log. Replay each version with `js/model.js` before saving.
 5. Say what you proposed and what you left as a sketch, and ask them to press **⟳ Refresh**.
+
+## Before you build
+
+- **Draw the strokes and look at them.** The package gives sizes and boxes, not shapes. In stored strokes the vertical is positive downward; in the package it is positive upward.
+- Use every sheet, and compare the plan, side and front with each other. A detail sketch may show a support, not another copy of the part.
+- Render the result from more than one angle before saving.
 
 ## Operations
 
