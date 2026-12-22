@@ -45,5 +45,8 @@ test('stored pictures: none for folded sheets, few big ones off screen', () => {
   assert.ok(!cache.has('s0') && cache.get('s1').preview);
   assert.strictEqual([...cache.values()].filter((h) => h.preview).length, B.PICTURES);
   assert.strictEqual([...cache.values()].filter((h) => h.card).length, 29);
+  cache.get('s2').preview = 1;
+  B.trim(cache, all, new Set(['s1', 's2']), new Set(['s2']));
+  assert.deepStrictEqual([...cache].filter(([, h]) => h.preview).map(([id]) => id), ['s2'], 'far away or off the screen: only the small one');
 });
 console.log(`${n} tests passed`);

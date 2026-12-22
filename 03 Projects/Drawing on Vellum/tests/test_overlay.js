@@ -46,15 +46,29 @@ test('a missing or hidden base leaves a sheet on its own', () => {
   assert.deepStrictEqual(O.settle([a, b]), []);
 });
 
-test('no sheet lies on itself, on a 3-D view, or twice; lifting off frees it', () => {
+test('no sheet lies on itself or twice; lifting off frees it', () => {
   const a = sheet('A', 'top', 0, 0), b = sheet('B', 'sketch', 900, 0), v = sheet('v', 'view', 1800, 0);
-  assert.strictEqual(O.target([a, b, v], a, v), null);
+  assert.strictEqual(O.target([a, b, v], a, v), v, 'a 3-D view can be drawn over');
   assert.strictEqual(O.target([a, b, v], a, a), null);
   O.lay([a, b, v], b, a);
   assert.strictEqual(O.target([a, b, v], b, a), null);
   assert.strictEqual(O.target([a, b, v], a, b), null);
   O.lift(b, [700, 540]);
   assert.deepStrictEqual([b.rect.on, b.rect.see, b.rect.x], [undefined, false, 700]);
+});
+
+test('a 3-D view joins a stack: same place and frame, its own look, and the inches are left alone', () => {
+  const a = sheet('A', 'top', 0, 0), b = sheet('B', 'sketch', 900, 0), v = sheet('v', 'view', 1800, 0);
+  Object.assign(a.rect, { w: 800, h: 400 });
+  const vw = JSON.stringify(v.win);
+  O.lay([a, b, v], v, a);
+  assert.deepStrictEqual([v.rect.on, v.rect.x, v.rect.w, v.rect.h, v.rect.see], ['A', 0, 800, 400, true]);
+  assert.strictEqual(JSON.stringify(v.win), vw);
+  const c = sheet('C', 'sketch', 0, 900), w = sheet('w', 'view', 0, 1800);
+  O.lay([c, w], c, w);
+  assert.strictEqual(c.rect.on, 'w');
+  assert.ok(Math.abs(c.win.w / c.win.h - 640 / 460) < 1e-6);
+  assert.deepStrictEqual(O.settle([a, b, v, c, w]), []);
 });
 
 test('the package says which sheet lies on which', () => {
