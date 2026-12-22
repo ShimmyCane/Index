@@ -36,7 +36,7 @@
   }
 
   // One strip of buttons along the bottom of each 3-D view on screen. Elements are kept, so a press is never lost.
-  const BUTTONS = [['back', '◀', 'One version back'], ['forward', '▶', 'One version forward'], ['pin', '📌', 'Keep this view on this version'], ['refresh', '⟳', 'Get the latest model from the database'], ['turn', 'Turn', 'Turn this pinned view']];
+  const BUTTONS = [['back', '◀', 'One version back'], ['forward', '▶', 'One version forward'], ['pin', '📌', 'Keep this view on this version'], ['refresh', '⟳', 'Get the latest model from the database'], ['turn', 'Turn', 'Turn this pinned view'], ['centre', '⌖', 'Back to the middle of the model'], ['export', '⤓', 'Save the model as a file (DXF, GLB or JSON)']];
   const set = (el, key, value) => { if (el[key] !== value) el[key] = value; };
   function bars(holder, items) {
     const doc = holder.ownerDocument, have = new Map([...holder.children].map((c) => [c.dataset.view, c]));
@@ -68,6 +68,7 @@
       set(at('forward'), 'disabled', !item.forward);
       set(at('refresh'), 'disabled', item.busy);
       set(at('turn'), 'hidden', !item.turn);
+      for (const act of ['centre', 'export']) set(at(act), 'hidden', item.width < 390);
       at('pin').setAttribute('aria-pressed', String(item.pinned));
     }
     for (const gone of have.values()) gone.remove();

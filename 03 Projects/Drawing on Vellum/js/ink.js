@@ -125,7 +125,7 @@
       while_drawing: strokes.filter((s) => s.take === w.take && s.t != null && Math.abs(s.t - w.t) < 5000).map((s) => s.id),
     }));
     return {
-      sheet: sheet.letter, id: sheet.id, view: sheet.kind, definition: NAMES[sheet.kind], seen: WHERE[sheet.kind],
+      sheet: sheet.letter, id: sheet.id, name: sheet.rect && sheet.rect.named ? sheet.name : undefined, view: sheet.kind, definition: NAMES[sheet.kind], seen: WHERE[sheet.kind],
       defined_by: sheet.def ? sheet.def.how : undefined, paper_width: sheet.win.w, drawn_on_revision: sheet.made_at,
       note: sheet.note || '',
       said,

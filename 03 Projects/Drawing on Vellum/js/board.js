@@ -8,7 +8,8 @@
   const TAB = 320;                      // how wide a folded sheet is: only its name
   const PICTURES = 10;                  // full-size stored pictures kept at once (about 4 MB each)
 
-  const size = (s) => (s.rect.folded ? { w: TAB, h: BAR } : { w: W, h: H + BAR });
+  const dims = (s) => ({ w: s.rect.w || W, h: s.rect.h || H });        // the body, without the title
+  const size = (s) => (s.rect.folded ? { w: TAB, h: BAR } : { w: dims(s).w, h: dims(s).h + BAR });
   const z = (s) => s.rect.z || 0;
   const ordered = (sheets) => sheets.slice().sort((a, b) => z(a) - z(b));     // bottom first; ties keep their order
   const nextZ = (sheets) => sheets.reduce((m, s) => Math.max(m, z(s)), 0) + 1;
@@ -58,12 +59,14 @@
   // Side by side in a grid, nothing overlapping.
   function spread(sheets) {
     const cols = Math.max(2, Math.ceil(Math.sqrt(sheets.length)));
-    return byName(sheets).filter((s, i) => move(s, { x: (i % cols) * (W + 40), y: Math.floor(i / cols) * (H + BAR + 46), z: 0 }));
+    const wide = Math.max(W, ...sheets.map((s) => dims(s).w)), tall = Math.max(H, ...sheets.map((s) => dims(s).h));
+    return byName(sheets).filter((s, i) => move(s, { x: (i % cols) * (wide + 40), y: Math.floor(i / cols) * (tall + BAR + 46), z: 0 }));
   }
-  // Forget stored pictures that are not needed: all of a folded sheet's, and the big ones of sheets off screen
-  // once there are too many.
-  function trim(cache, sheets, seen) {
+  // Forget stored pictures that are not needed: all of a folded sheet's, and the big one of any sheet off the screen
+  // or far away (near: the sheets close enough to need it). The small one stays, so it still shows at once.
+  function trim(cache, sheets, seen, near) {
     for (const s of sheets) if (s.rect.folded) cache.delete(s.id);
+    if (near) for (const [id, held] of cache) if (!near.has(id)) delete held.preview;
     let big = [...cache.values()].filter((h) => h.preview).length;
     for (const [id, held] of cache) {
       if (big <= PICTURES) break;
@@ -91,6 +94,6 @@
     }));
   }
 
-  V.board = { W, H, BAR, TAB, PICTURES, size, ordered, nextZ, overlaps, covered, front, freeSpot, bounds, byName, stagger, spread, trim, list };
+  V.board = { W, H, BAR, TAB, PICTURES, dims, size, ordered, nextZ, overlaps, covered, front, freeSpot, bounds, byName, stagger, spread, trim, list };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

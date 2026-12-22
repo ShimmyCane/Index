@@ -188,12 +188,17 @@ const ok = (name) => console.log('ok', name);
   await p.selectOption('#define', 'sketch');
   assert.strictEqual((await sheet(p, C)).kind, 'sketch');
   await draw(ipad, C, [[0.3, 0.5], [0.6, 0.3]]);
-  const width = (await sheet(p, C)).win.w, spot = await where(C), inches = (await sheet(p, C)).strokes[0].pts[0][0];
-  await p.selectOption('#paper', '80');
-  assert.strictEqual((await sheet(p, C)).win.w, 80);
-  assert.ok(Math.abs((await sheet(p, C)).strokes[0].pts[0][0] - inches * 80 / width) < 0.05);
-  (await where(C)).forEach((q, i) => q.forEach((n, j) => assert.ok(Math.abs(n - spot[i][j]) < 0.8)));
-  ok('“sheet C is a side view” finds sheet C; the list and the paper size work');
+  const width = (await sheet(p, C)).win.w, inches = (await sheet(p, C)).strokes[0].pts[0][0];
+  await p.selectOption('#grid', '2');
+  assert.deepStrictEqual([(await sheet(p, C)).win.w, (await sheet(p, C)).rect.grid], [width, 2], 'the grid is only the grid');
+  await p.selectOption('#grid', '1200');
+  assert.strictEqual((await sheet(p, C)).win.w, 28800, 'a 100 ft grid zooms out');
+  assert.strictEqual((await sheet(p, C)).strokes[0].pts[0][0], inches, 'the drawing keeps its inches');
+  await p.selectOption('#grid', 'custom');
+  await p.fill('#gridSize', '1.5'); await p.click('#gridSet');
+  assert.deepStrictEqual([Math.round((await sheet(p, C)).win.w), (await sheet(p, C)).rect.grid, await p.textContent('#grid option:last-child')], [432, 18, 'Custom: 1\'-6"']);
+  await p.selectOption('#grid', '2');
+  ok('“sheet C is a side view” finds sheet C; the list and the grid sizes work');
 
   // The loop: copy the sheets, get a reply, paste it, accept.
   await choose(ipad, A);

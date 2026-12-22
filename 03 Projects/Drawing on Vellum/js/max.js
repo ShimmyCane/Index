@@ -9,7 +9,7 @@
 
   // The view that shows the whole body of a sheet (not its title) as large as the screen allows.
   function fit(rect, size) {
-    const { W, H, BAR } = V.board;
+    const { BAR } = V.board, { w: W, h: H } = V.board.dims({ rect });
     const room = { w: size.w - SIDE * 2, h: size.h - TOP - BOTTOM };
     const z = Math.max(Math.min(room.w / W, room.h / H), 0.05);
     return { z, x: rect.x - (size.w / z - W) / 2, y: rect.y + BAR - (TOP + (room.h - H * z) / 2) / z };

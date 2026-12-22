@@ -35,7 +35,7 @@ Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap,
 | Content | Examples | Rule |
 |---|---|---|
 | **Model** | parts: boards, rods, wheels | The source of truth, kept as a list of operations |
-| **Derived** | plan, elevations, 3-D view, previews | Computed from the model. Never edited by hand |
+| **Derived** | plan, elevations, 3-D view, previews | Computed from the model. Never edited by hand. Plans and elevations show it only when 🧊 is on |
 | **Authored** | strokes, words, notes | Saved on the sheet. Never changes the model by itself |
 
 ```
@@ -53,7 +53,8 @@ Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap,
 - Kinds: **not defined yet**, **plan**, **front elevation**, **side elevation**, **sketch**. The 3-D view is a sheet without a letter.
 - Words that define a sheet (`readDefinition` in `js/ink.js`): "this is / here is / it is / sheet B is" + plan, elevation, front or side view, sketch or section; or the phrase alone ("Front elevation."). "The plan is to add a perch" defines nothing. The latest definition wins. "Elevation" alone means front. A section is kept as a sketch.
 - Defining a sheet moves its origin (the ground near the bottom of an elevation, the middle of a plan) and leaves the drawing where it is on the paper.
-- Paper width can be changed (20" to 13'-4"); the drawing keeps its place and takes the new size.
+- **Name** renames a sheet or a 3-D view (`rect.named`); what it is stays beside the name, and the AI receives both.
+- **Grid** sets one square, 1" to 100' or a custom size (`rect.grid`). The drawing keeps its inches; the sheet zooms only if the squares would not show.
 
 | Sheet | Across | Up | Looks toward |
 |---|---|---|---|
@@ -72,6 +73,18 @@ Flat views are the outline of each part, nearest last, with overall width and he
 ### Versions
 
 A version is a revision of the operation log, so nothing is copied and older versions are always there. Each 3-D view shows the latest, or steps back and forward with ◀ ▶. 📌 pins it to a version: it becomes a still picture until **Turn**. The Versions panel lists the last 5 changes, with Show all. The pin is kept in `sheet.rect` (`ver`, `pin`). A pin follows the version number, so after Undo last accept and a new accept the same number can show different parts. Sheets, operations and notes are read 1000 rows at a time (`js/versions.js`, `js/cloud.js`).
+
+### Handling a 3-D view
+Drag turns it. Two fingers slide and pinch; on a desktop Shift, the middle or the right button slides, and Ctrl or the wheel zooms (after Make 3D's viewer). ⌖ goes back to the middle. The angle and slide are kept in `rect.cam`. ⤓ saves the version shown as **DXF** (3-D faces, a layer for each part name, inches), **GLB** (glTF 2.0, metres, y up, with colours) or **JSON** (the parts) (`js/export3d.js`).
+
+### Panels as viewports
+- **◢** (lower right of the panel in use) stretches it (`rect.w`, `rect.h`; 640 by 460 if absent). A drawing keeps its scale: a bigger frame shows more.
+- **✥** moves the drawing inside its frame, like a viewport in CAD: drag to place, pinch or scroll to zoom, ⌖ Centre to refit. With a mouse, Shift-drag and Shift-scroll do it directly. The model and the strokes move together, and so does a whole stack, so a tracing stays on what it traces. `rect.hand` marks a window placed by hand, which is not refitted when the model grows (`js/frame.js`).
+- **🧊** shows the model under a plan or an elevation (`rect.model`). It is off until asked for, except in the two examples. In ✥, **Model only** moves the model under the lines: the lines stay on the screen and take the inches of the model now under them, so what the AI reads stays true.
+- **◑** sets the opacity (`rect.fade`, `rect.see`). **🔓** appears when the sheet in use lies over another, and locks it there. A 3-D view can be laid over a drawing, or a drawing over it; the Pencil draws through it. A 3-D view keeps its own perspective, so it lines up by eye, not by inches.
+
+### Saving
+Every change is kept on the device within a second. The database gets it three seconds after a pause, never later than a minute after the first unsaved change, and is checked every minute while the page is in use (`js/autosave.js`). The light: green **AUTOSAVE ON**; yellow **LOCAL ONLY** (not signed in, offline, or a save failed); red **ISSUES** (this device cannot keep a copy, or the project is heavy: over 60,000 points on a sheet, 400,000 in all, or 1,500 parts). Tap it for the reason.
 
 ## Low resolution until you zoom in
 
@@ -101,13 +114,14 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `js/ink.js` | Letters, spoken definitions, reading strokes, the package, checking a reply |
 | `js/voice.js`, `js/store.js`, `js/cloud.js`, `js/app.js` | Recording, device storage, database, the page's behaviour |
 | `js/projects.js`, `js/board.js`, `js/overlay.js`, `js/remove.js` | Projects; the roll of sheets; layers; archive and delete |
+| `js/frame.js`, `js/autosave.js`, `js/export3d.js` | Panel size, window and opacity; the save light and timing; DXF, GLB and JSON files |
 | `js/versions.js`, `js/max.js` | Versions and pins on the 3-D views, the notes list; maximize |
 | `tools/check_ops.js`, `AI_BUILD.md` | How a Claude session writes proposals |
 | `tests/test_core.js`, `tests/smoke.js` | Logic tests (Node) and browser check (Playwright) |
 
 ## Tests and limits
 
-- [x] 35 logic tests (`tests/test_*.js`).
+- [x] Logic tests (`tests/test_*.js`).
 - [x] Browser checks (`tests/smoke*.js`) at laptop, iPad and phone sizes with pen and touch events, stand-ins for speech and the database, no errors. 70 sheets paint in about 1 ms headless.
 - [x] The security test passed on the live database, rolled back, before the script was applied.
 - [ ] A real iPad and Apple Pencil. [ ] Live speech recognition. [ ] A real sign-in and database.
@@ -120,7 +134,7 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 
 ## Later
 
-Sections and hidden lines; curves and bends; moving a part with the Pencil; options (A, B, C of a design); reference pictures on a sheet; DXF or STL export.
+Sections and hidden lines; curves and bends; moving a part with the Pencil; options (A, B, C of a design); reference pictures on a sheet; STL export.
 
 ## Lessons to apply
 

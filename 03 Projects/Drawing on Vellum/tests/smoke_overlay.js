@@ -161,7 +161,7 @@ const ok = (name) => console.log('ok', name);
   assert.ok(a.rect.x > 20 && a.rect.x === b.rect.x && a.rect.y === b.rect.y && b.rect.z > a.rect.z, JSON.stringify([a.rect, b.rect]));
   ok('dragging the title moves both');
 
-  await p.selectOption('#paper', '80');
+  await p.selectOption('#grid', '12');
   [a, b] = await get(p);
   assert.ok(Math.abs(a.win.w - b.win.w) < 0.001 && Math.abs(a.win.u0 - b.win.u0) < 0.001, JSON.stringify([a.win, b.win]));
   await p.selectOption('#define', 'front');

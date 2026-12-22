@@ -155,7 +155,7 @@ const picture = (d, id) => d.page.evaluate((id) => {
   ok('each 3-D view has its own Refresh, which says when you are not signed in');
 
   await signIn(p);
-  await p.waitForFunction(() => document.querySelector('#pill').textContent === 'Saved to the database');
+  await p.waitForFunction(() => document.querySelector('#pill').textContent === 'AUTOSAVE ON');
   await p.click('#closeDrawer');
   await calmly();
   await press(p, VIEW, 'refresh');
