@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Drawing on Vellum</title>
-  <link rel="stylesheet" href="css/vellum.css?b=0.9.0">
+  <link rel="stylesheet" href="css/vellum.css?b=0.10.0">
 </head>
 <body>
   <header>
@@ -155,6 +155,9 @@
     <button id="saveNote" type="button">Save note</button>
     <ul id="noteList" class="list"></ul>
     <label class="tick"><input id="showDone" type="checkbox"> Show done notes too</label>
+    <h3 class="notesHead">📜 Version log</h3>
+    <ul id="versionLog" class="list"></ul>
+    <p id="versionLogNote" class="quiet small"></p>
     <p><a href="https://shimmycane.github.io/Make-3D/">Make 3D</a> · <a href="https://shimmycane.github.io/Quick-Detail/">Quick Detail</a></p>
     <button id="startOver" type="button">Start over on this device</button>
     <p class="build">Build <span id="build2"></span></p>
@@ -179,25 +182,25 @@
   <div id="toast" role="status" hidden></div>
   <div id="errors" hidden><div><strong>Problems</strong><button id="closeErrors" type="button">Clear</button></div><ul id="errorList"></ul></div>
 
-  <script src="vendor/three/three.min.js?b=0.9.0"></script>
-  <script src="js/model.js?b=0.9.0"></script>
-  <script src="js/derive.js?b=0.9.0"></script>
-  <script src="js/ink.js?b=0.9.0"></script>
-  <script src="js/paint.js?b=0.9.0"></script>
-  <script src="js/view3d.js?b=0.9.0"></script>
-  <script src="js/store.js?b=0.9.0"></script>
-  <script src="js/voice.js?b=0.9.0"></script>
-  <script src="js/cloud.js?b=0.9.0"></script>
-  <script src="js/projects.js?b=0.9.0"></script>
-  <script src="js/board.js?b=0.9.0"></script>
-  <script src="js/versions.js?b=0.9.0"></script>
-  <script src="js/remove.js?b=0.9.0"></script>
-  <script src="js/overlay.js?b=0.9.0"></script>
-  <script src="js/frame.js?b=0.9.0"></script>
-  <script src="js/autosave.js?b=0.9.0"></script>
-  <script src="js/export3d.js?b=0.9.0"></script>
-  <script src="js/max.js?b=0.9.0"></script>
-  <script src="js/anim.js?b=0.9.0"></script>
-  <script src="js/app.js?b=0.9.0"></script>
+  <script src="vendor/three/three.min.js?b=0.10.0"></script>
+  <script src="js/model.js?b=0.10.0"></script>
+  <script src="js/derive.js?b=0.10.0"></script>
+  <script src="js/ink.js?b=0.10.0"></script>
+  <script src="js/paint.js?b=0.10.0"></script>
+  <script src="js/view3d.js?b=0.10.0"></script>
+  <script src="js/store.js?b=0.10.0"></script>
+  <script src="js/voice.js?b=0.10.0"></script>
+  <script src="js/cloud.js?b=0.10.0"></script>
+  <script src="js/projects.js?b=0.10.0"></script>
+  <script src="js/board.js?b=0.10.0"></script>
+  <script src="js/versions.js?b=0.10.0"></script>
+  <script src="js/remove.js?b=0.10.0"></script>
+  <script src="js/overlay.js?b=0.10.0"></script>
+  <script src="js/frame.js?b=0.10.0"></script>
+  <script src="js/autosave.js?b=0.10.0"></script>
+  <script src="js/export3d.js?b=0.10.0"></script>
+  <script src="js/max.js?b=0.10.0"></script>
+  <script src="js/anim.js?b=0.10.0"></script>
+  <script src="js/app.js?b=0.10.0"></script>
 </body>
 </html>

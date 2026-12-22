@@ -6,6 +6,37 @@
   const V = root.VL || (root.VL = {});
   const COLOR = { wood: 0xdcbd86, darkwood: 0xb0855a, metal: 0xb9c3cb, black: 0x4a4641, red: 0xd9695a, green: 0x8abb8a, blue: 0x8cb8de, yellow: 0xeec95c, white: 0xf4efe4, glass: 0x8fc3e6, proposed: 0xd9552b, ink: 0x2d2a26, paper: 0xfbf6ea };
 
+  V.COLOR = COLOR;
+  // One part's shape, placed in model coordinates (z up). rough: fewer faces, for files.
+  V.partMesh = function (part, rough) {
+    const n = (fine, few) => (rough ? few : fine);
+    if (part.shape === 'rod') {
+      const a = new THREE.Vector3(...part.from), b = new THREE.Vector3(...part.to), dir = b.clone().sub(a);
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(part.d / 2, part.d / 2, dir.length(), n(24, 16)));
+      mesh.position.copy(a).addScaledVector(dir, 0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()); // cylinders are made along y
+      return mesh;
+    }
+    let mesh;
+    if (part.shape === 'box') {
+      mesh = new THREE.Mesh(new THREE.BoxGeometry(...part.size));
+      mesh.rotation.set(...(part.turn || [0, 0, 0]).map((d) => d * Math.PI / 180));
+    } else if (part.shape === 'disc') {
+      mesh = new THREE.Mesh(new THREE.CylinderGeometry(part.d / 2, part.d / 2, part.t, n(40, 32)));
+      if (part.axis === 'x') mesh.rotation.z = Math.PI / 2;
+      if (part.axis === 'z') mesh.rotation.x = Math.PI / 2;
+    } else if (part.shape === 'ring') {
+      mesh = new THREE.Mesh(new THREE.TorusGeometry(part.d / 2 - part.t / 2, part.t / 2, n(12, 8), n(48, 24))); // lies square to z
+      if (part.axis === 'x') mesh.rotation.y = Math.PI / 2;
+      if (part.axis === 'y') mesh.rotation.x = Math.PI / 2;
+    } else if (part.shape === 'cone') {
+      mesh = new THREE.Mesh(new THREE.ConeGeometry(part.d / 2, part.h, part.sides || 24));
+      mesh.rotation.x = Math.PI / 2;
+    } else mesh = new THREE.Mesh(new THREE.SphereGeometry(part.d / 2, n(24, 14), n(16, 9)));
+    mesh.position.set(part.center[0], part.center[1], part.center[2] + (part.shape === 'cone' ? part.h / 2 : 0));
+    return mesh;
+  };
+
   V.createView3d = function (canvas, onChange) {
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true }); }
@@ -46,35 +77,8 @@
       cam.pan = [cam.pan[0] + by.x, cam.pan[1] + by.y, cam.pan[2] + by.z];
     }
 
-    // One part's shape, placed in model coordinates (z up). rough: fewer faces, for files.
-    function build(part, rough) {
-      const n = (fine, few) => (rough ? few : fine);
-      if (part.shape === 'rod') {
-        const a = new THREE.Vector3(...part.from), b = new THREE.Vector3(...part.to), dir = b.clone().sub(a);
-        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(part.d / 2, part.d / 2, dir.length(), n(24, 16)));
-        mesh.position.copy(a).addScaledVector(dir, 0.5);
-        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()); // cylinders are made along y
-        return mesh;
-      }
-      let mesh;
-      if (part.shape === 'box') {
-        mesh = new THREE.Mesh(new THREE.BoxGeometry(...part.size));
-        mesh.rotation.set(...(part.turn || [0, 0, 0]).map((d) => d * Math.PI / 180));
-      } else if (part.shape === 'disc') {
-        mesh = new THREE.Mesh(new THREE.CylinderGeometry(part.d / 2, part.d / 2, part.t, n(40, 32)));
-        if (part.axis === 'x') mesh.rotation.z = Math.PI / 2;
-        if (part.axis === 'z') mesh.rotation.x = Math.PI / 2;
-      } else if (part.shape === 'ring') {
-        mesh = new THREE.Mesh(new THREE.TorusGeometry(part.d / 2 - part.t / 2, part.t / 2, n(12, 8), n(48, 24))); // lies square to z
-        if (part.axis === 'x') mesh.rotation.y = Math.PI / 2;
-        if (part.axis === 'y') mesh.rotation.x = Math.PI / 2;
-      } else if (part.shape === 'cone') {
-        mesh = new THREE.Mesh(new THREE.ConeGeometry(part.d / 2, part.h, part.sides || 24));
-        mesh.rotation.x = Math.PI / 2;
-      } else mesh = new THREE.Mesh(new THREE.SphereGeometry(part.d / 2, n(24, 14), n(16, 9)));
-      mesh.position.set(part.center[0], part.center[1], part.center[2] + (part.shape === 'cone' ? part.h / 2 : 0));
-      return mesh;
-    }
+    const build = V.partMesh;
+
     // proposed: the ids that are only proposals, drawn in red.
     // key: the same key means the same parts, so nothing is built again.
     let made = null;
@@ -170,6 +174,11 @@
     canvas.addEventListener('pointercancel', up);
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); e.stopPropagation(); cam.radius *= Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)); draw(); if (onChange) onChange(); }, { passive: false });
 
-    return { set, size, draw, snapshot, clear, triangles, forget: () => { cam.span = 0; }, camera: cam, meshes: () => holder.children.filter((c) => c.isMesh) };
+    // locked: the picture does not turn, zoom or take a press. The capture listeners run first and stop the rest.
+    const api = { locked: false };
+    for (const type of ['pointerdown', 'pointermove', 'wheel']) {
+      canvas.addEventListener(type, (e) => { if (api.locked) { e.stopImmediatePropagation(); if (type === 'wheel') e.preventDefault(); } }, { capture: true, passive: type !== 'wheel' });
+    }
+    return Object.assign(api, { set, size, draw, snapshot, clear, triangles, forget: () => { cam.span = 0; }, camera: cam, meshes: () => holder.children.filter((c) => c.isMesh) });
   };
 })(window);

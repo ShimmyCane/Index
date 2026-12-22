@@ -1,40 +1,72 @@
-/* Drawing on Vellum: the animation panel. Two skates, without a body, go round a track on the ice (three.js r160, the
-   same library as the 3-D view). Each skate pushes, lifts its blade off the ice, swings it and sets it down again.
-   Nothing here reads or writes the model. Opened from the 🎬 button on a 3-D view. */
+/* Drawing on Vellum: the animation panel. Two copies of a model (one per foot) go round a track on the ice (three.js
+   r160). The model is any version of the invention; the track is a sheet's drawn path, or a sample figure 8. Each foot
+   pushes, lifts its blade off the ice, swings it and sets it down. Nothing here writes the model. Opened from 🎬 on a
+   3-D view or from the view's bar. */
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
 
-  // A track. f from 0 to 1 is one full lap; the function gives [x, z] on the ice in inches. Add a track here and it
-  // appears in the list.
-  const TRACKS = {
-    figure8: { name: 'Figure 8', point: (f) => { const t = f * 2 * Math.PI; return [64 * Math.sin(t), 30 * Math.sin(t) * Math.cos(t)]; } },
-  };
   const LAP_SECONDS = 10;     // one lap at normal speed
-  const PUSHES = 6;           // pushes per lap, for each skate
-  const APART = 0.25;         // the second skate is a quarter lap behind (on a figure 8, half a lap is the same point)
+  const PUSHES = 6;           // pushes per lap, for each foot
+  const APART = 0.25;         // the second foot is a quarter lap behind (on a figure 8, half a lap is the same point)
+  const VERSION_GAP = 0.04;   // each version after the first is this far behind, so they can be told apart
   const ON_ICE = 0.55;        // the part of a push on the ice; the rest is the swing, with the blade off the ice
+  const LAP_POINTS = 720;
   const clamp = (n, lo, hi) => Math.min(Math.max(n, lo), hi);
   const frac = (x) => x - Math.floor(x);
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
-  // The track at equal distances, so a skate keeps the same speed all the way round.
-  function sample(track, n) {
+  // The sample track: a figure 8 of the same shape as the ∞ on sheet G.
+  function sampleFigure8() {
     const raw = [];
-    for (let i = 0; i <= n; i++) raw.push(track.point(i / n));
-    const cum = [0];
-    for (let i = 1; i <= n; i++) cum.push(cum[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
-    const pts = [];
-    let j = 0;
-    for (let k = 0; k < n; k++) {
-      const target = cum[n] * k / n;
-      while (j < n - 1 && cum[j + 1] < target) j++;
-      const u = (target - cum[j]) / ((cum[j + 1] - cum[j]) || 1);
-      pts.push([raw[j][0] + (raw[j + 1][0] - raw[j][0]) * u, raw[j][1] + (raw[j + 1][1] - raw[j][1]) * u]);
-    }
-    return { pts, n };
+    for (let i = 0; i < LAP_POINTS; i++) { const t = i / LAP_POINTS * 2 * Math.PI; raw.push([64 * Math.sin(t), 30 * Math.sin(t) * Math.cos(t)]); }
+    return raw;
   }
 
-  // Where a skate is at lap fraction f: its [x, z] on the ice, and the heading it faces.
+  // A sheet's strokes, joined into one path: each next stroke is the one whose end is nearest the last point.
+  function joinStrokes(strokes) {
+    const runs = (strokes || []).filter((s) => s && s.pts && s.pts.length > 1).map((s) => s.pts.map((p) => [p[0], p[1]]));
+    if (!runs.length) return null;
+    const used = runs.map(() => false);
+    used[0] = true;
+    let cur = runs[0].slice();
+    for (let k = 1; k < runs.length; k++) {
+      const end = cur[cur.length - 1];
+      let best = -1, rev = false, bd = Infinity;
+      runs.forEach((r, i) => {
+        if (used[i]) return;
+        const d1 = dist(end, r[0]), d2 = dist(end, r[r.length - 1]);
+        if (d1 < bd) { bd = d1; best = i; rev = false; }
+        if (d2 < bd) { bd = d2; best = i; rev = true; }
+      });
+      used[best] = true;
+      cur = cur.concat(rev ? runs[best].slice().reverse() : runs[best]);
+    }
+    return cur;
+  }
+
+  // Light smoothing (pencil jitter), then the path at equal distances, closed, so a foot keeps its speed.
+  function makeTrack(id, name, raw) {
+    const win = 2;
+    const sm = raw.map((_, i) => {
+      let x = 0, z = 0, c = 0;
+      for (let d = -win; d <= win; d++) { const p = raw[(i + d + raw.length) % raw.length]; x += p[0]; z += p[1]; c++; }
+      return [x / c, z / c];
+    });
+    const P = sm.concat([sm[0]]), cum = [0];
+    for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + dist(P[i], P[i - 1]));
+    const total = cum[cum.length - 1] || 1, pts = [];
+    let j = 0;
+    for (let k = 0; k < LAP_POINTS; k++) {
+      const target = total * k / LAP_POINTS;
+      while (j < P.length - 2 && cum[j + 1] < target) j++;
+      const u = (target - cum[j]) / ((cum[j + 1] - cum[j]) || 1);
+      pts.push([P[j][0] + (P[j + 1][0] - P[j][0]) * u, P[j][1] + (P[j + 1][1] - P[j][1]) * u]);
+    }
+    return { id, name, pts, n: LAP_POINTS };
+  }
+
+  // Where a foot is at lap fraction f: its [x, z] on the ice, and the heading it faces.
   function spot(track, f) {
     const n = track.n, x = frac(f) * n, i = Math.floor(x) % n, u = x - Math.floor(x);
     const a = track.pts[i], b = track.pts[(i + 1) % n];
@@ -56,34 +88,45 @@
     return s;
   }
 
-  // One skate, in its own frame: forward is +z, up is +y, the blade touches the ice at y = 0.
-  function skate(THREE, mats) {
-    const root = new THREE.Group(), foot = new THREE.Group();
-    root.add(foot);
-    const add = (geo, mat, x, y, z) => {
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
-      foot.add(m);
-    };
+  // The sample skate, for when no version has a model yet. Forward is +z, up is +y, the blade touches y = 0.
+  function sampleSkate(THREE, mats) {
+    const g = new THREE.Group();
+    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); };
     const sole = new THREE.ExtrudeGeometry(roundRect(THREE, 6.4, 16.4, 2.6), { depth: 0.8, bevelEnabled: false, curveSegments: 10 });
-    sole.rotateX(-Math.PI / 2);                                      // lies flat, its thickness up
+    sole.rotateX(-Math.PI / 2);
     add(sole, mats.wood, 0, 2.2, 0);
-    // the boot, drawn in profile (heel to toe, along z) and cut to a width of 4.6 across x
     const boot = new THREE.Shape();
     boot.moveTo(-7.8, 2.6); boot.lineTo(-7.8, 8.6); boot.quadraticCurveTo(-7.4, 11.4, -5.2, 11.8);
     boot.lineTo(-1.5, 12.0); boot.quadraticCurveTo(0.4, 10.4, 2.4, 9.6); boot.lineTo(5.6, 7.2);
     boot.quadraticCurveTo(8.2, 5.6, 8.0, 3.4); boot.lineTo(7.4, 2.6); boot.closePath();
     const upper = new THREE.ExtrudeGeometry(boot, { depth: 4.6, bevelEnabled: true, bevelSize: 0.35, bevelThickness: 0.35, bevelSegments: 3, curveSegments: 8 });
-    upper.rotateY(-Math.PI / 2);                                     // the profile runs along z, the width along x
+    upper.rotateY(-Math.PI / 2);
     add(upper, mats.boot, 2.3, 0, 0);
-    for (const z of [-5.2, 5.2]) add(new THREE.BoxGeometry(0.45, 2.0, 0.45), mats.metal, 0, 1.6, z);  // the stanchions
-    const runner = new THREE.Shape();                                // the blade, its toe turned up
+    for (const z of [-5.2, 5.2]) add(new THREE.BoxGeometry(0.45, 2.0, 0.45), mats.metal, 0, 1.6, z);
+    const runner = new THREE.Shape();
     runner.moveTo(-7.8, 0); runner.lineTo(6.9, 0); runner.quadraticCurveTo(8.7, 0.2, 8.9, 1.2);
     runner.lineTo(8.1, 1.0); runner.quadraticCurveTo(7.5, 0.5, 6.4, 0.6); runner.lineTo(-7.8, 0.6); runner.closePath();
     const blade = new THREE.ExtrudeGeometry(runner, { depth: 0.4, bevelEnabled: false });
-    blade.rotateY(-Math.PI / 2);                                     // the length runs along z
+    blade.rotateY(-Math.PI / 2);
     add(blade, mats.metal, 0.2, 0, 0);
-    return { root, foot };
+    return g;
+  }
+
+  // A model version, on the ice. The model is z up and forward is +y; the outer turn makes forward +z, as the sample has it.
+  function modelRig(THREE, parts) {
+    const inner = new THREE.Group();
+    inner.rotation.x = -Math.PI / 2;
+    for (const part of parts) {
+      const mesh = V.partMesh(part);
+      mesh.material = new THREE.MeshStandardMaterial({ color: (V.COLOR && V.COLOR[part.color]) || 0xdcbd86, roughness: 0.55, metalness: part.color === 'metal' ? 0.4 : 0 });
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      inner.add(mesh);
+    }
+    const outer = new THREE.Group();
+    outer.rotation.y = Math.PI;
+    outer.add(inner);
+    return outer;
   }
 
   // A pale ice with faint scratches, drawn once.
@@ -106,17 +149,18 @@
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(3, 2);
+    tex.repeat.set(12, 8);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   }
 
-  V.TRACKS = TRACKS;
+  V.joinStrokes = joinStrokes;
   V.createAnim = function (THREE, doc) {
     doc = doc || document;
     let built = null, open = false, loops = 0, playing = false, autoStop = null, raf = null, lastT = 0;
-    const track = sample(TRACKS.figure8, 720);
-    const cam = { theta: 0.6, phi: 0.95, radius: 150 };
+    let tracks = [], versions = [], track = null;
+    const cam = { theta: 0.6, phi: 0.95, radius: 150, target: [0, 0, 0] };
+    const rigCache = new Map();   // version id -> [foot 0, foot 1], each { root, foot }, built once
 
     const make = (tag, props, kids) => {
       const el = doc.createElement(tag);
@@ -127,65 +171,61 @@
     const button = (text, label, cls) => make('button', { type: 'button', textContent: text, className: cls || '', title: label, ['aria-label']: label });
 
     function build() {
-      const canvas = doc.createElement('canvas');   // the one canvas: the renderer draws into it and the stage shows it
+      const canvas = doc.createElement('canvas');
       let renderer;
       try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
       catch (e) { return null; }
       renderer.shadowMap.enabled = true;
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xf0f5f4);
-      const camera = new THREE.PerspectiveCamera(35, 1, 1, 2000);
+      scene.background = new THREE.Color(0xeef5f5);
+      const camera = new THREE.PerspectiveCamera(35, 1, 1, 4000);
       scene.add(new THREE.HemisphereLight(0xffffff, 0x9bb0b8, 1.6));
       const sun = new THREE.DirectionalLight(0xffffff, 1.8);
       sun.position.set(-120, 260, 160);
       sun.castShadow = true;
       sun.shadow.mapSize.set(2048, 2048);
-      Object.assign(sun.shadow.camera, { left: -160, right: 160, top: 120, bottom: -120, near: 10, far: 800 });
+      Object.assign(sun.shadow.camera, { left: -300, right: 300, top: 240, bottom: -240, near: 10, far: 1200 });
       scene.add(sun);
 
-      const iceMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: iceTexture(THREE, doc), roughness: 0.2 });
-      const ice = new THREE.Mesh(new THREE.PlaneGeometry(340, 220), iceMat);
+      const ice = new THREE.Mesh(new THREE.PlaneGeometry(900, 700), new THREE.MeshStandardMaterial({ color: 0xffffff, map: iceTexture(THREE, doc), roughness: 0.2 }));
       ice.rotation.x = -Math.PI / 2;
       ice.receiveShadow = true;
       scene.add(ice);
-      const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(track.pts.map((p) => new THREE.Vector3(p[0], 0.08, p[1]))),
-        new THREE.LineBasicMaterial({ color: 0x6f96a6, transparent: true, opacity: 0.7 }));
-      scene.add(line);
-
+      const trackLine = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x6f96a6, transparent: true, opacity: 0.7 }));
+      scene.add(trackLine);
       const mats = {
         wood: new THREE.MeshStandardMaterial({ color: 0xb0855a, roughness: 0.65 }),
         boot: new THREE.MeshStandardMaterial({ color: 0xfffdf7, roughness: 0.5 }),
         metal: new THREE.MeshStandardMaterial({ color: 0xe4ebf0, roughness: 0.25, metalness: 0.35 }),
       };
-      const a = skate(THREE, mats), b = skate(THREE, mats);
-      scene.add(a.root, b.root);
 
-      // The panel itself
       const panel = make('div', { id: 'animPanel', hidden: true });
       const trackSel = make('select', { id: 'animTrack' });
       trackSel.setAttribute('aria-label', 'Track');
-      for (const [key, t] of Object.entries(TRACKS)) trackSel.append(make('option', { value: key, textContent: t.name }));
       const playB = button('▶ Play', 'Play');
       const pauseB = button('⏸ Pause', 'Pause');
       const stopB = button('■ Stop', 'Back to the start and stop');
       const closeB = button('✕ Close', 'Close the animation', 'go');
+      const versionBox = make('div', { id: 'animVersions', className: 'row' });
+      versionBox.setAttribute('role', 'group');
+      versionBox.setAttribute('aria-label', 'Which versions to show');
       const stage = make('div', { id: 'animStage' });
-      canvas.setAttribute('aria-label', 'Animation: drag to turn, pinch or scroll to zoom');
       stage.append(canvas);
       const slider = make('input', { id: 'animSlider', type: 'range', min: 0, max: 1000, value: 0 });
       slider.setAttribute('aria-label', 'Where in the lap');
       const lap = make('p', { id: 'animLap', className: 'quiet small' });
-      const note = make('p', { id: 'animNote', className: 'small', textContent: 'Two skates go round the loop, one a quarter lap behind the other. On each push the blade leaves the ice, swings, and comes down again. Drag to turn the view; pinch or scroll to zoom.' });
-      panel.append(make('div', { className: 'animTop' }, [trackSel, playB, pauseB, stopB, closeB]), stage, slider, lap, note);
+      const note = make('p', { id: 'animNote', className: 'small', textContent: 'Each version is a pair of copies of the model, one per foot, a little behind the one before. On each push the blade leaves the ice, swings, and comes down again. Drag to turn the view; pinch or scroll to zoom.' });
+      panel.append(make('div', { className: 'animTop' }, [trackSel, playB, pauseB, stopB, closeB]), versionBox, stage, slider, lap, note);
       doc.body.append(panel);
 
-      const ui = { panel, canvas, stage, slider, lap, playB, pauseB, scene, camera, renderer, a, b };
+      const ui = { panel, canvas, stage, slider, lap, playB, pauseB, trackSel, versionBox, scene, camera, renderer, trackLine, mats };
 
       function view() {
         cam.phi = clamp(cam.phi, 0.15, 1.45);
-        cam.radius = clamp(cam.radius, 40, 600);
-        camera.position.set(cam.radius * Math.sin(cam.phi) * Math.sin(cam.theta), cam.radius * Math.cos(cam.phi), cam.radius * Math.sin(cam.phi) * Math.cos(cam.theta));
-        camera.lookAt(0, 0, 0);
+        cam.radius = clamp(cam.radius, 20, 1500);
+        const [tx, ty, tz] = cam.target;
+        camera.position.set(tx + cam.radius * Math.sin(cam.phi) * Math.sin(cam.theta), ty + cam.radius * Math.cos(cam.phi), tz + cam.radius * Math.sin(cam.phi) * Math.cos(cam.theta));
+        camera.lookAt(tx, ty, tz);
       }
       function size() {
         const w = Math.max(stage.clientWidth, 1), h = Math.max(stage.clientHeight, 1);
@@ -194,16 +234,39 @@
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
       }
-      function place(sk, s, p) {
-        sk.root.position.set(s.x, 0, s.z);
-        sk.root.rotation.y = s.heading;
-        sk.foot.position.y = p.up;
-        sk.foot.rotation.x = p.tilt;
+      function place(rig, s, p) {
+        rig.root.position.set(s.x, 0, s.z);
+        rig.root.rotation.y = s.heading;
+        rig.foot.position.y = p.up;
+        rig.foot.rotation.x = p.tilt;
+      }
+      // The feet of the versions that are on are built once, then shown or hidden.
+      function feetOn() {
+        const out = [];
+        versions.forEach((v, vi) => {
+          if (rigCache.has(v.id)) rigCache.get(v.id).forEach((r) => { r.root.visible = !!v.on; });
+          if (!v.on) return;
+          if (!rigCache.has(v.id)) {
+            const pair = [0, 1].map((k) => {
+              const root = new THREE.Group(), foot = new THREE.Group();
+              foot.add(v.parts ? modelRig(THREE, v.parts) : sampleSkate(THREE, mats));
+              root.add(foot);
+              scene.add(root);
+              return { root, foot, k, vi };
+            });
+            rigCache.set(v.id, pair);
+          }
+          for (const r of rigCache.get(v.id)) { r.vi = vi; out.push(r); }
+        });
+        return out;
       }
       // Draw the scene at the current lap.
       function show() {
-        place(a, spot(track, loops), push(frac(loops * PUSHES)));
-        place(b, spot(track, loops + APART), push(frac(loops * PUSHES + 0.5)));
+        if (!track) return;
+        for (const rig of feetOn()) {
+          const lag = rig.vi * VERSION_GAP + rig.k * APART;
+          place(rig, spot(track, loops + lag), push(frac(loops * PUSHES + (rig.k ? 0.5 : 0))));
+        }
         slider.value = String(Math.round(frac(loops) * 1000));
         lap.textContent = `Lap ${Math.floor(loops) + 1}${playing ? '' : ' · paused'}`;
         playB.textContent = playing ? '▶ Playing' : '▶ Play';
@@ -224,6 +287,17 @@
       ui.kick = () => { if (!raf) { lastT = 0; raf = requestAnimationFrame(tick); } };
       ui.show = show;
       ui.size = size;
+      ui.setTrack = (t) => {
+        track = t;
+        trackLine.geometry.dispose();
+        trackLine.geometry = new THREE.BufferGeometry().setFromPoints(t.pts.map((p) => new THREE.Vector3(p[0], 0.08, p[1])));
+        let cx = 0, cz = 0;
+        for (const p of t.pts) { cx += p[0]; cz += p[1]; }
+        cam.target = [cx / t.pts.length, 0, cz / t.pts.length];
+        let far = 0;
+        for (const p of t.pts) far = Math.max(far, Math.hypot(p[0] - cam.target[0], p[1] - cam.target[2]));
+        cam.radius = Math.max(60, far * 1.9);
+      };
 
       // Turn with one pointer, zoom with a pinch or the wheel.
       const pts = new Map();
@@ -251,14 +325,42 @@
       stopB.addEventListener('click', () => { playing = false; autoStop = null; loops = 0; show(); ui.kick(); });
       closeB.addEventListener('click', () => api.close());
       slider.addEventListener('input', () => { loops = Math.floor(loops) + Number(slider.value) / 1000; show(); });
+      trackSel.addEventListener('change', () => { ui.setTrack(tracks[trackSel.selectedIndex]); show(); });
       root.addEventListener('resize', () => { if (open) { size(); show(); } });
       return ui;
     }
 
+    // The track list and the version boxes, from what the open call gives.
+    function fill(trackId) {
+      built.trackSel.replaceChildren(...tracks.map((t, i) => make('option', { value: String(i), textContent: t.name })));
+      built.trackSel.selectedIndex = Math.max(0, tracks.findIndex((t) => t.id === trackId));
+      built.versionBox.replaceChildren(...versions.map((v) => {
+        const box = make('input', { type: 'checkbox', checked: !!v.on });
+        box.addEventListener('change', () => { v.on = box.checked; built.show(); built.kick(); });
+        return make('label', { className: 'tick' }, [box, doc.createTextNode(` ${v.label}`)]);
+      }));
+    }
+
     const api = {
-      open() {
+      // tracks: [{ id, name, strokes }] or [{ id, name, pts }]; versions: [{ id, label, parts }] (parts null: the sample skate);
+      // track: the id to start on. The sample figure 8 is always in the list.
+      open(opts) {
+        const o = opts || {};
+        const drawn = (o.tracks || []).map((t) => {
+          const raw = t.pts || joinStrokes(t.strokes);
+          return raw && raw.length > 2 ? { id: t.id, name: t.name, raw } : null;
+        }).filter(Boolean);
+        tracks = [{ id: 'figure8', name: 'Figure 8 (sample)', raw: sampleFigure8() }, ...drawn].map((t) => makeTrack(t.id, t.name, t.raw));
+        const vs = (o.versions || []).map((v) => Object.assign({}, v));
+        versions = vs.length ? vs : [{ id: 'sample', label: 'Sample skate', parts: null }];
+        // the latest version is on to start; the others are off until they are ticked
+        versions.forEach((v, i) => { v.on = i === versions.length - 1; });
         if (!built) built = build();
         if (!built) return false;
+        rigCache.forEach((pair) => pair.forEach((r) => { r.root.visible = false; }));   // only the versions asked for show
+        const want = tracks.find((t) => t.id === o.track) || tracks.find((t) => t.id !== 'figure8') || tracks[0];
+        built.setTrack(want);
+        fill(want.id);
         built.panel.hidden = false;
         open = true;
         built.size();
