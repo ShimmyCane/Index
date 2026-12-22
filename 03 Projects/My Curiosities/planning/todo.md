@@ -3,13 +3,15 @@
 For the tutor. Privacy follow-ups and anything about a person are not listed here. Updated 2026-12-22.
 
 ## Waiting for a yes or an answer
-- [ ] Apply `supabase/001_mc_tutor.sql` to the family database. It needs someone present to confirm.
+- [x] Apply `supabase/001_mc_tutor.sql` to the family database (2026-12-22)
+- [x] Load topics, profiles and questions; 20 Questions page (2026-12-22)
+- [ ] Read the 20 Questions answers and update the profiles
 - [ ] Which topic first? My suggestion: chance and dice, because it needs only a dice.
 - [ ] New seed "Fair Shares": yes, no, or later (`new_repos.md`)
 - [ ] Questions in `../convo/convo v0.4.md`
 
 ## Next, once the tables are in
-- [ ] Run `supabase/test_001_mc_tutor.sql` on the live database (it undoes itself)
+- [x] Run `supabase/test_001_mc_tutor.sql` on the live database: 31 of 31 (2026-12-22)
 - [ ] Load the topics: `node tools/build_topics.js --sql`
 - [ ] Load the profiles, observations and plans
 - [ ] Let the app read topics and prompts from the database, with the device copy as a fallback

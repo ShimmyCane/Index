@@ -31,3 +31,12 @@ Round 4. Follows convo v0.3. Jimmy asked for the tutor itself: read every lesson
 2. **New seed "Fair Shares"** (division, then fractions). It is the clearest gap across the learning repos. a. Start it now. b. Recommended: wait for the Multiply ticket, then decide. c. No.
 3. **New repos.** Recommended: none today (`planning/new_repos.md`). Agree?
 4. **Week 0.** Will you ask everyone the three questions in `planning/first_eight_weeks.md`, and write the answers down exactly as said? Put the answers in the app or the database, not in this file: it is public.
+
+## Later the same day
+
+Asked: apply the tables, flag the items as tickets, show what is held for each person, and make a page like a game of 20 questions.
+
+- The tables are live and loaded. The access test passes 31 of 31 on the live project.
+- Four more tickets for records that no longer match (`planning/tickets.md`).
+- `questions.html`: 20 questions. A grown-up signs in and picks a name; each person has their own set, kept in the database, not in this repo. Without sign-in it asks a general set and keeps the answers on the device.
+- 20 questions at once is more than "two prompts a day". It is a game you asked for; the daily rule stays for everything else.

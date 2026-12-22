@@ -12,3 +12,4 @@
 - **Check a public ticket for what it points at,** not only for names. A ticket saying "remove the private file at..." is a map to it. Tell the owner directly.
 - **Long-running helpers should save as they go.** Seven stopped at once on a usage limit; the ones that wrote their report in pieces lost little.
 - **Check links on the live site.** Two links in a graduated repo looked wrong in the code and were 404 on the page.
+- **A queue that sends to a database needs one sender at a time.** Two quick taps would have sent one answer twice and dropped another. Test fast taps against a slow pretend server.

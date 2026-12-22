@@ -2,6 +2,15 @@
 
 Newest batch first. Status is copied by hand at each review; the ticket itself is the truth. Checked before opening: no repo below had any earlier ticket, and each idea was compared with that repo's own notes.
 
+## 2026-12-22, second batch (4): records that no longer match
+
+| Repo | Ticket | Status |
+|---|---|---|
+| Learning-Kangaroo | [README points to two pages that were archived](https://github.com/ShimmyCane/Learning-Kangaroo/issues/46) | open |
+| Speech-Therapy | [Schematic still says "No code yet"](https://github.com/ShimmyCane/Speech-Therapy/issues/20) | open |
+| Learning-to-Draw | [Schematic says 50 sheets; the checker passes 79](https://github.com/ShimmyCane/Learning-to-Draw/issues/11) | open |
+| Better-Parenting | [Scenario count differs between CLAUDE.md and the data](https://github.com/ShimmyCane/Better-Parenting/issues/3) | open |
+
 ## 2026-12-22, first batch (18)
 
 | Repo | Ticket | Status |

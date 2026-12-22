@@ -4,7 +4,8 @@
 
 - **Built:** `research/` (16 topics from one `topics.json`, 2 teaching notes), `planning/`, `palace/family_curiosities.json`, `tools/build_topics.js`. The app is unchanged at 0.1.0.
 - **Tickets:** 18 opened on 2026-12-22 in Mind-Palace and the 16 learning repos (`planning/tickets.md`).
-- **Database:** `supabase/001_mc_tutor.sql`, 12 tables in two layers. Rehearsed locally with the topics and the people seed: loads twice cleanly, 31 of 31 access checks. **Not applied:** the Supabase tool asks the owner to confirm, and the first try timed out with nobody there. Tell the owner before trying again. Checked after the timeout: nothing had been created.
+- **20 Questions:** `questions.html` (0.2.0). Signed in, each person answers their own set (prompts at sort 100 to 119); signed out, a general set stays on the device. An asked-for exception to two prompts a day.
+- **Database:** `supabase/001_mc_tutor.sql`, 12 tables in two layers. Rehearsed locally with the topics and the people seed: loads twice cleanly, 31 of 31 access checks. **Applied to the live Family project 2026-12-22**, topics, profiles and questions loaded, access test 31/31 live.
 - **People:** profiles were built from the evidence and are in the gitignored `private/` folder of that session, sent to the owner as files. They go into the database after the tables do.
 - **Next:** apply, test live, load topics and people, then a first run by hand.
 
