@@ -36,6 +36,15 @@
   </nav>
 
   <aside id="side">
+    <section class="panel" data-collapsed="true">
+      <button class="panelHead" type="button" aria-expanded="false">🗂️ <span>Sheets<span id="sheetCount"></span></span><i>▾</i></button>
+      <div class="panelBody">
+        <div class="row"><button id="addView" type="button">＋ 3-D view</button></div>
+        <div class="row"><button id="foldOthers" type="button">Fold others</button><button id="unfoldAll" type="button">Unfold all</button></div>
+        <div class="row"><button id="stagger" type="button">Stagger</button><button id="spread" type="button">Spread</button></div>
+        <ul id="sheetList" class="sheets"></ul>
+      </div>
+    </section>
     <section class="panel" data-collapsed="false">
       <button class="panelHead" type="button" aria-expanded="true">📄 <span id="sheetName">Sheet</span><i>▾</i></button>
       <div class="panelBody">
@@ -121,6 +130,7 @@
   <script src="js/store.js?b=0.3.0"></script>
   <script src="js/voice.js?b=0.3.0"></script>
   <script src="js/cloud.js?b=0.3.0"></script>
+  <script src="js/board.js?b=0.3.0"></script>
   <script src="js/app.js?b=0.3.0"></script>
 </body>
 </html>

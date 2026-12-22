@@ -4,7 +4,7 @@
   'use strict';
   const V = window.VL;
   const BUILD = '0.3.0';
-  const W = 640, H = 460, BAR = 34;               // a sheet on the board, in board units
+  const B = V.board, { W, H, BAR } = B;           // a sheet on the board, in board units (js/board.js)
   const LOD = { card: 240, live: 1000 };          // on-screen widths where the detail changes
   const $ = (s) => document.querySelector(s);
   const uid = (p) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -40,7 +40,7 @@
   const current = () => W0 || (W0 = world());
   const modelKey = () => `${viewRev}|${state.entries.map((e) => `${e.id}:${e.status[0]}${e.rev ?? ''}`).join(',')}`;
   let mkey = '';
-  const contentKey = (s) => `${mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w]}`;
+  const contentKey = (s) => `${!!s.rect.see}|${s.kind === 'view' ? JSON.stringify(s.rect.cam || null) : ''}|${mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w]}`;
 
   function newSheet(kind, x, y, id, letter) {
     const s = { id, letter: letter || null, kind, name: KINDS[kind], def: null, rect: { x, y }, strokes: [], speech: [], takes: [], note: '', made_at: null, status: 'draft', reply: '', dirty: true };
@@ -59,22 +59,67 @@
     state.view = { x: -40, y: -40, z: 0.8 };
   }
   const nextLetter = () => V.letter(state.sheets.reduce((m, s) => (s.letter ? Math.max(m, V.letterIndex(s.letter)) : m), -1) + 1);
-  // The first empty place on the board, filling rows of two.
-  function freeSpot() {
-    for (let row = 0; ; row++) for (let col = 0; col < 2; col++) {
-      const x = col * 680, y = row * 540;
-      if (!state.sheets.some((s) => Math.abs(s.rect.x - x) < W && Math.abs(s.rect.y - y) < H + BAR)) return [x, y];
-    }
-  }
   function addSheet() {
-    const letter = nextLetter(), [x, y] = freeSpot();
+    const letter = nextLetter(), [x, y] = B.freeSpot(state.sheets);
     const s = newSheet('sheet', x, y, `${prefs.invention}-${letter}`, letter);
+    s.rect.z = B.nextZ(state.sheets);
     state.sheets.push(s);
     state.active = s.id;
     fit([s]);
     touch(s);
     panels();
   }
+  // ---------- the roll: folding, see-through, order, more views (js/board.js) --
+  function place(s, to) {
+    s.rect = Object.assign({}, s.rect, to);
+    touch(s); panels(); draw();
+  }
+  function fold(s) {
+    cache.delete(s.id);
+    place(s, { folded: !s.rect.folded });
+  }
+  function raise(s) { if (B.front(state.sheets, s)) { touch(s); draw(); } }
+  const sheetActions = {
+    fold,
+    see: (s) => { cache.delete(s.id); place(s, { see: !s.rect.see }); },
+    go: (s) => {
+      state.active = s.id;
+      if (s.rect.folded) fold(s);
+      raise(s); fit([s]); panels();
+    },
+  };
+  function foldOthers() {
+    for (const s of state.sheets) if (s.id !== state.active && !s.rect.folded) fold(s);
+  }
+  function unfoldAll() { for (const s of state.sheets) if (s.rect.folded) fold(s); }
+  function arrange(how) {
+    how(state.sheets).forEach(touch);
+    fit(state.sheets); panels();
+  }
+  // Another look at the same model, with its own camera.
+  function addView() {
+    const [x, y] = B.freeSpot(state.sheets);
+    const s = newSheet('view', x, y, `${prefs.invention}-${uid('view')}`);
+    const turn = state.sheets.filter((q) => q.kind === 'view').length;
+    s.rect.z = B.nextZ(state.sheets);
+    s.rect.cam = { theta: ANGLE.theta + turn * 1.57, phi: ANGLE.phi };
+    state.sheets.push(s);
+    state.active = s.id;
+    fit([s]); touch(s); panels();
+  }
+  // The one renderer draws every view: lend it this sheet's angle, then give it back.
+  const ANGLE = { theta: -0.75, phi: 1.12 };      // until a view has been turned by hand
+  const angleOf = (s) => Object.assign({}, ANGLE, s.rect.cam);
+  function withCamera(s, paint) {
+    if (s.id === liveId) return paint();
+    const keep = Object.assign({}, view3d.camera);
+    Object.assign(view3d.camera, angleOf(s));
+    const out = paint();
+    Object.assign(view3d.camera, keep);
+    view3d.draw();
+    return out;
+  }
+  let liveId = null;                              // the view sheet the live 3-D camera belongs to
   // What a sheet is, whether said, typed or picked. The latest one wins.
   function define(s, kind, how) {
     if (!s || s.kind === 'view' || s.partial) return;
@@ -154,26 +199,31 @@
   // ---------- board geometry -------------------------------------------------
   const size = () => ({ w: board.clientWidth, h: board.clientHeight });
   function screenRect(s) {
-    const z = state.view.z;
-    const x = (s.rect.x - state.view.x) * z, y = (s.rect.y - state.view.y) * z;
-    const bar = Math.max(BAR * z, 20);
-    return { x, y, w: W * z, h: H * z, bar, body: { x, y: y + BAR * z, w: W * z, h: H * z } };
+    const k = state.view.z, folded = !!s.rect.folded;
+    const x = (s.rect.x - state.view.x) * k, y = (s.rect.y - state.view.y) * k;
+    const w = folded ? Math.max(B.TAB * k, 96) : W * k;
+    const tall = Math.max(BAR * k, folded ? 22 : 14);        // the title as drawn: a name stays readable far out
+    return { x, y, w, h: folded ? 0 : H * k, bar: tall, folded, body: { x, y: y + tall, w, h: folded ? 0 : H * k } };
   }
   // A sheet that fills most of the board is drawn live, as is the one in use.
   const level = (s, r) => (r.w < LOD.card ? 'card' : r.w > Math.min(LOD.live, size().w * 0.7) || s.id === state.active ? 'live' : 'preview');
-  const onScreen = (r) => { const v = size(); return r.x < v.w && r.y < v.h && r.x + r.w > 0 && r.y + r.h + r.bar > 0; };
+  const onScreen = (r) => { const v = size(); return r.x < v.w && r.y < v.h && r.x + r.w > 0 && r.y + r.bar + r.h > 0; };
+  // The fold control at the right of a title: at least 44 px for a finger, reaching above a thin title.
+  // A tiny sheet has none (use the Sheets panel); a folded one unfolds from its control or a second tap.
+  const foldable = (r) => r.w >= 96 && r.bar >= 12;
   function hit(x, y) {
-    for (let i = state.sheets.length - 1; i >= 0; i--) {
-      const s = state.sheets[i], r = screenRect(s);
-      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.body.y + r.body.h) return { sheet: s, rect: r, bar: y < r.body.y };
+    const list = B.ordered(state.sheets).reverse();           // the top sheet first
+    for (const s of list) {
+      const r = screenRect(s), base = r.y + r.bar;
+      if (foldable(r) && x >= r.x + r.w - 44 && x <= r.x + r.w && y >= Math.min(r.y, base - 44) && y <= base) return { sheet: s, rect: r, bar: true, control: true };
+      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= base + r.h) return { sheet: s, rect: r, bar: y < base };
     }
     return null;
   }
   const toInches = (s, r, x, y) => [s.win.u0 + (x - r.body.x) * s.win.w / r.body.w, s.win.v0 + (y - r.body.y) * s.win.w / r.body.w];
   function fit(list) {
     if (!list.length) return;
-    const x0 = Math.min(...list.map((s) => s.rect.x)), y0 = Math.min(...list.map((s) => s.rect.y));
-    const x1 = Math.max(...list.map((s) => s.rect.x + W)), y1 = Math.max(...list.map((s) => s.rect.y + H + BAR));
+    const { x0, y0, x1, y1 } = B.bounds(list);
     const v = size();
     const z = Math.min((v.w - 24) / (x1 - x0), (v.h - 100) / (y1 - y0));
     state.view = { z, x: x0 - (v.w / z - (x1 - x0)) / 2, y: y0 - (v.h / z - (y1 - y0)) / 2 + 22 / z }; // the tools sit along the bottom
@@ -182,23 +232,28 @@
 
   // ---------- painting ------------------------------------------------------
   // Paints a sheet's body (not its title) into box, at the given level of detail.
-  function paintBody(c, s, box, lv) {
+  function paintBody(c, s, box, lv, opaque) {
     if (!s.win) return;
     c.save();
     c.beginPath(); c.rect(box.x, box.y, box.w, box.h); c.clip();
     c.fillStyle = V.PAPER;
+    c.globalAlpha = s.rect.see && !opaque ? 0.35 : 1;          // tracing paper: what lies under shows
     c.fillRect(box.x, box.y, box.w, box.h);
+    c.globalAlpha = 1;
     const w = current();
     if (s.kind === 'view') {
       if (view3d) {
         view3d.set(w.model.parts, w.marked);
-        c.drawImage(view3d.snapshot(Math.min(box.w, 1600), Math.min(box.w, 1600) * H / W), box.x, box.y, box.w, box.h);
+        const still = withCamera(s, () => view3d.snapshot(Math.min(box.w, 1600), Math.min(box.w, 1600) * H / W));
+        c.globalAlpha = s.rect.see && !opaque ? 0.6 : 1;
+        c.drawImage(still, box.x, box.y, box.w, box.h);
+        c.globalAlpha = 1;
       } else { c.fillStyle = V.INK; c.font = '14px system-ui'; c.fillText('3-D is not available in this browser.', box.x + 12, box.y + 24); }
     } else {
       V.paintDrawing(c, V.derive(w.model, s), s.win, box, { level: lv, marked: w.marked });
       if (w.ghostIds.size) V.paintDrawing(c, V.derive(w.ghost, s).filter((p) => w.ghostIds.has(p.id)), s.win, box, { level: lv, ghost: true });
       V.paintStrokes(c, s.strokes || [], s.win, box);
-      if (s.kind === 'sheet' && !(s.strokes || []).length && lv !== 'card') hint(c, box, ['Draw here.', 'Then say “this is a plan” or “this is an elevation”.']);
+      if (s.kind === 'sheet' && !(s.strokes || []).length && lv !== 'card' && !s.rect.see) hint(c, box, ['Draw here.', 'Then say “this is a plan” or “this is an elevation”.']);
     }
     if (s.kind === 'view' && !w.model.parts.length && lv !== 'card') hint(c, box, ['Nothing built yet.']);
     c.restore();
@@ -212,11 +267,11 @@
     c.textAlign = 'left';
   }
   // A small stored picture of a sheet: 256 px for far away, 1200 px for middle distance.
-  function picture(s, lv) {
+  function picture(s, lv, opaque) {
     const width = lv === 'card' ? 256 : 1200;
     const c = document.createElement('canvas');
     c.width = width; c.height = Math.round(width * H / W);
-    paintBody(c.getContext('2d'), s, { x: 0, y: 0, w: c.width, h: c.height }, lv);
+    paintBody(c.getContext('2d'), s, { x: 0, y: 0, w: c.width, h: c.height }, lv, opaque);
     return c;
   }
   let building = false, queue = [];
@@ -226,7 +281,7 @@
     setTimeout(() => {
       const job = queue.shift();                 // opening another invention empties the queue
       const s = job && sheetById(job.id);
-      if (s && !s.partial) {
+      if (s && !s.partial && !s.rect.folded && onScreen(screenRect(s))) {
         const hold = cache.get(job.id) || {};
         hold[job.lv] = { canvas: picture(s, job.lv), key: contentKey(s) };
         cache.set(job.id, hold);
@@ -243,7 +298,9 @@
     drawQueued = true;
     requestAnimationFrame(paintBoard);
   }
+  let paintMs = 0;                                 // the last paint, for the tests
   function paintBoard() {
+    const began = performance.now();
     drawQueued = false;
     const v = size(), z = state.view.z;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -255,27 +312,32 @@
     ctx.fillStyle = '#c9c0ac';
     for (let x = ((-state.view.x * z) % step + step) % step; x < v.w; x += step) for (let y = ((-state.view.y * z) % step + step) % step; y < v.h; y += step) ctx.fillRect(x - 1, y - 1, 2, 2);
     let live3d = null;
-    for (const s of state.sheets) {
+    const seen = new Set();
+    for (const s of B.ordered(state.sheets)) {       // bottom first
       const r = screenRect(s);
       if (!onScreen(r)) continue;
+      seen.add(s.id);
       const lv = level(s, r);
       const on = s.id === state.active;
-      ctx.fillStyle = 'rgba(45,42,38,0.18)';
-      ctx.fillRect(r.x + 4, r.y + 5, r.w, BAR * z + r.body.h);
+      if (!s.rect.see) { ctx.fillStyle = 'rgba(45,42,38,0.18)'; ctx.fillRect(r.x + 4, r.y + 5, r.w, r.bar + r.h); }
       let note = '';
-      if (s.partial && lv === 'live') fetchSheet(s);
-      if (s.partial) {
+      if (s.partial && lv === 'live' && !r.folded) fetchSheet(s);
+      if (r.folded) { /* only its name: nothing is painted, built or fetched */ }
+      else if (s.partial) {
+        ctx.globalAlpha = s.rect.see ? 0.5 : 1;
         ctx.fillStyle = V.PAPER;
         ctx.fillRect(r.body.x, r.body.y, r.body.w, r.body.h);
         if (s.thumb && s.thumb.complete) ctx.drawImage(s.thumb, r.body.x, r.body.y, r.body.w, r.body.h);
+        ctx.globalAlpha = 1;
         note = 'loading…';
       } else if (lv === 'live') {
-        if (s.kind === 'view' && on && view3d) live3d = { s, r };
+        // the live 3-D sits above the canvas, so only a view with nothing lying over it may be live
+        if (s.kind === 'view' && on && view3d && !s.rect.see && !B.covered(state.sheets, s)) live3d = { s, r };
         else paintBody(ctx, s, r.body, 'live');
       } else {
-        const have = (cache.get(s.id) || {})[lv];
-        if (have) ctx.drawImage(have.canvas, r.body.x, r.body.y, r.body.w, r.body.h);
-        else { ctx.fillStyle = V.PAPER; ctx.fillRect(r.body.x, r.body.y, r.body.w, r.body.h); }
+        const held = cache.get(s.id) || {}, have = held[lv], stand = have || held.card;
+        if (stand) ctx.drawImage(stand.canvas, r.body.x, r.body.y, r.body.w, r.body.h);
+        else { ctx.globalAlpha = s.rect.see ? 0.35 : 1; ctx.fillStyle = V.PAPER; ctx.fillRect(r.body.x, r.body.y, r.body.w, r.body.h); ctx.globalAlpha = 1; }
         if (!have || have.key !== contentKey(s)) {
           note = have ? 'updating…' : 'drawing…';
           if (!queue.some((q) => q.id === s.id && q.lv === lv)) queue.push({ id: s.id, lv });
@@ -283,46 +345,58 @@
       }
       // title bar
       ctx.fillStyle = on ? '#2d2a26' : '#f4efe2';
-      ctx.fillRect(r.x, r.y, r.w, BAR * z);
+      ctx.fillRect(r.x, r.y, r.w, r.bar);
       ctx.strokeStyle = '#2d2a26';
       ctx.lineWidth = on ? 3 : 1.5;
-      ctx.strokeRect(r.x, r.y, r.w, BAR * z + r.body.h);
+      ctx.strokeRect(r.x, r.y, r.w, r.bar + r.h);
       const font = Math.min(Math.max(15 * z, 9), 18);
+      const mid = r.y + r.bar / 2, control = foldable(r) ? Math.min(Math.max(r.bar * 1.3, 22), 44) : 0;
       ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
       ctx.font = `600 ${font}px system-ui, sans-serif`;
       ctx.textBaseline = 'middle';
       const stale = viewRev !== null ? ` · revision ${viewRev}` : s.made_at !== null && s.made_at !== V.revision(state.entries) ? ` · drawn on revision ${s.made_at}, model is at ${V.revision(state.entries)}` : '';
       const tag = s.status === 'sent' ? ' · waiting for the AI' : '';
       ctx.save();
-      ctx.beginPath(); ctx.rect(r.x, r.y, r.w, BAR * z); ctx.clip();
+      ctx.beginPath(); ctx.rect(r.x, r.y, r.w - control, r.bar); ctx.clip();
       let left = r.x + 10 * z;
       if (s.letter) {                                   // the letter is how you name a sheet when you talk
         ctx.font = `800 ${font * 1.15}px system-ui, sans-serif`;
         const wide = ctx.measureText(s.letter).width + font * 0.8;
         ctx.fillStyle = on ? '#ffe3a8' : '#2d2a26';
-        ctx.fillRect(left, r.y + BAR * z / 2 - font * 0.85, wide, font * 1.7);
+        ctx.fillRect(left, mid - font * 0.85, wide, font * 1.7);
         ctx.fillStyle = on ? '#2d2a26' : '#fffdf7';
-        ctx.fillText(s.letter, left + font * 0.4, r.y + BAR * z / 2);
+        ctx.fillText(s.letter, left + font * 0.4, mid);
         left += wide + font * 0.6;
         ctx.font = `600 ${font}px system-ui, sans-serif`;
         ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
       }
-      ctx.fillText(s.name + tag + stale, left, r.y + BAR * z / 2);
-      if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - 10 * z, r.y + BAR * z / 2); ctx.textAlign = 'left'; }
+      ctx.fillText(s.name + tag + stale, left, mid);
+      if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - control - 8 * z, mid); ctx.textAlign = 'left'; }
       ctx.restore();
+      if (control) {
+        ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
+        ctx.textAlign = 'center';
+        ctx.font = `700 ${Math.max(font * 1.2, 13)}px system-ui, sans-serif`;
+        ctx.fillText(r.folded ? '▸' : '▾', r.x + r.w - control / 2, mid);
+        ctx.textAlign = 'left';
+      }
       ctx.textBaseline = 'alphabetic';
     }
     place3d(live3d);
+    B.trim(cache, state.sheets, seen);
+    queue = queue.filter((q) => seen.has(q.id));
+    paintMs = performance.now() - began;
     build();
   }
   // The one live 3-D view sits over the active 3-D sheet.
   function place3d(at) {
     const holder = $('#live3d');
-    if (!at || !view3d) { holder.hidden = true; return; }
+    if (!at || !view3d) { holder.hidden = true; liveId = null; return; }
     const r = at.r, w = current();
     holder.hidden = false;
     Object.assign(holder.style, { left: `${r.body.x}px`, top: `${r.body.y + board.offsetTop}px`, width: `${r.body.w}px`, height: `${r.body.h}px` });
     view3d.set(w.model.parts, w.marked);
+    if (liveId !== at.s.id) { liveId = at.s.id; Object.assign(view3d.camera, angleOf(at.s)); }
     view3d.size(Math.min(r.body.w * dpr, 2000), Math.min(r.body.w * dpr, 2000) * H / W);
     view3d.draw();
   }
@@ -382,6 +456,7 @@
   }
 
   function startPinch() {
+    if (gesture && gesture.kind === 'sheet' && gesture.moved) touch(gesture.s);
     const [a, b] = [...pointers.values()];
     dropStroke();
     gesture = { kind: 'pinch', v: Object.assign({}, state.view), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1 };
@@ -408,7 +483,7 @@
     }
     if (e.pointerType === 'pen') gesture = null;
     const draws = e.pointerType === 'pen' || (e.pointerType === 'mouse' && e.button === 0) || (e.pointerType === 'touch' && prefs.fingerDraw && !penSeen);
-    if (h && h.bar) { gesture = { kind: 'sheet', id: e.pointerId, s: h.sheet, from: [x, y], rect: Object.assign({}, h.sheet.rect), moved: false }; return; }
+    if (h && h.bar) { gesture = { kind: 'sheet', id: e.pointerId, s: h.sheet, from: [x, y], rect: Object.assign({}, h.sheet.rect), control: h.control, moved: false }; return; }
     if (h && draws && tool !== 'hand' && isDrawing(h.sheet) && viewRev === null && !h.sheet.partial) { startStroke(e, h); return; }
     gesture = { kind: 'pan', id: e.pointerId, from: [x, y], v: Object.assign({}, state.view), h, moved: false };
   });
@@ -428,7 +503,11 @@
       if (Math.hypot(x - g.from[0], y - g.from[1]) > 6) g.moved = true;
       if (!g.moved) return;
       if (g.kind === 'pan') { state.view = { z: g.v.z, x: g.v.x - (x - g.from[0]) / g.v.z, y: g.v.y - (y - g.from[1]) / g.v.z }; draw(); }
-      if (g.kind === 'sheet') { g.s.rect = { x: g.rect.x + (x - g.from[0]) / state.view.z, y: g.rect.y + (y - g.from[1]) / state.view.z }; draw(); }
+      if (g.kind === 'sheet') {
+        raise(g.s);                                  // the sheet being carried goes on top
+        g.s.rect = Object.assign({}, g.s.rect, { x: g.rect.x + (x - g.from[0]) / state.view.z, y: g.rect.y + (y - g.from[1]) / state.view.z });
+        draw();
+      }
     }
   });
   function lift(e) {
@@ -439,12 +518,15 @@
     if (g.kind === 'pinch') { if (pointers.size < 2) { gesture = null; save(); } return; }
     if (g.id !== e.pointerId) return;
     gesture = null;
-    if (g.kind === 'sheet' && g.moved) { touch(g.s); return; }
+    if (g.kind === 'sheet' && g.moved) { raise(g.s); touch(g.s); draw(); return; }
+    if (g.kind === 'sheet' && g.control) { if (e.type === 'pointerup') fold(g.s); return; }
     const s = g.kind === 'sheet' ? g.s : g.h && g.h.sheet;
     if (!g.moved && s && e.type === 'pointerup') {          // a tap chooses a sheet; a second tap fills the screen with it
       const again = lastTap.id === s.id && performance.now() - lastTap.t < 400;
       lastTap = { t: performance.now(), id: s.id };
       state.active = s.id;
+      raise(s);
+      if (again && s.rect.folded) fold(s);
       panels();
       if (again) fit([s]);
     }
@@ -459,7 +541,7 @@
 
   // ---------- the database ---------------------------------------------------
   function row(s) {
-    const small = picture(s, 'card').toDataURL('image/jpeg', 0.7);
+    const small = s.rect.folded ? undefined : picture(s, 'card', true).toDataURL('image/jpeg', 0.7);   // folded: keep the stored one
     return {
       id: s.id, letter: s.letter || null, kind: s.kind, def: s.def || null, name: s.name, rect: s.rect, win: s.win,
       strokes: s.strokes, speech: s.speech, takes: s.takes, note: s.note, status: s.status, reply: s.reply,
@@ -497,7 +579,16 @@
       if (s && sameTime(s.seen, r.updated_at)) continue;
       if (s && !s.partial && s.dirty && s.updated) { const full = await cloud.getSheet(r.id); if (full) merge(s, full); continue; }
       if (!s) { s = { id: r.id, strokes: [], speech: [], takes: [], note: '' }; state.sheets.push(s); }
+      const moved = s.partial && s.dirty ? s.rect : null;        // moved or folded here before it was loaded
       adopt(s, r);
+      if (moved) Object.assign(s, { rect: moved, dirty: true, updated: nowIso() });
+    }
+    // A sheet not loaded yet can still be moved or folded: send only what is known, so its drawing is left alone.
+    for (const s of state.sheets.filter((x) => x.dirty && x.partial)) {
+      const updated_at = s.updated || nowIso();
+      await cloud.pushSheet({ id: s.id, letter: s.letter || null, kind: s.kind, def: s.def || null, name: s.name, rect: s.rect, win: s.win, status: s.status, reply: s.reply, made_at: s.made_at, updated_at });
+      s.seen = updated_at;
+      s.dirty = false;
     }
     for (const s of state.sheets.filter((x) => x.dirty && !x.partial)) {
       const before = s.updated;
@@ -697,6 +788,8 @@
     $('#talk').setAttribute('aria-pressed', String(on));
     $('#heard').replaceChildren(...((s && s.speech) || []).map((w) => el('li', null, w.text)));
     $('#takes').replaceChildren(...((s && s.takes) || []).map((k, i) => button(`▶ Recording ${i + 1} (${Math.round(k.ms / 1000)} s)`, () => play(k.id))));
+    B.list($('#sheetList'), state.sheets, state.active, title, sheetActions);
+    $('#sheetCount').textContent = ` (${state.sheets.length})`;
     $('#reply').textContent = [s && s.reply, state.reply].filter(Boolean).map((x) => `AI: ${x}`).join(' ');
 
     const props = state.entries.filter((e) => e.status === 'proposed').sort((a, b) => a.seq - b.seq);
@@ -733,6 +826,12 @@
     for (const b of document.querySelectorAll('[data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
     $('#undoStroke').addEventListener('click', () => { const s = active(); if (s && s.strokes.length) { s.strokes.pop(); touch(s); draw(); panels(); } });
     $('#addSheet').addEventListener('click', addSheet);
+    $('#addView').addEventListener('click', addView);
+    $('#foldOthers').addEventListener('click', foldOthers);
+    $('#unfoldAll').addEventListener('click', unfoldAll);
+    $('#stagger').addEventListener('click', () => arrange(B.stagger));
+    $('#spread').addEventListener('click', () => arrange(B.spread));
+    $('#live3d').addEventListener('wheel', () => draw(), { passive: true });
     $('#define').addEventListener('change', (e) => define(active(), e.target.value || 'sheet', 'picked from the list'));
     $('#paper').addEventListener('change', (e) => {
       const s = active(), width = Number(e.target.value);
@@ -833,7 +932,10 @@
 
   async function start() {
     cloud = V.createCloud({ fetch: window.fetch.bind(window), storage: window.localStorage });
-    if (window.THREE) view3d = V.createView3d($('#live3d canvas'), () => { state.sheets.filter((s) => s.kind === 'view').forEach((s) => cache.delete(s.id)); });
+    if (window.THREE) view3d = V.createView3d($('#live3d canvas'), () => {   // turned by hand: that view keeps its angle
+      const s = sheetById(liveId);
+      if (s) { s.rect = Object.assign({}, s.rect, { cam: Object.assign({}, view3d.camera) }); cache.delete(s.id); touch(s); }
+    });
     let kept = null;
     try { kept = await V.store.get('prefs'); } catch (e) { fail(new Error('This browser will not keep anything after you close it.')); }
     if (kept) Object.assign(prefs, kept);
@@ -845,7 +947,7 @@
     resize();
     await open(prefs.invention);
     // for the browser tests
-    window.vellum = { state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, level, cache, view3d, open };
+    window.vellum = { state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, level, cache, view3d, open, addSheet, addView, stats: () => ({ paintMs }), draw };
   }
   start().catch(fail);
 })();
