@@ -1,6 +1,6 @@
 /* English Class: family look (ink, paper, sun), offset shadows, asymmetric radii. */
 :root {
-  --paper: #fff6e3;
+  --paper: #fff5e6;
   --ink: #2b2a33;
   --sage: #b9d8b0;
   --peach: #ffc9a8;
@@ -178,3 +178,6 @@ textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
 body.band-little { font-size: 1.15rem; }
 body.band-little .hint, body.band-little .how { display: none; }
 .welcome[hidden], .today[hidden], .wstep[hidden] { display: none !important; }
+
+a.big { display: block; text-align: center; text-decoration: none; color: var(--ink); }
+a.big[hidden] { display: none; }

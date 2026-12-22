@@ -6,9 +6,10 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-12-21';
+  var BUILD = '2026-12-22-22';
   /* Version log, newest first. Every merge that changes the app adds a line here and bumps BUILD and the ?b= labels in index.html. */
   var VERSION_LOG = [
+    ['2026-12-22-22', 'Story steps: lessons for kindergarten to grade 5, with read-to-me, and a note for the grown-up.'],
     ['2026-12-12-21', 'Practice page: ten ideas to try (pick one, link two, same-day check, and seven more), each with a yes or no.'],
     ['2026-12-12-20', 'Quick practice has a four-week plan with daily ticks, and quick one-to-two-minute drills.'],
     ['2026-12-12-19', 'The sprint panel lists the quick practice exercises and recommendations.'],
@@ -156,6 +157,7 @@
       })
       .then(function (rows) {
         members = rows;
+        store('members', rows.map(function (m) { return { id: m.id, name: m.name, role: m.role }; }));
         var sel = $('memberSelect'); var keep = load('member', '');
         clear(sel);
         sel.appendChild(el('option', { value: '', text: 'Choose a family member' }));
@@ -179,7 +181,7 @@
     renderHome();
     autoSync();
   }
-  function signOut() { session = null; members = []; store('session', null); clear($('memberSelect')); setAuthUI(); onMemberChange(); }
+  function signOut() { session = null; members = []; store('session', null); store('members', []); clear($('memberSelect')); setAuthUI(); onMemberChange(); }
   /* Keep the family sign-in on this device (approved by Jimmy): a refresh token in device storage, renewed on load and every 50 minutes. */
   function refreshSession(onDone) {
     var saved = load('session', null);
@@ -1257,11 +1259,11 @@
     if (!p || !p.onboarded) { renderWelcome(); return; }
     $('welcome').hidden = true; $('today').hidden = false;
     document.body.className = 'band-' + p.band;
-    var open = p.band !== 'little';
+    var child = p.band === 'little' || p.band === 'early';
     $('todayHello').textContent = 'Hi, ' + p.name + '!';
-    $('todayText').textContent = open ? 'Let’s start with one short reading. It takes about ten minutes.' : '';
-    $('todayBtn').hidden = !open;
-    $('soon').hidden = open;
+    $('todayText').textContent = child ? 'Stories to read, think about and write. About ten minutes.' : 'Let’s start with one short reading. It takes about ten minutes.';
+    $('todayBtn').hidden = child;
+    $('kidsGo').hidden = p.band === 'adult';
     $('moreParts').hidden = !(p.band === 'older' || p.band === 'adult');
     $('moreParts').open = false;
   }

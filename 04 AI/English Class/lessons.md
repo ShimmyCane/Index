@@ -23,3 +23,9 @@ Project-specific lessons, dated. General lessons are promoted to `04 AI/lessons_
 - Live sign-in and saves from the page have not been tested from the build session. Check the newest build on the live page.
 - Passage questions (24 new, 48 earlier) are drafted and need a person's check.
 - Reading grade estimates are rough; calibrate before choosing passages by level.
+
+## 2026-12-22 (Story steps, K-5)
+
+1. **Keep lessons as data and generate the plan from it.** One JSON file drives the page and the printed lesson plans, so they cannot disagree.
+2. **A browser test that plays every lesson** from the data file finds broken answers and tiles before a child does.
+3. **For young children, put AI on the grown-up's side.** A copy-out coaching question with no name and no child's writing.
