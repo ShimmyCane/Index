@@ -436,3 +436,7 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Results need an idea's id, not a chapter name.** Otherwise nothing can say what to bring back.
 - **A public ticket can point at private data without naming it.** Tell the owner directly instead.
 - **Fix links when a project graduates.** Relative paths to old neighbours break silently.
+- **One queue, one sender.** A page that saves to a database can double-send and drop an answer on two quick taps. Test fast taps against a slow pretend server.
+- **To tell many repos something, keep one table keyed by repo name.** A skill reads that repo's rows and writes back a status. The repo filter is an instruction, not a lock, so say so.
+- **A note that a public repo's session will read holds nothing about a person.** The session may copy it into a commit.
+- **Give a shared-login page an honest line:** who can read the answers.
