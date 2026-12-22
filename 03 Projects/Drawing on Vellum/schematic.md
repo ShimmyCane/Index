@@ -2,7 +2,7 @@
 
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
 **Purpose:** A test bench for inventing together: you draw and talk on lettered sheets, an AI proposes the 3-D model, you accept what is right.
-**Status:** test build v0.12.0 (2026-12-22). Database **applied** (Architecture project).
+**Status:** test build v1.1.0 (2026-12-22). Database **applied** (Architecture project).
 **Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.6.md`, answered on `ideas/index.html`. **History:** `version log.md`.
 
 ## Try it
@@ -114,9 +114,9 @@ A picture made from an older model says "updating…". A sheet drawn on an older
 
 For each sheet with something on it: letter, what it is and how you said it, what that view shows, the note, each sentence with the strokes drawn within 5 seconds of it, and each stroke read as a line, circle, box or freehand with sizes in inches and the parts it touches. Once, for the board: the parts so far. It reads words, not sound.
 
-## V1
+## V0.12
 
-⚙️ → **Open V1** opens `v1/`, a full copy of build 0.11.0 on the same saved projects. So a newer build may **add** fields to a sheet, and never rename, remove or give a new meaning to one V1 uses. V1 does not show pictures, but keeps them. A sheet with pictures that is deleted in V1 leaves its picture files in the private bucket.
+⚙️ → **Open V0.12** opens `v0.12/`, a full copy of build 0.12.0 on the same saved projects. So a newer build may **add** fields to a sheet, and never rename, remove or give a new meaning to one V0.12 uses. V0.12 does not show pictures, but keeps them. A sheet with pictures that is deleted in V0.12 leaves its picture files in the private bucket.
 
 ## Ideas and research
 
@@ -141,7 +141,7 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `js/anim.js` | The model moving on a drawn track |
 | `js/insert.js`, `js/detail.js`, `js/splat.js` (and their `css/`) | Pictures on a sheet; the sketch library and its painter (from Quick Detail); the splat viewer (Spark in `vendor/spark/`, loaded only when used) |
 | `splats/` | The splat list, how to add one, and a made-up sample |
-| `v1/`, `ideas/`, `research/` | The first version; sketches to pick from; notes |
+| `v0.12/`, `ideas/`, `research/` | The first version; sketches to pick from; notes |
 | `tools/check_ops.js`, `AI_BUILD.md` | How a Claude session writes proposals |
 | `tests/test_core.js`, `tests/smoke.js` | Logic tests (Node) and browser check (Playwright) |
 

@@ -1,6 +1,6 @@
 # Drawing on Vellum: AI brief
 
-**Started:** 2026-12-22. **Status:** test build v0.12.0 (v0.11.0 kept as V1). Database applied to the Architecture project.
+**Started:** 2026-12-22. **Status:** test build v1.1.0 (v0.12.0 kept as V0.12). Database applied to the Architecture project.
 
 ## What it is
 A test bench for inventing together. Lettered sheets (A, B, C…), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.
@@ -15,18 +15,18 @@ A test bench for inventing together. Lettered sheets (A, B, C…), each defined 
 - Each project saves to and loads from the database.
 - A Miro-like endless roll: any number of sheets and views, overlaid, staggered or folded to their names.
 
-## Status (0.11.0)
+## Status (0.12.0)
 First real project: Rabbit Skates, six sheets, sent and saved from a signed-in device. Model v1 (first build) and v2 (one blade, floppy ears) are in the database. Three notes from the test were built: maximize, versions with pins and Refresh, a list of notes.
 
 Nine more notes were built in 0.7.0: 3-D slide and zoom, opacity and lock, 3-D overlays, stretch, viewports, export, quick delete, the save light, sheet names, the model under a drawing only when asked for, grids up to 100'.
 
-## Animation (0.11.0)
-🎬 (upper right of a 3-D view, or the view's bar) opens the animation panel. The model runs on a track: any version of the model, several at once (tick boxes; the latest starts on), two copies per version, one per foot, each a little behind the one before. The track starts on the path drawn on sheet G; the sample figure 8 is in the list. The two skates of one skater are side by side (3.2 units each side of the centre line); their pushes alternate. Each skate runs out to the side on the ice, then lifts its blade, swings through and comes down; the skater leans into each curve from the track's curvature. The track is smoothed over about 1/80 of its length, so pencil jitter and stroke joins do not kink it. Zoom is also on the panel (＋ and −). Open issue: from the default camera the two skates stack in depth; the owner may need to turn the view. The strokes of a sheet are joined by nearest ends, so any gap between strokes is a straight cut.
+## Animation (0.12.0)
+🎬 (upper right of a 3-D view, or the view's bar) opens the animation panel. The model runs on a track: any version of the model, several at once (tick boxes; the latest starts on), two copies per version, one per foot, each a little behind the one before. The track starts on a built figure 8 (0.12.0): two equal lobes and two crossing tangent straights, the shape of sheet G. Sheet paths stay in the list. Sheet G holds two traces, one per skate, in separate pieces, so chaining its strokes into one lap does not work. The ice shows each blade's trace with gaps at the lifts. The two skates of one skater are side by side (3.2 units each side of the centre line); their pushes alternate. Each skate runs out to the side on the ice, then lifts its blade, swings through and comes down; the skater leans into each curve from the track's curvature. The track is smoothed over about 1/80 of its length, so pencil jitter and stroke joins do not kink it. Zoom is also on the panel (＋ and −). The strokes of a sheet are joined by nearest ends, so any gap between strokes is a straight cut.
 Also in 0.10.0: 🔒 on the view's bar stops turning, zooming and moving; buttons on a sheet shrink as it is zoomed out and go under a quarter of the page width; the version log is in ⚙️ (read from `version log.md`).
 
-## Pictures, V1 and the ideas page (0.12.0)
+## Pictures, V0.12 and the ideas page (1.1.0)
 - **Insert** (🖼️): photos and snips, sketch details, splat stills. In `rect.pics`; no schema change. Built by three Haiku agents to one written contract, reviewed and joined by the main session.
-- **V1** (`v1/`) shares the saved data. Only add fields to a sheet.
+- **V0.12** (`v0.12/`) shares the saved data. Only add fields to a sheet.
 - **Ideas page** (`ideas/index.html`): twelve working sketches. Nothing is in the app until he picks. Suggested order: table, sheets, toolchest; then the back of the sheet and rain; wind and earthquake later.
 - **Tests as overlays:** shade the back to say what a part is made of, lay a Rain, Wind, Shake or Load sheet over it, results in red.
 - The splat repos hold viewers but no splat files; the sample is made up. Real captures of rooms or people never go in this public repo.

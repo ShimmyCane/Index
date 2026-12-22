@@ -1,6 +1,6 @@
 // A photo, a sketch detail and a splat on ONE sheet in the real page: the paths smoke_insert, smoke_detail and
 // smoke_splat each stand in for. Turn a splat that is on a sheet, opacity, order, maximize, the Pencil on top, a
-// reload, what the AI is told, and a visit to V1. The database is a stand-in; the live project is never contacted.
+// reload, what the AI is told, and a visit to V0.12. The database is a stand-in; the live project is never contacted.
 // Run: node tests/smoke_insert_together.js [screenshot dir] [width]
 const assert = require('assert');
 const path = require('path');
@@ -106,15 +106,15 @@ async function run(browser, [width, height]) {
   const told = await p.evaluate(() => JSON.stringify(window.vellum.boardPackage()));
   for (const n of ['house', 'Sill detail', 'Birdfeeder']) assert.ok(told.includes(n), `${T}: the AI is told about ${n}`);
 
-  // 9. Saved once each; a reload and a visit to V1 change nothing.
+  // 9. Saved once each; a reload and a visit to V0.12 change nothing.
   await p.evaluate(() => window.vellum.syncSheets()); all = await list();
   assert.ok(all.every((q) => q.sent), `${T}: all three are in the bucket`); assert.strictEqual(files.size, 3);
   assert.strictEqual(tables.vl_sheets.get('blank-A').rect.pics.length, 3, `${T}: and on the saved sheet`);
   const kept = JSON.stringify(all.map((q) => q.id)); await p.waitForTimeout(500);
-  await p.goto(PAGE.replace('index.html', 'v1/index.html')); await ready();
+  await p.goto(PAGE.replace('index.html', 'v0.12/index.html')); await ready();
   await p.evaluate(() => { const v = window.vellum, s = v.state.sheets.find((x) => x.id === 'blank-A'); s.rect = Object.assign({}, s.rect, { x: s.rect.x + 10 }); s.dirty = true; v.autosave(); }); await p.waitForTimeout(700);
   await p.goto(PAGE); await ready(); await p.waitForTimeout(600);
-  assert.strictEqual(JSON.stringify((await list()).map((q) => q.id)), kept, `${T}: pictures survive a visit to V1`);
+  assert.strictEqual(JSON.stringify((await list()).map((q) => q.id)), kept, `${T}: pictures survive a visit to V0.12`);
   await fit(); await p.waitForTimeout(400); await shot('back');
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${T}: no sideways scroll`);
   assert.deepStrictEqual(errors, [], `${T}: no errors`);

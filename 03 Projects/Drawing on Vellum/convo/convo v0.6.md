@@ -1,12 +1,12 @@
 # Drawing on Vellum: convo v0.6
 
-2026-12-22. Your notes, copied as written, what was built (v0.12.0), and twelve ideas to pick from.
+2026-12-22. Your notes, copied as written, what was built (v0.13.0), and twelve ideas to pick from.
 
 **Answer on the page:** `ideas/index.html` (in the app: ⚙️ → **Ideas to pick from**). Every idea there is a sketch you can touch. **Copy my picks** gives text to paste in the chat. The same questions are below.
 
 > Vellum Project. Ok, it's working really well. But I want to do a UI pass for this project. Archive everything as V1, to be accessible from the settings button.
 
-**Built:** ⚙️ → **Open V1**. It is a full copy of build 0.11.0 and opens the same projects.
+**Built:** ⚙️ → **Open V1**. It is a full copy of build 0.12.0 and opens the same projects.
 
 > I want to be able to insert photos (PC: paste snips, mobile: upload images), insert splats (from repo), insert sketch details (from detail library) as well.
 

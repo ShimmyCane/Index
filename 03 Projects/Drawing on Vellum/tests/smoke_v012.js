@@ -1,4 +1,4 @@
-// V1 (the archive) opens from settings, shows the same projects, and leads back. Run: node tests/smoke_v1.js [screenshot dir]
+// V0.12 (the archive) opens from settings, shows the same projects, and leads back. Run: node tests/smoke_v012.js [screenshot dir]
 const assert = require('assert');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -16,7 +16,7 @@ const shots = process.argv[2];
     const ready = () => page.waitForFunction(() => window.vellum && window.vellum.state.sheets.length);
     await page.goto(PAGE); await ready();
 
-    // A project made in the current version, with one stroke and a field V1 has never heard of.
+    // A project made in the current version, with one stroke and a field V0.12 has never heard of.
     const id = await page.evaluate(async () => {
       const v = window.vellum, s = v.state.sheets[0];
       s.strokes.push({ id: 'st-v1', pts: [[1, 1, 0.5], [5, 5, 0.5]], t: null, take: null });
@@ -26,23 +26,23 @@ const shots = process.argv[2];
     });
     await page.waitForTimeout(600);
     await page.click('#gear');
-    await page.click('#openV1'); await page.waitForURL(/\/v1\/index\.html$/); await ready();
-    assert.match(await page.textContent('h1'), /V1/);
+    await page.click('#openOld'); await page.waitForURL(/\/v0\.12\/index\.html$/); await ready();
+    assert.match(await page.textContent('h1'), /V0\.12/);
     const seen = await page.evaluate((id) => { const v = window.vellum, s = v.state.sheets.find((x) => x.id === id); return { strokes: s.strokes.map((k) => k.id), later: s.rect.later, build: document.querySelector('#build').textContent, projects: v.prefs.projects.length }; }, id);
-    assert.deepStrictEqual(seen.strokes, ['st-v1'], 'V1 shows the same drawing');
-    assert.strictEqual(seen.build, 'v0.11.0');
-    assert.ok(seen.projects >= 2, 'V1 lists the same projects');
+    assert.deepStrictEqual(seen.strokes, ['st-v1'], 'V0.12 shows the same drawing');
+    assert.strictEqual(seen.build, 'v0.12.0');
+    assert.ok(seen.projects >= 2, 'V0.12 lists the same projects');
 
-    // V1 moves the sheet; the field it does not know must survive.
+    // V0.12 moves the sheet; the field it does not know must survive.
     await page.evaluate((id) => { const v = window.vellum, s = v.state.sheets.find((x) => x.id === id); s.rect = Object.assign({}, s.rect, { x: s.rect.x + 10 }); v.autosave(); }, id);
     await page.click('#addSheet'); await page.waitForTimeout(600);
-    if (shots) await page.screenshot({ path: path.join(shots, `v1_${viewport.width}.png`) });
+    if (shots) await page.screenshot({ path: path.join(shots, `v012_${viewport.width}.png`) });
     await page.click('a.home'); await page.waitForURL(/Vellum\/index\.html$/); await ready();
     const back = await page.evaluate((id) => { const v = window.vellum; return { later: v.state.sheets.find((x) => x.id === id).rect.later, sheets: v.state.sheets.length }; }, id);
-    assert.deepStrictEqual(back.later, { any: 'thing' }, 'a newer field survives a visit to V1');
-    assert.strictEqual(back.sheets, 3, 'a sheet added in V1 is here');
+    assert.deepStrictEqual(back.later, { any: 'thing' }, 'a newer field survives a visit to V0.12');
+    assert.strictEqual(back.sheets, 3, 'a sheet added in V0.12 is here');
     assert.deepStrictEqual(errors, []);
-    console.log(`ok V1 at ${viewport.width}`);
+    console.log(`ok V0.12 at ${viewport.width}`);
     await context.close();
   }
   await browser.close();

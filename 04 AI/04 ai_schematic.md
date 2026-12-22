@@ -22,7 +22,7 @@ Layout:
 - <Project>/brief.md and lessons.md: current nursery projects.
 
 Current projects with notes:
-- Drawing on Vellum/: test build v0.12.0 (2026-12-22); `brief.md`, `lessons.md`.
+- Drawing on Vellum/: test build v1.1.0 (2026-12-22); `brief.md`, `lessons.md`.
 - Index/: the main website.
 - Shimmy Specs/: spec-writing process app; MVP with accounts and cloud saving. Questions in `03 Projects/Shimmy Specs/convo/convo v0.3.md`.
 - Cheetah Simulator/: 0.4.0, stages 1 and 2. Nested notes: `V2 Gibbon Swing/`, `V3 Sea Turtle Race/`, `V4 Golden Eagle Dive/` (ideas, nothing built).

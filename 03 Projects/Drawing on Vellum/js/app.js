@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V = window.VL;
-  const BUILD = '0.12.0';
+  const BUILD = '1.1.0';
   const B = V.board, F = V.frame, { BAR } = B;     // panels on the board, in board units (js/board.js, js/frame.js)
   const LOD = { card: 240, live: 1000 };          // on-screen widths where the detail changes
   const $ = (s) => document.querySelector(s);
@@ -994,8 +994,7 @@
     for (let r = 1; r <= latest; r++) { const m = V.replay(state.entries, r); if (m.parts.length) versions.push({ id: `v${r}`, label: `v${r}`, parts: m.parts }); }
     const tracks = shownSheets().filter((q) => q.kind !== 'view' && q.strokes && q.strokes.length)
       .map((q) => ({ id: q.id, letter: q.letter, name: `${q.letter ? q.letter + ' · ' : ''}${q.name} path`, strokes: q.strokes }));
-    const g = tracks.find((t) => t.letter === 'G');   // the figure 8 on sheet G is the track to start on
-    return { versions, tracks, track: g ? g.id : undefined };
+    return { versions, tracks };
   }
   // The version log (version log.md, which is also on the GitHub page), in settings.
   async function loadVersionLog() {
