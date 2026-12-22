@@ -42,7 +42,7 @@ const ball = (id, x) => ({ op: 'add', id, shape: 'ball', name: id, color: 'wood'
   const boxes = await page.$$eval('#animVersions input', (els) => els.map((e) => [e.parentElement.textContent.trim(), e.checked]));
   assert.deepStrictEqual(boxes, [['v1', false], ['v2', true]], 'v1 off, v2 (latest) on');
   const tracks = await page.$$eval('#animTrack option', (els) => els.map((e) => e.textContent));
-  assert.ok(tracks.includes('Figure 8 (sample)'), 'the sample figure 8 is in the track list');
+  assert.ok(tracks[0] === 'Figure 8', 'the figure 8 is first in the track list');
   await page.waitForTimeout(1500);
   await page.locator('#animVersions input').nth(0).check();
   await page.waitForTimeout(800);

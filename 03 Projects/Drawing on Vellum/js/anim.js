@@ -1,5 +1,5 @@
 /* Drawing on Vellum: the animation panel. Two copies of a model (one per foot) go round a track on the ice (three.js
-   r160). The model is any version of the invention; the track is a sheet's drawn path, or a sample figure 8. Each foot
+   r160). The model is any version of the invention; the track is the figure 8, or a sheet's drawn path. Each foot
    pushes, lifts its blade off the ice, swings it and sets it down. Nothing here writes the model. Opened from 🎬 on a
    3-D view or from the view's bar. */
 (function (root) {
@@ -11,7 +11,7 @@
   const STANCE = 3.2;         // the two skates side by side, this far either side of the skater's centre line
   const PUSH_OUT = 2.4;       // how far a pushing skate runs out to the side on the ice
   const LIFT = 2.6;           // how high the free skate lifts off the ice in its swing
-  const LEAN = 60;            // the skater leans into a curve: lean = curvature * LEAN, up to LEAN_MAX radians
+  const LEAN = 8;             // the skater leans into a curve: lean = curvature * LEAN, up to LEAN_MAX radians
   const LEAN_MAX = 0.32;
   const VERSION_GAP = 0.04;   // each version after the first is this far behind, so they can be told apart
   const ON_ICE = 0.55;        // the part of a push on the ice; the rest is the swing, with the blade off the ice
@@ -20,10 +20,28 @@
   const frac = (x) => x - Math.floor(x);
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
-  // The sample track: a figure 8 of the same shape as the ∞ on sheet G.
+  // The figure 8, shaped as it is drawn on sheet G: two round lobes, joined by two straight diagonals that cross in
+  // the middle. Each line runs tangent into its circle, so there is no corner anywhere. It starts at the crossing.
+  const LOBE = 28;            // radius of a lobe
+  const APARTNESS = 37;       // from the crossing to the centre of each lobe (more than LOBE, or nothing crosses)
   function sampleFigure8() {
-    const raw = [];
-    for (let i = 0; i < LAP_POINTS; i++) { const t = i / LAP_POINTS * 2 * Math.PI; raw.push([64 * Math.sin(t), 30 * Math.sin(t) * Math.cos(t)]); }
+    const R = LOBE, c = APARTNESS, t = Math.sqrt(c * c - R * R);
+    const cos = t / c, sin = R / c, beta = Math.acos(R / c);
+    const line = (a, b) => ({ len: dist(a, b), at: (u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u] });
+    const arc = (cx, from, to) => ({ len: R * Math.abs(to - from), at: (u) => { const q = from + (to - from) * u; return [cx + R * Math.cos(q), R * Math.sin(q)]; } });
+    const x = t * cos, z = t * sin;
+    const legs = [
+      line([0, 0], [x, z]), arc(c, Math.PI - beta, beta - Math.PI),
+      line([x, -z], [-x, z]), arc(-c, beta, 2 * Math.PI - beta),
+      line([-x, -z], [0, 0]),
+    ];
+    const total = legs.reduce((n, l) => n + l.len, 0), raw = [];
+    let k = 0, before = 0;
+    for (let i = 0; i < LAP_POINTS; i++) {
+      const d = total * i / LAP_POINTS;
+      while (d > before + legs[k].len) before += legs[k++].len;
+      raw.push(legs[k].at((d - before) / legs[k].len));
+    }
     return raw;
   }
 
@@ -72,7 +90,10 @@
     }
     const n = LAP_POINTS, step = total / n;
     const head = pts.map((p, i) => { const q = pts[(i + 1) % n]; return Math.atan2(q[0] - p[0], q[1] - p[1]); });
-    const curv = head.map((h, i) => wrap(h - head[(i - 1 + n) % n]) / step);
+    const bend = head.map((h, i) => wrap(h - head[(i - 1 + n) % n]) / step);
+    // eased over a stretch of the path, so a skater leans in and out of a curve and does not snap over
+    const ease = Math.round(n / 30);
+    const curv = bend.map((_, i) => { let sum = 0; for (let d = -ease; d <= ease; d++) sum += bend[(i + d + n) % n]; return sum / (2 * ease + 1); });
     return { id, name, pts, n, curv, step, total };
   }
 
@@ -92,6 +113,27 @@
     if (p < ON_ICE) return { up: 0, tilt: 0, out: PUSH_OUT * Math.sin(Math.PI * p / ON_ICE) };
     const s = Math.sin(Math.PI * (p - ON_ICE) / (1 - ON_ICE));
     return { up: LIFT * s, tilt: -0.28 * s, out: 0 };
+  }
+
+  // Where skate k (0 right, 1 left) is at lap fraction f, with its push at `cycle`: beside the centre line.
+  function skate(track, f, cycle, k) {
+    const s = spot(track, f), p = push(frac(cycle * PUSHES + (k ? 0.5 : 0)));
+    const across = (k ? -1 : 1) * (STANCE + p.out);
+    return { s, p, x: s.x + Math.cos(s.heading) * across, z: s.z - Math.sin(s.heading) * across };
+  }
+
+  // The marks the two blades leave in one lap: only where a blade is on the ice, so each lift is a gap.
+  function traces(track) {
+    const out = [], steps = 1440;
+    for (let k = 0; k < 2; k++) {
+      let last = null;
+      for (let i = 0; i <= steps; i++) {
+        const a = skate(track, i / steps, i / steps, k), here = a.p.up > 0 ? null : [a.x, a.z];
+        if (here && last) out.push([last, here]);
+        last = here;
+      }
+    }
+    return out;
   }
 
   function roundRect(THREE, w, h, r) {
@@ -206,8 +248,10 @@
       ice.rotation.x = -Math.PI / 2;
       ice.receiveShadow = true;
       scene.add(ice);
-      const trackLine = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x6f96a6, transparent: true, opacity: 0.7 }));
+      const trackLine = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x3f6f86, transparent: true, opacity: 0.8 }));
       scene.add(trackLine);
+      const guide = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x6f96a6, transparent: true, opacity: 0.3 }));
+      scene.add(guide);   // the whole path, faint, so the eight reads where the blades are lifted
       const mats = {
         wood: new THREE.MeshStandardMaterial({ color: 0xb0855a, roughness: 0.65 }),
         boot: new THREE.MeshStandardMaterial({ color: 0xfffdf7, roughness: 0.5 }),
@@ -251,16 +295,13 @@
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
       }
-      // A skate: its root sits on the track, a stance to the side of the skater's centre line, facing the heading.
-      // The lean rolls the blade into the curve; the push and the lift move the skate on its own.
-      function place(rig, s, p) {
-        const side = rig.k ? -1 : 1, across = STANCE + p.out;
-        const hx = Math.sin(s.heading), hz = Math.cos(s.heading);   // forward on the ice
-        rig.root.position.set(s.x + hz * side * across, 0, s.z - hx * side * across);
-        rig.root.rotation.y = s.heading;
-        const lean = clamp(-s.curv * LEAN, -LEAN_MAX, LEAN_MAX);
-        rig.foot.position.y = p.up;
-        rig.foot.rotation.set(p.tilt, 0, lean);
+      // A skate faces along the track, rolled into the curve; the push and the lift move it on its own.
+      function place(rig, f) {
+        const a = skate(track, f, loops, rig.k);
+        rig.root.position.set(a.x, 0, a.z);
+        rig.root.rotation.y = a.s.heading;
+        rig.foot.position.y = a.p.up;
+        rig.foot.rotation.set(a.p.tilt, 0, clamp(-a.s.curv * LEAN, -LEAN_MAX, LEAN_MAX));
       }
       // The feet of the versions that are on are built once, then shown or hidden.
       function feetOn() {
@@ -290,7 +331,7 @@
         // Both skates of a skater are on the same lap position, and the two pushes alternate: while one skate
         // pushes out, the other is in its swing.
         for (const rig of feet) {
-          place(rig, spot(track, loops + rig.vi * VERSION_GAP), push(frac(loops * PUSHES + (rig.k ? 0.5 : 0))));
+          place(rig, loops + rig.vi * VERSION_GAP);
         }
         slider.value = String(Math.round(frac(loops) * 1000));
         const shown = feetCount;
@@ -315,14 +356,18 @@
       ui.size = size;
       ui.setTrack = (t) => {
         track = t;
+        guide.geometry.dispose();
+        guide.geometry = new THREE.BufferGeometry().setFromPoints(t.pts.map((p) => new THREE.Vector3(p[0], 0.05, p[1])));
         trackLine.geometry.dispose();
-        trackLine.geometry = new THREE.BufferGeometry().setFromPoints(t.pts.map((p) => new THREE.Vector3(p[0], 0.08, p[1])));
-        let cx = 0, cz = 0;
-        for (const p of t.pts) { cx += p[0]; cz += p[1]; }
-        cam.target = [cx / t.pts.length, 0, cz / t.pts.length];
-        let far = 0;
-        for (const p of t.pts) far = Math.max(far, Math.hypot(p[0] - cam.target[0], p[1] - cam.target[2]));
-        cam.radius = Math.max(60, far * 1.9);
+        trackLine.geometry = new THREE.BufferGeometry().setFromPoints(traces(t).flat().map((p) => new THREE.Vector3(p[0], 0.08, p[1])));
+        // look from the near side, not too low, and far enough back that the whole path is in the picture
+        const xs = t.pts.map((p) => p[0]), zs = t.pts.map((p) => p[1]);
+        const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+        cam.target = [(x0 + x1) / 2, 0, (z0 + z1) / 2];
+        cam.theta = 0;
+        cam.phi = 0.7;
+        const tan = Math.tan(camera.fov * Math.PI / 360), edge = 14;
+        cam.radius = Math.max(60, ((x1 - x0) / 2 + edge) / (tan * camera.aspect), ((z1 - z0) / 2 + edge) / tan);
       };
 
       // Turn with one pointer, zoom with a pinch or the wheel.
@@ -372,14 +417,14 @@
 
     const api = {
       // tracks: [{ id, name, strokes }] or [{ id, name, pts }]; versions: [{ id, label, parts }] (parts null: the sample skate);
-      // track: the id to start on. The sample figure 8 is always in the list.
+      // track: the id to start on, else the figure 8, which is always first in the list.
       open(opts) {
         const o = opts || {};
         const drawn = (o.tracks || []).map((t) => {
           const raw = t.pts || joinStrokes(t.strokes);
           return raw && raw.length > 2 ? { id: t.id, name: t.name, raw } : null;
         }).filter(Boolean);
-        tracks = [{ id: 'figure8', name: 'Figure 8 (sample)', raw: sampleFigure8() }, ...drawn].map((t) => makeTrack(t.id, t.name, t.raw));
+        tracks = [{ id: 'figure8', name: 'Figure 8', raw: sampleFigure8() }, ...drawn].map((t) => makeTrack(t.id, t.name, t.raw));
         const vs = (o.versions || []).map((v) => Object.assign({}, v));
         versions = vs.length ? vs : [{ id: 'sample', label: 'Sample skate', parts: null }];
         // the latest version is on to start; the others are off until they are ticked
@@ -387,12 +432,12 @@
         if (!built) built = build();
         if (!built) return false;
         rigCache.forEach((pair) => pair.forEach((r) => { r.root.visible = false; }));   // only the versions asked for show
-        const want = tracks.find((t) => t.id === o.track) || tracks.find((t) => t.id !== 'figure8') || tracks[0];
-        built.setTrack(want);
+        const want = tracks.find((t) => t.id === o.track) || tracks[0];
         fill(want.id);
         built.panel.hidden = false;
         open = true;
-        built.size();
+        built.size();             // first, so the camera knows the shape of the stage
+        built.setTrack(want);
         loops = 0;
         autoStop = 2;            // it plays two laps, then waits for Play
         playing = true;
