@@ -354,7 +354,9 @@
     if (r.all.length > r.shown.length) {
       col.appendChild(el('p', 'muted more-note', (r.all.length - r.shown.length) + ' more. Turn on \u201CShow full lists\u201D in \u2699\uFE0F.'));
     }
-    if (FP.gestures) { FP.gestures.sortable(ul, { handleSelector: '.handle', onReorder: function (ids) { reorder(owner, ids); } }); }
+    // Your own list can always be reordered. The partner's list only if "Reorder partner's list" is on in the settings (default off).
+    if (!isMine && !bool(S.setting('reorderPartner'))) { ul.className += ' locked'; }
+    if (FP.gestures && (isMine || bool(S.setting('reorderPartner')))) { FP.gestures.sortable(ul, { handleSelector: '.handle', onReorder: function (ids) { reorder(owner, ids); } }); }
     if (isMine && FP.detail && FP.detail.openNew) {
       col.appendChild(btn('\uFF0B Add task', 'add-btn', function () { quickSheet(listId && listId !== 'none' ? listId : undefined); }));
     }
@@ -576,7 +578,7 @@
   function signature() {
     var o;
     try {
-      o = [S.me(), S.partner(), state.screen, state.listId, state.tab, today(), S.setting('showAll'), S.setting('dueWindowDays'),
+      o = [S.me(), S.partner(), state.screen, state.listId, state.tab, today(), S.setting('showAll'), S.setting('dueWindowDays'), S.setting('reorderPartner'),
         S.tasks(), S.lists(), S.members()];
       return JSON.stringify(o);
     } catch (e) { return String(Math.random()); }
@@ -646,6 +648,7 @@
     }));
     wrap.appendChild(selectField('Planning with', names, S.partner(), function (v) { S.setPartner(v); render(); }));
     wrap.appendChild(toggleField('Show full lists', bool(S.setting('showAll')), function (v) { S.setSetting('showAll', v); render(); }));
+    wrap.appendChild(toggleField('Reorder partner\'s list', bool(S.setting('reorderPartner')), function (v) { S.setSetting('reorderPartner', v); render(); }));
 
     var wf = el('label', 'field'); wf.appendChild(el('span', null, 'Due-date window (days)'));
     var wi = el('input'); wi.type = 'number'; wi.min = '0'; wi.max = '60'; wi.inputMode = 'numeric'; wi.value = String(windowDays());
