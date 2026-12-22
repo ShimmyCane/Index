@@ -7,11 +7,72 @@
   },
   "updated": "2026-12-22",
   "tables": [
-    { "name": "vl_boards", "intent": "One row per board: its name and last view; read and written by the owner.", "access": "owner write", "status": "planned", "applied": null, "rows": 0, "files": [] },
-    { "name": "vl_models", "intent": "One row per design model: name and units; read and written by the owner.", "access": "owner write", "status": "planned", "applied": null, "rows": 0, "files": [] },
-    { "name": "vl_sheets", "intent": "One row per sheet: board position, kind, frame, scale, strokes, revision drawn on and preview paths.", "access": "owner write", "status": "planned", "applied": null, "rows": 0, "files": [] },
-    { "name": "vl_ops", "intent": "Append-only log of proposed, accepted and rejected model operations, per model and branch.", "access": "owner write", "status": "planned", "applied": null, "rows": 0, "files": [] }
+    {
+      "name": "vl_boards",
+      "intent": "One row per invention: its name and last view; read and written by the owner.",
+      "access": "owner write",
+      "status": "planned",
+      "applied": null,
+      "rows": 0,
+      "files": [
+        "supabase/001_vl.sql",
+        "supabase/test_001_vl.sql",
+        "supabase/verify_001_vl.sql"
+      ]
+    },
+    {
+      "name": "vl_models",
+      "intent": "One row per design model: name and units; read and written by the owner.",
+      "access": "owner write",
+      "status": "planned",
+      "applied": null,
+      "rows": 0,
+      "files": [
+        "supabase/001_vl.sql",
+        "supabase/test_001_vl.sql",
+        "supabase/verify_001_vl.sql"
+      ]
+    },
+    {
+      "name": "vl_sheets",
+      "intent": "One row per sheet: letter, what it is, position, frame, strokes, spoken words, preview and the package sent to the AI; owner only.",
+      "access": "owner write",
+      "status": "planned",
+      "applied": null,
+      "rows": 0,
+      "files": [
+        "supabase/001_vl.sql",
+        "supabase/test_001_vl.sql",
+        "supabase/verify_001_vl.sql"
+      ]
+    },
+    {
+      "name": "vl_ops",
+      "intent": "Log of proposed, accepted and rejected model operations, the source of truth for the model; owner only, no deletes from the app.",
+      "access": "owner write",
+      "status": "planned",
+      "applied": null,
+      "rows": 0,
+      "files": [
+        "supabase/001_vl.sql",
+        "supabase/test_001_vl.sql",
+        "supabase/verify_001_vl.sql"
+      ]
+    },
+    {
+      "name": "vl_notes",
+      "intent": "Notes for improvement typed in the page; owner only.",
+      "access": "owner write",
+      "status": "planned",
+      "applied": null,
+      "rows": 0,
+      "files": [
+        "supabase/001_vl.sql",
+        "supabase/test_001_vl.sql",
+        "supabase/verify_001_vl.sql"
+      ]
+    }
   ],
   "functions": [],
-  "notes": "Nothing created. A private storage bucket vl-previews is planned for sheet preview images. Owner only through public.platform_is_owner(); register in table_index."
+  "notes": "Nothing created in the live database. The script was rehearsed on a local Postgres. It also creates a private storage bucket vl-media for recordings. Owner only through public.platform_is_owner()."
 }

@@ -1,14 +1,18 @@
-/* Drawing on Vellum: the design model. Walls, openings, floors and plain solids, built by replaying operations.
-   Pure: runs in the page and in Node. Units are inches. Z is up. Walls are given by their centre line. */
+/* Drawing on Vellum: the model of an invention. It is a list of parts (boards, rods, discs, rings, cones, balls),
+   built by replaying operations. Pure: runs in the page and in Node. Units are inches. x is width, y is depth
+   (front to back), z is up. */
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
 
-  const DEFAULTS = {
-    wall: { height: 108, thickness: 4.5 },
-    window: { sill: 36, head: 84 },
-    door: { sill: 0, head: 80 },
-    floor: { thickness: 6 },
+  const COLORS = ['wood', 'darkwood', 'metal', 'black', 'red', 'green', 'blue', 'yellow', 'white', 'glass'];
+  const SHAPES = {
+    box: { word: 'board', base: { turn: [0, 0, 0] } },
+    rod: { word: 'rod', base: {} },
+    disc: { word: 'disc', base: {} },
+    ring: { word: 'ring', base: {} },
+    cone: { word: 'cone', base: { sides: 24 } },
+    ball: { word: 'ball', base: {} },
   };
 
   const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -29,56 +33,40 @@
     return sign + (feet ? `${feet}'-${inText}"` : `${inText}"`);
   }
 
-  const wallLength = (w) => Math.hypot(w.end[0] - w.start[0], w.end[1] - w.start[1]);
+  const emptyModel = () => ({ parts: [] });
+  const find = (model, id) => model.parts.find((p) => p.id === id) || null;
 
-  function emptyModel() { return { walls: [], openings: [], floors: [], solids: [] }; }
-
-  function find(model, id) {
-    for (const list of ['walls', 'openings', 'floors', 'solids']) {
-      const i = model[list].findIndex((o) => o.id === id);
-      if (i >= 0) return { list, i, obj: model[list][i] };
-    }
-    return null;
-  }
-
-  // Problems with one object, in the model it would live in. An empty list means it is fine.
-  function problemsWith(model, list, o) {
+  // Problems with one part. An empty list means it is fine.
+  function problemsWith(o) {
     const out = [];
-    if (list === 'walls') {
-      if (!point(o.start, 2) || !point(o.end, 2)) return ['a wall needs start [x, y] and end [x, y] in inches'];
-      if (wallLength(o) < 6) out.push('a wall must be at least 6" long');
-      if (!(fin(o.height) && o.height >= 6 && o.height <= 480)) out.push('wall height must be 6" to 40\'');
-      if (!(fin(o.thickness) && o.thickness > 0 && o.thickness <= 48)) out.push('wall thickness must be over 0 and at most 4\'');
-    } else if (list === 'openings') {
-      const wall = model.walls.find((w) => w.id === o.wall);
-      if (!wall) return [`there is no wall "${o.wall}" for this opening`];
-      if (!['window', 'door'].includes(o.kind)) out.push('an opening is a "window" or a "door"');
-      if (![o.offset, o.width, o.sill, o.head].every(fin)) return out.concat('an opening needs offset, width, sill and head');
-      if (o.width < 6) out.push('an opening must be at least 6" wide');
-      if (o.offset < -0.01 || o.offset + o.width > wallLength(wall) + 0.01) out.push(`it does not fit along the wall (${formatLength(wallLength(wall))} long)`);
-      if (!(o.sill >= 0 && o.head > o.sill && o.head <= wall.height + 0.01)) out.push('sill and head must sit inside the wall height');
-      for (const other of model.openings) {
-        if (other.id !== o.id && other.wall === o.wall && o.offset < other.offset + other.width - 0.01 && other.offset < o.offset + o.width - 0.01
-          && o.sill < other.head && other.sill < o.head) out.push(`it overlaps "${other.id}"`);
-      }
-    } else if (list === 'floors') {
-      if (![o.x, o.y, o.w, o.d, o.thickness].every(fin) || !(o.w > 0 && o.d > 0 && o.thickness > 0)) out.push('a floor needs x, y, w, d and thickness');
-    } else if (list === 'solids') {
-      if (!point(o.center, 3) || !point(o.size, 3) || !o.size.every((n) => n > 0)) out.push('a solid needs center [x, y, z] and size [x, y, z]');
-      if (!fin(o.rotation_z)) out.push('rotation_z must be a number');
+    const size = (n) => fin(n) && n > 0 && n <= 2000;
+    if (!SHAPES[o.shape]) return [`a part is one of: ${Object.keys(SHAPES).join(', ')}`];
+    if (!COLORS.includes(o.color)) out.push(`color is one of: ${COLORS.join(', ')}`);
+    if (o.shape === 'rod') {
+      if (!point(o.from, 3) || !point(o.to, 3)) return out.concat('a rod needs from [x, y, z] and to [x, y, z]');
+      if (Math.hypot(...o.to.map((n, i) => n - o.from[i])) < 0.1) out.push('a rod needs some length');
+    } else if (!point(o.center, 3)) return out.concat('this part needs center [x, y, z]');
+    if (o.shape === 'box') {
+      if (!point(o.size, 3) || !o.size.every(size)) out.push('a board needs size [x, y, z], all over 0');
+      if (!point(o.turn, 3)) out.push('turn is [x, y, z] in degrees');
+    } else if (!size(o.d)) out.push('d (how thick or how wide across) must be over 0');
+    if (o.shape === 'disc' || o.shape === 'ring') {
+      if (!['x', 'y', 'z'].includes(o.axis)) out.push('axis is "x", "y" or "z"');
+      if (!size(o.t)) out.push('t (thickness) must be over 0');
+      if (o.shape === 'ring' && !(o.t < o.d / 2)) out.push('a ring is thinner than half its width');
+    }
+    if (o.shape === 'cone') {
+      if (!size(o.h)) out.push('a cone needs a height h over 0');
+      if (!(Number.isInteger(o.sides) && o.sides >= 3 && o.sides <= 48)) out.push('sides is a whole number from 3 to 48');
     }
     return out;
   }
 
-  const ADD = { add_wall: 'walls', add_opening: 'openings', add_floor: 'floors', add_solid: 'solids' };
-
   function made(op) {
     const o = clone(op);
     delete o.op;
-    if (op.op === 'add_wall') return Object.assign({}, DEFAULTS.wall, o);
-    if (op.op === 'add_opening') { const kind = o.kind || 'window'; return Object.assign({ kind }, DEFAULTS[kind] || {}, o); }
-    if (op.op === 'add_floor') return Object.assign({}, DEFAULTS.floor, o);
-    return Object.assign({ name: 'solid', rotation_z: 0 }, o);
+    const shape = SHAPES[o.shape];
+    return Object.assign({ color: 'wood', name: shape ? shape.word : 'part' }, shape && clone(shape.base), o);
   }
 
   // Returns a new model. Throws an Error in plain words when the operation cannot be applied.
@@ -86,26 +74,20 @@
     const m = clone(model);
     if (!op || typeof op.op !== 'string') throw new Error('not an operation');
     if (!op.id || typeof op.id !== 'string') throw new Error(`${op.op} needs an id`);
-    if (ADD[op.op]) {
+    if (op.op === 'add') {
       if (find(m, op.id)) throw new Error(`"${op.id}" already exists`);
-      const obj = made(op);
-      const bad = problemsWith(m, ADD[op.op], obj);
+      const part = made(op);
+      const bad = problemsWith(part);
       if (bad.length) throw new Error(bad.join('; '));
-      m[ADD[op.op]].push(obj);
+      m.parts.push(part);
       return m;
     }
-    const hit = find(m, op.id);
-    if (!hit) throw new Error(`there is no "${op.id}"`);
-    if (op.op === 'delete') {
-      m[hit.list].splice(hit.i, 1);
-      if (hit.list === 'walls') m.openings = m.openings.filter((o) => o.wall !== op.id);
-      return m;
-    }
+    const i = m.parts.findIndex((p) => p.id === op.id);
+    if (i < 0) throw new Error(`there is no "${op.id}"`);
+    if (op.op === 'delete') { m.parts.splice(i, 1); return m; }
     if (op.op === 'modify') {
-      const next = Object.assign({}, hit.obj, clone(op.set || {}), { id: op.id });
-      m[hit.list][hit.i] = next;
-      const bad = problemsWith(m, hit.list, next);
-      if (hit.list === 'walls') for (const o of m.openings.filter((x) => x.wall === op.id)) bad.push(...problemsWith(m, 'openings', o).map((p) => `${o.id}: ${p}`));
+      m.parts[i] = Object.assign({}, m.parts[i], clone(op.set || {}), { id: op.id });
+      const bad = problemsWith(m.parts[i]);
       if (bad.length) throw new Error(bad.join('; '));
       return m;
     }
@@ -113,7 +95,7 @@
   }
 
   // An entry is { id, seq, status: proposed|accepted|rejected, rev, batch, author, sheet_id, note, op }.
-  // rev is the revision an accepted entry took effect in. The first room is revision 0.
+  // rev is the revision an accepted entry took effect in. The starting parts are revision 0.
   const order = (a, b) => (a.rev || 0) - (b.rev || 0) || a.seq - b.seq;
 
   function replay(entries, upTo) {
@@ -126,17 +108,17 @@
     return model;
   }
 
-  // The model with every proposal laid on top. Also says which objects each proposal adds, changes or removes.
+  // The model with every proposal laid on top. Also says which parts each proposal adds, changes or removes.
   function withProposals(entries) {
     let model = replay(entries);
     const added = new Set(), changed = new Set(), removed = [], problems = {};
     for (const e of entries.filter((x) => x.status === 'proposed').sort((a, b) => a.seq - b.seq)) {
       try {
-        const hit = e.op.op === 'delete' ? find(model, e.op.id) : null;
+        const gone = e.op.op === 'delete' ? find(model, e.op.id) : null;
         model = applyOp(model, e.op);
-        if (ADD[e.op.op]) added.add(e.op.id);
+        if (e.op.op === 'add') added.add(e.op.id);
         else if (e.op.op === 'modify') changed.add(e.op.id);
-        else if (hit) removed.push(hit);
+        else if (gone) removed.push(gone);
       } catch (err) { problems[e.id] = err.message; }
     }
     return { model, added, changed, removed, problems };
@@ -156,7 +138,7 @@
     return { entries: next, refused };
   }
 
-  // Undo the last accept: those entries go back to being proposals. The starting room (revision 0) stays.
+  // Undo the last accept: those entries go back to being proposals. The starting parts (revision 0) stay.
   function undo(entries) {
     const rev = revision(entries);
     if (!rev) return entries;
@@ -165,33 +147,80 @@
 
   function describe(op) {
     const L = formatLength;
-    if (op.op === 'add_wall') return `New wall, ${L(Math.hypot(op.end[0] - op.start[0], op.end[1] - op.start[1]))} long`;
-    if (op.op === 'add_opening') {
-      const o = made(op);
-      return `New ${o.kind} in ${o.wall}: ${L(o.width)} wide, ${L(o.sill)} to ${L(o.head)}`;
-    }
-    if (op.op === 'add_floor') return `New floor, ${L(op.w)} by ${L(op.d)}`;
-    if (op.op === 'add_solid') return `New ${op.name || 'solid'}`;
     if (op.op === 'modify') return `Change ${op.id}: ${Object.keys(op.set || {}).join(', ')}`;
     if (op.op === 'delete') return `Remove ${op.id}`;
-    return op.op;
+    if (op.op !== 'add' || problemsWith(made(op)).length) return `${op.op} ${op.id}`;
+    const o = made(op), word = SHAPES[o.shape].word;
+    const what = o.name && o.name !== word ? `${word} “${o.name}”` : word;
+    if (o.shape === 'box') return `New ${what}, ${o.size.map(L).join(' × ')}`;
+    if (o.shape === 'rod') return `New ${what}, ${L(Math.hypot(...o.to.map((n, i) => n - o.from[i])))} long, ${L(o.d)} thick`;
+    if (o.shape === 'cone') return `New ${what}, ${L(o.d)} across, ${L(o.h)} high`;
+    return `New ${what}, ${L(o.d)} across`;
   }
 
-  // The first room: 16 ft by 12 ft, measured to the wall centres. One door, two windows. Made up.
-  function seedEntries() {
-    const ops = [
-      { op: 'add_floor', id: 'floor-1', x: 0, y: 0, w: 192, d: 144 },
-      { op: 'add_wall', id: 'wall-south', start: [0, 0], end: [192, 0] },
-      { op: 'add_wall', id: 'wall-east', start: [192, 0], end: [192, 144] },
-      { op: 'add_wall', id: 'wall-north', start: [192, 144], end: [0, 144] },
-      { op: 'add_wall', id: 'wall-west', start: [0, 144], end: [0, 0] },
-      { op: 'add_opening', id: 'door-1', kind: 'door', wall: 'wall-south', offset: 24, width: 36 },
-      { op: 'add_opening', id: 'window-1', wall: 'wall-north', offset: 72, width: 48 },
-      { op: 'add_opening', id: 'window-2', wall: 'wall-east', offset: 48, width: 36 },
-    ];
-    return ops.map((op, i) => ({ id: `seed-${i + 1}`, seq: i + 1, status: 'accepted', rev: 0, batch: 'seed', author: 'seed', sheet_id: null, note: 'first room', op }));
+  // Starting points. Both are made up.
+  const box = (id, name, color, center, size, turn) => Object.assign({ shape: 'box', id, name, color, center, size }, turn ? { turn } : {});
+  const rod = (id, name, color, from, to, d) => ({ shape: 'rod', id, name, color, from, to, d });
+  const flat = (shape, id, name, color, center, axis, d, t) => ({ shape, id, name, color, center, axis, d, t });
+  const ball = (id, name, color, center, d) => ({ shape: 'ball', id, name, color, center, d });
+  const both = (make) => [-1, 1].map(make);
+
+  const SEEDS = {
+    birdfeeder: { name: 'Birdfeeder', parts: () => [
+      flat('disc', 'base', 'base', 'darkwood', [0, 0, 0.5], 'z', 10, 1),
+      rod('post', 'post', 'wood', [0, 0, 1], [0, 0, 10], 1.75),
+      box('tray', 'tray', 'wood', [0, 0, 10.5], [14, 12, 1]),
+      box('hopper', 'seed hopper', 'glass', [0, 0, 15], [6, 5, 8]),
+      ...both((x) => rod(`upright-front-${x < 0 ? 'left' : 'right'}`, 'upright', 'wood', [5 * x, -4, 11], [5 * x, -4, 19], 0.75)),
+      ...both((x) => rod(`upright-back-${x < 0 ? 'left' : 'right'}`, 'upright', 'wood', [5 * x, 4, 11], [5 * x, 4, 19], 0.75)),
+      box('roof-left', 'roof', 'green', [-4, 0, 20.01], [9.24, 14, 0.75], [0, -30, 0]),
+      box('roof-right', 'roof', 'green', [4, 0, 20.01], [9.24, 14, 0.75], [0, 30, 0]),
+      rod('ridge', 'ridge', 'darkwood', [0, -7, 22.5], [0, 7, 22.5], 0.75),
+      rod('perch', 'perch', 'darkwood', [-8, -7, 10.5], [8, -7, 10.5], 0.75),
+      ...both((x) => rod(`perch-arm-${x < 0 ? 'left' : 'right'}`, 'perch arm', 'darkwood', [6 * x, -6, 10.5], [6 * x, -7, 10.5], 0.5)),
+      ball('bird', 'bird', 'red', [3, -7, 12], 2.4),
+      ball('bird-head', 'bird head', 'red', [3.9, -7, 13.5], 1.4),
+    ] },
+    bike: { name: 'Stationary bike', parts: () => [
+      rod('foot-back', 'back foot', 'black', [-10, -16, 1.25], [10, -16, 1.25], 2.5),
+      rod('foot-front', 'front foot', 'black', [-10, 19, 1.25], [10, 19, 1.25], 2.5),
+      rod('spine', 'floor tube', 'red', [0, -16, 1.5], [0, 19, 1.5], 2),
+      rod('rear-stay', 'back brace', 'red', [0, -16, 2], [0, -2, 12], 2),
+      rod('seat-tube', 'seat tube', 'red', [0, -2, 12], [0, -10, 30], 2),
+      rod('seat-post', 'seat post', 'metal', [0, -10, 30], [0, -11.5, 34], 1.25),
+      box('saddle', 'saddle', 'black', [0, -11.5, 34.75], [6, 10, 1.75]),
+      rod('down-tube', 'down tube', 'red', [0, -2, 12], [0, 12, 30], 2),
+      rod('top-tube', 'top tube', 'red', [0, -8.2, 26], [0, 12, 30], 1.75),
+      rod('head-tube', 'head tube', 'red', [0, 12, 29], [0, 12.5, 40], 2),
+      rod('fork-crown', 'fork crown', 'red', [-1.75, 12, 30], [1.75, 12, 30], 1.5),
+      ...both((x) => rod(`fork-${x < 0 ? 'left' : 'right'}`, 'fork', 'red', [1.5 * x, 12, 30], [1.5 * x, 14, 13], 1.25)),
+      ...both((x) => rod(`front-stay-${x < 0 ? 'left' : 'right'}`, 'front brace', 'red', [1.5 * x, 14, 13], [1.5 * x, 19, 2], 1.25)),
+      flat('disc', 'flywheel', 'flywheel', 'metal', [0, 14, 13], 'x', 17, 1.5),
+      flat('ring', 'tyre', 'rim', 'black', [0, 14, 13], 'x', 19.5, 1.5),
+      rod('wheel-axle', 'wheel axle', 'metal', [-2, 14, 13], [2.75, 14, 13], 1),
+      flat('disc', 'sprocket', 'small sprocket', 'darkwood', [2.5, 14, 13], 'x', 3.5, 0.5),
+      rod('crank-axle', 'crank axle', 'metal', [-4, -2, 12], [4, -2, 12], 1),
+      flat('disc', 'chainring', 'chain wheel', 'yellow', [2.5, -2, 12], 'x', 8, 0.5),
+      rod('belt-top', 'belt', 'black', [2.5, -2, 16], [2.5, 14, 14.75], 0.4),
+      rod('belt-bottom', 'belt', 'black', [2.5, -2, 8], [2.5, 14, 11.25], 0.4),
+      rod('crank-right', 'crank', 'metal', [4, -2, 12], [4, 1, 7.5], 1),
+      rod('crank-left', 'crank', 'metal', [-4, -2, 12], [-4, -5, 16.5], 1),
+      box('pedal-right', 'pedal', 'black', [5.5, 1, 7.5], [4, 3.5, 1]),
+      box('pedal-left', 'pedal', 'black', [-5.5, -5, 16.5], [4, 3.5, 1]),
+      rod('stem', 'handlebar stem', 'metal', [0, 12.5, 40], [0, 12, 43], 1.25),
+      rod('handlebar', 'handlebar', 'black', [-9, 12, 43], [9, 12, 43], 1.25),
+      ...both((x) => rod(`grip-${x < 0 ? 'left' : 'right'}`, 'grip', 'black', [9 * x, 12, 43], [9 * x, 16.5, 45], 1.25)),
+      rod('screen-arm', 'screen arm', 'metal', [0, 12, 43], [0, 14.5, 44], 0.6),
+      box('screen', 'screen', 'blue', [0, 14.75, 45.5], [6, 1, 4], [20, 0, 0]),
+    ] },
+    blank: { name: 'New invention', parts: () => [] },
+  };
+
+  function seedEntries(which) {
+    const key = SEEDS[which] ? which : 'birdfeeder';
+    return SEEDS[key].parts().map((part, i) => ({ id: `${key}-seed-${i + 1}`, seq: i + 1, status: 'accepted', rev: 0, batch: 'seed', author: 'seed', sheet_id: null, note: 'starting parts', op: Object.assign({ op: 'add' }, part) }));
   }
 
-  Object.assign(V, { DEFAULTS, formatLength, wallLength, emptyModel, find, problemsWith, applyOp, replay, withProposals, revision, accept, undo, describe, seedEntries });
+  Object.assign(V, { COLORS, SHAPES, SEEDS, formatLength, emptyModel, find, problemsWith, applyOp, replay, withProposals, revision, accept, undo, describe, seedEntries });
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -24,9 +24,9 @@ create table if not exists public.vl_models (
 create table if not exists public.vl_sheets (
   id text primary key,
   board_id text not null references public.vl_boards(id) on delete cascade,
-  kind text not null check (kind in ('plan', 'elevation', 'section', 'view', 'sketch')),
-  face text check (face in ('south', 'north', 'east', 'west')),
-  cut numeric,
+  letter text,
+  kind text not null check (kind in ('sheet', 'front', 'side', 'top', 'view', 'sketch')),
+  def jsonb,
   name text not null default '',
   rect jsonb not null,
   win jsonb not null,
@@ -143,7 +143,7 @@ begin
   set local role authenticated;
   insert into public.vl_boards (id) values ('t-board');
   insert into public.vl_models (id) values ('t-model');
-  insert into public.vl_sheets (id, board_id, kind, rect, win) values ('t-sheet', 't-board', 'plan', '{}', '{}');
+  insert into public.vl_sheets (id, board_id, kind, rect, win) values ('t-sheet', 't-board', 'front', '{}', '{}');
   insert into public.vl_ops (id, model_id, seq, op) values ('t-op', 't-model', 1, '{"op":"add_wall","id":"w"}');
   begin update public.vl_ops set status = 'accepted' where id = 't-op'; exception when check_violation then no_rev := 'refused'; end;
   begin delete from public.vl_ops where id = 't-op'; exception when insufficient_privilege then log_delete := 'refused'; end;

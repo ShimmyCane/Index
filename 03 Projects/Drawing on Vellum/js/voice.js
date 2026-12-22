@@ -26,7 +26,7 @@
       for (let i = e.resultIndex; i < e.results.length; i++) {
         if (!e.results[i].isFinal) continue;
         const text = e.results[i][0].transcript.trim();
-        if (text) { t.speech.push({ t: t.ms(), take: t.id, text }); if (t.onWords) t.onWords(text); }
+        if (text) { const said = { t: t.ms(), take: t.id, text }; t.speech.push(said); if (t.onWords) t.onWords(said); }
       }
     };
     const begin = () => { if (!t.live) return; try { r.start(); } catch (e) { setTimeout(begin, 500); } };

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V = window.VL;
-  const BUILD = '0.1.0';
+  const BUILD = '0.3.0';
   const W = 640, H = 460, BAR = 34;               // a sheet on the board, in board units
   const LOD = { card: 240, live: 1000 };          // on-screen widths where the detail changes
   const $ = (s) => document.querySelector(s);
@@ -12,7 +12,8 @@
 
   const board = $('#board'), ctx = board.getContext('2d');
   let dpr = 1;
-  const state = { sheets: [], entries: [], view: { x: -40, y: -40, z: 0.8 }, active: 'sh-plan', fingerDraw: false, notes: [] };
+  const state = { sheets: [], entries: [], view: { x: -40, y: -40, z: 0.8 }, active: '' };
+  const prefs = { invention: 'blank', fingerDraw: false, notes: [] };   // shared by every invention
   let tool = 'pencil', viewRev = null, penSeen = false;
   const cache = new Map();                        // sheet id -> { card, preview } pictures
   let cloud, view3d;
@@ -21,42 +22,84 @@
   const sheetById = (id) => state.sheets.find((s) => s.id === id);
   const active = () => sheetById(state.active);
   const isDrawing = (s) => s.kind !== 'view';
-  const KINDS = { plan: 'Plan', south: 'South elevation', north: 'North elevation', east: 'East elevation', west: 'West elevation', section: 'Section A', view: '3-D view', sketch: 'Sketch' };
+  const KINDS = { sheet: 'not defined yet', front: 'Front elevation', side: 'Side elevation', top: 'Plan', sketch: 'Sketch', view: '3-D view' };
+  const title = (s) => (s.letter ? `${s.letter} · ${s.name}` : s.name);
 
   // What the sheets show: the model, any proposals on top, or an earlier revision being looked at.
   function world() {
     if (viewRev !== null) {
       const old = V.replay(state.entries, viewRev), now = V.replay(state.entries);
-      const ids = (m) => ['walls', 'openings', 'floors', 'solids'].flatMap((k) => m[k].map((o) => o.id));
-      const had = new Set(ids(old));
-      return { model: old, marked: new Set(), ghost: now, ghostIds: new Set(ids(now).filter((i) => !had.has(i))) };
+      const had = new Set(old.parts.map((o) => o.id));
+      return { model: old, marked: new Set(), ghost: now, ghostIds: new Set(now.parts.map((o) => o.id).filter((i) => !had.has(i))) };
     }
     const p = V.withProposals(state.entries), base = V.replay(state.entries);
-    const ghostIds = new Set([...p.changed, ...p.removed.map((r) => r.obj.id)]);
+    const ghostIds = new Set([...p.changed, ...p.removed.map((r) => r.id)]);
     return { model: p.model, marked: new Set([...p.added, ...p.changed]), ghost: base, ghostIds, problems: p.problems };
   }
   let W0 = null;                                  // the world, computed once per change
   const current = () => W0 || (W0 = world());
   const modelKey = () => `${viewRev}|${state.entries.map((e) => `${e.id}:${e.status[0]}${e.rev ?? ''}`).join(',')}`;
   let mkey = '';
-  const contentKey = (s) => `${mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.win.w}`;
+  const contentKey = (s) => `${mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w]}`;
 
-  function newSheet(kind, x, y, id) {
-    const s = { id: id || uid('sh'), kind: ['south', 'north', 'east', 'west'].includes(kind) ? 'elevation' : kind, name: KINDS[kind], rect: { x, y }, strokes: [], speech: [], takes: [], note: '', made_at: null, status: 'draft', reply: '', dirty: true };
-    if (s.kind === 'elevation') s.face = kind;
-    if (s.kind === 'section') s.cut = 72;
-    s.win = s.kind === 'sketch' || s.kind === 'view' ? { u0: -48, v0: -172, w: 288, h: 207 } : V.defaultWindow(V.replay(V.seedEntries()), s);
+  function newSheet(kind, x, y, id, letter) {
+    const s = { id, letter: letter || null, kind, name: KINDS[kind], def: null, rect: { x, y }, strokes: [], speech: [], takes: [], note: '', made_at: null, status: 'draft', reply: '', dirty: true };
+    s.win = V.defaultWindow(V.replay(state.entries), s);
     return s;
   }
-  function firstBoard() {
-    state.entries = V.seedEntries();
-    state.sheets = [newSheet('plan', 0, 0, 'sh-plan'), newSheet('view', 680, 0, 'sh-3d'), newSheet('south', 0, 540, 'sh-south'), newSheet('section', 680, 540, 'sh-section')];
+  // A new invention starts with one blank sheet, A, and the 3-D view. The examples come with three defined sheets.
+  function firstBoard(which) {
+    state.entries = V.seedEntries(which);
+    state.sheets = [];
+    state.reply = '';
+    const add = (key, kind, x, y, letter) => state.sheets.push(newSheet(kind, x, y, `${which}-${key}`, letter));
+    if (which === 'blank') { add('A', 'sheet', 0, 0, 'A'); add('view', 'view', 680, 0); }
+    else { add('A', 'front', 0, 0, 'A'); add('view', 'view', 680, 0); add('B', 'side', 0, 540, 'B'); add('C', 'top', 680, 540, 'C'); }
+    state.active = `${which}-A`;
+    state.view = { x: -40, y: -40, z: 0.8 };
+  }
+  const nextLetter = () => V.letter(state.sheets.reduce((m, s) => (s.letter ? Math.max(m, V.letterIndex(s.letter)) : m), -1) + 1);
+  // The first empty place on the board, filling rows of two.
+  function freeSpot() {
+    for (let row = 0; ; row++) for (let col = 0; col < 2; col++) {
+      const x = col * 680, y = row * 540;
+      if (!state.sheets.some((s) => Math.abs(s.rect.x - x) < W && Math.abs(s.rect.y - y) < H + BAR)) return [x, y];
+    }
+  }
+  function addSheet() {
+    const letter = nextLetter(), [x, y] = freeSpot();
+    const s = newSheet('sheet', x, y, `${prefs.invention}-${letter}`, letter);
+    state.sheets.push(s);
+    state.active = s.id;
+    fit([s]);
+    touch(s);
+    panels();
+  }
+  // What a sheet is, whether said, typed or picked. The latest one wins.
+  function define(s, kind, how) {
+    if (!s || s.kind === 'view' || s.partial) return;
+    s.def = kind === 'sheet' ? null : { how };
+    if (s.kind !== kind) {
+      s.kind = kind;
+      s.name = KINDS[kind];
+      if (kind !== 'sketch' && kind !== 'sheet') {
+        const model = current().model;
+        if (s.strokes.length) V.reframe(s, kind); else s.win = V.defaultWindow(model, s);
+        s.win = V.growWindow(model, s);
+      }
+      cache.delete(s.id);
+    }
+    touch(s);
+    panels();
+    draw();
   }
 
   let saveTimer = 0, sendTimer = 0;
+  const snapshotState = () => ({ sheets: state.sheets, entries: state.entries, view: state.view, active: state.active, reply: state.reply });
+  const saveNow = () => Promise.all([V.store.put(`state:${prefs.invention}`, snapshotState()), V.store.put('prefs', prefs)]);
   function save() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => V.store.put('state', { sheets: state.sheets, entries: state.entries, view: state.view, active: state.active, fingerDraw: state.fingerDraw, notes: state.notes }).catch(fail), 300);
+    saveTimer = setTimeout(() => saveNow().catch(fail), 300);
   }
   // Each sheet is saved on its own, a few seconds after its last change, when signed in.
   function touch(s) {
@@ -64,6 +107,29 @@
     s.updated = nowIso();
     save();
     if (cloud.signedIn()) { clearTimeout(sendTimer); sendTimer = setTimeout(() => syncSheets().catch(fail), 3000); }
+  }
+
+  // Each invention keeps its own sheets and parts. Switching puts one away and brings the other out.
+  async function open(which) {
+    if (V.voice.current()) await record();
+    await queued(async () => {
+      clearTimeout(saveTimer);
+      clearTimeout(sendTimer);
+      if (state.sheets.length) await saveNow().catch(fail);
+      const saved = await V.store.get(`state:${which}`).catch(() => null);
+      prefs.invention = which;
+      Object.assign(state, { sheets: [], entries: [], reply: '' });
+      if (saved && saved.sheets) Object.assign(state, saved); else firstBoard(which);
+      for (const s of state.sheets) delete s.fetching;
+      viewRev = null; stroke = null; gesture = null; queue = []; cache.clear();
+      if (view3d) view3d.forget();
+      cloud.use(which, V.SEEDS[which].name);
+      $('#invention').value = which;
+      changed();
+      if (!saved) fit(state.sheets);
+      if (!saved && which === 'blank') toast('Draw on sheet A, then say or type what it is: “this is a plan”.');
+    });
+    if (cloud.signedIn()) await refresh();
   }
 
   // ---------- messages ------------------------------------------------------
@@ -117,6 +183,7 @@
   // ---------- painting ------------------------------------------------------
   // Paints a sheet's body (not its title) into box, at the given level of detail.
   function paintBody(c, s, box, lv) {
+    if (!s.win) return;
     c.save();
     c.beginPath(); c.rect(box.x, box.y, box.w, box.h); c.clip();
     c.fillStyle = V.PAPER;
@@ -124,17 +191,25 @@
     const w = current();
     if (s.kind === 'view') {
       if (view3d) {
-        view3d.set(V.boxes(w.model), w.marked);
+        view3d.set(w.model.parts, w.marked);
         c.drawImage(view3d.snapshot(Math.min(box.w, 1600), Math.min(box.w, 1600) * H / W), box.x, box.y, box.w, box.h);
       } else { c.fillStyle = V.INK; c.font = '14px system-ui'; c.fillText('3-D is not available in this browser.', box.x + 12, box.y + 24); }
     } else {
-      if (s.kind !== 'sketch') {
-        V.paintDrawing(c, V.derive(w.model, s), s.win, box, { level: lv, marked: w.marked });
-        if (w.ghostIds.size) V.paintDrawing(c, V.derive(w.ghost, s).filter((p) => w.ghostIds.has(p.id)), s.win, box, { level: lv, ghost: true });
-      }
+      V.paintDrawing(c, V.derive(w.model, s), s.win, box, { level: lv, marked: w.marked });
+      if (w.ghostIds.size) V.paintDrawing(c, V.derive(w.ghost, s).filter((p) => w.ghostIds.has(p.id)), s.win, box, { level: lv, ghost: true });
       V.paintStrokes(c, s.strokes || [], s.win, box);
+      if (s.kind === 'sheet' && !(s.strokes || []).length && lv !== 'card') hint(c, box, ['Draw here.', 'Then say “this is a plan” or “this is an elevation”.']);
     }
+    if (s.kind === 'view' && !w.model.parts.length && lv !== 'card') hint(c, box, ['Nothing built yet.']);
     c.restore();
+  }
+  function hint(c, box, lines) {
+    const size = Math.max(9, box.w * 0.028);
+    c.fillStyle = 'rgba(45,42,38,0.45)';
+    c.font = `${size}px system-ui, sans-serif`;
+    c.textAlign = 'center';
+    lines.forEach((line, i) => c.fillText(line, box.x + box.w / 2, box.y + box.h / 2 + (i - (lines.length - 1) / 2) * size * 1.6));
+    c.textAlign = 'left';
   }
   // A small stored picture of a sheet: 256 px for far away, 1200 px for middle distance.
   function picture(s, lv) {
@@ -149,12 +224,12 @@
     if (building || !queue.length) return;
     building = true;
     setTimeout(() => {
-      const { id, lv } = queue.shift();
-      const s = sheetById(id);
+      const job = queue.shift();                 // opening another invention empties the queue
+      const s = job && sheetById(job.id);
       if (s && !s.partial) {
-        const hold = cache.get(id) || {};
-        hold[lv] = { canvas: picture(s, lv), key: contentKey(s) };
-        cache.set(id, hold);
+        const hold = cache.get(job.id) || {};
+        hold[job.lv] = { canvas: picture(s, job.lv), key: contentKey(s) };
+        cache.set(job.id, hold);
       }
       building = false;
       draw();
@@ -220,7 +295,19 @@
       const tag = s.status === 'sent' ? ' · waiting for the AI' : '';
       ctx.save();
       ctx.beginPath(); ctx.rect(r.x, r.y, r.w, BAR * z); ctx.clip();
-      ctx.fillText(s.name + tag + stale, r.x + 10 * z, r.y + BAR * z / 2);
+      let left = r.x + 10 * z;
+      if (s.letter) {                                   // the letter is how you name a sheet when you talk
+        ctx.font = `800 ${font * 1.15}px system-ui, sans-serif`;
+        const wide = ctx.measureText(s.letter).width + font * 0.8;
+        ctx.fillStyle = on ? '#ffe3a8' : '#2d2a26';
+        ctx.fillRect(left, r.y + BAR * z / 2 - font * 0.85, wide, font * 1.7);
+        ctx.fillStyle = on ? '#2d2a26' : '#fffdf7';
+        ctx.fillText(s.letter, left + font * 0.4, r.y + BAR * z / 2);
+        left += wide + font * 0.6;
+        ctx.font = `600 ${font}px system-ui, sans-serif`;
+        ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
+      }
+      ctx.fillText(s.name + tag + stale, left, r.y + BAR * z / 2);
       if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - 10 * z, r.y + BAR * z / 2); ctx.textAlign = 'left'; }
       ctx.restore();
       ctx.textBaseline = 'alphabetic';
@@ -235,13 +322,18 @@
     const r = at.r, w = current();
     holder.hidden = false;
     Object.assign(holder.style, { left: `${r.body.x}px`, top: `${r.body.y + board.offsetTop}px`, width: `${r.body.w}px`, height: `${r.body.h}px` });
-    view3d.set(V.boxes(w.model), w.marked);
+    view3d.set(w.model.parts, w.marked);
     view3d.size(Math.min(r.body.w * dpr, 2000), Math.min(r.body.w * dpr, 2000) * H / W);
     view3d.draw();
   }
 
   function changed(model) {
-    if (model !== false) { W0 = null; mkey = modelKey(); }
+    if (model !== false) {
+      W0 = null;
+      mkey = modelKey();
+      const now = current().model;                     // a bigger invention needs a bigger window
+      for (const s of state.sheets) if (s.win && s.kind !== 'view') s.win = V.growWindow(now, s);
+    }
     draw();
     if (model !== false) panels();
     status();
@@ -315,7 +407,7 @@
       if (pointers.size === 2) { startPinch(); return; }
     }
     if (e.pointerType === 'pen') gesture = null;
-    const draws = e.pointerType === 'pen' || (e.pointerType === 'mouse' && e.button === 0) || (e.pointerType === 'touch' && state.fingerDraw && !penSeen);
+    const draws = e.pointerType === 'pen' || (e.pointerType === 'mouse' && e.button === 0) || (e.pointerType === 'touch' && prefs.fingerDraw && !penSeen);
     if (h && h.bar) { gesture = { kind: 'sheet', id: e.pointerId, s: h.sheet, from: [x, y], rect: Object.assign({}, h.sheet.rect), moved: false }; return; }
     if (h && draws && tool !== 'hand' && isDrawing(h.sheet) && viewRev === null && !h.sheet.partial) { startStroke(e, h); return; }
     gesture = { kind: 'pan', id: e.pointerId, from: [x, y], v: Object.assign({}, state.view), h, moved: false };
@@ -369,21 +461,19 @@
   function row(s) {
     const small = picture(s, 'card').toDataURL('image/jpeg', 0.7);
     return {
-      id: s.id, kind: s.kind, face: s.face || null, cut: s.cut ?? null, name: s.name, rect: s.rect, win: s.win,
+      id: s.id, letter: s.letter || null, kind: s.kind, def: s.def || null, name: s.name, rect: s.rect, win: s.win,
       strokes: s.strokes, speech: s.speech, takes: s.takes, note: s.note, status: s.status, reply: s.reply,
       made_at: s.made_at, preview: small, package: s.package || null, updated_at: s.updated || nowIso(),
     };
   }
   // A sheet is only sent after this device has compared it with the database, so an empty or older copy here
-  // never overwrites work done elsewhere. One sync runs at a time.
+  // never overwrites work done elsewhere. Syncing and switching inventions take turns.
   let chain = Promise.resolve();
-  function syncSheets() {
-    chain = chain.catch(() => {}).then(doSync);
-    return chain;
-  }
+  const queued = (job) => (chain = chain.catch(() => {}).then(job));
+  const syncSheets = () => queued(doSync);
   const sameTime = (a, b) => !!a && !!b && Date.parse(a) === Date.parse(b);
   function adopt(s, r) {                        // show its small picture now; load the rest when zoomed in
-    Object.assign(s, { kind: r.kind, face: r.face || undefined, cut: r.cut ?? undefined, name: r.name, rect: r.rect, win: r.win, status: r.status, reply: r.reply || '', made_at: r.made_at, seen: r.updated_at, updated: r.updated_at, partial: true, dirty: false });
+    Object.assign(s, { letter: r.letter || null, kind: r.kind, def: r.def || null, name: r.name, rect: r.rect, win: r.win, status: r.status, reply: r.reply || '', made_at: r.made_at, seen: r.updated_at, updated: r.updated_at, partial: true, dirty: false });
     if (r.preview) { s.thumb = new Image(); s.thumb.onload = draw; s.thumb.src = r.preview; }
     cache.delete(s.id);
   }
@@ -394,13 +484,14 @@
     s.takes = add(s.takes, full.takes, (x) => x.id);
     s.note = s.note || full.note || '';
     s.reply = full.reply || s.reply;
+    if (!s.def && full.def) Object.assign(s, { kind: full.kind, name: full.name, def: full.def, win: full.win });
     if (Date.parse(full.updated_at) > Date.parse(s.updated)) s.status = full.status;
     s.seen = full.updated_at;
     s.updated = nowIso();
     cache.delete(s.id);
   }
   async function doSync() {
-    await cloud.prepare(V.seedEntries());
+    await cloud.prepare(V.seedEntries(prefs.invention));
     for (const r of await cloud.listSheets()) {
       let s = sheetById(r.id);
       if (s && sameTime(s.seen, r.updated_at)) continue;
@@ -446,16 +537,18 @@
     const btn = $('#refresh');
     btn.disabled = true;
     try {
-      await syncSheets();
-      await pushEntries();
-      const remote = await cloud.listEntries();
-      const had = new Set(state.entries.filter((e) => e.status === 'proposed').map((e) => e.id));
-      const byId = new Map(state.entries.map((e) => [e.id, e]));
-      for (const e of remote) byId.set(e.id, e);
-      state.entries = [...byId.values()];
-      const fresh = state.entries.filter((e) => e.status === 'proposed' && !had.has(e.id)).length;
-      changed();
-      toast(fresh ? `${fresh} new proposal${fresh > 1 ? 's' : ''} from the AI.` : 'Up to date. Nothing new from the AI yet.');
+      await queued(async () => {
+        await doSync();
+        await pushEntries();
+        const remote = await cloud.listEntries();
+        const had = new Set(state.entries.filter((e) => e.status === 'proposed').map((e) => e.id));
+        const byId = new Map(state.entries.map((e) => [e.id, e]));
+        for (const e of remote) byId.set(e.id, e);
+        state.entries = [...byId.values()];
+        const fresh = state.entries.filter((e) => e.status === 'proposed' && !had.has(e.id)).length;
+        changed();
+        toast(fresh ? `${fresh} new proposal${fresh > 1 ? 's' : ''} from the AI.` : 'Up to date. Nothing new from the AI yet.');
+      });
     } catch (e) { fail(e); }
     btn.disabled = false;
   }
@@ -464,51 +557,52 @@
     state.entries.forEach((e) => { if (ids.has(e.id) && e.author !== 'seed') e.dirty = true; });
     changed();
     if (!cloud.signedIn()) return;
-    try { await syncSheets(); await pushEntries(); save(); } catch (e) { fail(e); }
+    try { await queued(async () => { await doSync(); await pushEntries(); save(); }); } catch (e) { fail(e); }
   }
 
   // ---------- the AI ----------------------------------------------------------
-  const ASK = 'You are building a 3-D model from a drawing. Read this sheet: its strokes are in inches in the model (x east, y north, z up); "said" and "note" are what the person wants. Reply with JSON only: {"reply": "what you built and what you left as a sketch, in plain words", "operations": [ ... ]}. Operations: {"op":"add_wall","id","start":[x,y],"end":[x,y],"height","thickness"}; {"op":"add_opening","id","kind":"window"|"door","wall","offset","width","sill","head"} (offset from the wall start); {"op":"add_floor","id","x","y","w","d"}; {"op":"add_solid","id","name","center":[x,y,z],"size":[x,y,z],"rotation_z"}; {"op":"modify","id","set":{}}; {"op":"delete","id"}. New ids must be unused. On each operation add "strokes": the "stroke" ids it came from, so the page can fade them. A stroke you are not sure about stays a sketch: leave it out and say so.';
-  const packageOf = (s) => V.packageSheet(V.replay(state.entries), s);
+  const ASK = 'We are inventing something together. Below is my drawing board as JSON: lettered sheets (each with what I said it is, what I said or typed, and my strokes read as lines, circles and boxes in inches) and the 3-D model so far. Units are inches: x is width, y is depth (front to back), z is up. Reply with JSON only, so I can paste it back: {"reply": "what you built, what you left as a sketch and any question you have, naming sheets by letter", "operations": [ ... ]}. Add a part with {"op":"add","id","shape","name","color", ...}: shape "box" {"center":[x,y,z],"size":[x,y,z],"turn":[degrees about x,y,z]}; "rod" {"from":[x,y,z],"to":[x,y,z],"d"}; "disc" or "ring" {"center","axis":"x"|"y"|"z","d","t"}; "cone" {"center" of its base,"d","h","sides"}; "ball" {"center","d"}. Colours: wood, darkwood, metal, black, red, green, blue, yellow, white, glass. Also {"op":"modify","id","set":{}} and {"op":"delete","id"}. New ids must be unused. Every part touches the ground or another part. On each operation add "sheet": the letter and "strokes": the "stroke" ids it came from. If a sheet is not defined or a stroke is unclear, ask in the reply instead of guessing.';
+  const boardPackage = () => V.packageBoard(V.withProposals(state.entries).model, state.sheets, V.SEEDS[prefs.invention].name);
+  const packageOf = (s) => V.packageSheet(V.withProposals(state.entries).model, s);
 
+  // Every sheet with something new on it goes to the database.
   async function send() {
-    const s = active();
-    if (!s || !isDrawing(s)) return;
-    if (!s.strokes.some((x) => !x.built) && !s.note.trim() && !s.speech.length) { toast('Draw or say something on this sheet first.'); return; }
-    s.package = packageOf(s);
-    s.status = 'sent';
-    s.reply = '';
-    touch(s);
+    const ready = state.sheets.filter((s) => !s.partial && V.hasSomething(s));
+    if (!ready.length) { toast('Draw or say something on a sheet first.'); return; }
+    for (const s of ready) { s.package = packageOf(s); s.status = 'sent'; s.reply = ''; touch(s); }
     panels(); draw();
-    if (!cloud.signedIn()) { toast('Kept on this device. Sign in (⚙️) to send it, or use Copy for AI.'); return; }
+    if (!cloud.signedIn()) { toast('Kept on this device. Without signing in, use Copy for AI.'); return; }
     try {
       await syncSheets();
-      toast('Sent. Ask Claude to “build my Vellum sheets”, then press Refresh.');
+      toast(`Sent sheet ${ready.map((s) => s.letter).join(', ')}. Ask Claude to “build my Vellum sheets”, then press Refresh.`);
     } catch (e) { fail(e); }
   }
   async function copyForAI() {
-    const s = active();
-    const text = `${ASK}\n\n${JSON.stringify(packageOf(s))}`;
-    try { await navigator.clipboard.writeText(text); toast('Copied. Paste it to an AI, then paste its reply in ⚙️.'); }
+    const pkg = boardPackage();
+    if (!pkg.sheets.length) { toast('Draw or say something on a sheet first.'); return; }
+    const text = `${ASK}\n\n${JSON.stringify(pkg)}`;
+    try { await navigator.clipboard.writeText(text); toast(`Copied sheet ${pkg.sheets.map((s) => s.sheet).join(', ')}. Paste it to Claude, then paste the reply back here.`); }
     catch (e) { const box = $('#copyBox'); box.hidden = false; box.value = text; box.select(); toast('Select all and copy the text in the box.'); }
   }
   function applyReply(text) {
     const r = V.readReply(V.withProposals(state.entries).model, text);
-    const batch = uid('b'), sheet = state.active;
+    const batch = uid('b');
     let seq = state.entries.reduce((m, e) => Math.max(m, e.seq), 0);
-    const added = r.ops.map((op) => ({ id: uid('e'), seq: ++seq, status: 'proposed', rev: null, batch, author: 'ai', sheet_id: sheet, note: '', op }));
+    const sheetOf = (op) => state.sheets.find((s) => op.sheet && s.letter === op.sheet)
+      || state.sheets.find((s) => (op.strokes || []).some((id) => s.strokes.some((q) => q.id === id))) || active();
+    const added = r.ops.map((op) => ({ id: uid('e'), seq: ++seq, status: 'proposed', rev: null, batch, author: 'ai', sheet_id: (sheetOf(op) || {}).id || null, note: '', op }));
     state.entries = state.entries.concat(added);
-    const s = active();
-    if (s) { s.reply = [r.reply, r.refused.length ? `Refused: ${r.refused.join('; ')}` : ''].filter(Boolean).join(' '); s.status = 'read'; touch(s); }
+    state.reply = [r.reply, r.refused.length ? `Could not build ${r.refused.join('; ')}` : ''].filter(Boolean).join(' ');
+    for (const s of state.sheets.filter((q) => added.some((e) => e.sheet_id === q.id))) { s.status = 'read'; touch(s); }
     sync(added);
     toast(`${added.length} proposal${added.length === 1 ? '' : 's'}${r.refused.length ? `, ${r.refused.length} refused` : ''}.`);
   }
   // Strokes an accepted operation came from fade, and are not sent again.
   function markStrokes(entries, built) {
-    for (const e of entries) {
-      const s = sheetById(e.sheet_id);
-      if (!e.op.strokes || !s || s.partial) continue;
-      s.strokes.forEach((q) => { if (!e.op.strokes.includes(q.id)) return; if (built) q.built = true; else delete q.built; });
+    const ids = new Set(entries.flatMap((e) => e.op.strokes || []));
+    for (const s of state.sheets) {
+      if (s.partial || !s.strokes.some((q) => ids.has(q.id))) continue;
+      s.strokes.forEach((q) => { if (!ids.has(q.id)) return; if (built) q.built = true; else delete q.built; });
       touch(s);
     }
   }
@@ -526,7 +620,7 @@
   function undoModel() {
     const rev = V.revision(state.entries);
     const ids = state.entries.filter((e) => e.status === 'accepted' && e.rev === rev && rev).map((e) => e.id);
-    if (!ids.length) { toast('Nothing to undo. This is the first room.'); return; }
+    if (!ids.length) { toast('Nothing to undo. This is the starting point.'); return; }
     state.entries = V.undo(state.entries);
     viewRev = null;
     const undone = state.entries.filter((e) => ids.includes(e.id));
@@ -536,22 +630,36 @@
 
   // ---------- voice -----------------------------------------------------------
   let takeSheet = null;
+  // A sentence as it arrives while recording. It goes on the sheet it names, or the one in use, and may define it.
+  function hear(said) {
+    const d = V.readDefinition(said.text);
+    let s = (d && d.letter && state.sheets.find((q) => q.letter === d.letter)) || active();
+    if (!s || s.kind === 'view' || s.partial) s = takeSheet;
+    if (!s) return;
+    s.speech.push(said);
+    if (d && d.letter && s.letter !== d.letter) toast(`There is no sheet ${d.letter} yet.`);
+    if (d && (!d.letter || d.letter === s.letter)) { define(s, d.kind, `said: “${d.words}”`); toast(`Sheet ${s.letter}: ${KINDS[d.kind]}.`); }
+    else touch(s);
+    panels();
+  }
   async function record() {
     if (V.voice.current()) {
       const done = await V.voice.stop();
       const s = takeSheet;
-      if (done && s) {
-        s.speech = s.speech.concat(done.speech);
-        if (done.blob) { s.takes.push({ id: done.id, ms: done.ms }); await V.store.put(`audio:${done.id}`, done.blob).catch(fail); }
+      if (done && s && done.blob) {
+        s.takes.push({ id: done.id, ms: done.ms });
+        await V.store.put(`audio:${done.id}`, done.blob).catch(fail);
         touch(s);
       }
       panels();
       return;
     }
-    const s = active();
-    const take = await V.voice.start(() => panels());
-    if (!take) { toast('The microphone is not available. Type in the box, or use the keyboard microphone.'); return; }
+    let s = active();
+    if (!s || s.kind === 'view') s = state.sheets.find((q) => q.kind !== 'view');
     takeSheet = s;
+    const take = await V.voice.start(hear);
+    if (!take) { toast('The microphone is not available. Type in the box, or use the keyboard microphone.'); return; }
+    if (!V.voice.canWrite()) toast('This browser records but cannot write the words down. Type them in the note box.');
     panels();
   }
   async function play(id) {
@@ -572,14 +680,24 @@
   const button = (text, click, attrs) => el('button', Object.assign({ type: 'button', click }, attrs), text);
   function panels() {
     const s = active(), note = $('#note');
-    $('#sheetName').textContent = s ? s.name : 'No sheet';
+    const drawing = !!s && isDrawing(s) && !s.partial;
+    $('#sheetName').textContent = !s ? 'No sheet' : s.letter ? `Sheet ${title(s)}` : s.name;
     if (s && document.activeElement !== note) note.value = s.note || '';
-    const canSend = !!s && isDrawing(s) && !s.partial;
-    for (const id of ['#note', '#record', '#send', '#copy']) $(id).disabled = !canSend && !(id === '#record' && V.voice.current());
-    $('#record').textContent = V.voice.current() ? '■ Stop recording' : '🎙 Record';
+    for (const id of ['#note', '#define', '#paper']) $(id).disabled = !drawing;
+    $('#record').disabled = !drawing && !V.voice.current();
+    $('#define').value = drawing && s.kind !== 'sheet' ? s.kind : '';
+    $('#defHow').textContent = drawing && s.def ? `Defined: ${s.def.how}` : '';
+    const paper = $('#paper').options[0];
+    paper.value = drawing ? String(s.win.w) : '';
+    paper.textContent = drawing ? `${V.formatLength(s.win.w)} wide` : '';
+    $('#paper').selectedIndex = 0;
+    const on = !!V.voice.current();
+    $('#record').textContent = on ? '■ Stop recording' : '🎙 Record';
+    $('#talk').innerHTML = on ? '■<small>Stop</small>' : '🎙<small>Talk</small>';
+    $('#talk').setAttribute('aria-pressed', String(on));
     $('#heard').replaceChildren(...((s && s.speech) || []).map((w) => el('li', null, w.text)));
-    $('#takes').replaceChildren(...((s && s.takes) || []).map((t, i) => button(`▶ Recording ${i + 1} (${Math.round(t.ms / 1000)} s)`, () => play(t.id))));
-    $('#reply').textContent = s && s.reply ? `AI: ${s.reply}` : '';
+    $('#takes').replaceChildren(...((s && s.takes) || []).map((k, i) => button(`▶ Recording ${i + 1} (${Math.round(k.ms / 1000)} s)`, () => play(k.id))));
+    $('#reply').textContent = [s && s.reply, state.reply].filter(Boolean).map((x) => `AI: ${x}`).join(' ');
 
     const props = state.entries.filter((e) => e.status === 'proposed').sort((a, b) => a.seq - b.seq);
     const problems = current().problems || {};
@@ -596,7 +714,8 @@
     const rev = V.revision(state.entries);
     const rows = [];
     for (let r = rev; r >= 0; r--) {
-      const what = r === 0 ? 'The first room' : state.entries.filter((e) => e.status === 'accepted' && e.rev === r).map((e) => V.describe(e.op)).join('; ');
+      const start = prefs.invention === 'blank' ? 'A blank board' : `The starting ${V.SEEDS[prefs.invention].name.toLowerCase()}`;
+      const what = r === 0 ? start : state.entries.filter((e) => e.status === 'accepted' && e.rev === r).map((e) => V.describe(e.op)).join('; ');
       const on = viewRev === r || (viewRev === null && r === rev);
       rows.push(el('li', null, button(`${r}. ${what}`, () => { viewRev = r === rev ? null : r; changed(); }, { class: on ? 'rev on' : 'rev' })));
     }
@@ -613,19 +732,29 @@
   function wire() {
     for (const b of document.querySelectorAll('[data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
     $('#undoStroke').addEventListener('click', () => { const s = active(); if (s && s.strokes.length) { s.strokes.pop(); touch(s); draw(); panels(); } });
-    $('#addSheet').addEventListener('change', (e) => {
-      if (!e.target.value) return;
-      const v = size(), z = state.view.z;
-      const s = newSheet(e.target.value, state.view.x + v.w / z / 2 - W / 2, state.view.y + v.h / z / 2 - H / 2);
-      state.sheets.push(s);
-      state.active = s.id;
-      e.target.value = '';
+    $('#addSheet').addEventListener('click', addSheet);
+    $('#define').addEventListener('change', (e) => define(active(), e.target.value || 'sheet', 'picked from the list'));
+    $('#paper').addEventListener('change', (e) => {
+      const s = active(), width = Number(e.target.value);
+      if (!s || !width || width === s.win.w) return;
+      V.rescale(s, width);
+      cache.delete(s.id);
       touch(s); panels(); draw();
     });
+    $('#talk').addEventListener('click', () => record().catch(fail));
     $('#fit').addEventListener('click', () => fit(state.sheets));
     $('#refresh').addEventListener('click', refresh);
     $('#panelToggle').addEventListener('click', () => { document.body.classList.toggle('panel-closed'); resize(); });
-    $('#note').addEventListener('input', (e) => { const s = active(); if (s) { s.note = e.target.value; s.status = 'draft'; touch(s); } });
+    $('#note').addEventListener('input', (e) => {
+      const s = active();
+      if (!s || !isDrawing(s)) return;
+      s.note = e.target.value;
+      s.status = 'draft';
+      const d = V.readDefinition(s.note), key = d ? `${d.letter || ''}:${d.kind}` : '';
+      const news = key && key !== s.noteDef && (!d.letter || d.letter === s.letter);
+      s.noteDef = key;
+      if (news) define(s, d.kind, `typed: “${d.words}”`); else touch(s);
+    });
     $('#record').addEventListener('click', () => record().catch(fail));
     $('#send').addEventListener('click', () => send().catch(fail));
     $('#copy').addEventListener('click', () => copyForAI().catch(fail));
@@ -651,13 +780,14 @@
       } catch (err) { fail(err); }
     });
     $('#signOut').addEventListener('click', () => { cloud.signOut(); account(); status(); });
-    $('#finger').addEventListener('change', (e) => { state.fingerDraw = e.target.checked; save(); });
-    $('#applyReply').addEventListener('click', () => { try { applyReply($('#replyBox').value); $('#replyBox').value = ''; $('#drawer').hidden = true; } catch (e) { fail(e); } });
+    $('#finger').addEventListener('change', (e) => { prefs.fingerDraw = e.target.checked; save(); });
+    $('#invention').addEventListener('change', (e) => open(e.target.value).catch(fail));
+    $('#applyReply').addEventListener('click', () => { try { applyReply($('#replyBox').value); $('#replyBox').value = ''; $('#copyBox').hidden = true; } catch (e) { fail(e); } });
     $('#saveNote').addEventListener('click', async () => {
       const body = $('#feedback').value.trim();
       if (!body) return;
       const n = { id: uid('n'), sheet_id: state.active, body, build: BUILD };
-      state.notes.push(n);
+      prefs.notes.push(n);
       $('#feedback').value = '';
       save();
       toast('Note saved.');
@@ -686,9 +816,15 @@
     const on = cloud.signedIn();
     $('#signIn').hidden = on;
     $('#signedIn').hidden = !on;
-    $('#finger').checked = state.fingerDraw;
+    $('#finger').checked = prefs.fingerDraw;
   }
+  let shown = null;                              // the board's size last time, so its middle stays put
   function resize() {
+    if (shown) {
+      state.view.x += (shown.w - board.clientWidth) / 2 / state.view.z;
+      state.view.y += (shown.h - board.clientHeight) / 2 / state.view.z;
+    }
+    shown = { w: board.clientWidth, h: board.clientHeight };
     dpr = window.devicePixelRatio || 1;
     board.width = Math.round(board.clientWidth * dpr);
     board.height = Math.round(board.clientHeight * dpr);
@@ -697,21 +833,19 @@
 
   async function start() {
     cloud = V.createCloud({ fetch: window.fetch.bind(window), storage: window.localStorage });
-    if (window.THREE) view3d = V.createView3d($('#live3d canvas'), () => { cache.delete('sh-3d'); });
-    let saved = null;
-    try { saved = await V.store.get('state'); } catch (e) { fail(new Error('This browser will not keep anything after you close it.')); }
-    if (saved && saved.sheets) Object.assign(state, saved); else firstBoard();
-    for (const s of state.sheets) delete s.fetching;
+    if (window.THREE) view3d = V.createView3d($('#live3d canvas'), () => { state.sheets.filter((s) => s.kind === 'view').forEach((s) => cache.delete(s.id)); });
+    let kept = null;
+    try { kept = await V.store.get('prefs'); } catch (e) { fail(new Error('This browser will not keep anything after you close it.')); }
+    if (kept) Object.assign(prefs, kept);
+    if (!V.SEEDS[prefs.invention]) prefs.invention = 'blank';
     document.body.classList.toggle('panel-closed', window.innerWidth < 900);
     $('#build').textContent = $('#build2').textContent = `v${BUILD}`;
     wire();
     setTool('pencil');
     resize();
-    changed();
-    if (!saved) fit(state.sheets);
-    if (cloud.signedIn()) refresh();
+    await open(prefs.invention);
     // for the browser tests
-    window.vellum = { state, screenRect, fit, applyReply, packageOf, refresh, syncSheets, level, cache, view3d };
+    window.vellum = { state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, level, cache, view3d, open };
   }
   start().catch(fail);
 })();

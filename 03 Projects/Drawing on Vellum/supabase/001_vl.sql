@@ -20,9 +20,9 @@ create table if not exists public.vl_models (
 create table if not exists public.vl_sheets (
   id text primary key,
   board_id text not null references public.vl_boards(id) on delete cascade,
-  kind text not null check (kind in ('plan', 'elevation', 'section', 'view', 'sketch')),
-  face text check (face in ('south', 'north', 'east', 'west')),
-  cut numeric,
+  letter text,
+  kind text not null check (kind in ('sheet', 'front', 'side', 'top', 'view', 'sketch')),
+  def jsonb,
   name text not null default '',
   rect jsonb not null,
   win jsonb not null,

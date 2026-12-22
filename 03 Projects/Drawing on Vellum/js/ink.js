@@ -8,8 +8,24 @@
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const r1 = (n) => Math.round(n * 10) / 10 + 0;
 
-  // What shape a stroke is: a mark, a line, a box, another closed shape, or freehand.
-  function classify(stroke) {
+  // n points evenly spaced along a stroke, so the pen's speed does not matter.
+  function even(p, n) {
+    const along = [0];
+    for (let i = 1; i < p.length; i++) along.push(along[i - 1] + dist(p[i - 1], p[i]));
+    const total = along[along.length - 1];
+    let j = 1;
+    return Array.from({ length: n }, (_, k) => {
+      const s = total * k / n;
+      while (j < p.length - 1 && along[j] < s) j++;
+      const f = (s - along[j - 1]) / (along[j] - along[j - 1] || 1);
+      return [p[j - 1][0] + (p[j][0] - p[j - 1][0]) * f, p[j - 1][1] + (p[j][1] - p[j - 1][1]) * f];
+    });
+  }
+
+  // What shape a stroke is: a mark, a line, a circle, a box, another closed shape, or freehand.
+  // unit is 1% of the sheet's width, so small inventions and big ones are read alike.
+  function classify(stroke, unit) {
+    const u = unit || 1;
     const p = stroke.pts;
     const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
     const bbox = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
@@ -18,76 +34,115 @@
     const a = p[0], b = p[p.length - 1], chord = dist(a, b);
     const w = bbox[2] - bbox[0], h = bbox[3] - bbox[1];
     const out = { shape: 'freehand', a, b, bbox, length: path };
-    if (path < 8) out.shape = 'mark';
-    else if (chord > 6 && path / chord < 1.08) {
+    if (path < 3 * u) out.shape = 'mark';
+    else if (chord > 2.5 * u && path / chord < 1.08) {
       out.shape = 'line';
       out.length = chord;
       const deg = Math.abs(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI) % 180;
       out.direction = deg < 8 || deg > 172 ? 'level' : Math.abs(deg - 90) < 8 ? 'upright' : 'angled';
-    } else if (chord < 0.2 * path && w > 6 && h > 6) {
-      out.shape = Math.abs(path - 2 * (w + h)) < 0.25 * 2 * (w + h) ? 'box' : 'closed shape';
+    } else if (chord < 0.25 * path && w > 2 * u && h > 2 * u) {
+      const c = [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2];
+      const radii = even(p, 48).map((q) => dist(q, c)), mean = radii.reduce((s, r) => s + r, 0) / radii.length;
+      const spread = Math.sqrt(radii.reduce((s, r) => s + (r - mean) * (r - mean), 0) / radii.length) / mean;
+      if (spread < 0.075 && Math.min(w, h) / Math.max(w, h) > 0.75) out.shape = 'circle';
+      else out.shape = Math.abs(path - 2 * (w + h)) < 0.25 * 2 * (w + h) ? 'box' : 'closed shape';
     }
     return out;
   }
 
-  // The wall a plan point is nearest to, and how far along it.
-  function nearestWall(model, p) {
-    let best = null;
-    for (const w of model.walls) {
-      const a = V.along(w), len = V.wallLength(w);
-      const s = Math.max(0, Math.min(len, (p[0] - w.start[0]) * a.dir[0] + (p[1] - w.start[1]) * a.dir[1]));
-      const d = dist(p, a.at(s));
-      if (!best || d < best.distance) best = { wall: w.id, along: r1(s), distance: r1(d) };
+  // Distance from a point to a filled outline; 0 inside it.
+  function away(p, poly) {
+    let inside = false, best = Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], dx = b[0] - a[0], dy = b[1] - a[1];
+      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+      best = Math.min(best, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy));
+      if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) / dy * dx) inside = !inside;
     }
-    return best;
+    return inside && poly.length > 2 ? 0 : best;
   }
 
-  // On an elevation, the walls that face the viewer, nearest first, with the offsets a box would cover.
-  function wallsFacing(model, frame) {
-    return model.walls.filter((w) => {
-      const a = V.along(w);
-      return Math.abs(a.dir[0] * frame.u[0] + a.dir[1] * frame.u[1]) > 0.98;
-    }).sort((x, y) => (y.start[0] * frame.toward[0] + y.start[1] * frame.toward[1]) - (x.start[0] * frame.toward[0] + x.start[1] * frame.toward[1]));
+  // The parts at or right beside a point of the sheet, nearest first.
+  function partsAt(model, view, p, near) {
+    const f = V.VIEWS[view];
+    return model.parts.map((part) => { const o = V.outline(f, part); return { id: part.id, d: away(p, o.pts), front: o.near }; })
+      .filter((x) => x.d <= near).sort((a, b) => a.d - b.d || b.front - a.front).slice(0, 4).map((x) => x.id);
   }
 
   function readStroke(model, sheet, stroke) {
-    const f = V.frameFor(sheet), c = classify(stroke);
-    const m = (p) => V.toModel(f, p[0], p[1]).map(r1);
+    const unit = sheet.win.w / 100, c = classify(stroke, unit), f = V.VIEWS[sheet.kind];
+    const at = (p) => { const m = V.toModel(f, p[0], p[1]); for (const k in m) m[k] = r1(m[k]); return m; };
     const out = { stroke: stroke.id, shape: c.shape };
     if (c.direction) out.direction = c.direction;
-    if (sheet.kind === 'plan') {
-      out.from = m(c.a).slice(0, 2);
-      out.to = m(c.b).slice(0, 2);
-      out.length = r1(c.length);
-      out.box = { min: m([c.bbox[0], c.bbox[3]]).slice(0, 2), max: m([c.bbox[2], c.bbox[1]]).slice(0, 2) };
-      out.nearest = { start: nearestWall(model, out.from), end: nearestWall(model, out.to) };
-    } else {
-      out.width = r1(c.bbox[2] - c.bbox[0]);
-      out.z = [r1(-c.bbox[3]), r1(-c.bbox[1])];
-      const wall = wallsFacing(model, f)[0];
-      if (wall) {
-        const a = V.along(wall);
-        const s = [c.bbox[0], c.bbox[2]].map((u) => { const p = V.toModel(f, u, 0); return (p[0] - wall.start[0]) * a.dir[0] + (p[1] - wall.start[1]) * a.dir[1]; });
-        out.on_wall = { wall: wall.id, offset: r1(Math.min(...s)), width: r1(Math.abs(s[1] - s[0])) };
-      }
+    const [u0, v0, u1, v1] = c.bbox, middle = [(u0 + u1) / 2, (v0 + v1) / 2];
+    const size = { [f.axes[0]]: r1(u1 - u0), [f.axes[1]]: r1(v1 - v0) };
+    if (c.shape === 'circle') { out.center = at(middle); out.d = r1((u1 - u0 + v1 - v0) / 2); }
+    else if (c.shape === 'box' || c.shape === 'closed shape' || c.shape === 'mark') { out.center = at(middle); out.size = size; }
+    else { out.from = at(c.a); out.to = at(c.b); out.length = r1(c.length); }
+    if (sheet.kind !== 'sketch') {
+      const near = 2 * unit;
+      out.touches = out.from ? { from: partsAt(model, sheet.kind, c.a, near), to: partsAt(model, sheet.kind, c.b, near) } : { middle: partsAt(model, sheet.kind, middle, near) };
     }
     return out;
   }
 
-  // Everything the AI needs from one sheet. Words are tied to the strokes drawn within 5 seconds of them.
-  function packageSheet(model, sheet) {
+  const WHERE = {
+    front: 'front elevation: x is across, z is up. Depth (y) is not shown.',
+    side: 'side elevation seen from the right: y is across (back is larger), z is up. Width (x) is not shown.',
+    top: 'plan, seen from above: x is across, y is up the sheet. Height (z) is not shown.',
+    sketch: 'a free sketch, not a measured view: x across, y up, in inches.',
+    sheet: 'not defined yet: x across, y up, in sheet inches. Ask what view it is.',
+  };
+  const NAMES = { front: 'front elevation', side: 'side elevation', top: 'plan', sketch: 'sketch', sheet: 'not defined yet' };
+
+  // Sheets are lettered A to Z, then A1 to Z1, and so on.
+  const letter = (i) => String.fromCharCode(65 + i % 26) + (i >= 26 ? Math.floor(i / 26) : '');
+  const letterIndex = (s) => s.charCodeAt(0) - 65 + 26 * Number(s.slice(1) || 0);
+
+  // "This is a plan", "sheet B is a side elevation", "Front view." Returns { kind, letter, words } or null.
+  // Only a sentence that names the sheet counts, so "the plan is to add a perch" defines nothing.
+  const TYPE = '((?:(?:front|top|(?:left |right )?side)[ -])?(?:floor[ -])?(?:plan(?![ -]+to\\b)|elevation)(?:[ -]view)?|(?:front|top|(?:left |right )?side)[ -]view|top[ -]down(?:[ -]view)?|sketch|section|(?:front|side)(?=\\s*(?:[.,;:!?]|$)))';
+  const NAMING = new RegExp('(?:\\bthis(?: one| sheet| page| drawing)? is|\\bit(?:\'s| is)|\\bhere(?:\'s| is)|\\b(?:sheet|page) [a-z]\\d? is|(?:^|[.,;!?]\\s*)(?:(?:and|now|okay|so) )?[a-z]\\d? is)\\s+(?:(?:a|an|the|my) )?' + TYPE + '\\b', 'g');
+  const BARE = new RegExp('(?:^|[.;!?]\\s*)(?:(?:a|an) )?' + TYPE + '(?=\\s*(?:[.,;:!?]|$| of\\b))', 'g');
+  function readDefinition(text) {
+    const heard = { bee: 'b', be: 'b', sea: 'c', see: 'c', dee: 'd' }, digits = { one: '1', two: '2', three: '3' };
+    const clean = String(text || '').toLowerCase().replace(/\s+/g, ' ').trim()
+      .replace(/\b(sheet|page) (bee|be|sea|see|dee)\b/g, (m, s, l) => `${s} ${heard[l]}`)
+      .replace(/\b(sheet|page) ([a-z]) (one|two|three|\d)\b/g, (m, s, l, d) => `${s} ${l}${digits[d] || d}`);
+    const found = [...clean.matchAll(NAMING), ...clean.matchAll(BARE)].sort((x, y) => x.index - y.index);
+    if (!found.length) return null;
+    const hit = found[found.length - 1], type = hit[1];
+    const kind = /side|left|right/.test(type) ? 'side' : /front/.test(type) ? 'front' : /plan|top/.test(type) ? 'top' : /elevation/.test(type) ? 'front' : 'sketch';
+    const named = /(?:sheet|page) ([a-z]\d?)\b/.exec(clean) || /(?:^|[.,;!?]\s*)(?:(?:and|now|okay|so) )?([a-z]\d?) is\b/.exec(clean);
+    return { kind, letter: named ? named[1].toUpperCase() : null, words: hit[0].replace(/^[.,;!?]\s*/, '') };
+  }
+
+  // What one sheet says, without the model. Words are tied to the strokes drawn within 5 seconds of them.
+  function sheetData(model, sheet) {
     const strokes = (sheet.strokes || []).filter((s) => !s.built);
     const said = (sheet.speech || []).map((w) => ({
       said: w.text,
       while_drawing: strokes.filter((s) => s.take === w.take && s.t != null && Math.abs(s.t - w.t) < 5000).map((s) => s.id),
     }));
     return {
-      sheet: sheet.id, kind: sheet.kind, face: sheet.face, cut: sheet.cut, drawn_on_revision: sheet.made_at,
-      units: 'inches, x east, y north, z up',
+      sheet: sheet.letter, id: sheet.id, view: sheet.kind, definition: NAMES[sheet.kind], seen: WHERE[sheet.kind],
+      defined_by: sheet.def ? sheet.def.how : undefined, paper_width: sheet.win.w, drawn_on_revision: sheet.made_at,
       note: sheet.note || '',
       said,
       strokes: strokes.map((s) => readStroke(model, sheet, s)),
-      model: { walls: model.walls, openings: model.openings, floors: model.floors, solids: model.solids },
+    };
+  }
+  const UNITS = 'inches, x width, y depth (front to back), z up';
+  const hasSomething = (s) => s.kind !== 'view' && ((s.strokes || []).some((x) => !x.built) || (s.note || '').trim() || (s.speech || []).length);
+
+  // One sheet with the model: what the database holds for each sent sheet.
+  const packageSheet = (model, sheet) => Object.assign(sheetData(model, sheet), { units: UNITS, model: { parts: model.parts } });
+  // The whole board: every sheet with something on it, in letter order, and the model once.
+  function packageBoard(model, sheets, invention) {
+    return {
+      invention, units: UNITS,
+      sheets: sheets.filter((s) => !s.partial && hasSomething(s)).sort((a, b) => letterIndex(a.letter) - letterIndex(b.letter)).map((s) => sheetData(model, s)),
+      model: { parts: model.parts },
     };
   }
 
@@ -106,6 +161,6 @@
     return { ops, reply: (data && data.reply) || '', refused };
   }
 
-  Object.assign(V, { classify, nearestWall, wallsFacing, readStroke, packageSheet, readReply });
+  Object.assign(V, { NAMES, letter, letterIndex, readDefinition, classify, partsAt, readStroke, hasSomething, packageSheet, packageBoard, readReply });
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

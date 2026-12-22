@@ -4,11 +4,11 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  const CONFIG = { url: 'https://xabgankckrcuhcgdolrg.supabase.co', key: 'sb_publishable_kncKodoYJZ6ByexwWM_TtQ_OpW68M5f', bucket: 'vl-media', board: 'board-1', model: 'room-1' };
-  const LIGHT = 'id,kind,face,cut,name,rect,win,status,reply,preview,made_at,updated_at';
+  const CONFIG = { url: 'https://xabgankckrcuhcgdolrg.supabase.co', key: 'sb_publishable_kncKodoYJZ6ByexwWM_TtQ_OpW68M5f', bucket: 'vl-media' };
+  const LIGHT = 'id,letter,kind,def,name,rect,win,status,reply,preview,made_at,updated_at';
 
   V.createCloud = function (opts) {
-    const cfg = Object.assign({}, CONFIG, opts.config);
+    const cfg = Object.assign({ board: 'birdfeeder', model: 'birdfeeder', title: 'Birdfeeder' }, CONFIG, opts.config);
     const get = () => { try { return JSON.parse(opts.storage.getItem('vl.session') || 'null'); } catch (e) { return null; } };
     const keep = (s) => { try { if (s) opts.storage.setItem('vl.session', JSON.stringify(s)); else opts.storage.removeItem('vl.session'); } catch (e) { /* private mode */ } };
     let session = get();
@@ -38,11 +38,13 @@
       signedIn: () => !!session,
       signIn: (email, password) => token('password', { email, password }),
       signOut() { session = null; keep(null); },
+      // Each invention has its own board of sheets and its own model.
+      use(id, title) { Object.assign(cfg, { board: id, model: id, title }); },
       // The board and the model must exist before sheets and operations point at them.
       async prepare(seed) {
-        await upsert('vl_boards', [{ id: cfg.board, name: 'First board' }], 'ignore');
-        await upsert('vl_models', [{ id: cfg.model, name: 'First room', units: 'in' }], 'ignore');
-        await upsert('vl_ops', seed.map((e) => this.entryRow(e)), 'ignore');
+        await upsert('vl_boards', [{ id: cfg.board, name: cfg.title }], 'ignore');
+        await upsert('vl_models', [{ id: cfg.model, name: cfg.title, units: 'in' }], 'ignore');
+        if (seed.length) await upsert('vl_ops', seed.map((e) => this.entryRow(e)), 'ignore');
       },
       entryRow: (e) => ({ id: e.id, model_id: cfg.model, seq: e.seq, status: e.status, rev: e.rev === undefined ? null : e.rev, batch: e.batch || null, author: e.author, sheet_id: e.sheet_id || null, note: e.note || null, op: e.op }),
       pushSheet: (row) => upsert('vl_sheets', [Object.assign({ board_id: cfg.board }, row)]),

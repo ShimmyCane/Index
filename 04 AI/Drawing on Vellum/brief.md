@@ -1,18 +1,26 @@
 # Drawing on Vellum: AI brief
 
-**Started:** 2026-12-22. **Status:** idea. Convo v0.1 written; waiting for answers. Nothing built.
+**Started:** 2026-12-22. **Status:** first test build v0.3.0, draft pull request, not merged. Database script not applied.
 
 ## What it is
-An endless board of sheets (plans, sections, elevations, 3-D views, sketches) with vellum layers. Accepted strokes become operations on one model. Design: `03 Projects/Drawing on Vellum/schematic.md`. Owner's words: `vision.md`.
+A test bench for inventing together. Lettered sheets (A, B, C…), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.
 
-## Sources read
-- Quick Detail at `9322299`: `sketch/core.js`, `paint.js`, `analyze.js`, `author.js`, `blocks.js`, `units.js`, `lanes.js`, `docs/supabase-sketch.sql`. Pure modules are reusable; `sketch/app/` is not (shared global scope).
-- Make 3D at `20008e2`: `js/core/`, `js/viewer/viewer.js`, `tools/drawings.js`, `supabase/001`, `002`. No wall or opening type; perspective camera only; no section cut.
-- Spike (scratch, not committed): wall with window as four boxes, `checkOperation(model, op, world)` accepts each (argument order: model first); volume exact.
-- Architecture database (table list only, 2026-12-22): no `vl_` tables. The list's row counts read 0 for every table, so do not rely on them.
+## Decisions (owner, 2026-12-22)
+- Objects in the database, free drawing on top; a stroke stays a sketch until recognised.
+- iPad and Apple Pencil first. Plain HTML and JavaScript, Supabase.
+- An AI builds the model in the background; a Refresh button brings it in.
+- Small inventions, not architecture.
+- A collaboration to test with, not the AI doing it all.
+- Start clean: no existing drawings on the board.
 
 ## Waiting on the owner
-Convo v0.1: objects or geometry; what the first build proves; who reads strokes; device; software; existing work on the board.
+Convo v0.2: letters, sheet words, first invention, database go-ahead. Merge, to try it on the iPad.
+
+## When asked to build
+Read `03 Projects/Drawing on Vellum/AI_BUILD.md`. A pasted Copy for AI block needs only a JSON reply.
+
+## Sources read
+- Quick Detail at `9322299` and Make 3D at `20008e2`, read only. No code copied: Vellum has its own small model (parts) and views. three.js r160 vendored.
 
 ## Lessons to apply
-D3, D5, D13, D18, T10, P14, H2, H6, A10, T3, S1, S3, S4, S5, S9, S11, W2, W12. How each applies: the table at the end of the schematic.
+D3, D5, D13, T10, P14, H2, H6, A10, T3, S1, S3, S4, S5, S9, S11, W2, W12. How each applies: the table at the end of the schematic.

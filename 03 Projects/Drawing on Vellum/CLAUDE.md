@@ -1,7 +1,12 @@
 # Drawing on Vellum
 
-- **Schematic:** `schematic.md` (design and requirements)
+- **Schematic:** `schematic.md` (design, how to test, files)
 - **Brief:** `vision.md` (the owner's own words; do not rewrite)
 - **Convo:** `convo/` (Q&A rounds, never compacted)
-- **Database:** `database.json` (planned tables; nothing applied)
+- **Database:** `database.json` (script in `supabase/`; not applied)
+- **Building the model from sheets:** `AI_BUILD.md` ("build my Vellum sheets", or a pasted **Copy for AI** block)
+- **Tests:** `node tests/test_core.js`, `node tests/smoke.js <screenshot dir>`
+- **Version log:** `version log.md`. Bump `BUILD` in `js/app.js` and every `?b=` in `index.html` together.
 - **AI notes:** `04 AI/Drawing on Vellum/` (Claude's working folder)
+
+The purpose is collaboration: a few sheets at a time, ask what is unclear, name sheets by their letter.
