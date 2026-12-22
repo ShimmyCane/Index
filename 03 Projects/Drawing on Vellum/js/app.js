@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V = window.VL;
-  const BUILD = '0.8.0';
+  const BUILD = '0.10.0';
   const B = V.board, F = V.frame, { BAR } = B;     // panels on the board, in board units (js/board.js, js/frame.js)
   const LOD = { card: 240, live: 1000 };          // on-screen widths where the detail changes
   const $ = (s) => document.querySelector(s);
@@ -19,7 +19,7 @@
   let inside = null, modelOnly = false, quietUntil = 0;              // the sheet whose drawing is being moved in its frame; deleting without asking until then
   const versions = new Map(), stills = new Map();   // past models, and pictures of the 3-D views held on one
   const cache = new Map();                        // sheet id -> { card, preview } pictures
-  let cloud, view3d;
+  let cloud, view3d, anim = null;
 
   // ---------- data ----------------------------------------------------------
   const sheetById = (id) => state.sheets.find((s) => s.id === id);
@@ -563,8 +563,14 @@
       }
     }
     const s = !max && active(), at = s && !s.rect.deleted && !s.rect.archived && V.max.spot(screenRect(s), size());
-    open.hidden = !at;
-    if (at) Object.assign(open.style, { left: `${at[0]}px`, top: `${at[1] + board.offsetTop}px` });
+    const rr = s ? screenRect(s) : null, k = rr ? scaleOf(rr) : 1, tiny = rr ? tinyOf(rr) : true;
+    open.hidden = !at || tiny;
+    if (at) Object.assign(open.style, { left: `${at[0]}px`, top: `${at[1] + board.offsetTop}px`, transform: `scale(${k})`, transformOrigin: 'top left' });
+    // 🎬 goes in the first free place after the chips on the sheet in use (chips() below), and only when there is room.
+    const animBtn = $('#animOpen'), onView = !!(s && at && s.kind === 'view' && !tiny), slot = onView ? chipsOf(s, rr).length + 1 : 0;
+    const animX = onView ? at[0] - 50 * k * slot : 0;
+    animBtn.hidden = !onView || animX < 4;
+    if (!animBtn.hidden) Object.assign(animBtn.style, { left: `${animX}px`, top: `${at[1] + board.offsetTop}px`, transform: `scale(${k})`, transformOrigin: 'top left' });
     chips(at ? s : null, at);
   }
   // ---------- the buttons on the sheet in use: see-through, lock, move inside, stretch --
@@ -578,11 +584,11 @@
     return want.slice(0, Math.max(0, Math.floor((r.w - 210) / 50)));
   }
   function chips(s, at) {
-    const v = size(), r = s && screenRect(s), have = s ? chipsOf(s, r) : [];
+    const v = size(), r = s && screenRect(s), have = s ? chipsOf(s, r) : [], k = r ? scaleOf(r) : 1, tiny = r ? tinyOf(r) : true;
     for (const key of ['fade', 'lock', 'under', 'inside']) {
-      const chip = $(`#${key}Open`), i = have.indexOf(key), x = at && at[0] - 50 * (i + 1);
-      chip.hidden = i < 0 || x < Math.max(r.x, 4);
-      if (!chip.hidden) Object.assign(chip.style, { left: `${x}px`, top: `${at[1] + board.offsetTop}px` });
+      const chip = $(`#${key}Open`), i = have.indexOf(key), x = at && at[0] - 50 * k * (i + 1);
+      chip.hidden = tiny || i < 0 || x < Math.max(r.x, 4);
+      if (!chip.hidden) Object.assign(chip.style, { left: `${x}px`, top: `${at[1] + board.offsetTop}px`, transform: `scale(${k})`, transformOrigin: 'top left' });
     }
     if (have.includes('lock')) {
       const on = O.base(shownSheets(), s), to = on || under(s), chip = $('#lockOpen'), says = on ? `Locked over ${title(on)}. Tap to unlock` : `Lock over ${title(to)}`;
@@ -702,6 +708,9 @@
     $('#exportBox').hidden = true;
     toast(`Saved ${name}.`);
   }
+  // The buttons on a sheet shrink as it is zoomed out (down to 42%), and go when it is under a quarter of the page's width.
+  const scaleOf = (r) => Math.min(1, Math.max(0.42, r.w / (0.6 * size().w)));
+  const tinyOf = (r) => r.w < 0.25 * size().w;
   function screenRect(s) {
     const k = state.view.z, folded = !!s.rect.folded;
     const x = (s.rect.x - state.view.x) * k, y = (s.rect.y - state.view.y) * k;
@@ -952,6 +961,7 @@
     holder.dataset.rest = String(rest);
     holder.style.opacity = rest ? 0 : F.ink(at.s.rect);
     if (rest) { view3d.size(2, 2); return; }
+    view3d.locked = !!at.s.rect.lock;   // a locked view does not turn or zoom
     view3d.set(w.model.parts, w.marked, partsKey(at.s));
     view3d.clear(!!at.s.rect.see);
     view3d.size(wide, wide * r.body.h / r.body.w);
@@ -965,6 +975,7 @@
       id: s.id, left: r.body.x, width: r.w, bottom: r.body.y + r.h + board.offsetTop,
       label: barNews && barNews.id === s.id ? barNews.text : V.versions.label(s.rect, latest, viewRev),
       back: v > 0, forward: v < latest, pinned: !!s.rect.pin, turn: !!s.rect.pin && !!view3d && turnedId !== s.id, busy: refreshing,
+      locked: !!s.rect.lock, scale: scaleOf(r), hide: tinyOf(r),
     };
   }
   function news(id, text) {
@@ -972,10 +983,36 @@
     setTimeout(() => { if (barNews && barNews.text === text) { barNews = null; draw(); } }, 4500);
     draw();
   }
+  // What the animation panel gets: each version of the model, and the paths drawn on sheets (the tracks).
+  function animData(id) {
+    const latest = V.revision(state.entries), versions = [];
+    for (let r = 1; r <= latest; r++) { const m = V.replay(state.entries, r); if (m.parts.length) versions.push({ id: `v${r}`, label: `v${r}`, parts: m.parts }); }
+    const tracks = shownSheets().filter((q) => q.kind !== 'view' && q.strokes && q.strokes.length)
+      .map((q) => ({ id: q.id, letter: q.letter, name: `${q.letter ? q.letter + ' · ' : ''}${q.name} path`, strokes: q.strokes }));
+    const g = tracks.find((t) => t.letter === 'G');   // the figure 8 on sheet G is the track to start on
+    return { versions, tracks, track: g ? g.id : undefined };
+  }
+  // The version log (version log.md, which is also on the GitHub page), in settings.
+  async function loadVersionLog() {
+    if (location.protocol === 'file:') { $('#versionLogNote').textContent = 'The version log is on the GitHub page for this project.'; return; }   // a file cannot be fetched
+    try {
+      const text = await (await fetch(encodeURI('version log.md'))).text();
+      const rows = text.split('\n').filter((l) => /^\|\s*\d+\.\d+\.\d+/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+      $('#versionLog').replaceChildren(...rows.map(([v, d, , what]) => { const li = document.createElement('li'); li.textContent = `${v} · ${d} · ${what.replace(/`/g, '')}`; return li; }));
+    } catch (e) {
+      $('#versionLogNote').textContent = 'The version log is on the GitHub page for this project.';
+    }
+  }
+  // The animation panel; a browser without WebGL is told so, rather than nothing happening.
+  function openAnim(id) {
+    if (!anim || !anim.open(animData(id))) toast('The animation needs a browser that can show 3-D (WebGL).');
+  }
   async function barPress(id, act) {
     const s = sheetById(id);
     if (!s) return;
     if (act === 'export') { askExport(id); return; }
+    if (act === 'lock') { s.rect = Object.assign({}, s.rect, { lock: !s.rect.lock }); touch(s); draw(); return; }
+    if (act === 'animate') { openAnim(id); return; }
     if (act === 'centre') {
       s.rect = Object.assign({}, s.rect, { cam: Object.assign({}, s.rect.cam, { span: 0, pan: [0, 0, 0] }) });
       if (liveId === id) Object.assign(view3d.camera, { span: 0, pan: [0, 0, 0] });
@@ -1112,6 +1149,7 @@
     }
     if (e.pointerType === 'pen') gesture = null;
     const draws = e.pointerType === 'pen' || (e.pointerType === 'mouse' && e.button === 0) || (e.pointerType === 'touch' && prefs.fingerDraw && !penSeen);
+    if (h && h.bar && h.sheet.rect.lock) return;   // locked: it does not move
     if (h && h.bar) { gesture = { kind: 'sheet', id: e.pointerId, s: h.sheet, from: [x, y], rect: Object.assign({}, h.sheet.rect), control: h.control, moved: false }; return; }
     if (h && isDrawing(h.sheet) && !h.sheet.partial && (inside === h.sheet.id || (e.shiftKey && e.pointerType === 'mouse'))) {
       if (!loaded(O.stack(shownSheets(), h.sheet))) return;
@@ -1752,6 +1790,7 @@
     window.addEventListener('online', autosave);
     window.addEventListener('offline', status);
     $('#maxOpen').addEventListener('click', () => maximize(active()));
+    $('#animOpen').addEventListener('click', () => { const v = active(); if (v) openAnim(v.id); });
     $('#maxClose').addEventListener('click', unmax);
     window.addEventListener('resize', () => { resize(); if (max && maxSheet()) state.view = V.max.fit(maxSheet().rect, size()); });
   }
@@ -1780,6 +1819,7 @@
       const s = sheetById(liveId);
       if (s) { s.rect = Object.assign({}, s.rect, { cam: Object.assign({}, view3d.camera) }); cache.delete(s.id); touch(s); }
     });
+    if (window.THREE) anim = V.createAnim(window.THREE);   // the 🎬 animation panel (js/anim.js)
     let kept = null;
     try { kept = await V.store.get('prefs'); } catch (e) { fail(new Error('This browser will not keep anything after you close it.')); }
     if (kept) Object.assign(prefs, kept);
@@ -1797,6 +1837,7 @@
     await open(prefs.invention);
     syncProjects();
     loadNotes().catch(fail);
+    loadVersionLog();
     // for the browser tests
     window.vellum = { askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
   }

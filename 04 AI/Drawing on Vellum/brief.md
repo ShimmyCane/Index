@@ -1,6 +1,6 @@
 # Drawing on Vellum: AI brief
 
-**Started:** 2026-12-22. **Status:** test build v0.7.0, merged to the live site. Database applied to the Architecture project.
+**Started:** 2026-12-22. **Status:** test build v0.10.0, merged to the live site. Database applied to the Architecture project.
 
 ## What it is
 A test bench for inventing together. Lettered sheets (A, B, C…), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.
@@ -15,10 +15,14 @@ A test bench for inventing together. Lettered sheets (A, B, C…), each defined 
 - Each project saves to and loads from the database.
 - A Miro-like endless roll: any number of sheets and views, overlaid, staggered or folded to their names.
 
-## Status (0.8.0)
+## Status (0.10.0)
 First real project: Rabbit Skates, six sheets, sent and saved from a signed-in device. Model v1 (first build) and v2 (one blade, floppy ears) are in the database. Three notes from the test were built: maximize, versions with pins and Refresh, a list of notes.
 
 Nine more notes were built in 0.7.0: 3-D slide and zoom, opacity and lock, 3-D overlays, stretch, viewports, export, quick delete, the save light, sheet names, the model under a drawing only when asked for, grids up to 100'.
+
+## Animation (0.10.0)
+🎬 (upper right of a 3-D view, or the view's bar) opens the animation panel. The model runs on a track: any version of the model, several at once (tick boxes; the latest starts on), two copies per version, one per foot, each a little behind the one before. The track starts on the path drawn on sheet G; the sample figure 8 is in the list. Each foot glides, then lifts its blade off the ice on the push. The strokes of a sheet are joined by nearest ends, so any gap between strokes is a straight cut.
+Also in 0.10.0: 🔒 on the view's bar stops turning, zooming and moving; buttons on a sheet shrink as it is zoomed out and go under a quarter of the page width; the version log is in ⚙️ (read from `version log.md`).
 
 ## Waiting on the owner
 Convo v0.5 (does a 3-D overlay need to match in inches; is 60,000 points the right place for ISSUES). Convo v0.4 (is the zigzag the V or W he meant; a pin after an undo; notes per project). Still open from v0.2: letters and sheet words.
