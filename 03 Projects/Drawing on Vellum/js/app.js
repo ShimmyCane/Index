@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V = window.VL;
-  const BUILD = '0.10.0';
+  const BUILD = '0.11.0';
   const B = V.board, F = V.frame, { BAR } = B;     // panels on the board, in board units (js/board.js, js/frame.js)
   const LOD = { card: 240, live: 1000 };          // on-screen widths where the detail changes
   const $ = (s) => document.querySelector(s);
@@ -19,7 +19,7 @@
   let inside = null, modelOnly = false, quietUntil = 0;              // the sheet whose drawing is being moved in its frame; deleting without asking until then
   const versions = new Map(), stills = new Map();   // past models, and pictures of the 3-D views held on one
   const cache = new Map();                        // sheet id -> { card, preview } pictures
-  let cloud, view3d, anim = null;
+  let cloud, view3d, anim = null, ins = null;     // ins: pictures on a sheet (js/insert.js)
 
   // ---------- data ----------------------------------------------------------
   const sheetById = (id) => state.sheets.find((s) => s.id === id);
@@ -59,7 +59,7 @@
   const modelKey = () => `${viewRev}|${state.entries.map((e) => `${e.id}:${e.status[0]}${e.rev ?? ''}`).join(',')}`;
   let mkey = '';
   const partsKey = (s) => (held(s) ? `v${worldOf(s).sig}` : `m${mkey}`);
-  const contentKey = (s) => `${s.rect.see ? F.paper(s.rect) : 1}|${B.dims(s).w}x${B.dims(s).h}|${s.rect.model ? 1 : 0}|${s.rect.grid || 0}|${s.kind === 'view' ? JSON.stringify([s.rect.cam || null, s.rect.ver ?? null]) : ''}|${held(s) ? worldOf(s).sig : mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w, s.win.h]}`;
+  const contentKey = (s) => `${s.rect.see ? F.paper(s.rect) : 1}|${B.dims(s).w}x${B.dims(s).h}|${s.rect.model ? 1 : 0}|${s.rect.grid || 0}|${s.kind === 'view' ? JSON.stringify([s.rect.cam || null, s.rect.ver ?? null]) : ''}|${held(s) ? worldOf(s).sig : mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w, s.win.h]}|${ins ? ins.key(s) : ''}`;
 
   function newSheet(kind, x, y, id, letter) {
     const s = { id, letter: letter || null, kind, name: KINDS[kind], def: null, rect: { x, y }, strokes: [], speech: [], takes: [], note: '', made_at: null, status: 'draft', reply: '', dirty: true };
@@ -91,6 +91,7 @@
     fit([s]);
     touch(s);
     panels();
+    return s;
   }
   // ---------- the roll: folding, see-through, order, more views (js/board.js) --
   function place(s, to) {
@@ -388,7 +389,7 @@
   // ---------- archive and delete (js/remove.js) ------------------------------
   const entryOf = (id) => prefs.projects.find((p) => p.id === id);
   const isGone = (id) => !!(entryOf(id) || {}).deleted;
-  const forget = (takes) => Promise.all(takes.map((t) => V.store.del(`audio:${t}`).catch(fail)));
+  const forget = (takes) => Promise.all(takes.flatMap((t) => ['audio', 'pic', 'splat'].map((k) => V.store.del(`${k}:${t}`).catch(fail))));
   function ask(text, run, quiet) {                 // quiet: also offer not to be asked again for a minute
     $('#confirmText').textContent = text;
     $('#confirmQuiet').hidden = !quiet;
@@ -515,6 +516,7 @@
   const zoomLimit = (z) => (max ? V.max.clamp(z, V.max.fit(maxSheet().rect, size()).z) : Math.min(Math.max(z, 0.05), 8));
   function settleInput() {                          // nothing half done is carried across
     if (stroke) endStroke();
+    if (ins) ins.settle();
     gesture = null;
     pointers.clear();
   }
@@ -683,6 +685,7 @@
       q.rect = Object.assign({}, q.rect); delete q.rect.hand;
       const marks = (q.strokes || []).flatMap((x) => x.pts);
       if (current().model.parts.length && q.rect.model && canUnder(q)) boxes.push(V.defaultWindow(current().model, q));
+      for (const p of q.rect.pics || []) boxes.push({ u0: p.u, v0: p.v, w: p.w, h: p.h });
       if (marks.length) { const us = marks.map((p) => p[0]), vs = marks.map((p) => p[1]), at = [us, vs].map((n) => n.reduce((m, x) => [Math.min(m[0], x), Math.max(m[1], x)], [Infinity, -Infinity])); boxes.push({ u0: at[0][0], v0: at[1][0], w: at[0][1] - at[0][0], h: at[1][1] - at[1][0] }); }
     }
     const win = F.cover(boxes.length ? boxes : [V.defaultWindow(current().model, s)], d.w / d.h);
@@ -767,13 +770,14 @@
         c.drawImage(stillOf(s, w, box.w * (c === ctx ? dpr : 1), opaque), box.x, box.y, box.w, box.h);
       } else { c.fillStyle = V.INK; c.font = '14px system-ui'; c.fillText('3-D is not available in this browser.', box.x + 12, box.y + 24); }
     } else {
+      if (ins) ins.paint(c, s, box, opaque);          // pictures go under the grid and the lines, so a drawing can be traced over
       const under = !!s.rect.model;                  // the model shows under a drawing only when asked for
       let lines = V.derive(under ? w.model : V.emptyModel(), s);              // a layer leaves the grid and axis names to the sheet below
       if (O.base(shownSheets(), s)) lines = lines.filter((p) => p.k !== 'grid' && p.k !== 'label');
       V.paintDrawing(c, lines, s.win, box, { level: lv, marked: w.marked });
       if (under && w.ghostIds.size) V.paintDrawing(c, V.derive(w.ghost, s).filter((p) => w.ghostIds.has(p.id)), s.win, box, { level: lv, ghost: true });
       V.paintStrokes(c, s.strokes || [], s.win, box);
-      if (s.kind === 'sheet' && !(s.strokes || []).length && lv !== 'card' && !s.rect.see) hint(c, box, ['Draw here.', 'Then say “this is a plan” or “this is an elevation”.']);
+      if (s.kind === 'sheet' && !(s.strokes || []).length && !(s.rect.pics || []).length && lv !== 'card' && !s.rect.see) hint(c, box, ['Draw here.', 'Then say “this is a plan” or “this is an elevation”.']);
     }
     if (s.kind === 'view' && !w.model.parts.length && lv !== 'card' && lv !== 'paper') hint(c, box, ['Nothing built yet.']);
     c.restore();
@@ -930,6 +934,7 @@
       ctx.textBaseline = 'alphabetic';
       if (inside === s.id) { ctx.strokeStyle = '#e0962e'; ctx.lineWidth = 5; ctx.strokeRect(r.x + 3, r.body.y + 3, r.w - 6, r.h - 6); }
     }
+    if (ins) ins.overlay(ctx);                       // the picked picture: its outline, corner handle and bar
     place3d(live3d);
     maxControls();
     V.versions.bars($('#viewbars'), bars);
@@ -1120,6 +1125,7 @@
   }
 
   function startPinch() {
+    if (ins) ins.settle();
     if (gesture && gesture.kind === 'sheet' && gesture.moved) touch(gesture.s);
     const [a, b] = [...pointers.values()];
     dropStroke();
@@ -1148,6 +1154,7 @@
       if (pointers.size === 2) { startPinch(); return; }
     }
     if (e.pointerType === 'pen') gesture = null;
+    if (ins && ins.down(e, [x, y], h)) return;      // a picture being moved or picked (js/insert.js)
     const draws = e.pointerType === 'pen' || (e.pointerType === 'mouse' && e.button === 0) || (e.pointerType === 'touch' && prefs.fingerDraw && !penSeen);
     if (h && h.bar && h.sheet.rect.lock) return;   // locked: it does not move
     if (h && h.bar) { gesture = { kind: 'sheet', id: e.pointerId, s: h.sheet, from: [x, y], rect: Object.assign({}, h.sheet.rect), control: h.control, moved: false }; return; }
@@ -1163,6 +1170,7 @@
   board.addEventListener('pointermove', (e) => {
     const [x, y] = at(e);
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [x, y]);
+    if (ins && ins.move(e, [x, y])) return;
     if (stroke && e.pointerId === stroke.id) { (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(addPoint); return; }
     const g = gesture;
     if (!g) return;
@@ -1200,6 +1208,7 @@
   function lift(e) {
     pointers.delete(e.pointerId);
     if (stroke && e.pointerId === stroke.id) { endStroke(); return; }
+    if (ins && ins.lift(e)) return;
     const g = gesture;
     if (!g) return;
     if (g.kind === 'inside') {
@@ -1278,7 +1287,7 @@
     s.speech = add(s.speech, full.speech, (x) => `${x.take}|${x.t}|${x.text}`);
     s.takes = add(s.takes, full.takes, (x) => x.id);
     s.note = s.note || full.note || '';
-    s.rect = V.mergeFlags(s.rect, full.rect);                // archived elsewhere since we last looked
+    s.rect = Object.assign(V.mergeFlags(s.rect, full.rect), V.pics.mergeRect(s.rect, full.rect));   // archived elsewhere since we last looked; pictures from both sides
     s.reply = full.reply || s.reply;
     if (!s.def && full.def) Object.assign(s, { kind: full.kind, name: full.name, def: full.def, win: full.win });
     if (Date.parse(full.updated_at) > Date.parse(s.updated)) s.status = full.status;
@@ -1315,7 +1324,7 @@
     // A deleted sheet: remove its recordings, then send a row with nothing in it but the mark.
     for (const s of st.sheets.filter((x) => x.dirty && V.sheetDeleted(x))) {
       const full = await cloud.getSheet(s.id);
-      const takes = [...new Set((s.purge || []).concat(((full && full.takes) || []).map((k) => k.id)))];
+      const takes = [...new Set((s.purge || []).concat(((full && full.takes) || []).map((k) => k.id), V.pictureFiles(full && full.rect)))];
       const left = [];
       for (const t of takes) if (!(await dropAudio(s.id, t))) left.push(t);
       await forget(takes);
@@ -1335,6 +1344,7 @@
     }
     for (const s of st.sheets.filter((x) => x.dirty && !x.partial && !V.sheetDeleted(x))) {
       const before = s.updated;
+      if (ins) await ins.sync(s, cloud);             // pictures: uploads, and bucket files of removed ones (before the row goes)
       const r = row(s, st);
       await cloud.pushSheet(r);
       for (const k of s.takes.filter((x) => !x.sent)) {
@@ -1611,7 +1621,7 @@
   }
   function wire() {
     for (const b of document.querySelectorAll('[data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
-    $('#undoStroke').addEventListener('click', () => { const s = active(); if (s && s.strokes.length) { s.strokes.pop(); touch(s); draw(); panels(); } });
+    $('#undoStroke').addEventListener('click', () => { if (ins && ins.undoRemove()) return; const s = active(); if (s && s.strokes.length) { s.strokes.pop(); touch(s); draw(); panels(); } });
     $('#addSheet').addEventListener('click', addSheet);
     $('#addView').addEventListener('click', () => addView());
     $('#foldOthers').addEventListener('click', foldOthers);
@@ -1832,14 +1842,27 @@
     document.body.classList.toggle('panel-closed', window.innerWidth < 900);
     $('#build').textContent = $('#build2').textContent = `v${BUILD}`;
     wire();
+    // What js/insert.js (pictures), js/detail.js (the sketch library) and js/splat.js (3-D splats) need from this page.
+    const geo = {
+      sheets: shownSheets, inUse, addSheet, together, screenRect, toInches, hit, cloud, touch, draw, toast, fail,
+      tool: () => tool, signedIn: () => cloud.signedIn(), boardTop: () => board.offsetTop, boardSize: size,
+      unfold: (s) => { if (s.rect.folded) fold(s); },
+      redraw: (s) => { if (s) cache.delete(s.id); draw(); },
+    };
+    ins = V.createInserts(geo);
+    ins.attach({
+      library: V.createLibrary ? V.createLibrary({ cloud, signedIn: () => cloud.signedIn(), insertDetail: ins.insertDetail, insertPicture: ins.insertPicture, toast }) : null,
+      splats: V.createSplats ? V.createSplats({ insertStill: ins.insertStill, updateStill: ins.updateStill, toast, store: V.store }) : null,
+    });
     setTool('pencil');
     resize();
     await open(prefs.invention);
+    ins.tidy();
     syncProjects();
     loadNotes().catch(fail);
     loadVersionLog();
     // for the browser tests
-    window.vellum = { askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
+    window.vellum = { inserts: ins, askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
   }
   start().catch(fail);
 })();

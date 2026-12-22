@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Drawing on Vellum</title>
-  <link rel="stylesheet" href="css/vellum.css?b=0.10.0">
+  <link rel="stylesheet" href="css/vellum.css?b=0.11.0">
+  <link rel="stylesheet" href="css/insert.css?b=0.11.0">
+  <link rel="stylesheet" href="css/detail.css?b=0.11.0">
+  <link rel="stylesheet" href="css/splat.css?b=0.11.0">
 </head>
 <body>
   <header>
@@ -44,10 +47,32 @@
     <button type="button" data-tool="pencil" title="Pencil (P)">✏️<small>Pencil</small></button>
     <button type="button" data-tool="hand" title="Move (H)">✋<small>Move</small></button>
     <button type="button" data-tool="erase" title="Erase (E)">⌫<small>Erase</small></button>
+    <button type="button" id="insertOpen" title="Insert a photo, a sketch detail or a splat" aria-haspopup="true" aria-expanded="false">🖼️<small>Insert</small></button>
     <button type="button" id="talk" title="Record while you draw">🎙<small>Talk</small></button>
     <button type="button" id="undoStroke" title="Remove the last stroke">↶<small>Stroke</small></button>
     <button type="button" id="fit" title="Show the whole board (F)">⤢<small>Fit</small></button>
   </nav>
+  <div id="insertMenu" role="menu" aria-label="Insert" hidden>
+    <button type="button" id="insertPhoto" role="menuitem">🖼️ Photo or picture</button>
+    <button type="button" id="insertPaste" role="menuitem">📋 Paste</button>
+    <button type="button" id="insertDetail" role="menuitem">📐 Sketch detail</button>
+    <button type="button" id="insertSplat" role="menuitem">🌀 Splat</button>
+  </div>
+  <input type="file" id="insertFile" accept="image/*" multiple hidden>
+  <div id="pickBar" role="toolbar" aria-label="The picture you picked" hidden>
+    <strong id="pickName"></strong>
+    <label class="pickLabel" for="pickWidth">Width</label>
+    <input id="pickWidth" type="text" inputmode="decimal" autocomplete="off">
+    <small id="pickScale" hidden></small>
+    <label class="pickLabel" for="pickFade">Opacity</label>
+    <input id="pickFade" type="range" min="10" max="100" step="5">
+    <button type="button" id="pickBack">To back</button>
+    <button type="button" id="pickFront">To front</button>
+    <button type="button" id="pickTurn" hidden>Turn</button>
+    <button type="button" id="pickRemove">Remove</button>
+    <button type="button" id="pickDone" class="go">Done</button>
+  </div>
+  <button type="button" id="pickHandle" title="Drag to resize the picture" aria-label="Drag to resize the picture" hidden>◢</button>
 
   <aside id="side">
     <section class="panel" data-collapsed="true">
@@ -185,25 +210,28 @@
   <div id="toast" role="status" hidden></div>
   <div id="errors" hidden><div><strong>Problems</strong><button id="closeErrors" type="button">Clear</button></div><ul id="errorList"></ul></div>
 
-  <script src="vendor/three/three.min.js?b=0.10.0"></script>
-  <script src="js/model.js?b=0.10.0"></script>
-  <script src="js/derive.js?b=0.10.0"></script>
-  <script src="js/ink.js?b=0.10.0"></script>
-  <script src="js/paint.js?b=0.10.0"></script>
-  <script src="js/view3d.js?b=0.10.0"></script>
-  <script src="js/store.js?b=0.10.0"></script>
-  <script src="js/voice.js?b=0.10.0"></script>
-  <script src="js/cloud.js?b=0.10.0"></script>
-  <script src="js/projects.js?b=0.10.0"></script>
-  <script src="js/board.js?b=0.10.0"></script>
-  <script src="js/versions.js?b=0.10.0"></script>
-  <script src="js/remove.js?b=0.10.0"></script>
-  <script src="js/overlay.js?b=0.10.0"></script>
-  <script src="js/frame.js?b=0.10.0"></script>
-  <script src="js/autosave.js?b=0.10.0"></script>
-  <script src="js/export3d.js?b=0.10.0"></script>
-  <script src="js/max.js?b=0.10.0"></script>
-  <script src="js/anim.js?b=0.10.0"></script>
-  <script src="js/app.js?b=0.10.0"></script>
+  <script src="vendor/three/three.min.js?b=0.11.0"></script>
+  <script src="js/model.js?b=0.11.0"></script>
+  <script src="js/derive.js?b=0.11.0"></script>
+  <script src="js/ink.js?b=0.11.0"></script>
+  <script src="js/paint.js?b=0.11.0"></script>
+  <script src="js/view3d.js?b=0.11.0"></script>
+  <script src="js/store.js?b=0.11.0"></script>
+  <script src="js/voice.js?b=0.11.0"></script>
+  <script src="js/cloud.js?b=0.11.0"></script>
+  <script src="js/projects.js?b=0.11.0"></script>
+  <script src="js/board.js?b=0.11.0"></script>
+  <script src="js/versions.js?b=0.11.0"></script>
+  <script src="js/remove.js?b=0.11.0"></script>
+  <script src="js/overlay.js?b=0.11.0"></script>
+  <script src="js/frame.js?b=0.11.0"></script>
+  <script src="js/autosave.js?b=0.11.0"></script>
+  <script src="js/export3d.js?b=0.11.0"></script>
+  <script src="js/max.js?b=0.11.0"></script>
+  <script src="js/anim.js?b=0.11.0"></script>
+  <script src="js/detail.js?b=0.11.0"></script>
+  <script src="js/splat.js?b=0.11.0"></script>
+  <script src="js/insert.js?b=0.11.0"></script>
+  <script src="js/app.js?b=0.11.0"></script>
 </body>
 </html>

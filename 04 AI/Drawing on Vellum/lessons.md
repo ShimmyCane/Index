@@ -17,3 +17,12 @@
 - **A new kind of item changes old defaults.** Letting 3-D views be overlaid put one first in the "lay over" list; the older overlay test caught it.
 - **Read the notes again just before merging.** Two more had come in while the first seven were being built, and one changed how a feature just built should behave.
 - **Move the model under the drawing by re-reading the drawing.** An offset stored beside the strokes would make every size and touched part wrong for the AI. Giving the strokes new inches keeps one truth.
+
+## 2026-12-22 (0.11.0)
+- **Chain the privacy scan to the commit with `&&`.** Run as separate lines, the scan said BLOCK and the commit went ahead. It had not been pushed, so it was redone.
+- **One written contract before parallel builders.** The record's shape, the function names and who may touch which file, in one page. Three builders then worked in one folder without a conflict.
+- **A list copied before an upload is stale after it.** Writing it back undid whatever moved, came or went meanwhile. Change one item by its id instead.
+- **An old version that shares the data limits the new one.** Test both ways: the new field survives a visit to the old page, and a sheet made there opens in the new one.
+- **Sketch an idea so that it answers a touch.** A rain sketch that really runs showed that a drip groove alone still leaks 22% under the frame; the upturn stops it. A picture would have hidden that.
+- **Write the unit in the contract, then test one builder's number against the other's.** The library said a detail was 10 inches wide and the sheet made it 40: one builder multiplied real inches by the scale, and its own test expected the mistake.
+- **Test a dialog inside the real page.** Two windows used a `<header>` element and picked up the page's fixed header. Each had passed in a page of its own.

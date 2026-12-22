@@ -124,16 +124,27 @@
       said: w.text,
       while_drawing: strokes.filter((s) => s.take === w.take && s.t != null && Math.abs(s.t - w.t) < 5000).map((s) => s.id),
     }));
-    return {
+    const pictures = readPictures(sheet);
+    const out = {
       sheet: sheet.letter, id: sheet.id, name: sheet.rect && sheet.rect.named ? sheet.name : undefined, view: sheet.kind, definition: NAMES[sheet.kind], seen: WHERE[sheet.kind],
       defined_by: sheet.def ? sheet.def.how : undefined, paper_width: sheet.win.w, drawn_on_revision: sheet.made_at,
       note: sheet.note || '',
       said,
       strokes: strokes.map((s) => readStroke(model, sheet, s)),
     };
+    if (pictures.length) out.pictures = pictures;
+    return out;
   }
   const UNITS = 'inches, x width, y depth (front to back), z up';
-  const hasSomething = (s) => s.kind !== 'view' && ((s.strokes || []).some((x) => !x.built) || (s.note || '').trim() || (s.speech || []).length);
+  const hasSomething = (s) => s.kind !== 'view' && ((s.strokes || []).some((x) => !x.built) || (s.note || '').trim() || (s.speech || []).length || ((s.rect && s.rect.pics) || []).length > 0);
+  // The pictures on a sheet, in the same inches as its strokes (up is +, as in readStroke). Corners in model inches.
+  function readPictures(sheet) {
+    const f = V.VIEWS[sheet.kind] || V.VIEWS.front, [x, y] = f.axes;
+    return ((sheet.rect && sheet.rect.pics) || []).map((p) => {
+      const a = V.toModel(f, p.u, p.v), b = V.toModel(f, p.u + p.w, p.v + p.h);
+      return { name: p.name, kind: p.kind, left: r1(Math.min(a[x], b[x])), top: r1(Math.max(a[y], b[y])), width: r1(Math.abs(b[x] - a[x])), height: r1(Math.abs(b[y] - a[y])) };
+    });
+  }
 
   // One sheet with the model: what the database holds for each sent sheet.
   const packageSheet = (model, sheet) => Object.assign(sheetData(model, sheet), { units: UNITS, model: { parts: model.parts } });
@@ -164,6 +175,6 @@
     return { ops, reply: (data && data.reply) || '', refused };
   }
 
-  Object.assign(V, { NAMES, letter, letterIndex, readDefinition, classify, partsAt, readStroke, hasSomething, packageSheet, packageBoard, readReply });
+  Object.assign(V, { NAMES, letter, letterIndex, readDefinition, classify, partsAt, readStroke, readPictures, hasSomething, packageSheet, packageBoard, readReply });
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -21,15 +21,20 @@
       session = { access: data.access_token, refresh: data.refresh_token };
       keep(session);
     }
-    async function call(path, init, again) {
+    // One request with the session; a 401 refreshes the session once and tries again. Returns the response.
+    async function send(path, init, again) {
       if (!session) throw new Error('Sign in first (⚙️).');
       const headers = Object.assign({ apikey: cfg.key, Authorization: `Bearer ${session.access}`, 'Content-Type': 'application/json' }, init && init.headers);
       const res = await opts.fetch(cfg.url + path, Object.assign({}, init, { headers }));
       if (res.status === 401 && !again) {
         try { await token('refresh_token', { refresh_token: session.refresh }); } catch (e) { session = null; keep(null); throw new Error('Please sign in again (⚙️).'); }
-        return call(path, init, true);
+        return send(path, init, true);
       }
       if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.message || d.error || `The database said ${res.status}.`); }
+      return res;
+    }
+    async function call(path, init) {
+      const res = await send(path, init);
       return res.status === 204 || (init && init.method && init.method !== 'GET') ? null : res.json();
     }
     // The database answers with at most 1000 rows at a time, so long lists are read page by page.
@@ -73,6 +78,11 @@
       listEntries: () => all(`/rest/v1/vl_ops?model_id=eq.${cfg.model}&select=id,seq,status,rev,batch,author,sheet_id,note,op&order=seq,id`),
       pushNote: (note) => upsert('vl_notes', [note], 'ignore'),
       listNotes: () => all('/rest/v1/vl_notes?select=id,sheet_id,body,status,created_at&order=created_at.desc,id'),
+      // A picture or recording from the private bucket, as a Blob (the same session and refresh as the rest).
+      getMedia: async (path) => (await send(`/storage/v1/object/authenticated/${cfg.bucket}/${path}`)).blob(),
+      // The detail library, read only: never written to sketch_details.
+      sketches: () => all('/rest/v1/sketch_details?select=id,name,scale,tags,updated_at,thumb:metadata->>thumb,source:metadata->>source&deleted_at=is.null&order=updated_at.desc,id'),
+      sketch: async (id) => (await call(`/rest/v1/sketch_details?id=eq.${encodeURIComponent(id)}&select=id,name,scale,items`))[0] || null,
       uploadAudio: (path, blob) => call(`/storage/v1/object/${cfg.bucket}/${path}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm', 'x-upsert': 'true' }, body: blob }),
       check: async () => ({ sheets: (await all('/rest/v1/vl_sheets?select=id&order=id')).length, operations: (await all('/rest/v1/vl_ops?select=id&order=id')).length }),
     };

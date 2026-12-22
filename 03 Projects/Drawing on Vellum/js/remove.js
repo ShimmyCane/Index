@@ -15,10 +15,17 @@
     if ((t.archAt || '') > (out.archAt || '')) Object.assign(out, { archived: !!t.archived, archAt: t.archAt });
     return out;
   }
-  // Empty a sheet. Its letter stays, so it is not used again. Returns every recording that has to go.
+  // The bucket files of a sheet's pictures: the same path as a recording (<sheet>/<id>). A removed picture's file went
+  // at its removal's sync (see dropFiles), so only the pictures still on the sheet are listed here.
+  const pictureFiles = (rect) => ((rect && rect.pics) || []).map((p) => p.id);
+  // Empty a sheet. Its letter stays, so it is not used again. Returns every recording and picture file that has to go.
   function wipe(s) {
-    const takes = [...new Set((s.purge || []).concat((s.takes || []).map((k) => k.id)))];
+    const takes = [...new Set((s.purge || []).concat((s.takes || []).map((k) => k.id), pictureFiles(s.rect), s.dropFiles || []))];
+    if (s.dropFiles && s.dropFiles.length) s.purge = [...new Set((s.purge || []).concat(s.dropFiles))];   // a removed picture still in the bucket
+    s.dropFiles = [];
     s.rect = Object.assign({}, s.rect, { deleted: true });
+    delete s.rect.pics;
+    delete s.rect.gone;
     Object.assign(s, { strokes: [], speech: [], takes: [], note: '', reply: '', package: null, preview: null, thumb: null, def: null, status: 'draft', partial: false });
     return takes;
   }
@@ -28,6 +35,6 @@
     strokes: [], speech: [], takes: [], note: '', package: null, preview: null, status: 'draft', reply: '', made_at: null, updated_at,
   });
   const visibleProjects = (list) => (list || []).filter((p) => !p.archived && !p.deleted);
-  Object.assign(V, { sheetDeleted: deleted, sheetArchived: archived, sheetHidden: hidden, shownSheets: shown, mergeFlags, wipe, tombstoneRow, visibleProjects });
+  Object.assign(V, { pictureFiles, sheetDeleted: deleted, sheetArchived: archived, sheetHidden: hidden, shownSheets: shown, mergeFlags, wipe, tombstoneRow, visibleProjects });
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

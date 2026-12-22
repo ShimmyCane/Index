@@ -29,7 +29,7 @@ async function run(browser, width) {
   await show('table'); await p.waitForTimeout(500);
   let a = await look('table'); await drag('table', [[0.6, 0.3], [0.97, 0.2]]); await p.waitForTimeout(900);
   ok(width, 'the table grows for a sheet at its edge', changed(a, await look('table')) > 0.15);
-  await p.click('#tableReset'); await p.waitForTimeout(2200); ok(width, 'and shrinks back', changed(a, await look('table')) < 0.02);
+  await p.click('#tableReset'); let back = 1; for (let i = 0; i < 40 && back >= 0.02; i++) { await p.waitForTimeout(250); back = changed(a, await look('table')); } ok(width, 'and shrinks back', back < 0.02);
   await show('sheets'); a = await look('sheets'); await slide('age', 100); await p.waitForTimeout(150); ok(width, 'sheets age', changed(a, await look('sheets')) > 0.05);
   await show('stack'); a = await look('stack'); await slide('lift', 0); await p.waitForTimeout(150); ok(width, 'the stack lies flat', changed(a, await look('stack')) > 0.1);
   await show('flip'); a = await look('flip'); await p.click('#flipIt'); await p.waitForTimeout(1000); await p.click('[data-mat="3"]'); await drag('flip', [[0.3, 0.2], [0.5, 0.25], [0.3, 0.3], [0.5, 0.35]]);

@@ -1,5 +1,5 @@
 /* Drawing on Vellum: paper and ink (studio track). Targets at least 48 px for the iPad. */
-:root { --ink: #2d2a26; --paper: #eef5f4; --card: #fffdf7; --line: #2d2a26; --red: #c2461f; --side: 320px; color-scheme: light; }
+:root { --ink: #2d2a26; --paper: #edf5f2; --card: #fffdf7; --line: #2d2a26; --red: #c2461f; --side: 320px; color-scheme: light; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; overscroll-behavior: none; }
