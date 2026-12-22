@@ -217,7 +217,8 @@
   };
 
   function seedEntries(which) {
-    const key = SEEDS[which] ? which : 'birdfeeder';
+    if (!SEEDS[which]) return [];               // a project of your own starts empty
+    const key = which;
     return SEEDS[key].parts().map((part, i) => ({ id: `${key}-seed-${i + 1}`, seq: i + 1, status: 'accepted', rev: 0, batch: 'seed', author: 'seed', sheet_id: null, note: 'starting parts', op: Object.assign({ op: 'add' }, part) }));
   }
 
