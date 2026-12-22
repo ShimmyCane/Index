@@ -1,5 +1,15 @@
 # My Curiosities: brief
 
+**Now (2026-12-22).** This is the tutor's project, above the learning repos. Start with `03 Projects/My Curiosities/planning/tutor_charter.md` and `planning/todo.md`.
+
+- **Built:** `research/` (16 topics from one `topics.json`, 2 teaching notes), `planning/`, `palace/family_curiosities.json`, `tools/build_topics.js`. The app is unchanged at 0.1.0.
+- **Tickets:** 18 opened on 2026-12-22 in Mind-Palace and the 16 learning repos (`planning/tickets.md`).
+- **Database:** `supabase/001_mc_tutor.sql`, 12 tables in two layers. Rehearsed locally with the topics and the people seed: loads twice cleanly, 31 of 31 access checks. **Not applied:** the Supabase tool asks the owner to confirm, and the first try timed out with nobody there. Tell the owner before trying again. Checked after the timeout: nothing had been created.
+- **People:** profiles were built from the evidence and are in the gitignored `private/` folder of that session, sent to the owner as files. They go into the database after the tables do.
+- **Next:** apply, test live, load topics and people, then a first run by hand.
+
+## Earlier (to 2026-12-11)
+
 **Status:** MVP 0.1.0 (2026-12-11). `index.html`: intake, Today prompt, one room with topics, capstone and memories, ⚙️ settings. Device storage only. Smoke-tested headless at phone (390) and iPad (820) widths: no JavaScript errors, no sideways scroll, full run through intake, prompt, topic and pinned memory. Not yet tried on a real iPad or by a child. Home page tile added (standing exception, first build).
 
 **Built on the recommended answers (convo v0.2):** the user said to continue with the recommendations. So Q1 a, Q2 a, Q3 a, Q5 a are in the MVP. Q4 (first topic) is not chosen: the room starts empty.

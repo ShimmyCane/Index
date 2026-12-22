@@ -1,0 +1,14 @@
+# My Curiosities: lessons
+
+## 2026-12-22, the tutor's first round
+
+- **Absence of evidence is a finding.** Almost nothing in the repos records what a child said or wanted. Interests had been read out of project names, which a parent chose. Say "not recorded, ask" instead of filling the gap.
+- **Mark every statement about a person: said, seen or guessed.** With a source and a date. It made the thin profiles honest, and showed which one was nearly empty.
+- **One shared sign-in means the database cannot tell a parent from a child.** Put working notes in tables with no browser access, not behind a policy the shared login can pass.
+- **A role check beats `authenticated using (true)`.** If anyone can create an account, "signed in" means nothing.
+- **Rehearse a migration with its seed on a local Postgres, twice.** The second run finds what is not re-runnable. Weaken one rule on purpose to prove that the test can fail.
+- **A tool that asks the owner to confirm needs the owner there.** It timed out with nobody watching. Say so before calling, and check afterwards that nothing was half done.
+- **One source for a list that appears in three places.** `topics.json` builds the index, the palace and the SQL, so they cannot drift.
+- **Check a public ticket for what it points at,** not only for names. A ticket saying "remove the private file at..." is a map to it. Tell the owner directly.
+- **Long-running helpers should save as they go.** Seven stopped at once on a usage limit; the ones that wrote their report in pieces lost little.
+- **Check links on the live site.** Two links in a graduated repo looked wrong in the code and were 404 on the page.

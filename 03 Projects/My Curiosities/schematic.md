@@ -4,7 +4,20 @@ Track: A. Family play (confirmed in `convo/convo v0.1.md`, Q0)
 
 Purpose: a family learning framework: a mind map of rooms that each person fills with what they are curious about, with a tutor that keeps a research folder for each person, so each child is met where they are and can explore further.
 
-Status: MVP 0.1.0 (2026-12-11; device storage only; `index.html`). Not yet tried on an iPad or with a child.
+Status: MVP 0.1.0 (2026-12-11; device storage only; `index.html`). Not yet tried on an iPad or with a child. The tutor's research and planning folders were added on 2026-12-22; the app itself did not change.
+
+## Folders (added 2026-12-22)
+
+| Folder | Holds |
+|---|---|
+| `research/` | The topic map (`topics.json`, `index.md`), one note per topic, notes on teaching and on technology. No names |
+| `planning/` | The tutor's charter, first eight weeks, repo map, to-do list, project ideas, proposed repos, tickets |
+| `palace/` | `family_curiosities.json`: the same topics as rooms, to open in Mind-Palace (Build page, *Open a copy*, in a new palace) |
+| `tools/` | `build_topics.js`: checks `topics.json`, then writes the index and the palace; `--sql` prints the topic rows |
+| `supabase/` | The table design and its access test. Not applied yet |
+| `private/` | Gitignored. A working copy of personal profiles, on one machine only |
+
+**The tutor's place.** The tutor is above the repos. The repos are the body of knowledge and the sandboxes; the tutor pulls from them, creates in them, and opens tickets. New repos are proposed in `planning/new_repos.md` and created only after a yes.
 
 ## Who it is for
 
@@ -36,7 +49,9 @@ Not built yet: more than one room, more than one profile, the tutor run, rules, 
 
 ## Database plan
 
-Decided in convo v0.2 (Q4: the family database, built by Claude). Tables are drafted as `planned` in `database.json` (prefix `mc_`, Family project). Not applied. Applied after the MVP has been tried on a device, with the family sign-in. Row-level security in the same step as each table.
+Decided in convo v0.2 (Q4), confirmed on 2026-12-22: profiles live in the family database. The design is `supabase/001_mc_tutor.sql` (prefix `mc_`, Family project, 12 tables), with an access test beside it. **Not applied yet:** the change waits for someone to confirm it.
+
+Two layers, because the family shares one sign-in on every device. The app layer (profiles, topics, rooms, capstones, prompts, answers) is open to a signed-in family role. The tutor layer (observations, plans, rules, runs) has no browser access at all. Row-level security is on from the first step.
 
 ## Feedback plan
 
