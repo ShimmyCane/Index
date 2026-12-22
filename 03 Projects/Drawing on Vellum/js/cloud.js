@@ -1,0 +1,59 @@
+/* Drawing on Vellum: the Architecture Supabase project, by plain fetch. Owner only (row level security). The key
+   below is the publishable key, meant for browsers. No email or password is kept, only the session on this device.
+   Pure apart from the fetch and storage it is given, so Node can test it. */
+(function (root) {
+  'use strict';
+  const V = root.VL || (root.VL = {});
+  const CONFIG = { url: 'https://xabgankckrcuhcgdolrg.supabase.co', key: 'sb_publishable_kncKodoYJZ6ByexwWM_TtQ_OpW68M5f', bucket: 'vl-media', board: 'board-1', model: 'room-1' };
+  const LIGHT = 'id,kind,face,cut,name,rect,win,status,reply,preview,made_at,updated_at';
+
+  V.createCloud = function (opts) {
+    const cfg = Object.assign({}, CONFIG, opts.config);
+    const get = () => { try { return JSON.parse(opts.storage.getItem('vl.session') || 'null'); } catch (e) { return null; } };
+    const keep = (s) => { try { if (s) opts.storage.setItem('vl.session', JSON.stringify(s)); else opts.storage.removeItem('vl.session'); } catch (e) { /* private mode */ } };
+    let session = get();
+
+    async function token(grant, body) {
+      const res = await opts.fetch(`${cfg.url}/auth/v1/token?grant_type=${grant}`, { method: 'POST', headers: { apikey: cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.access_token) throw new Error(data.error_description || data.msg || `Sign-in failed (${res.status}).`);
+      session = { access: data.access_token, refresh: data.refresh_token };
+      keep(session);
+    }
+    async function call(path, init, again) {
+      if (!session) throw new Error('Sign in first (⚙️).');
+      const headers = Object.assign({ apikey: cfg.key, Authorization: `Bearer ${session.access}`, 'Content-Type': 'application/json' }, init && init.headers);
+      const res = await opts.fetch(cfg.url + path, Object.assign({}, init, { headers }));
+      if (res.status === 401 && !again) {
+        try { await token('refresh_token', { refresh_token: session.refresh }); } catch (e) { session = null; keep(null); throw new Error('Please sign in again (⚙️).'); }
+        return call(path, init, true);
+      }
+      if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.message || d.error || `The database said ${res.status}.`); }
+      return res.status === 204 || (init && init.method && init.method !== 'GET') ? null : res.json();
+    }
+    const upsert = (table, rows, how) => call(`/rest/v1/${table}?on_conflict=id`, { method: 'POST', headers: { Prefer: `resolution=${how || 'merge'}-duplicates,return=minimal` }, body: JSON.stringify(rows) });
+
+    return {
+      config: cfg,
+      signedIn: () => !!session,
+      signIn: (email, password) => token('password', { email, password }),
+      signOut() { session = null; keep(null); },
+      // The board and the model must exist before sheets and operations point at them.
+      async prepare(seed) {
+        await upsert('vl_boards', [{ id: cfg.board, name: 'First board' }], 'ignore');
+        await upsert('vl_models', [{ id: cfg.model, name: 'First room', units: 'in' }], 'ignore');
+        await upsert('vl_ops', seed.map((e) => this.entryRow(e)), 'ignore');
+      },
+      entryRow: (e) => ({ id: e.id, model_id: cfg.model, seq: e.seq, status: e.status, rev: e.rev === undefined ? null : e.rev, batch: e.batch || null, author: e.author, sheet_id: e.sheet_id || null, note: e.note || null, op: e.op }),
+      pushSheet: (row) => upsert('vl_sheets', [Object.assign({ board_id: cfg.board }, row)]),
+      listSheets: () => call(`/rest/v1/vl_sheets?board_id=eq.${cfg.board}&select=${LIGHT}`),
+      getSheet: async (id) => (await call(`/rest/v1/vl_sheets?id=eq.${encodeURIComponent(id)}&select=*`))[0] || null,
+      pushEntries(entries) { return entries.length ? upsert('vl_ops', entries.map((e) => this.entryRow(e))) : Promise.resolve(); },
+      listEntries: () => call(`/rest/v1/vl_ops?model_id=eq.${cfg.model}&select=id,seq,status,rev,batch,author,sheet_id,note,op&order=seq`),
+      pushNote: (note) => upsert('vl_notes', [note], 'ignore'),
+      uploadAudio: (path, blob) => call(`/storage/v1/object/${cfg.bucket}/${path}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm', 'x-upsert': 'true' }, body: blob }),
+      check: async () => ({ sheets: (await call('/rest/v1/vl_sheets?select=id')).length, operations: (await call('/rest/v1/vl_ops?select=id')).length }),
+    };
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = V;
+})(typeof window !== 'undefined' ? window : globalThis);
