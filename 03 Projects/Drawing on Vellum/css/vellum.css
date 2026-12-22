@@ -1,5 +1,5 @@
 /* Drawing on Vellum: paper and ink (studio track). Targets at least 48 px for the iPad. */
-:root { --ink: #2d2a26; --paper: #fbf6ea; --card: #fffdf7; --line: #2d2a26; --red: #c2461f; --side: 320px; color-scheme: light; }
+:root { --ink: #2d2a26; --paper: #f8f6e8; --card: #fffdf7; --line: #2d2a26; --red: #c2461f; --side: 320px; color-scheme: light; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; overscroll-behavior: none; }
@@ -27,6 +27,11 @@ button:disabled { opacity: 0.4; cursor: default; }
 .panelHead span { flex: 1; }
 .panelHead i { font-style: normal; }
 .panel[data-collapsed="true"] .panelBody { display: none; }
+.sheets { list-style: none; margin: 8px 0 0; padding: 0; }
+.sheets li { display: flex; gap: 4px; margin-bottom: 4px; }
+.sheets li button:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.sheets li.on button:first-child { background: #ffe3a8; }
+.sheets button[aria-pressed="true"] { background: #dcd3bf; }
 .panel[data-collapsed="true"] .panelHead i { transform: rotate(-90deg); }
 .panelBody { padding: 4px 10px 10px; }
 label { display: block; font-size: 13px; margin: 8px 0 4px; }
@@ -49,7 +54,7 @@ textarea, input[type="text"], input[type="email"], input[type="password"] { widt
 #drawer button { margin-top: 6px; }
 .tick { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .tick input { width: 24px; height: 24px; }
-#toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); z-index: 7; max-width: calc(100% - 24px); background: var(--ink); color: var(--card); padding: 10px 14px; border-radius: 10px; }
+#toast { pointer-events: none; position: fixed; left: 50%; top: 70px; transform: translateX(-50%); z-index: 7; max-width: calc(100% - 24px); background: var(--ink); color: var(--card); padding: 10px 14px; border-radius: 10px; }
 #errors { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; max-height: 30%; overflow: auto; background: #fbe3da; border-top: 2px solid var(--red); padding: 8px 80px 8px 12px; }
 #errors > div { display: flex; gap: 12px; align-items: center; }
 @media (max-width: 899px) {

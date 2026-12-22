@@ -2,6 +2,7 @@
 
 | Version | Date | Paper tint | What changed |
 |---|---|---|---|
+| 0.4.0 | 2026-12-22 | `#f8f6e8` | Named projects saved to and loaded from the database (tables now applied). Sheets drag, overlap, fold to their name, see-through; a Sheets list with Stagger and Spread; more 3-D views. |
 | 0.3.0 | 2026-12-22 | `#fbf6ea` | Lettered sheets (A, B, C… then A1). Say, type or pick what each one is. Talk button. Paper size. Copy for AI, paste the reply, Accept. |
 | 0.2.0 | 2026-12-22 | `#fbf6ea` | Small inventions in place of the room: boards, rods, discs, rings, cones and balls; birdfeeder and bike examples. (Not committed on its own.) |
 | 0.1.0 | 2026-12-22 | `#fbf6ea` | One-room test: board, Pencil, voice, 3-D, proposals. Commit `2d67e1d`, kept so it can be returned to. |

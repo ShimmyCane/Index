@@ -3,9 +3,9 @@
 - **Schematic:** `schematic.md` (design, how to test, files)
 - **Brief:** `vision.md` (the owner's own words; do not rewrite)
 - **Convo:** `convo/` (Q&A rounds, never compacted)
-- **Database:** `database.json` (script in `supabase/`; not applied)
+- **Database:** `database.json` (script in `supabase/`; applied 2026-12-22)
 - **Building the model from sheets:** `AI_BUILD.md` ("build my Vellum sheets", or a pasted **Copy for AI** block)
-- **Tests:** `node tests/test_core.js`, `node tests/smoke.js <screenshot dir>`
+- **Tests:** `node tests/test_*.js` and `node tests/smoke*.js <screenshot dir>`, one file at a time
 - **Version log:** `version log.md`. Bump `BUILD` in `js/app.js` and every `?b=` in `index.html` together.
 - **AI notes:** `04 AI/Drawing on Vellum/` (Claude's working folder)
 

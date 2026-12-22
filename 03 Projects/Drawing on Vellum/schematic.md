@@ -2,8 +2,8 @@
 
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
 **Purpose:** A test bench for inventing together: you draw and talk on lettered sheets, an AI proposes the 3-D model, you accept what is right.
-**Status:** first test build, v0.3.0 (2026-12-22). Not merged. Database script written and rehearsed, **not applied**.
-**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.2.md`. **History:** `version log.md`.
+**Status:** test build v0.4.0 (2026-12-22). Not merged. Database **applied** (Architecture project).
+**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.3.md`. **History:** `version log.md`.
 
 ## Try it
 
@@ -14,7 +14,15 @@
 5. **2 · Paste the reply**, **3 · Show as proposals**. Proposed parts show red. **Accept**, **Refine** or **Keep as sketch**.
 6. Draw on the next round of sheets, or change one, and go again.
 
-With the database applied and signed in, steps 4 and 5 become **Send to the database**, then ask Claude to "build my Vellum sheets", then **⟳ Refresh** (`AI_BUILD.md`).
+Signed in (⚙️), steps 4 and 5 can instead be **Send to the database**, then ask Claude to "build my Vellum sheets", then **⟳ Refresh** (`AI_BUILD.md`).
+
+## Projects
+
+The header picks the project; **🗂️ Projects** names, renames and adds them. Each is a `vl_boards` and `vl_models` row with the same id. Signed in, projects kept on the device are saved and the database's projects are listed; one not on this device is read from the database. A project cannot be deleted yet.
+
+## The roll
+
+Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap, and a tap brings one forward. ▾ folds a sheet to its name (a folded sheet is not painted or loaded). ◑ makes it see-through, like trace over the sheet below. **📚 Sheets** lists them all, with Fold others, Unfold all, Stagger and Spread. Order, fold, see-through and view angle are kept in `sheet.rect`. A sheet cannot be deleted yet.
 
 ## The one rule that makes two-way work
 
@@ -69,7 +77,7 @@ A picture made from an older model says "updating…". A sheet drawn on an older
 
 For each sheet with something on it: letter, what it is and how you said it, what that view shows, the note, each sentence with the strokes drawn within 5 seconds of it, and each stroke read as a line, circle, box or freehand with sizes in inches and the parts it touches. Once, for the board: the parts so far. It reads words, not sound.
 
-## Database (written, not applied)
+## Database (applied 2026-12-22)
 
 Architecture project, owner only through `public.platform_is_owner()`, `anon` revoked, the operation log cannot be deleted by the app. `vl_boards`, `vl_models`, `vl_sheets`, `vl_ops`, `vl_notes` and a private bucket `vl-media`. See `database.json` and `supabase/`. The page saves to the device first; offline or signed out is not an error.
 
@@ -82,14 +90,15 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `js/derive.js`, `js/paint.js`, `js/view3d.js` | Flat views, painting, the 3-D view (three.js r160 in `vendor/`) |
 | `js/ink.js` | Letters, spoken definitions, reading strokes, the package, checking a reply |
 | `js/voice.js`, `js/store.js`, `js/cloud.js`, `js/app.js` | Recording, device storage, database, the page's behaviour |
+| `js/projects.js`, `js/board.js` | Projects; the roll of sheets |
 | `tools/check_ops.js`, `AI_BUILD.md` | How a Claude session writes proposals |
 | `tests/test_core.js`, `tests/smoke.js` | Logic tests (Node) and browser check (Playwright) |
 
 ## Tests and limits
 
-- [x] 18 logic tests: parts, revisions, views agree with the model, stroke reading, letters, spoken definitions, the checker.
-- [x] 18 browser checks at laptop, iPad and phone sizes with pen and touch events, a stand-in for speech and for the database, no errors.
-- [x] The database script rehearsed on a throwaway local Postgres, with a control showing its security test can fail.
+- [x] 26 logic tests (`tests/test_*.js`).
+- [x] Browser checks (`tests/smoke*.js`) at laptop, iPad and phone sizes with pen and touch events, stand-ins for speech and the database, no errors. 70 sheets paint in about 1 ms headless.
+- [x] The security test passed on the live database, rolled back, before the script was applied.
 - [ ] A real iPad and Apple Pencil. [ ] Live speech recognition. [ ] A real sign-in and database.
 
 ## Superseded

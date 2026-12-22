@@ -5,7 +5,7 @@ For a Claude session. The sheets are **lettered** (A, B, C… then A1, B1…), a
 Two ways the sheets reach you:
 
 - **Pasted** (works today, no database): they press **1 · Copy for AI** and paste the text into the chat. Answer with the JSON it asks for, in a code block they can copy. They paste it under **2 · Paste the reply**.
-- **From the database** (once `supabase/001_vl.sql` is applied): they sign in, press **Send to the database** and ask you to **"build my Vellum sheets"**. Project: Architecture (`xabgankckrcuhcgdolrg`). Follow the steps below.
+- **From the database:** they sign in, press **Send to the database** and ask you to **"build my Vellum sheets"**. Project: Architecture (`xabgankckrcuhcgdolrg`). Follow the steps below.
 
 This is a collaboration, a few steps at a time. Build what the sheets show, ask about what they don't, and name sheets by their letter.
 
@@ -26,6 +26,8 @@ This is a collaboration, a few steps at a time. Build what the sheets show, ask 
 - `said` ties words to the strokes drawn within 5 seconds. You read the words; you cannot hear the recording.
 
 ## Steps (database)
+
+`board_id` is the project; `select id, name from public.vl_boards order by updated_at desc;` lists them.
 
 1. Sheets waiting (`board_id` is the invention):
    ```sql

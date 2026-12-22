@@ -9,7 +9,7 @@
   "tables": [
     {
       "name": "vl_boards",
-      "intent": "One row per invention: its name and last view; read and written by the owner.",
+      "intent": "One row per project: its name and last view; read and written by the owner.",
       "access": "owner write",
       "status": "applied",
       "applied": "2026-12-22",
