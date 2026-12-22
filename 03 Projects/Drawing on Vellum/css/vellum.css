@@ -1,5 +1,5 @@
 /* Drawing on Vellum: paper and ink (studio track). Targets at least 48 px for the iPad. */
-:root { --ink: #2d2a26; --paper: #f1f5f7; --card: #fffdf7; --line: #2d2a26; --red: #c2461f; --side: 320px; color-scheme: light; }
+:root { --ink: #2d2a26; --paper: #eff4f6; --card: #fffdf7; --line: #2d2a26; --red: #c2461f; --side: 320px; color-scheme: light; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; overscroll-behavior: none; }
@@ -117,3 +117,5 @@ body.maxed #tools, body.maxed:not(.panel-closed) #tools { bottom: 10px; }
 .pair { display: inline-flex; gap: 4px; }
 .pair button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 #gridCustom input { flex: 1; min-width: 0; } #gridCustom select { width: auto; }
+#drawer .notesHead { margin: 14px 0 4px; font-size: 16px; }
+#drawer .notesHead { margin: 14px 0 4px; font-size: 16px; }

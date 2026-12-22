@@ -15,7 +15,7 @@ A test bench for inventing together. Lettered sheets (A, B, C…), each defined 
 - Each project saves to and loads from the database.
 - A Miro-like endless roll: any number of sheets and views, overlaid, staggered or folded to their names.
 
-## Status (0.7.0)
+## Status (0.8.0)
 First real project: Rabbit Skates, six sheets, sent and saved from a signed-in device. Model v1 (first build) and v2 (one blade, floppy ears) are in the database. Three notes from the test were built: maximize, versions with pins and Refresh, a list of notes.
 
 Nine more notes were built in 0.7.0: 3-D slide and zoom, opacity and lock, 3-D overlays, stretch, viewports, export, quick delete, the save light, sheet names, the model under a drawing only when asked for, grids up to 100'.
