@@ -1,6 +1,6 @@
 # Drawing on Vellum: AI brief
 
-**Started:** 2026-12-22. **Status:** test build v0.5.0, merged to the live site. Database applied to the Architecture project.
+**Started:** 2026-12-22. **Status:** test build v0.7.0, merged to the live site. Database applied to the Architecture project.
 
 ## What it is
 A test bench for inventing together. Lettered sheets (A, B, C…), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.
@@ -17,6 +17,9 @@ A test bench for inventing together. Lettered sheets (A, B, C…), each defined 
 
 ## Status (0.6.0)
 First real project: Rabbit Skates, six sheets, sent and saved from a signed-in device. Model v1 (first build) and v2 (one blade, floppy ears) are in the database. Three notes from the test were built: maximize, versions with pins and Refresh, a list of notes.
+
+## Animation (0.7.0)
+🎬 on a 3-D view opens a panel with the Figure 8 track from sheet G: two skates without a body, a quarter lap apart. Each push is a glide and then a lift of the blade, then it sets down. Stylised, not a full model: the boot is a profile, the blade is thin. Plays two laps, then waits for Play. The code is in `js/anim.js`.
 
 ## Waiting on the owner
 Convo v0.4 (is the zigzag the V or W he meant; a pin after an undo; notes per project). Still open from v0.2: letters and sheet words.

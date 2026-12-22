@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V = window.VL;
-  const BUILD = '0.6.0';
+  const BUILD = '0.7.0';
   const B = V.board, { W, H, BAR } = B;           // a sheet on the board, in board units (js/board.js)
   const LOD = { card: 240, live: 1000 };          // on-screen widths where the detail changes
   const $ = (s) => document.querySelector(s);
@@ -18,7 +18,7 @@
   let turnedId = null, allVersions = false, remoteNotes = null, doneNotes = false, barNews = null, refreshing = false, renders = 0;
   const versions = new Map(), stills = new Map();   // past models, and pictures of the 3-D views held on one
   const cache = new Map();                        // sheet id -> { card, preview } pictures
-  let cloud, view3d;
+  let cloud, view3d, anim = null;
 
   // ---------- data ----------------------------------------------------------
   const sheetById = (id) => state.sheets.find((s) => s.id === id);
@@ -520,6 +520,10 @@
     const s = !max && active(), at = s && !s.rect.deleted && !s.rect.archived && V.max.spot(screenRect(s), size());
     open.hidden = !at;
     if (at) Object.assign(open.style, { left: `${at[0]}px`, top: `${at[1] + board.offsetTop}px` });
+    // the 🎬 animation button sits just left of ⤢ on a 3-D view
+    const animBtn = $('#animOpen'), onView = !!(s && at && s.kind === 'view');
+    animBtn.hidden = !onView;
+    if (onView) Object.assign(animBtn.style, { left: `${Math.max(at[0] - V.max.BUTTON - 6, 4)}px`, top: `${at[1] + board.offsetTop}px` });
   }
   function screenRect(s) {
     const k = state.view.z, folded = !!s.rect.folded;
@@ -1415,6 +1419,7 @@
       if (e.key === 'f') fit(shownSheets());
     });
     $('#maxOpen').addEventListener('click', () => maximize(active()));
+    $('#animOpen').addEventListener('click', () => { if (anim) anim.open(); });
     $('#maxClose').addEventListener('click', unmax);
     window.addEventListener('resize', () => { resize(); if (max && maxSheet()) state.view = V.max.fit(maxSheet().rect, size()); });
   }
@@ -1443,6 +1448,7 @@
       const s = sheetById(liveId);
       if (s) { s.rect = Object.assign({}, s.rect, { cam: Object.assign({}, view3d.camera) }); cache.delete(s.id); touch(s); }
     });
+    if (window.THREE) anim = V.createAnim(window.THREE);   // the 🎬 animation panel (js/anim.js)
     let kept = null;
     try { kept = await V.store.get('prefs'); } catch (e) { fail(new Error('This browser will not keep anything after you close it.')); }
     if (kept) Object.assign(prefs, kept);
