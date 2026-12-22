@@ -35,6 +35,7 @@ Run with `/clean-up-databases`. Report: `01 Planning/clean_up_<date>.md` once ru
 - **Drafting:** field test in AutoCAD and Revit.
 - **Salmon Leap:** answers to `convo v0.1`; V10 and V15 not built.
 - **Shimmy Specs:** see its `todo.md`; first real section template.
+- **My Curiosities (the tutor):** `03 Projects/My Curiosities/planning/todo.md`; database waits for a confirmation; 18 tickets in the learning repos.
 - **Graduated projects:** their to-dos live in their own repos.
 
 ## Recurring (added 2026-11-22)

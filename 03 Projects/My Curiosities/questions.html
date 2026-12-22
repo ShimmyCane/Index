@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 Questions · My Curiosities</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Patrick+Hand&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2540;--paper:#f8f7ea;--sun:#ffc83d;--sage:#b9d9b0;--peach:#ffd2b8;--mint:#c4ecd9;--coral:#ff9a8b;--line:3px solid #2b2540}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Quicksand,system-ui,sans-serif;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(circle,rgba(43,37,64,.09) 2px,transparent 2.5px);background-size:22px 22px;min-height:100vh;padding:12px 12px 130px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none !important}
+main{max-width:620px;margin:0 auto}
+h1{font-family:Orbitron,system-ui,sans-serif;font-size:clamp(20px,4.5vw,28px);margin:0}
+h2{font-family:'Patrick Hand',system-ui,sans-serif;font-size:28px;margin:0 0 10px}
+a{color:var(--ink);font-weight:700}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
+.pill{background:var(--mint);border:2.5px solid var(--ink);border-radius:999px 14px 999px 14px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.card{background:#fffdf7;border:var(--line);border-radius:18px 26px 18px 22px;box-shadow:0 4px 0 var(--ink);padding:16px;margin:12px 0}
+.btn{min-height:60px;padding:8px 18px;border:var(--line);border-radius:16px 22px 16px 20px;background:#fff;box-shadow:0 4px 0 var(--ink);font-weight:700;font-size:19px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--peach)}
+.btn[aria-pressed="true"]{background:var(--sage)}
+.stack{display:grid;gap:12px;margin:10px 0}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:14px}
+input,textarea{font:inherit;font-size:18px;min-height:52px;padding:8px 12px;border:var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:80px}
+label{display:grid;gap:6px;font-weight:700;margin:12px 0}
+.note{font-size:15px;opacity:.85;margin:8px 0}
+.bar{display:flex;gap:4px;margin-bottom:12px}
+.bar i{flex:1;height:14px;border:2px solid var(--ink);border-radius:6px;background:#fff}
+.bar i.done{background:var(--sun)}
+.bar i.now{background:var(--coral)}
+.flash{background:var(--coral);border:var(--line);border-radius:12px;padding:8px 12px;font-weight:700}
+.gear{position:fixed;right:14px;bottom:14px;width:68px;height:68px;border-radius:50%;border:var(--line);background:var(--sun);box-shadow:0 4px 0 var(--ink);font-size:30px;z-index:5}
+.drawer{position:fixed;right:10px;bottom:94px;left:10px;max-width:420px;margin-left:auto;background:#fffdf7;border:var(--line);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:14px;z-index:6;max-height:70vh;overflow:auto}
+#errors{margin-top:20px;border:var(--line);border-radius:14px;background:#fff0ec;padding:10px 14px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><h1>20 Questions</h1><span class="pill" id="pill">This device</span></header>
+  <div id="app" aria-live="polite"></div>
+  <p class="note"><a href="index.html">← My Curiosities</a></p>
+  <section id="errors" hidden></section>
+</main>
+<button class="gear" id="gearBtn" type="button" data-a="gear" aria-label="Settings">⚙️</button>
+<div class="drawer" id="gear" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var VERSION = '0.2.0';
+  var DB = 'https://twvqvutrcobedvuhnzxq.supabase.co';
+  var KEY = 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo'; // publishable key, public by design
+  var LOCAL = 'mc.q20', OUT = 'mc.q20.outbox', SES = 'mc.q20.session';
+
+  // The questions used with no sign-in. Signed in, each person gets their own set from the family database.
+  var GENERIC = [
+    ['What do you wonder about most?', ['Animals', 'Space and sky', 'How things are made', 'People and stories']],
+    ['What did you make that you liked?', ['A drawing', 'A song or tune', 'A building or model', 'A story or game']],
+    ['When do you lose track of time?', ['Making something', 'Playing a game', 'Reading or listening', 'Being outside']],
+    ['Which would you choose today?', ['Build a house', 'Fly a plane', 'Cook a dish', 'Put on a show']],
+    ['When something is hard, what do you do?', ['Try again', 'Ask someone', 'Take a break', 'Try another way']],
+    ['How do you like to learn something new?', ['Watch first', 'Try it myself', 'Hear it told', 'See a picture']],
+    ['What makes you want to stop?', ['It takes too long', 'It is too hard', 'It is too easy', 'Someone is watching']],
+    ['What would you like to be really good at?', ['Drawing', 'Music', 'Numbers', 'Sport']],
+    ['Which place would you visit?', ['The bottom of the sea', 'The Moon', 'A very old city', 'A rainforest']],
+    ['Who do you like to do things with?', ['One person', 'The whole family', 'Friends', 'By myself']],
+    ['What would you like to teach someone?', ['A game', 'A word or a song', 'How to make something', 'Something about nature']],
+    ['Which time of day do you like best?', ['Early morning', 'Midday', 'Evening', 'Bedtime']],
+    ['What would you collect?', ['Stones or shells', 'Cards or stickers', 'Recipes', 'Stories']],
+    ['Which game do you like?', ['Card games', 'Board games', 'Running games', 'Guessing games']],
+    ['What do you want more of?', ['Time outside', 'Time to make things', 'Time together', 'Quiet time']],
+    ['What would you like less of?', ['Rushing', 'Being told the answer', 'Screens', 'Arguing']],
+    ['If you could ask one question and get a true answer, what would it be?', []],
+    ['What is something only you know how to do?', []],
+    ['What would you like the family to try together?', []],
+    ['What should this helper never do?', ['Rush me', 'Give the answer too soon', 'Tell others what I said', 'Compare me']]
+  ];
+
+  var S = { view: 'start', who: null, name: '', qs: [], i: 0, msg: '' };
+  var session = read(sessionStorage, SES, null), profiles = [], errors = [], showErrors = false, sound = true, gearMsg = '';
+
+  function read(store, k, d) { try { var v = store.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function write(store, k, v) { try { store.setItem(k, JSON.stringify(v)); } catch (e) { log(e); } }
+  function log(e) { errors.push(String(e && e.message || e)); renderErrors(); }
+  window.addEventListener('error', function (ev) { log(ev.message || 'error'); });
+  window.addEventListener('unhandledrejection', function (ev) { log(ev.reason); });
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  var ac = null;
+  function chime(f) {
+    if (!sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      o.frequency.value = f; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.2);
+    } catch (e) { /* no sound is fine */ }
+  }
+
+  // ---------- database ----------
+  function req(path, opts) {
+    opts = opts || {};
+    var h = { apikey: KEY, 'Content-Type': 'application/json' };
+    if (opts.token) h.Authorization = 'Bearer ' + opts.token;
+    if (opts.prefer) h.Prefer = opts.prefer;
+    return fetch(DB + path, { method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = t ? JSON.parse(t) : null;
+        if (!r.ok) { var e = new Error(d && (d.error_description || d.msg || d.message) || 'HTTP ' + r.status); e.status = r.status; throw e; }
+        return d;
+      });
+    });
+  }
+  function take(d) { session = { access: d.access_token, refresh: d.refresh_token, until: Date.now() + (d.expires_in || 3600) * 1000 }; write(sessionStorage, SES, session); }
+  function api(path, opts) {
+    var ready = session.until - Date.now() > 60000 ? Promise.resolve() :
+      req('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: session.refresh } }).then(take);
+    return ready.then(function () { opts = opts || {}; opts.token = session.access; return req(path, opts); });
+  }
+  function loadProfiles() {
+    return api('/rest/v1/mc_profiles?select=id,display_name&kind=eq.person&active=is.true&order=display_name').then(function (rows) {
+      profiles = rows || [];
+      if (!profiles.length) S.msg = 'This sign-in has no family role, so it sees no names.';
+    });
+  }
+  // Answers wait here until the database has them.
+  var sending = null;
+  function flush() { // one sender at a time, or an answer goes twice and another is lost
+    if (!sending) sending = sendNext().then(function () { sending = null; });
+    return sending;
+  }
+  function sendNext() {
+    var box = read(localStorage, OUT, []);
+    if (!session || !box.length) return Promise.resolve();
+    var item = box[0];
+    var send = item.answer == null ? Promise.resolve() :
+      api('/rest/v1/mc_responses', { method: 'POST', prefer: 'return=minimal', body: { prompt_id: item.prompt, answer: item.answer } });
+    return send.then(function () {
+      return api('/rest/v1/mc_prompts?id=eq.' + item.prompt, { method: 'PATCH', prefer: 'return=minimal', body: { status: item.answer == null ? 'skipped' : 'answered' } });
+    }).then(function () {
+      var now = read(localStorage, OUT, []); now.shift(); write(localStorage, OUT, now); return sendNext();
+    }).catch(function (e) { log(e); });
+  }
+
+  // ---------- game ----------
+  function startFor(p) {
+    S.who = p; S.name = p.display_name; S.msg = '';
+    return flush().then(function () {
+      return api('/rest/v1/mc_prompts?select=id,body,options,status&profile_id=eq.' + p.id + '&sort=gte.100&sort=lt.200&order=sort');
+    }).then(function (rows) {
+      S.qs = (rows || []).map(function (r) { return { id: r.id, q: r.body, o: r.options, a: null, done: r.status === 'answered' }; });
+      if (!S.qs.length) { S.msg = 'No questions are waiting for ' + p.display_name + ' yet.'; return render(); }
+      var first = S.qs.findIndex(function (x) { return !x.done; });
+      S.i = first < 0 ? S.qs.length : first; S.view = first < 0 ? 'end' : 'ask'; render();
+    }).catch(function (e) { log(e); S.msg = 'Could not reach the family database.'; render(); });
+  }
+  function startLocal(name) {
+    var all = read(localStorage, LOCAL, {}), saved = all[name] || {};
+    S.who = null; S.name = name; S.msg = '';
+    S.qs = GENERIC.map(function (g, n) { return { id: n, q: g[0], o: g[1], a: saved[n] || null, done: !!saved[n] }; });
+    var first = S.qs.findIndex(function (x) { return !x.done; });
+    S.i = first < 0 ? S.qs.length : first; S.view = first < 0 ? 'end' : 'ask'; render();
+  }
+  function answer(text) {
+    var q = S.qs[S.i];
+    if (text != null) { q.a = text; q.done = true; chime(520 + S.i * 20); }
+    if (S.who) {
+      var box = read(localStorage, OUT, []); box.push({ prompt: q.id, answer: text }); write(localStorage, OUT, box); flush();
+    } else if (text != null) {
+      var all = read(localStorage, LOCAL, {}); (all[S.name] = all[S.name] || {})[q.id] = text; write(localStorage, LOCAL, all);
+    }
+    S.i += 1; if (S.i >= S.qs.length) { S.view = 'end'; chime(880); }
+    render();
+  }
+
+  function render() {
+    var h = '', flash = S.msg ? '<p class="flash">' + esc(S.msg) + '</p>' : '';
+    document.getElementById('pill').textContent = session ? '☁️ Family' : 'This device';
+    if (S.view === 'start') {
+      h = flash + '<div class="card"><h2>Who is playing?</h2>';
+      if (session) {
+        h += '<div class="stack">' + profiles.map(function (p, n) { return '<button class="btn" type="button" data-a="who" data-n="' + n + '">' + esc(p.display_name) + '</button>'; }).join('') + '</div>';
+      } else {
+        h += '<label>My first name <input id="name" maxlength="40" autocomplete="off"></label><button class="btn go" type="button" data-a="local">Play</button>';
+      }
+      h += '<p class="note">No wrong answers. You can skip any question. Stop whenever you like.</p>' +
+        '<p class="note">' + (session ? 'Answers are saved to the family database. Anyone signed in to the family apps can read them.' : 'Answers stay on this device.') + '</p></div>';
+      if (!session) {
+        h += '<form class="card" id="signin"><h2>A grown-up can sign in</h2><p class="note">Signing in gives each person their own questions and saves the answers.</p>' +
+          '<label>Email <input name="email" type="email" autocomplete="username" required></label>' +
+          '<label>Password <input name="password" type="password" autocomplete="current-password" required></label>' +
+          '<button class="btn" type="submit">Sign in</button></form>';
+      }
+    } else if (S.view === 'ask') {
+      var q = S.qs[S.i];
+      h = flash + '<div class="bar" aria-hidden="true">' + S.qs.map(function (x, n) { return '<i class="' + (n === S.i ? 'now' : x.done ? 'done' : '') + '"></i>'; }).join('') + '</div>' +
+        '<div class="card"><p class="note">' + esc(S.name) + ' · question ' + (S.i + 1) + ' of ' + S.qs.length + '</p><h2>' + esc(q.q) + '</h2><div class="stack">' +
+        q.o.map(function (o, n) { return '<button class="btn" type="button" data-a="pick" data-n="' + n + '" aria-pressed="' + (q.a === o) + '">' + esc(o) + '</button>'; }).join('') +
+        '</div><label>' + (q.o.length ? 'Or in my own words' : 'In my own words') + ' <textarea id="own" maxlength="2000"></textarea></label><button class="btn go" type="button" data-a="own">Save my words</button>' +
+        '<div class="row"><button class="btn" type="button" data-a="back"' + (S.i ? '' : ' disabled') + '>↩ Back</button><button class="btn" type="button" data-a="skip">Skip →</button><button class="btn" type="button" data-a="home">Stop</button></div></div>';
+    } else {
+      var n = S.qs.filter(function (x) { return x.done; }).length;
+      h = '<div class="card"><h2>Thank you, ' + esc(S.name) + '!</h2><p>' + n + ' of ' + S.qs.length + ' answered.</p>' +
+        (S.who ? '' : '<button class="btn" type="button" data-a="copy">Copy my answers</button>') +
+        ' <button class="btn go" type="button" data-a="home">Someone else</button><p class="note">' + esc(S.msg) + '</p></div>';
+    }
+    document.getElementById('app').innerHTML = h;
+  }
+  function renderErrors() {
+    var el = document.getElementById('errors');
+    el.hidden = !showErrors;
+    el.textContent = errors.length ? errors.join(' · ') : 'No errors.';
+  }
+  function renderGear() {
+    var waiting = read(localStorage, OUT, []).length;
+    document.getElementById('gear').innerHTML = '<div class="stack">' +
+      '<button class="btn" type="button" data-a="errs" aria-pressed="' + showErrors + '">Show errors</button>' +
+      '<button class="btn" type="button" data-a="sound" aria-pressed="' + sound + '">Sound</button>' +
+      '<button class="btn" type="button" data-a="check">Check the database</button>' +
+      (session ? '<button class="btn" type="button" data-a="out">Sign out</button>' : '') +
+      '</div><p class="note">' + esc(gearMsg) + '</p><p class="note">Version ' + VERSION + (waiting ? ' · ' + waiting + ' answers waiting to be sent' : '') + '</p>';
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]');
+    if (!b) return;
+    var a = b.dataset.a, n = +b.dataset.n;
+    if (a === 'gear') { var g = document.getElementById('gear'); g.hidden = !g.hidden; return renderGear(); }
+    if (a === 'errs') { showErrors = !showErrors; renderErrors(); return renderGear(); }
+    if (a === 'sound') { sound = !sound; return renderGear(); }
+    if (a === 'check') {
+      gearMsg = 'Checking…'; renderGear();
+      if (!session) { gearMsg = 'Not signed in: answers stay on this device.'; return renderGear(); }
+      return api('/rest/v1/mc_profiles?select=id').then(function (r) { gearMsg = r.length ? 'Database works.' : 'Signed in, but no family role.'; renderGear(); })
+        .catch(function (err) { log(err); gearMsg = 'Database not reached.'; renderGear(); });
+    }
+    if (a === 'out') { session = null; profiles = []; sessionStorage.removeItem(SES); S.view = 'start'; renderGear(); return render(); }
+    if (a === 'who') return startFor(profiles[n]);
+    if (a === 'local') { var nm = document.getElementById('name').value.trim(); if (nm) startLocal(nm); return; }
+    if (a === 'pick') return answer(S.qs[S.i].o[n]);
+    if (a === 'own') { var t = document.getElementById('own').value.trim(); if (t) answer(t); return; }
+    if (a === 'skip') return answer(null);
+    if (a === 'back') { S.i -= 1; return render(); }
+    if (a === 'home') { S.view = 'start'; S.msg = ''; return render(); }
+    if (a === 'copy') {
+      var text = S.name + '\n' + S.qs.filter(function (x) { return x.a; }).map(function (x) { return x.q + '\n  ' + x.a; }).join('\n');
+      return navigator.clipboard.writeText(text).then(function () { S.msg = 'Copied.'; render(); }).catch(function () { S.msg = text; render(); });
+    }
+  });
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    req('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: f.email.value.trim(), password: f.password.value } })
+      .then(function (d) { take(d); S.msg = ''; return loadProfiles(); }).then(function () { return flush(); }).then(render)
+      .catch(function (err) { log(err); S.msg = 'Sign-in did not work: ' + err.message; render(); });
+  });
+
+  render();
+  if (session) loadProfiles().then(flush).then(render).catch(function (e) { log(e); session = null; sessionStorage.removeItem(SES); render(); });
+})();
+</script>
+</body>
+</html>

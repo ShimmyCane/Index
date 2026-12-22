@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Patrick+Hand&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2b2540;--paper:#fbf6ea;--sun:#ffc83d;--sage:#b9d9b0;--peach:#ffd2b8;--mint:#c4ecd9;--coral:#ff9a8b;--line:3px solid #2b2540}
+:root{--ink:#2b2540;--paper:#f8f7ea;--sun:#ffc83d;--sage:#b9d9b0;--peach:#ffd2b8;--mint:#c4ecd9;--coral:#ff9a8b;--line:3px solid #2b2540}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:Quicksand,system-ui,sans-serif;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(circle,rgba(43,37,64,.09) 2px,transparent 2.5px);background-size:22px 22px;min-height:100vh;padding:12px 12px 130px}
@@ -64,6 +64,7 @@ textarea{min-height:90px}
     <h1>My Curiosities</h1>
     <span class="pill" id="status">Intake</span>
   </header>
+  <p><a class="big" href="questions.html" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">❓ 20 questions</a></p>
   <div id="app"></div>
   <section id="errors" hidden aria-live="polite"></section>
 </main>
@@ -75,9 +76,9 @@ textarea{min-height:90px}
 (function () {
   'use strict';
 
-  var BUILD = 'MVP 0.1.0 (2026-12-11)';
+  var BUILD = 'MVP 0.2.0 (2026-12-22)';
   var KEY = 'mc.v1', PKEY = 'mc.panels', SKEY = 'mc.settings', NKEY = 'mc.notes';
-  var VERSION = '0.1.0';
+  var VERSION = '0.2.0';
 
   // Intake: the eight questions from convo v0.2 (recommended set).
   var INTAKE = [
