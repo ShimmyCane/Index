@@ -8,7 +8,11 @@
 
   const LAP_SECONDS = 10;     // one lap at normal speed
   const PUSHES = 6;           // pushes per lap, for each foot
-  const APART = 0.25;         // the second foot is a quarter lap behind (on a figure 8, half a lap is the same point)
+  const STANCE = 3.2;         // the two skates side by side, this far either side of the skater's centre line
+  const PUSH_OUT = 2.4;       // how far a pushing skate runs out to the side on the ice
+  const LIFT = 2.6;           // how high the free skate lifts off the ice in its swing
+  const LEAN = 60;            // the skater leans into a curve: lean = curvature * LEAN, up to LEAN_MAX radians
+  const LEAN_MAX = 0.32;
   const VERSION_GAP = 0.04;   // each version after the first is this far behind, so they can be told apart
   const ON_ICE = 0.55;        // the part of a push on the ice; the rest is the swing, with the blade off the ice
   const LAP_POINTS = 720;
@@ -45,9 +49,12 @@
     return cur;
   }
 
-  // Light smoothing (pencil jitter), then the path at equal distances, closed, so a foot keeps its speed.
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+  // Smoothing (pencil jitter and joins between strokes) over about 1/80 of the path, then the path at equal
+  // distances, closed, so a skate keeps its speed. Also the heading and the signed curvature at each point.
   function makeTrack(id, name, raw) {
-    const win = 2;
+    const win = Math.max(2, Math.round(raw.length / 80));
     const sm = raw.map((_, i) => {
       let x = 0, z = 0, c = 0;
       for (let d = -win; d <= win; d++) { const p = raw[(i + d + raw.length) % raw.length]; x += p[0]; z += p[1]; c++; }
@@ -63,21 +70,28 @@
       const u = (target - cum[j]) / ((cum[j + 1] - cum[j]) || 1);
       pts.push([P[j][0] + (P[j + 1][0] - P[j][0]) * u, P[j][1] + (P[j + 1][1] - P[j][1]) * u]);
     }
-    return { id, name, pts, n: LAP_POINTS };
+    const n = LAP_POINTS, step = total / n;
+    const head = pts.map((p, i) => { const q = pts[(i + 1) % n]; return Math.atan2(q[0] - p[0], q[1] - p[1]); });
+    const curv = head.map((h, i) => wrap(h - head[(i - 1 + n) % n]) / step);
+    return { id, name, pts, n, curv, step, total };
   }
 
-  // Where a foot is at lap fraction f: its [x, z] on the ice, and the heading it faces.
+  // Where a skate is at lap fraction f: its [x, z] on the track, the heading it faces, and the curvature there.
   function spot(track, f) {
     const n = track.n, x = frac(f) * n, i = Math.floor(x) % n, u = x - Math.floor(x);
     const a = track.pts[i], b = track.pts[(i + 1) % n];
-    return { x: a[0] + (b[0] - a[0]) * u, z: a[1] + (b[1] - a[1]) * u, heading: Math.atan2(b[0] - a[0], b[1] - a[1]) };
+    return {
+      x: a[0] + (b[0] - a[0]) * u, z: a[1] + (b[1] - a[1]) * u,
+      heading: Math.atan2(b[0] - a[0], b[1] - a[1]), curv: track.curv[i],
+    };
   }
 
-  // The push, with p from 0 to 1. On the ice the blade glides; then it lifts, swings back and comes down again.
+  // One push of a skate, p from 0 to 1. On the ice the skate runs out to the side and back (the push), still flat.
+  // Then the blade lifts off the ice, the leg swings through and the skate comes down again, with the toe pointed.
   function push(p) {
-    if (p < ON_ICE) return { up: 0, tilt: 0 };
+    if (p < ON_ICE) return { up: 0, tilt: 0, out: PUSH_OUT * Math.sin(Math.PI * p / ON_ICE) };
     const s = Math.sin(Math.PI * (p - ON_ICE) / (1 - ON_ICE));
-    return { up: 2.6 * s, tilt: -0.28 * s };
+    return { up: LIFT * s, tilt: -0.28 * s, out: 0 };
   }
 
   function roundRect(THREE, w, h, r) {
@@ -207,6 +221,8 @@
       const pauseB = button('⏸ Pause', 'Pause');
       const stopB = button('■ Stop', 'Back to the start and stop');
       const closeB = button('✕ Close', 'Close the animation', 'go');
+      const zoomIn = button('＋', 'Zoom in on the ice');
+      const zoomOut = button('−', 'Zoom out from the ice');
       const versionBox = make('div', { id: 'animVersions', className: 'row' });
       versionBox.setAttribute('role', 'group');
       versionBox.setAttribute('aria-label', 'Which versions to show');
@@ -216,7 +232,7 @@
       slider.setAttribute('aria-label', 'Where in the lap');
       const lap = make('p', { id: 'animLap', className: 'quiet small' });
       const note = make('p', { id: 'animNote', className: 'small', textContent: 'Each version is a pair of copies of the model, one per foot, a little behind the one before. On each push the blade leaves the ice, swings, and comes down again. Drag to turn the view; pinch or scroll to zoom.' });
-      panel.append(make('div', { className: 'animTop' }, [trackSel, playB, pauseB, stopB, closeB]), versionBox, stage, slider, lap, note);
+      panel.append(make('div', { className: 'animTop' }, [trackSel, playB, pauseB, stopB, zoomOut, zoomIn, closeB]), versionBox, stage, slider, lap, note);
       doc.body.append(panel);
 
       const ui = { panel, canvas, stage, slider, lap, playB, pauseB, trackSel, versionBox, scene, camera, renderer, trackLine, mats };
@@ -235,11 +251,16 @@
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
       }
+      // A skate: its root sits on the track, a stance to the side of the skater's centre line, facing the heading.
+      // The lean rolls the blade into the curve; the push and the lift move the skate on its own.
       function place(rig, s, p) {
-        rig.root.position.set(s.x, 0, s.z);
+        const side = rig.k ? -1 : 1, across = STANCE + p.out;
+        const hx = Math.sin(s.heading), hz = Math.cos(s.heading);   // forward on the ice
+        rig.root.position.set(s.x + hz * side * across, 0, s.z - hx * side * across);
         rig.root.rotation.y = s.heading;
+        const lean = clamp(-s.curv * LEAN, -LEAN_MAX, LEAN_MAX);
         rig.foot.position.y = p.up;
-        rig.foot.rotation.x = p.tilt;
+        rig.foot.rotation.set(p.tilt, 0, lean);
       }
       // The feet of the versions that are on are built once, then shown or hidden.
       function feetOn() {
@@ -266,9 +287,10 @@
         if (!track) return;
         const feet = feetOn();
         feetCount = feet.length;
+        // Both skates of a skater are on the same lap position, and the two pushes alternate: while one skate
+        // pushes out, the other is in its swing.
         for (const rig of feet) {
-          const lag = rig.vi * VERSION_GAP + rig.k * APART;
-          place(rig, spot(track, loops + lag), push(frac(loops * PUSHES + (rig.k ? 0.5 : 0))));
+          place(rig, spot(track, loops + rig.vi * VERSION_GAP), push(frac(loops * PUSHES + (rig.k ? 0.5 : 0))));
         }
         slider.value = String(Math.round(frac(loops) * 1000));
         const shown = feetCount;
@@ -324,6 +346,9 @@
       canvas.addEventListener('pointercancel', up);
       canvas.addEventListener('wheel', (e) => { e.preventDefault(); cam.radius *= Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)); show(); }, { passive: false });
 
+      // Zoom from inside the panel as well as the wheel and pinch: the buttons move the camera in and out.
+      zoomIn.addEventListener('click', () => { cam.radius *= 0.8; show(); });
+      zoomOut.addEventListener('click', () => { cam.radius *= 1.25; show(); });
       playB.addEventListener('click', () => { playing = true; autoStop = null; ui.kick(); });
       pauseB.addEventListener('click', () => { playing = false; show(); ui.kick(); });
       stopB.addEventListener('click', () => { playing = false; autoStop = null; loops = 0; show(); ui.kick(); });
