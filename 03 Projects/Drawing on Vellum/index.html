@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Drawing on Vellum</title>
+  <link rel="stylesheet" href="css/vellum.css?b=0.5.0">
+</head>
+<body>
+  <header>
+    <a class="home" href="../../index.html" title="Back to the nursery">←</a>
+    <h1>Drawing on Vellum</h1>
+    <select id="invention" aria-label="Which project"></select>
+    <button id="addSheet" type="button">＋ Sheet</button>
+    <button id="refresh" type="button" class="go" title="Refresh">⟳<span class="word"> Refresh</span></button>
+    <span id="pill" class="pill">Saved on this device</span>
+    <span id="build" class="build"></span>
+    <button id="panelToggle" type="button" aria-label="Show or hide the panel">☰</button>
+  </header>
+
+  <canvas id="board" aria-label="The board of sheets"></canvas>
+  <div id="live3d" hidden><canvas aria-label="3-D view: drag to turn, pinch to zoom"></canvas></div>
+
+  <nav id="tools" aria-label="Drawing tools">
+    <button type="button" data-tool="pencil" title="Pencil (P)">✏️<small>Pencil</small></button>
+    <button type="button" data-tool="hand" title="Move (H)">✋<small>Move</small></button>
+    <button type="button" data-tool="erase" title="Erase (E)">⌫<small>Erase</small></button>
+    <button type="button" id="talk" title="Record while you draw">🎙<small>Talk</small></button>
+    <button type="button" id="undoStroke" title="Remove the last stroke">↶<small>Stroke</small></button>
+    <button type="button" id="fit" title="Show the whole board (F)">⤢<small>Fit</small></button>
+  </nav>
+
+  <aside id="side">
+    <section class="panel" data-collapsed="true">
+      <button class="panelHead" type="button" aria-expanded="false">🗂️ <span>Projects</span><i>▾</i></button>
+      <div class="panelBody">
+        <label for="projectName">This project’s name</label>
+        <input id="projectName" type="text" maxlength="60" autocomplete="off">
+        <div class="row"><button id="renameProject" type="button">Rename</button><button id="newProject" type="button">＋ New project</button></div>
+        <ul id="projectList" class="list"></ul>
+        <div class="row"><button id="archiveProject" type="button">Archive project</button><button id="deleteProject" type="button">Delete project…</button></div>
+        <div id="archivedProjectsBox" hidden><h4>Archived</h4><ul id="archivedProjects" class="list"></ul></div>
+      </div>
+    </section>
+    <section class="panel" data-collapsed="true">
+      <button class="panelHead" type="button" aria-expanded="false">📚 <span>Sheets<span id="sheetCount"></span></span><i>▾</i></button>
+      <div class="panelBody">
+        <div class="row"><button id="addView" type="button">＋ 3-D view</button></div>
+        <div class="row"><button id="foldOthers" type="button">Fold others</button><button id="unfoldAll" type="button">Unfold all</button></div>
+        <div class="row"><button id="stagger" type="button">Stagger</button><button id="spread" type="button">Spread</button></div>
+        <label for="layBase">Lay the sheet in use over</label>
+        <select id="layBase"></select>
+        <div class="row"><button id="layOver" type="button">Lay over</button><button id="liftOff" type="button">Lift off</button></div>
+        <ul id="sheetList" class="sheets"></ul>
+        <div class="row"><button id="archiveSheet" type="button">Archive sheet</button><button id="deleteSheet" type="button">Delete sheet…</button></div>
+        <div id="archivedSheetsBox" hidden><h4>Archived</h4><ul id="archivedSheets" class="list"></ul></div>
+      </div>
+    </section>
+    <section class="panel" data-collapsed="false">
+      <button class="panelHead" type="button" aria-expanded="true">📄 <span id="sheetName">Sheet</span><i>▾</i></button>
+      <div class="panelBody">
+        <label for="define">This sheet is (say it, type it, or pick)</label>
+        <select id="define">
+          <option value="">not defined yet</option>
+          <option value="top">Plan (seen from above)</option>
+          <option value="front">Front elevation</option>
+          <option value="side">Side elevation</option>
+          <option value="sketch">Sketch (ideas only)</option>
+        </select>
+        <p id="defHow" class="quiet small"></p>
+        <label for="paper">Paper</label>
+        <select id="paper"><option></option><option value="20">1'-8" wide</option><option value="40">3'-4" wide</option><option value="80">6'-8" wide</option><option value="160">13'-4" wide</option></select>
+        <label for="note">What it is and what you want</label>
+        <textarea id="note" rows="3" placeholder="For example: This is a plan. The tray is a square, with a perch on two sides."></textarea>
+        <div class="row"><button id="record" type="button">🎙 Record</button></div>
+        <ul id="heard" class="heard"></ul>
+        <div id="takes" class="row"></div>
+      </div>
+    </section>
+    <section class="panel" data-collapsed="false">
+      <button class="panelHead" type="button" aria-expanded="true">🤝 <span>Work together</span><i>▾</i></button>
+      <div class="panelBody">
+        <div class="row"><button id="copy" type="button" class="go">1 · Copy for AI</button></div>
+        <textarea id="copyBox" rows="4" hidden readonly></textarea>
+        <label for="replyBox">2 · Paste the reply</label>
+        <textarea id="replyBox" rows="3" placeholder='{"reply": "…", "operations": […]}'></textarea>
+        <div class="row"><button id="applyReply" type="button">3 · Show as proposals</button></div>
+        <p id="reply" class="reply"></p>
+        <p class="quiet small">Signed in (⚙️)? Send the sheets to the database instead, then press ⟳ Refresh.</p>
+        <button id="send" type="button">Send to the database</button>
+      </div>
+    </section>
+    <section class="panel" data-collapsed="false">
+      <button class="panelHead" type="button" aria-expanded="true">🧱 <span>Proposals<span id="propCount"></span></span><i>▾</i></button>
+      <div class="panelBody">
+        <ul id="proposals" class="list"></ul>
+        <button id="acceptAll" type="button" class="go" hidden>Accept all</button>
+      </div>
+    </section>
+    <section class="panel" data-collapsed="false">
+      <button class="panelHead" type="button" aria-expanded="true">🕘 <span>Revisions</span><i>▾</i></button>
+      <div class="panelBody">
+        <ul id="revisions" class="list"></ul>
+        <div class="row"><button id="back" type="button" hidden>Back to now</button><button id="undoModel" type="button">Undo last accept</button></div>
+      </div>
+    </section>
+  </aside>
+
+  <button id="gear" type="button" aria-label="Settings">⚙️</button>
+  <div id="drawer" hidden>
+    <div class="row end"><strong>Settings</strong><button id="closeDrawer" type="button">Close</button></div>
+    <form id="signIn">
+      <p>Sign in to save sheets to the database and get the AI’s work.</p>
+      <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit" class="go">Sign in</button>
+    </form>
+    <div id="signedIn" hidden>
+      <p>Signed in. Sheets save to the database.</p>
+      <div class="row"><button id="check" type="button">Check the database</button><button id="signOut" type="button">Sign out</button></div>
+      <p id="checkResult"></p>
+    </div>
+    <label class="tick"><input id="finger" type="checkbox"> Draw with a finger (when there is no Pencil)</label>
+    <label for="feedback">Notes for improvement (about the sheet in use)</label>
+    <textarea id="feedback" rows="2"></textarea>
+    <button id="saveNote" type="button">Save note</button>
+    <p><a href="https://shimmycane.github.io/Make-3D/">Make 3D</a> · <a href="https://shimmycane.github.io/Quick-Detail/">Quick Detail</a></p>
+    <button id="startOver" type="button">Start over on this device</button>
+    <p class="build">Build <span id="build2"></span></p>
+  </div>
+
+  <div id="confirm" role="alertdialog" aria-labelledby="confirmText" hidden>
+    <div>
+      <p id="confirmText"></p>
+      <div class="row end"><button id="confirmNo" type="button">Cancel</button><button id="confirmYes" type="button" class="danger">Delete</button></div>
+    </div>
+  </div>
+  <div id="toast" role="status" hidden></div>
+  <div id="errors" hidden><div><strong>Problems</strong><button id="closeErrors" type="button">Clear</button></div><ul id="errorList"></ul></div>
+
+  <script src="vendor/three/three.min.js?b=0.5.0"></script>
+  <script src="js/model.js?b=0.5.0"></script>
+  <script src="js/derive.js?b=0.5.0"></script>
+  <script src="js/ink.js?b=0.5.0"></script>
+  <script src="js/paint.js?b=0.5.0"></script>
+  <script src="js/view3d.js?b=0.5.0"></script>
+  <script src="js/store.js?b=0.5.0"></script>
+  <script src="js/voice.js?b=0.5.0"></script>
+  <script src="js/cloud.js?b=0.5.0"></script>
+  <script src="js/projects.js?b=0.5.0"></script>
+  <script src="js/board.js?b=0.5.0"></script>
+  <script src="js/remove.js?b=0.5.0"></script>
+  <script src="js/overlay.js?b=0.5.0"></script>
+  <script src="js/app.js?b=0.5.0"></script>
+</body>
+</html>

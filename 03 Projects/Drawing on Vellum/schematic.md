@@ -1,0 +1,132 @@
+# Drawing on Vellum
+
+**Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
+**Purpose:** A test bench for inventing together: you draw and talk on lettered sheets, an AI proposes the 3-D model, you accept what is right.
+**Status:** test build v0.5.0 (2026-12-22). Merged to the live site. Database **applied** (Architecture project).
+**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.3.md`. **History:** `version log.md`.
+
+## Try it
+
+1. Open the page. A new invention has one blank sheet, **A**, and a 3-D view.
+2. Draw with the Pencil. Press **🎙 Talk** and say what it is: *"this is a plan"*, *"this is an elevation"*, *"sheet B is a side view"*. Typing in the box or picking from the list does the same.
+3. **＋ Sheet** adds the next letter. Draw and name more sheets.
+4. **1 · Copy for AI**, paste into a Claude chat, copy the JSON it sends back.
+5. **2 · Paste the reply**, **3 · Show as proposals**. Proposed parts show red. **Accept**, **Refine** or **Keep as sketch**.
+6. Draw on the next round of sheets, or change one, and go again.
+
+Signed in (⚙️), steps 4 and 5 can instead be **Send to the database**, then ask Claude to "build my Vellum sheets", then **⟳ Refresh** (`AI_BUILD.md`).
+
+## Projects
+
+The header picks the project; **🗂️ Projects** names, renames and adds them. Each is a `vl_boards` and `vl_models` row with the same id. Signed in, projects kept on the device are saved and the database's projects are listed; one not on this device is read from the database. A project can be archived (restorable) or deleted.
+
+## The roll
+
+Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap, and a tap brings one forward. ▾ folds a sheet to its name (a folded sheet is not painted or loaded). ◑ makes it see-through, like trace over the sheet below. **📚 Sheets** lists them all, with Fold others, Unfold all, Stagger and Spread. Order, fold, see-through and view angle are kept in `sheet.rect`.
+
+**Lay over** puts a sheet on another at the same scale with the same origin, locked together (`rect.on`); **Lift off** separates them.
+
+**Archive** hides and can be restored. **Delete** asks first, then clears the drawing, words and recordings for good; the model's operation log stays.
+
+## The one rule that makes two-way work
+
+| Content | Examples | Rule |
+|---|---|---|
+| **Model** | parts: boards, rods, wheels | The source of truth, kept as a list of operations |
+| **Derived** | plan, elevations, 3-D view, previews | Computed from the model. Never edited by hand |
+| **Authored** | strokes, words, notes | Saved on the sheet. Never changes the model by itself |
+
+```
+ strokes + words ─► AI ─► proposed operations ─► Accept · Refine · Keep as sketch
+                                                      │ accept
+                                                      ▼
+                                                operation log ─► model
+                                                      │
+                  plan · elevations · 3-D view ◄──────┘ (redrawn)
+```
+
+## Sheets
+
+- Letters A to Z, then A1 to Z1. The letter is the sheet's name in speech, in the JSON and in the database.
+- Kinds: **not defined yet**, **plan**, **front elevation**, **side elevation**, **sketch**. The 3-D view is a sheet without a letter.
+- Words that define a sheet (`readDefinition` in `js/ink.js`): "this is / here is / it is / sheet B is" + plan, elevation, front or side view, sketch or section; or the phrase alone ("Front elevation."). "The plan is to add a perch" defines nothing. The latest definition wins. "Elevation" alone means front. A section is kept as a sketch.
+- Defining a sheet moves its origin (the ground near the bottom of an elevation, the middle of a plan) and leaves the drawing where it is on the paper.
+- Paper width can be changed (20" to 13'-4"); the drawing keeps its place and takes the new size.
+
+| Sheet | Across | Up | Looks toward |
+|---|---|---|---|
+| Front elevation | +X | +Z | +Y |
+| Side elevation | +Y | +Z | −X |
+| Plan | +X | +Y | −Z |
+
+Inches, Z up. `toSheet` and `toModel` in `js/derive.js` are the only conversions.
+
+## The model
+
+A part is one of: **box** (board), **rod**, **disc** (wheel), **ring** (rim), **cone**, **ball**, in ten colours. Operations are `add`, `modify`, `delete`; the model is the log replayed. A revision is one accept; undo steps back one. The check refuses a part with bad sizes, and the database checker warns when nothing holds a part up.
+
+Flat views are the outline of each part, nearest last, with overall width and height. Hidden lines and sections are not drawn.
+
+## Low resolution until you zoom in
+
+| On screen | Shown |
+|---|---|
+| Under 240 px wide | A stored 256 px picture |
+| Up to 70% of the board width | A stored 1200 px picture |
+| Wider, or the sheet in use | Real lines, or live 3-D (one at a time) |
+
+A picture made from an older model says "updating…". A sheet drawn on an older revision says so.
+
+## What the AI receives
+
+For each sheet with something on it: letter, what it is and how you said it, what that view shows, the note, each sentence with the strokes drawn within 5 seconds of it, and each stroke read as a line, circle, box or freehand with sizes in inches and the parts it touches. Once, for the board: the parts so far. It reads words, not sound.
+
+## Database (applied 2026-12-22)
+
+Architecture project, owner only through `public.platform_is_owner()`, `anon` revoked, the operation log cannot be deleted by the app. `vl_boards`, `vl_models`, `vl_sheets`, `vl_ops`, `vl_notes` and a private bucket `vl-media`. See `database.json` and `supabase/`. The page saves to the device first; offline or signed out is not an error.
+
+## Files
+
+| Path | What |
+|---|---|
+| `index.html`, `css/vellum.css` | The page |
+| `js/model.js` | Parts, operations, the two examples |
+| `js/derive.js`, `js/paint.js`, `js/view3d.js` | Flat views, painting, the 3-D view (three.js r160 in `vendor/`) |
+| `js/ink.js` | Letters, spoken definitions, reading strokes, the package, checking a reply |
+| `js/voice.js`, `js/store.js`, `js/cloud.js`, `js/app.js` | Recording, device storage, database, the page's behaviour |
+| `js/projects.js`, `js/board.js`, `js/overlay.js`, `js/remove.js` | Projects; the roll of sheets; layers; archive and delete |
+| `tools/check_ops.js`, `AI_BUILD.md` | How a Claude session writes proposals |
+| `tests/test_core.js`, `tests/smoke.js` | Logic tests (Node) and browser check (Playwright) |
+
+## Tests and limits
+
+- [x] 35 logic tests (`tests/test_*.js`).
+- [x] Browser checks (`tests/smoke*.js`) at laptop, iPad and phone sizes with pen and touch events, stand-ins for speech and the database, no errors. 70 sheets paint in about 1 ms headless.
+- [x] The security test passed on the live database, rolled back, before the script was applied.
+- [ ] A real iPad and Apple Pencil. [ ] Live speech recognition. [ ] A real sign-in and database.
+
+## Superseded
+
+- The architecture direction: walls, openings, one room, sections (build 0.1.0, commit `2d67e1d`).
+- Plain rules reading strokes, with AI later. Claude reads the sheets and proposes.
+- Mouse first; previews bucket `vl-previews`.
+
+## Later
+
+Sections and hidden lines; curves and bends; moving a part with the Pencil; options (A, B, C of a design); reference pictures on a sheet; DXF or STL export.
+
+## Lessons to apply
+
+| Id | Lesson | Here |
+|---|---|---|
+| D3 | Plan and elevations first, in 2-D | Flat views are tested against the parts |
+| D5 | Check scale against real sizes | The feeder is 23" tall, the bike 4' |
+| D13 | Things meet the floor | The floating-part warning |
+| T10 | Pen input is intent, not a trace | Strokes are read, then proposed, never applied |
+| P14 | Pointer events, not HTML5 drag | Board, sheets and drawing |
+| H2 | Offline-first | Device first, then cloud |
+| H6 | Classic scripts for `file://` | No ES modules |
+| A10 | Build number on every script link | `?b=` and shown on screen |
+| T3 | Zero JavaScript errors, assert the numbers | Browser check counts parts and sizes |
+| S1, S3, S4, S5, S9, S11 | Live schema, RLS in the same step, revoke anon, no emails, rolled-back test, prefixes | The database step |
+| W2, W12 | Verify on the real thing; keep the seed small | Say what was not checked |

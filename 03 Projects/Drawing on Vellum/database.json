@@ -1,0 +1,78 @@
+{
+  "project": "Drawing on Vellum",
+  "database": {
+    "name": "Architecture",
+    "project_id": "xabgankckrcuhcgdolrg",
+    "app_slug": "drawing-on-vellum"
+  },
+  "updated": "2026-12-22",
+  "tables": [
+    {
+      "name": "vl_boards",
+      "intent": "One row per project: its name and last view; read and written by the owner.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-22",
+      "rows": 0,
+      "files": [
+        "supabase/001_vl.sql",
+        "supabase/test_001_vl.sql",
+        "supabase/verify_001_vl.sql"
+      ]
+    },
+    {
+      "name": "vl_models",
+      "intent": "One row per design model: name and units; read and written by the owner.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-22",
+      "rows": 0,
+      "files": [
+        "supabase/001_vl.sql",
+        "supabase/test_001_vl.sql",
+        "supabase/verify_001_vl.sql"
+      ]
+    },
+    {
+      "name": "vl_sheets",
+      "intent": "One row per sheet: letter, what it is, position, frame, strokes, spoken words, preview and the package sent to the AI; owner only.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-22",
+      "rows": 0,
+      "files": [
+        "supabase/001_vl.sql",
+        "supabase/test_001_vl.sql",
+        "supabase/verify_001_vl.sql"
+      ]
+    },
+    {
+      "name": "vl_ops",
+      "intent": "Log of proposed, accepted and rejected model operations, the source of truth for the model; owner only, no deletes from the app.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-22",
+      "rows": 0,
+      "files": [
+        "supabase/001_vl.sql",
+        "supabase/test_001_vl.sql",
+        "supabase/verify_001_vl.sql"
+      ]
+    },
+    {
+      "name": "vl_notes",
+      "intent": "Notes for improvement typed in the page; owner only.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-22",
+      "rows": 0,
+      "files": [
+        "supabase/001_vl.sql",
+        "supabase/test_001_vl.sql",
+        "supabase/verify_001_vl.sql"
+      ]
+    }
+  ],
+  "functions": [],
+  "notes": "Applied 2026-12-22 as migration vl_drawing_on_vellum, after a rolled-back security test on the live project. Five tables with row-level security, no anon grants, private storage bucket vl-media. Owner only through public.platform_is_owner()."
+}
