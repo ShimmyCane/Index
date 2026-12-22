@@ -5,6 +5,7 @@
   'use strict';
   const V = root.VL || (root.VL = {});
   const CONFIG = { url: 'https://xabgankckrcuhcgdolrg.supabase.co', key: 'sb_publishable_kncKodoYJZ6ByexwWM_TtQ_OpW68M5f', bucket: 'vl-media' };
+  const PAGE = 1000;
   const LIGHT = 'id,letter,kind,def,name,rect,win,status,reply,preview,made_at,updated_at';
 
   V.createCloud = function (opts) {
@@ -30,6 +31,15 @@
       }
       if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.message || d.error || `The database said ${res.status}.`); }
       return res.status === 204 || (init && init.method && init.method !== 'GET') ? null : res.json();
+    }
+    // The database answers with at most 1000 rows at a time, so long lists are read page by page.
+    async function all(path) {
+      const out = [];
+      for (;;) {
+        const page = await call(`${path}&limit=${PAGE}&offset=${out.length}`);
+        out.push(...page);
+        if (page.length < PAGE) return out;
+      }
     }
     const upsert = (table, rows, how) => call(`/rest/v1/${table}?on_conflict=id`, { method: 'POST', headers: { Prefer: `resolution=${how || 'merge'}-duplicates,return=minimal` }, body: JSON.stringify(rows) });
 
@@ -57,13 +67,14 @@
         await upsert('vl_models', [{ id, name, units: 'in' }]);
       },
       pushSheet: (row) => upsert('vl_sheets', [Object.assign({ board_id: cfg.board }, row)]),
-      listSheets: () => call(`/rest/v1/vl_sheets?board_id=eq.${cfg.board}&select=${LIGHT}`),
+      listSheets: () => all(`/rest/v1/vl_sheets?board_id=eq.${cfg.board}&select=${LIGHT}&order=id`),
       getSheet: async (id) => (await call(`/rest/v1/vl_sheets?id=eq.${encodeURIComponent(id)}&select=*`))[0] || null,
-      pushEntries(entries) { return entries.length ? upsert('vl_ops', entries.map((e) => this.entryRow(e))) : Promise.resolve(); },
-      listEntries: () => call(`/rest/v1/vl_ops?model_id=eq.${cfg.model}&select=id,seq,status,rev,batch,author,sheet_id,note,op&order=seq`),
+      async pushEntries(entries) { for (let i = 0; i < entries.length; i += PAGE) await upsert('vl_ops', entries.slice(i, i + PAGE).map((e) => this.entryRow(e))); },
+      listEntries: () => all(`/rest/v1/vl_ops?model_id=eq.${cfg.model}&select=id,seq,status,rev,batch,author,sheet_id,note,op&order=seq,id`),
       pushNote: (note) => upsert('vl_notes', [note], 'ignore'),
+      listNotes: () => all('/rest/v1/vl_notes?select=id,sheet_id,body,status,created_at&order=created_at.desc,id'),
       uploadAudio: (path, blob) => call(`/storage/v1/object/${cfg.bucket}/${path}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm', 'x-upsert': 'true' }, body: blob }),
-      check: async () => ({ sheets: (await call('/rest/v1/vl_sheets?select=id')).length, operations: (await call('/rest/v1/vl_ops?select=id')).length }),
+      check: async () => ({ sheets: (await all('/rest/v1/vl_sheets?select=id&order=id')).length, operations: (await all('/rest/v1/vl_ops?select=id&order=id')).length }),
     };
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;

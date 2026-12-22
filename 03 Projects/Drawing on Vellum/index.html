@@ -99,13 +99,24 @@
       </div>
     </section>
     <section class="panel" data-collapsed="false">
-      <button class="panelHead" type="button" aria-expanded="true">🕘 <span>Revisions</span><i>▾</i></button>
+      <button class="panelHead" type="button" aria-expanded="true">🕘 <span>Versions</span><i>▾</i></button>
       <div class="panelBody">
         <ul id="revisions" class="list"></ul>
+        <div class="row"><button id="allVersions" type="button" hidden>Show all</button></div>
         <div class="row"><button id="back" type="button" hidden>Back to now</button><button id="undoModel" type="button">Undo last accept</button></div>
       </div>
     </section>
+    <section class="panel" data-collapsed="false">
+      <button class="panelHead" type="button" aria-expanded="true">📝 <span>Notes<span id="noteCount"></span></span><i>▾</i></button>
+      <div class="panelBody">
+        <ul id="noteList" class="list"></ul>
+        <label class="tick"><input id="showDone" type="checkbox"> Show done notes too</label>
+        <p class="quiet small">Write a new note under ⚙️.</p>
+      </div>
+    </section>
   </aside>
+
+  <div id="viewbars"></div>
 
   <button id="gear" type="button" aria-label="Settings">⚙️</button>
   <div id="drawer" hidden>
@@ -150,6 +161,7 @@
   <script src="js/cloud.js?b=0.5.0"></script>
   <script src="js/projects.js?b=0.5.0"></script>
   <script src="js/board.js?b=0.5.0"></script>
+  <script src="js/versions.js?b=0.5.0"></script>
   <script src="js/remove.js?b=0.5.0"></script>
   <script src="js/overlay.js?b=0.5.0"></script>
   <script src="js/app.js?b=0.5.0"></script>
