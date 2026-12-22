@@ -155,10 +155,11 @@
   }
 
   V.joinStrokes = joinStrokes;
+  V.makeTrack = makeTrack;
   V.createAnim = function (THREE, doc) {
     doc = doc || document;
     let built = null, open = false, loops = 0, playing = false, autoStop = null, raf = null, lastT = 0;
-    let tracks = [], versions = [], track = null;
+    let tracks = [], versions = [], track = null, feetCount = 0;
     const cam = { theta: 0.6, phi: 0.95, radius: 150, target: [0, 0, 0] };
     const rigCache = new Map();   // version id -> [foot 0, foot 1], each { root, foot }, built once
 
@@ -263,12 +264,15 @@
       // Draw the scene at the current lap.
       function show() {
         if (!track) return;
-        for (const rig of feetOn()) {
+        const feet = feetOn();
+        feetCount = feet.length;
+        for (const rig of feet) {
           const lag = rig.vi * VERSION_GAP + rig.k * APART;
           place(rig, spot(track, loops + lag), push(frac(loops * PUSHES + (rig.k ? 0.5 : 0))));
         }
         slider.value = String(Math.round(frac(loops) * 1000));
-        lap.textContent = `Lap ${Math.floor(loops) + 1}${playing ? '' : ' · paused'}`;
+        const shown = feetCount;
+        lap.textContent = shown ? `Lap ${Math.floor(loops) + 1}${playing ? '' : ' · paused'}` : 'Tick a version above to see it on the track.';
         playB.textContent = playing ? '▶ Playing' : '▶ Play';
         view();
         renderer.render(scene, camera);

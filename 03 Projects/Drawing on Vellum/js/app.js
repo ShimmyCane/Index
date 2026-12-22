@@ -1003,12 +1003,16 @@
       $('#versionLogNote').textContent = 'The version log is on the GitHub page for this project.';
     }
   }
+  // The animation panel; a browser without WebGL is told so, rather than nothing happening.
+  function openAnim(id) {
+    if (!anim || !anim.open(animData(id))) toast('The animation needs a browser that can show 3-D (WebGL).');
+  }
   async function barPress(id, act) {
     const s = sheetById(id);
     if (!s) return;
     if (act === 'export') { askExport(id); return; }
     if (act === 'lock') { s.rect = Object.assign({}, s.rect, { lock: !s.rect.lock }); touch(s); draw(); return; }
-    if (act === 'animate') { if (anim) anim.open(animData(id)); return; }
+    if (act === 'animate') { openAnim(id); return; }
     if (act === 'centre') {
       s.rect = Object.assign({}, s.rect, { cam: Object.assign({}, s.rect.cam, { span: 0, pan: [0, 0, 0] }) });
       if (liveId === id) Object.assign(view3d.camera, { span: 0, pan: [0, 0, 0] });
@@ -1786,7 +1790,7 @@
     window.addEventListener('online', autosave);
     window.addEventListener('offline', status);
     $('#maxOpen').addEventListener('click', () => maximize(active()));
-    $('#animOpen').addEventListener('click', () => { const v = active(); if (anim && v) anim.open(animData(v.id)); });
+    $('#animOpen').addEventListener('click', () => { const v = active(); if (v) openAnim(v.id); });
     $('#maxClose').addEventListener('click', unmax);
     window.addEventListener('resize', () => { resize(); if (max && maxSheet()) state.view = V.max.fit(maxSheet().rect, size()); });
   }
