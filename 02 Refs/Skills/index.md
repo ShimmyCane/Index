@@ -24,6 +24,7 @@ Every other active file here is the real thing. Claude edits it only when Jimmy 
 
 ### Data safety (1)
 - **super_bass_writes**: ask once per session before writing to the Super Bass table; ask again for every delete, drop or truncate.
+- **tutor_notes**: retrieve the tutor's notes for the current repo from the family database, and report back.
 
 ### Code and quality (5)
 - **summarize_code** *(working copy)*: `<file>_summary.html` with architecture, table of contents and tweakable variables.

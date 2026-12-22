@@ -1,0 +1,574 @@
+{
+ "project": "Mind Palace",
+ "schema": 1,
+ "updated_at": "2026-12-22T00:00:00Z",
+ "worlds": [
+  {
+   "id": "w_mc_1",
+   "name": "Finding out",
+   "style": "moon",
+   "transform": {
+    "position": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "w_mc_2",
+   "name": "Making and telling",
+   "style": "beach",
+   "transform": {
+    "position": [
+     55,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "w_mc_3",
+   "name": "Living together",
+   "style": "grass",
+   "transform": {
+    "position": [
+     110,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "places": [
+  {
+   "id": "p_mc_numbers",
+   "name": "Numbers room",
+   "type": "room",
+   "parent_id": "w_mc_1",
+   "style": "sky",
+   "transform": {
+    "position": [
+     14,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "p_mc_nature",
+   "name": "Nature room",
+   "type": "room",
+   "parent_id": "w_mc_1",
+   "style": "meadow",
+   "transform": {
+    "position": [
+     -7,
+     0,
+     12
+    ]
+   }
+  },
+  {
+   "id": "p_mc_making",
+   "name": "Making room",
+   "type": "room",
+   "parent_id": "w_mc_2",
+   "style": "sand",
+   "transform": {
+    "position": [
+     69,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "p_mc_music",
+   "name": "Music room",
+   "type": "room",
+   "parent_id": "w_mc_2",
+   "style": "lilac",
+   "transform": {
+    "position": [
+     48,
+     0,
+     12
+    ]
+   }
+  },
+  {
+   "id": "p_mc_language",
+   "name": "Words room",
+   "type": "room",
+   "parent_id": "w_mc_2",
+   "style": "peach",
+   "transform": {
+    "position": [
+     48,
+     0,
+     -12
+    ]
+   }
+  },
+  {
+   "id": "p_mc_people",
+   "name": "People room",
+   "type": "room",
+   "parent_id": "w_mc_3",
+   "style": "meadow",
+   "transform": {
+    "position": [
+     124,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "p_mc_technology",
+   "name": "Machines room",
+   "type": "room",
+   "parent_id": "w_mc_3",
+   "style": "night",
+   "transform": {
+    "position": [
+     103,
+     0,
+     12
+    ]
+   }
+  }
+ ],
+ "assets": [
+  {
+   "id": "a_mc_chance-and-dice",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "star",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_growth-curves",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "rocket",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_fair-games",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "crown",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_sky-and-tide-diary",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "planet",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_animal-field-notebook",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "cat",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_cardboard-house",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "house",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_rubber-band-planes",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "boat",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_blue-beside-blue",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "gear",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_sound-and-pitch",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "note",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_character-families",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "book",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_next-scene",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "castle",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_listening-both-ways",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "heart",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_where-data-lives",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "key",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_how-sure-is-the-ai",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "robot",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_merged-is-not-live",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "clock",
+   "color": "#ffd76a"
+  },
+  {
+   "id": "a_mc_tools-that-read-tools-that-act",
+   "type": "object",
+   "representation": "procedural",
+   "kind": "lamp",
+   "color": "#ffd76a"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_mc_chance-and-dice",
+   "type": "concept",
+   "title": "Chance and dice",
+   "description": "A dice has no memory. Guess, roll, tally, and see how uneven luck looks.",
+   "tags": [
+    "numbers",
+    "level-101"
+   ],
+   "question": "We got no six in ten rolls. Is the dice broken?",
+   "answer": "No. That happens about 16 times in 100.",
+   "parent_id": "w_mc_1",
+   "place_id": "p_mc_numbers",
+   "asset_id": "a_mc_chance-and-dice"
+  },
+  {
+   "id": "n_mc_growth-curves",
+   "type": "concept",
+   "title": "Growth that runs away",
+   "description": "Adding makes a line, multiplying makes a curve. Why levels, savings and paper folds surprise us.",
+   "tags": [
+    "numbers",
+    "level-101"
+   ],
+   "question": "Fold a paper in half ten times. How many layers?",
+   "answer": "1,024. By hand you will stop much sooner.",
+   "parent_id": "w_mc_1",
+   "place_id": "p_mc_numbers",
+   "asset_id": "a_mc_growth-curves"
+  },
+  {
+   "id": "n_mc_fair-games",
+   "type": "concept",
+   "title": "Is this game fair?",
+   "description": "Change one rule, swap who starts, keep a tally.",
+   "tags": [
+    "numbers",
+    "level-101"
+   ],
+   "question": "Two equal players finish 7 to 3. Is the game unfair?",
+   "answer": "You cannot tell yet. A fair game ends that lopsided about one time in three.",
+   "parent_id": "w_mc_1",
+   "place_id": "p_mc_numbers",
+   "asset_id": "a_mc_fair-games"
+  },
+  {
+   "id": "n_mc_sky-and-tide-diary",
+   "type": "concept",
+   "title": "A sky and tide diary",
+   "description": "Two minutes a day for a month: the Moon, one cloud, the time.",
+   "tags": [
+    "nature",
+    "level-101"
+   ],
+   "question": "Does the Moon rise at the same time every day?",
+   "answer": "No, about 50 minutes later each day.",
+   "parent_id": "w_mc_1",
+   "place_id": "p_mc_nature",
+   "asset_id": "a_mc_sky-and-tide-diary"
+  },
+  {
+   "id": "n_mc_animal-field-notebook",
+   "type": "concept",
+   "title": "A field notebook, and comparing lives",
+   "description": "I notice, I wonder, it reminds me of. Then the same four questions for every animal.",
+   "tags": [
+    "nature",
+    "level-101"
+   ],
+   "question": "Which four questions do we ask of every animal?",
+   "answer": "Where was it born? Who raises it? How does it learn? When does it leave?",
+   "parent_id": "w_mc_1",
+   "place_id": "p_mc_nature",
+   "asset_id": "a_mc_animal-field-notebook"
+  },
+  {
+   "id": "n_mc_cardboard-house",
+   "type": "concept",
+   "title": "The cardboard house",
+   "description": "Measuring to scale, one light, a door wide enough for everyone, and small finishes.",
+   "tags": [
+    "making",
+    "level-101"
+   ],
+   "question": "At one inch to one foot, how wide is a door for a wheelchair?",
+   "answer": "2 and 2/3 inches, for 32 inches of clear width.",
+   "parent_id": "w_mc_2",
+   "place_id": "p_mc_making",
+   "asset_id": "a_mc_cardboard-house"
+  },
+  {
+   "id": "n_mc_rubber-band-planes",
+   "type": "concept",
+   "title": "Rubber-band planes",
+   "description": "Change one thing, fly three times, write down the bad ones too.",
+   "tags": [
+    "making",
+    "level-101"
+   ],
+   "question": "Why change only one thing at a time?",
+   "answer": "Otherwise you do not know which change did it.",
+   "parent_id": "w_mc_2",
+   "place_id": "p_mc_making",
+   "asset_id": "a_mc_rubber-band-planes"
+  },
+  {
+   "id": "n_mc_blue-beside-blue",
+   "type": "concept",
+   "title": "One blue, two backgrounds",
+   "description": "The eye judges a colour by its neighbours. A palette is a set of good neighbours.",
+   "tags": [
+    "making",
+    "level-101"
+   ],
+   "question": "How can one blue look like two?",
+   "answer": "Put it on a dark sheet and on a pale sheet.",
+   "parent_id": "w_mc_2",
+   "place_id": "p_mc_making",
+   "asset_id": "a_mc_blue-beside-blue"
+  },
+  {
+   "id": "n_mc_sound-and-pitch",
+   "type": "concept",
+   "title": "Why notes blend, and finishing a piece",
+   "description": "Fast pushes sound high. Simple patterns blend. Three takes, then choose one.",
+   "tags": [
+    "music",
+    "level-101"
+   ],
+   "question": "What happens to the note when you halve the string?",
+   "answer": "It jumps up one octave.",
+   "parent_id": "w_mc_2",
+   "place_id": "p_mc_music",
+   "asset_id": "a_mc_sound-and-pitch"
+  },
+  {
+   "id": "n_mc_character-families",
+   "type": "concept",
+   "title": "Chinese character families",
+   "description": "One part hints at the meaning, one at the sound. Learn five together.",
+   "tags": [
+    "language",
+    "level-101"
+   ],
+   "question": "晴 has the sun in it. What could it mean?",
+   "answer": "Sunny.",
+   "parent_id": "w_mc_2",
+   "place_id": "p_mc_language",
+   "asset_id": "a_mc_character-families"
+  },
+  {
+   "id": "n_mc_next-scene",
+   "type": "concept",
+   "title": "The next scene is yours",
+   "description": "Tell it back, then add to it. The words are kept exactly as said.",
+   "tags": [
+    "language",
+    "level-101"
+   ],
+   "question": "What happens next in our story?",
+   "answer": "",
+   "parent_id": "w_mc_2",
+   "place_id": "p_mc_language",
+   "asset_id": "a_mc_next-scene"
+  },
+  {
+   "id": "n_mc_listening-both-ways",
+   "type": "concept",
+   "title": "Listening, both ways",
+   "description": "Being heard first makes hearing the next thing easier. One hard moment, one week.",
+   "tags": [
+    "people",
+    "level-101"
+   ],
+   "question": "What is one thing you would like a grown-up to do differently?",
+   "answer": "",
+   "parent_id": "w_mc_3",
+   "place_id": "p_mc_people",
+   "asset_id": "a_mc_listening-both-ways"
+  },
+  {
+   "id": "n_mc_where-data-lives",
+   "type": "concept",
+   "title": "Where our data lives",
+   "description": "A drawer, a cupboard, a poster: this device, the family database, a public page.",
+   "tags": [
+    "technology",
+    "level-101"
+   ],
+   "question": "Which one can you never take back: drawer, cupboard or poster?",
+   "answer": "The poster, a public page.",
+   "parent_id": "w_mc_3",
+   "place_id": "p_mc_technology",
+   "asset_id": "a_mc_where-data-lives"
+  },
+  {
+   "id": "n_mc_how-sure-is-the-ai",
+   "type": "concept",
+   "title": "How sure is it?",
+   "description": "Guess, say how sure, measure. Then let the AI play the same game.",
+   "tags": [
+    "technology",
+    "level-101"
+   ],
+   "question": "Is 3.27 metres a better answer than about 3 metres?",
+   "answer": "Only if it is true. Extra digits are not extra truth.",
+   "parent_id": "w_mc_3",
+   "place_id": "p_mc_technology",
+   "asset_id": "a_mc_how-sure-is-the-ai"
+  },
+  {
+   "id": "n_mc_merged-is-not-live",
+   "type": "concept",
+   "title": "Finished, merged, live, seen",
+   "description": "Why a finished change may not be on your tablet yet, and how to check.",
+   "tags": [
+    "technology",
+    "level-101"
+   ],
+   "question": "How do you know your tablet has the new version?",
+   "answer": "Read the version number on it.",
+   "parent_id": "w_mc_3",
+   "place_id": "p_mc_technology",
+   "asset_id": "a_mc_merged-is-not-live"
+  },
+  {
+   "id": "n_mc_tools-that-read-tools-that-act",
+   "type": "concept",
+   "title": "Tools that read, tools that act",
+   "description": "Looking, changing, and changing for good. Ask which one before saying yes.",
+   "tags": [
+    "technology",
+    "level-101"
+   ],
+   "question": "Which of these cannot be undone: draft, edit, send?",
+   "answer": "Send.",
+   "parent_id": "w_mc_3",
+   "place_id": "p_mc_technology",
+   "asset_id": "a_mc_tools-that-read-tools-that-act"
+  }
+ ],
+ "relationships": [
+  {
+   "id": "r_mc_1",
+   "source": "n_mc_growth-curves",
+   "target": "n_mc_fair-games",
+   "type": "related_to",
+   "strength": 0.6
+  },
+  {
+   "id": "r_mc_2",
+   "source": "n_mc_chance-and-dice",
+   "target": "n_mc_fair-games",
+   "type": "leads_to",
+   "strength": 0.6
+  },
+  {
+   "id": "r_mc_3",
+   "source": "n_mc_chance-and-dice",
+   "target": "n_mc_how-sure-is-the-ai",
+   "type": "reminds_me_of",
+   "strength": 0.6
+  },
+  {
+   "id": "r_mc_4",
+   "source": "n_mc_rubber-band-planes",
+   "target": "n_mc_how-sure-is-the-ai",
+   "type": "related_to",
+   "strength": 0.6
+  },
+  {
+   "id": "r_mc_5",
+   "source": "n_mc_sky-and-tide-diary",
+   "target": "n_mc_animal-field-notebook",
+   "type": "related_to",
+   "strength": 0.6
+  },
+  {
+   "id": "r_mc_6",
+   "source": "n_mc_cardboard-house",
+   "target": "n_mc_rubber-band-planes",
+   "type": "related_to",
+   "strength": 0.6
+  },
+  {
+   "id": "r_mc_7",
+   "source": "n_mc_next-scene",
+   "target": "n_mc_character-families",
+   "type": "leads_to",
+   "strength": 0.6
+  },
+  {
+   "id": "r_mc_8",
+   "source": "n_mc_listening-both-ways",
+   "target": "n_mc_next-scene",
+   "type": "related_to",
+   "strength": 0.6
+  },
+  {
+   "id": "r_mc_9",
+   "source": "n_mc_where-data-lives",
+   "target": "n_mc_tools-that-read-tools-that-act",
+   "type": "leads_to",
+   "strength": 0.6
+  },
+  {
+   "id": "r_mc_10",
+   "source": "n_mc_blue-beside-blue",
+   "target": "n_mc_sky-and-tide-diary",
+   "type": "reminds_me_of",
+   "strength": 0.6
+  }
+ ],
+ "routes": [],
+ "recall": [],
+ "proposals": []
+}
