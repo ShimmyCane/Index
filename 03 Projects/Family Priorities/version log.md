@@ -2,6 +2,7 @@
 
 | Version | Build | Tint (`--paper`) | What changed |
 |---|---|---|---|
+| 0.1.6 | 2026-12-22-2 | #f0efea | New setting "Reorder partner's list" in ⚙️, off by default. Your partner's list is locked (no drag, handle hidden) until it is turned on. Your own list can always be reordered. |
 | 0.1.5 | 2026-12-22-1 | #f1f0eb | On a phone the whole app is 90% of the screen width, centred (about 10% narrower). Tablets and computers unchanged. |
 | 0.1.4 | 2026-12-21-5 | #f2f1ec | Pinch zoom is off (for iPhone focus zoom). "Add task" is now one text box, like a message: a task on the first line and a date or priority on the next line or at the end (tomorrow, 3 d, fri, 12/23, a trailing ** for priority 5). "More options" opens the full form. |
 | 0.1.3 | 2026-12-21-4 | #f3f2ed | Every text field is at least 17 px, so iPhone Safari should not zoom in when a field is tapped (a safeguard for fields added later too). |

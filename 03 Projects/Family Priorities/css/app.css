@@ -21,7 +21,7 @@
    Variables: --paper --surface --ink --ink-soft --line --accent --accent-soft --warn --radius. */
 
 :root {
-  --paper: #f1f0eb;
+  --paper: #f0efea;
   --surface: #fdfcf9;
   --ink: #3b4045;
   --ink-soft: #7b8087;
@@ -242,3 +242,5 @@ button { cursor: pointer; }
 @media (max-width: 767px) {
   #app { width: 90vw; margin: 0 auto; }
 }
+/* partner's list is locked unless "Reorder partner's list" is on: keep the handle's space, hide it */
+.cards.locked .handle { visibility: hidden; pointer-events: none; }
