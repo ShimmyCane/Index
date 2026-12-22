@@ -4,6 +4,7 @@ Open work across the nursery. Project to-do lists stay in each project (`03 Proj
 
 ## Waiting on Jimmy
 
+- [ ] **Drawing on Vellum:** answer convo v0.1 (6 questions; `03 Projects/Drawing on Vellum/convo/convo v0.1.html`).
 - [ ] **Supabase, Architecture:** dashboard, Authentication, then Sign In / Providers, then Email. Turn off "allow new users to sign up". Save.
 - [ ] **Supabase, Family:** same setting as above (Authentication, Sign In / Providers, Email). Turn off "allow new users to sign up". Save.
 - [ ] **Supabase, both projects:** Authentication, then Attack protection or Password security. Turn on leaked-password protection. Save.

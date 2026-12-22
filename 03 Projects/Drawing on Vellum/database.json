@@ -1,0 +1,17 @@
+{
+  "project": "Drawing on Vellum",
+  "database": {
+    "name": "Architecture",
+    "project_id": "xabgankckrcuhcgdolrg",
+    "app_slug": "drawing-on-vellum"
+  },
+  "updated": "2026-12-22",
+  "tables": [
+    { "name": "vl_boards", "intent": "One row per board: its name and last view; read and written by the owner.", "access": "owner write", "status": "planned", "applied": null, "rows": 0, "files": [] },
+    { "name": "vl_models", "intent": "One row per design model: name and units; read and written by the owner.", "access": "owner write", "status": "planned", "applied": null, "rows": 0, "files": [] },
+    { "name": "vl_sheets", "intent": "One row per sheet: board position, kind, frame, scale, strokes, revision drawn on and preview paths.", "access": "owner write", "status": "planned", "applied": null, "rows": 0, "files": [] },
+    { "name": "vl_ops", "intent": "Append-only log of proposed, accepted and rejected model operations, per model and branch.", "access": "owner write", "status": "planned", "applied": null, "rows": 0, "files": [] }
+  ],
+  "functions": [],
+  "notes": "Nothing created. A private storage bucket vl-previews is planned for sheet preview images. Owner only through public.platform_is_owner(); register in table_index."
+}
