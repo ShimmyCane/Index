@@ -141,7 +141,10 @@
   function packageBoard(model, sheets, invention) {
     return {
       invention, units: UNITS,
-      sheets: sheets.filter((s) => !s.partial && hasSomething(s)).sort((a, b) => letterIndex(a.letter) - letterIndex(b.letter)).map((s) => sheetData(model, s)),
+      sheets: sheets.filter((s) => !s.partial && hasSomething(s)).sort((a, b) => letterIndex(a.letter) - letterIndex(b.letter)).map((s) => {
+        const under = s.rect && s.rect.on && sheets.find((b) => b.id === s.rect.on && b.kind !== 'view' && !b.rect.deleted && !b.rect.archived);
+        return under ? Object.assign(sheetData(model, s), { lies_on: under.letter }) : sheetData(model, s);
+      }),
       model: { parts: model.parts },
     };
   }

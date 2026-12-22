@@ -27,6 +27,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .panelHead span { flex: 1; }
 .panelHead i { font-style: normal; }
 .panel[data-collapsed="true"] .panelBody { display: none; }
+#layBase { width: 100%; }
 .sheets { list-style: none; margin: 8px 0 0; padding: 0; }
 .sheets li { display: flex; gap: 4px; margin-bottom: 4px; }
 .sheets li button:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }

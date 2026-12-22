@@ -74,11 +74,46 @@
     s.rect = Object.assign({}, s.rect, to);
     touch(s); panels(); draw();
   }
-  function fold(s) {
-    cache.delete(s.id);
-    place(s, { folded: !s.rect.folded });
+  const O = V.overlay;                            // trace paper: js/overlay.js
+  function fold(s) {                               // a stack folds as one
+    const folded = !s.rect.folded;
+    for (const q of O.stack(state.sheets, s)) { cache.delete(q.id); q.rect = Object.assign({}, q.rect, { folded }); touch(q); }
+    panels(); draw();
   }
-  function raise(s) { if (B.front(state.sheets, s)) { touch(s); draw(); } }
+  function raise(s) { const up = O.raise(state.sheets, s); if (up.length) { up.forEach(touch); draw(); } }
+  // Laying over, lifting off, redefining and resizing all move inches, so every sheet involved must be loaded.
+  function loaded(list) {
+    const waiting = list.filter((s) => s.partial);
+    if (!waiting.length) return true;
+    waiting.forEach(fetchSheet);
+    toast('Still loading. Try again in a moment.');
+    return false;
+  }
+  function layOver(s, onto) {
+    const b = s && onto && O.target(state.sheets, s, onto);
+    if (!b || !loaded(O.stack(state.sheets, s).concat(O.stack(state.sheets, b)))) return;
+    O.lay(state.sheets, s, b).forEach((q) => { cache.delete(q.id); touch(q); });
+    state.active = s.id;
+    raise(s); fit([s]); panels();
+  }
+  function liftOff(s) {
+    if (!s || !O.base(state.sheets, s)) return;
+    cache.delete(s.id);
+    O.lift(s, B.freeSpot(state.sheets));
+    s.rect.z = B.nextZ(state.sheets);
+    touch(s); fit([s]); panels();
+  }
+  // The "lay over" picker for the sheet in use: the sheets it could go on, the one under it first.
+  function renderOverlay() {
+    const s = active(), pick = $('#layBase');
+    const could = s ? B.ordered(state.sheets).reverse().filter((b) => O.target(state.sheets, s, b) === b) : [];
+    could.sort((x, y) => B.overlaps(s, y) - B.overlaps(s, x));
+    const keep = pick.value;
+    pick.replaceChildren(...(could.length ? could : [null]).map((b) => el('option', { value: b ? b.id : '' }, b ? title(b) : 'no sheet to lie on')));
+    if (could.some((b) => b.id === keep)) pick.value = keep;
+    pick.disabled = $('#layOver').disabled = !could.length;
+    $('#liftOff').disabled = !s || !O.base(state.sheets, s);
+  }
   const sheetActions = {
     fold,
     see: (s) => { cache.delete(s.id); place(s, { see: !s.rect.see }); },
@@ -89,11 +124,13 @@
     },
   };
   function foldOthers() {
-    for (const s of state.sheets) if (s.id !== state.active && !s.rect.folded) fold(s);
+    const keep = active() ? O.stack(state.sheets, active()) : [];
+    for (const s of state.sheets) if (!keep.includes(s) && !s.rect.folded) fold(s);
   }
   function unfoldAll() { for (const s of state.sheets) if (s.rect.folded) fold(s); }
   function arrange(how) {
-    how(state.sheets).forEach(touch);
+    const moved = how(state.sheets.filter((s) => !O.base(state.sheets, s)));   // a stack is arranged as one
+    new Set(moved.concat(O.settle(state.sheets))).forEach(touch);
     fit(state.sheets); panels();
   }
   // Another look at the same model, with its own camera.
@@ -123,14 +160,19 @@
   // What a sheet is, whether said, typed or picked. The latest one wins.
   function define(s, kind, how) {
     if (!s || s.kind === 'view' || s.partial) return;
+    const layers = O.stack(state.sheets, s);
+    if (layers.length > 1 && !loaded(layers)) return;
     s.def = kind === 'sheet' ? null : { how };
     if (s.kind !== kind) {
       s.kind = kind;
       s.name = KINDS[kind];
       if (kind !== 'sketch' && kind !== 'sheet') {
         const model = current().model;
-        if (s.strokes.length) V.reframe(s, kind); else s.win = V.defaultWindow(model, s);
+        if (layers.length > 1) {                     // shift them all alike, so their lines still match
+          if (s === layers[0] && layers.some((q) => q.strokes.length)) layers.forEach((q) => V.reframe(q, kind));
+        } else if (s.strokes.length) V.reframe(s, kind); else s.win = V.defaultWindow(model, s);
         s.win = V.growWindow(model, s);
+        if (layers.length > 1) { O.settle(state.sheets); layers.forEach((q) => { cache.delete(q.id); touch(q); }); }
       }
       cache.delete(s.id);
     }
@@ -350,7 +392,9 @@
         c.globalAlpha = 1;
       } else { c.fillStyle = V.INK; c.font = '14px system-ui'; c.fillText('3-D is not available in this browser.', box.x + 12, box.y + 24); }
     } else {
-      V.paintDrawing(c, V.derive(w.model, s), s.win, box, { level: lv, marked: w.marked });
+      let lines = V.derive(w.model, s);              // a layer leaves the grid and axis names to the sheet below
+      if (O.base(state.sheets, s)) lines = lines.filter((p) => p.k !== 'grid' && p.k !== 'label');
+      V.paintDrawing(c, lines, s.win, box, { level: lv, marked: w.marked });
       if (w.ghostIds.size) V.paintDrawing(c, V.derive(w.ghost, s).filter((p) => w.ghostIds.has(p.id)), s.win, box, { level: lv, ghost: true });
       V.paintStrokes(c, s.strokes || [], s.win, box);
       if (s.kind === 'sheet' && !(s.strokes || []).length && lv !== 'card' && !s.rect.see) hint(c, box, ['Draw here.', 'Then say “this is a plan” or “this is an elevation”.']);
@@ -470,7 +514,7 @@
         ctx.font = `600 ${font}px system-ui, sans-serif`;
         ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
       }
-      ctx.fillText(s.name + tag + stale, left, mid);
+      ctx.fillText(s.name + O.note(state.sheets, s) + tag + stale, left, mid);
       if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - control - 8 * z, mid); ctx.textAlign = 'left'; }
       ctx.restore();
       if (control) {
@@ -507,6 +551,7 @@
       mkey = modelKey();
       const now = current().model;                     // a bigger invention needs a bigger window
       for (const s of state.sheets) if (s.win && s.kind !== 'view') s.win = V.growWindow(now, s);
+      O.settle(state.sheets);
     }
     draw();
     if (model !== false) panels();
@@ -605,7 +650,8 @@
       if (g.kind === 'pan') { state.view = { z: g.v.z, x: g.v.x - (x - g.from[0]) / g.v.z, y: g.v.y - (y - g.from[1]) / g.v.z }; draw(); }
       if (g.kind === 'sheet') {
         raise(g.s);                                  // the sheet being carried goes on top
-        g.s.rect = Object.assign({}, g.s.rect, { x: g.rect.x + (x - g.from[0]) / state.view.z, y: g.rect.y + (y - g.from[1]) / state.view.z });
+        const to = { x: g.rect.x + (x - g.from[0]) / state.view.z, y: g.rect.y + (y - g.from[1]) / state.view.z };
+        for (const q of O.stack(state.sheets, g.s)) q.rect = Object.assign({}, q.rect, to);
         draw();
       }
     }
@@ -618,7 +664,7 @@
     if (g.kind === 'pinch') { if (pointers.size < 2) { gesture = null; save(); } return; }
     if (g.id !== e.pointerId) return;
     gesture = null;
-    if (g.kind === 'sheet' && g.moved) { raise(g.s); touch(g.s); draw(); return; }
+    if (g.kind === 'sheet' && g.moved) { raise(g.s); O.stack(state.sheets, g.s).forEach(touch); draw(); return; }
     if (g.kind === 'sheet' && g.control) { if (e.type === 'pointerup') fold(g.s); return; }
     const s = g.kind === 'sheet' ? g.s : g.h && g.h.sheet;
     if (!g.moved && s && e.type === 'pointerup') {          // a tap chooses a sheet; a second tap fills the screen with it
@@ -691,6 +737,7 @@
       adopt(s, r);
       if (moved) Object.assign(s, { rect: moved, dirty: true, updated: nowIso() });
     }
+    for (const s of O.settle(st.sheets)) Object.assign(s, { dirty: true, updated: nowIso() });
     // A sheet not loaded yet can still be moved or folded: send only what is known, so its drawing is left alone.
     for (const s of st.sheets.filter((x) => x.dirty && x.partial)) {
       const updated_at = s.updated || nowIso();
@@ -760,9 +807,10 @@
   }
 
   // ---------- the AI ----------------------------------------------------------
-  const ASK = 'We are inventing something together. Below is my drawing board as JSON: lettered sheets (each with what I said it is, what I said or typed, and my strokes read as lines, circles and boxes in inches) and the 3-D model so far. Units are inches: x is width, y is depth (front to back), z is up. Reply with JSON only, so I can paste it back: {"reply": "what you built, what you left as a sketch and any question you have, naming sheets by letter", "operations": [ ... ]}. Add a part with {"op":"add","id","shape","name","color", ...}: shape "box" {"center":[x,y,z],"size":[x,y,z],"turn":[degrees about x,y,z]}; "rod" {"from":[x,y,z],"to":[x,y,z],"d"}; "disc" or "ring" {"center","axis":"x"|"y"|"z","d","t"}; "cone" {"center" of its base,"d","h","sides"}; "ball" {"center","d"}. Colours: wood, darkwood, metal, black, red, green, blue, yellow, white, glass. Also {"op":"modify","id","set":{}} and {"op":"delete","id"}. New ids must be unused. Every part touches the ground or another part. On each operation add "sheet": the letter and "strokes": the "stroke" ids it came from. If a sheet is not defined or a stroke is unclear, ask in the reply instead of guessing.';
+  const ASK = 'We are inventing something together. Below is my drawing board as JSON: lettered sheets (each with what I said it is, what I said or typed, and my strokes read as lines, circles and boxes in inches) and the 3-D model so far. Units are inches: x is width, y is depth (front to back), z is up. A sheet with "lies_on" is trace paper laid over that sheet, at the same scale with the same origin. Reply with JSON only, so I can paste it back: {"reply": "what you built, what you left as a sketch and any question you have, naming sheets by letter", "operations": [ ... ]}. Add a part with {"op":"add","id","shape","name","color", ...}: shape "box" {"center":[x,y,z],"size":[x,y,z],"turn":[degrees about x,y,z]}; "rod" {"from":[x,y,z],"to":[x,y,z],"d"}; "disc" or "ring" {"center","axis":"x"|"y"|"z","d","t"}; "cone" {"center" of its base,"d","h","sides"}; "ball" {"center","d"}. Colours: wood, darkwood, metal, black, red, green, blue, yellow, white, glass. Also {"op":"modify","id","set":{}} and {"op":"delete","id"}. New ids must be unused. Every part touches the ground or another part. On each operation add "sheet": the letter and "strokes": the "stroke" ids it came from. If a sheet is not defined or a stroke is unclear, ask in the reply instead of guessing.';
   const boardPackage = () => V.packageBoard(V.withProposals(state.entries).model, state.sheets, nameOf(prefs.invention));
-  const packageOf = (s) => V.packageSheet(V.withProposals(state.entries).model, s);
+  const liesOn = (s) => { const b = O.base(state.sheets, s); return b ? b.letter : undefined; };
+  const packageOf = (s) => Object.assign(V.packageSheet(V.withProposals(state.entries).model, s), { lies_on: liesOn(s) });
 
   // A folded or far-off sheet from another device may not be loaded yet; fetch those before packaging.
   async function loadAll() {
@@ -905,7 +953,8 @@
     $('#talk').setAttribute('aria-pressed', String(on));
     $('#heard').replaceChildren(...((s && s.speech) || []).map((w) => el('li', null, w.text)));
     $('#takes').replaceChildren(...((s && s.takes) || []).map((k, i) => button(`▶ Recording ${i + 1} (${Math.round(k.ms / 1000)} s)`, () => play(k.id))));
-    B.list($('#sheetList'), state.sheets, state.active, title, sheetActions);
+    B.list($('#sheetList'), state.sheets, state.active, (s) => title(s) + O.note(state.sheets, s), sheetActions);
+    renderOverlay();
     $('#sheetCount').textContent = ` (${state.sheets.length})`;
     $('#reply').textContent = [s && s.reply, state.reply].filter(Boolean).map((x) => `AI: ${x}`).join(' ');
 
@@ -948,14 +997,17 @@
     $('#unfoldAll').addEventListener('click', unfoldAll);
     $('#stagger').addEventListener('click', () => arrange(B.stagger));
     $('#spread').addEventListener('click', () => arrange(B.spread));
+    $('#layOver').addEventListener('click', () => layOver(active(), sheetById($('#layBase').value)));
+    $('#liftOff').addEventListener('click', () => liftOff(active()));
     $('#live3d').addEventListener('wheel', () => draw(), { passive: true });
     $('#define').addEventListener('change', (e) => define(active(), e.target.value || 'sheet', 'picked from the list'));
     $('#paper').addEventListener('change', (e) => {
       const s = active(), width = Number(e.target.value);
       if (!s || !width || width === s.win.w) return;
-      V.rescale(s, width);
-      cache.delete(s.id);
-      touch(s); panels(); draw();
+      const layers = O.stack(state.sheets, s);
+      if (layers.length > 1 && !loaded(layers)) { panels(); return; }
+      for (const q of layers) { V.rescale(q, width); cache.delete(q.id); touch(q); }
+      panels(); draw();
     });
     $('#talk').addEventListener('click', () => record().catch(fail));
     $('#fit').addEventListener('click', () => fit(state.sheets));
