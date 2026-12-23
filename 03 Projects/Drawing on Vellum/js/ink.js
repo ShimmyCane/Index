@@ -122,7 +122,7 @@
 
   // What one sheet says, without the model. Words are tied to the strokes drawn within 5 seconds of them.
   function sheetData(model, sheet) {
-    const strokes = (sheet.strokes || []).filter((s) => !s.built);
+    const strokes = (sheet.strokes || []).filter((s) => !s.built && s.tool !== 'scale');      // a kept measurement is not part of the model
     const said = (sheet.speech || []).map((w) => ({
       said: w.text,
       while_drawing: strokes.filter((s) => s.take === w.take && s.t != null && Math.abs(s.t - w.t) < 5000).map((s) => s.id),
@@ -140,7 +140,7 @@
   }
   const UNITS = 'inches, x width, y depth (front to back), z up';
   const hasSomething = (s) => s.kind !== 'view' && !(s.rect && s.rect.track) && (        // a skating track is not part of the model
-    (s.strokes || []).some((x) => !x.built) || (s.note || '').trim() || (s.speech || []).length || ((s.rect && s.rect.pics) || []).length > 0);
+    (s.strokes || []).some((x) => !x.built && x.tool !== 'scale') || (s.note || '').trim() || (s.speech || []).length || ((s.rect && s.rect.pics) || []).length > 0);
   // The pictures on a sheet, in the same inches as its strokes (up is +, as in readStroke). Corners in model inches.
   function readPictures(sheet) {
     const f = V.VIEWS[sheet.kind] || V.VIEWS.front, [x, y] = f.axes;

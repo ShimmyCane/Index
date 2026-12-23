@@ -113,10 +113,11 @@
         c.restore();
       });
       if (t < 0.35) return;
-      c.save(); c.globalAlpha = Math.min(1, (t - 0.35) * 4); c.font = '600 14px system-ui, sans-serif'; c.textBaseline = 'middle';
+      const tf = Math.max(0.6, (box.w / all[0].win.w) / V.designK * P.k);      // the names grow and shrink with the sheets as they are zoomed and lifted
+      c.save(); c.globalAlpha = Math.min(1, (t - 0.35) * 4); c.font = `600 ${14 * tf}px system-ui, sans-serif`; c.textBaseline = 'middle';
       all.forEach((s, i) => {                        // names at the left corner of each
-        const [x, y] = P.out(i, box.x, box.y), says = geo.title(s), w = c.measureText(says).width + 18, left = Math.max(6, x - 10);
-        c.fillStyle = on && on.id === s.id ? '#ffe3a8' : '#fffdf7'; c.strokeStyle = '#2d2a26'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(left, y - 38, w, 26, 8); c.fill(); c.stroke(); c.fillStyle = '#2d2a26'; c.fillText(says, left + 9, y - 25);
+        const [x, y] = P.out(i, box.x, box.y), says = geo.title(s), w = c.measureText(says).width + 18 * tf, left = Math.max(6, x - 10 * tf);
+        c.fillStyle = on && on.id === s.id ? '#ffe3a8' : '#fffdf7'; c.strokeStyle = '#2d2a26'; c.lineWidth = Math.max(0.6, 1.5 * tf); c.beginPath(); c.roundRect(left, y - 38 * tf, w, 26 * tf, 8 * tf); c.fill(); c.stroke(); c.fillStyle = '#2d2a26'; c.fillText(says, left + 9 * tf, y - 25 * tf);
       });
       c.restore(); c.textBaseline = 'alphabetic';
     }

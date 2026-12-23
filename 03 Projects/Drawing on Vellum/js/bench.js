@@ -134,12 +134,12 @@
     function marks(x, X, Y, r, k, dry) {
       if (dry) {
         const w = dry.w * k, h = dry.h * k, a = X(dry.u), b = Y(dry.v);
-        x.fillStyle = 'rgba(238,247,238,.9)'; x.strokeStyle = '#2f7a4a'; x.lineWidth = 2; x.beginPath(); x.roundRect(a, b, w, h, h / 2); x.fill(); x.stroke();
+        x.fillStyle = 'rgba(238,247,238,.9)'; x.strokeStyle = '#2f7a4a'; x.lineWidth = Math.max(0.8, 2 * k / V.designK); x.beginPath(); x.roundRect(a, b, w, h, h / 2); x.fill(); x.stroke();
         x.fillStyle = '#1f5a35'; x.font = `600 ${Math.max(6, Math.min(h * 0.52, w * 0.18))}px system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Keep dry', a + w / 2, b + h / 2); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
       }
       const most = Math.max(1, ...r.leaks.map((q) => q[2]));
-      x.strokeStyle = RED; x.lineWidth = Math.max(2, Math.min(4, dry ? dry.w * k * 0.04 : 3));
-      for (const [u, v, n] of r.leaks) { x.beginPath(); x.arc(X(u), Y(v), Math.max(7, (dry ? dry.w * k : 60) * (0.12 + 0.2 * Math.sqrt(n / most))), 0, 7); x.stroke(); }
+      x.strokeStyle = RED; x.lineWidth = Math.max(0.8, dry ? dry.w * k * 0.04 : 3 * k / V.designK);
+      for (const [u, v, n] of r.leaks) { x.beginPath(); x.arc(X(u), Y(v), Math.max(2, (dry ? dry.w * k : 60 * k / V.designK) * (0.12 + 0.2 * Math.sqrt(n / most))), 0, 7); x.stroke(); }
     }
     function frame() {
       const { sim, g, view, pic } = live, t = sheetOf(live), { k, d, win } = view, X = (u) => view.x + (u - win.u0) * k, Y = (v) => view.y + (v - win.v0) * k, s = g.cell * k;
@@ -154,9 +154,9 @@
       if (!t) return;
       const r = now();
       marks(c, X, Y, { leaks: r.leaks.map(([x, y, n]) => [...inches(g, x, y), n]) }, k, t.rect.test.dry);
-      const gust = sim.wx.gust > 0, bx = sim.from > 0 ? view.x + win.w * k - 16 : view.x + 16, by = view.y + 26, long = 26 + sim.wx.slant * 34;      // the wind, now
-      c.strokeStyle = c.fillStyle = gust ? RED : `rgb(${BLUE})`; c.lineWidth = 3; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + blow * long, by); c.lineTo(bx + blow * (long - 9), by - 7); c.moveTo(bx + blow * long, by); c.lineTo(bx + blow * (long - 9), by + 7); c.stroke();
-      c.font = '600 13px system-ui, sans-serif'; c.textAlign = sim.from > 0 ? 'right' : 'left'; c.fillText(gust ? 'gust' : 'wind', bx, by + 21); c.textAlign = 'left';
+      const f = Math.max(0.3, k / V.designK), gust = sim.wx.gust > 0, bx = sim.from > 0 ? view.x + win.w * k - 16 * f : view.x + 16 * f, by = view.y + 26 * f, long = (26 + sim.wx.slant * 34) * f;      // the wind, now: its size follows the sheet
+      c.strokeStyle = c.fillStyle = gust ? RED : `rgb(${BLUE})`; c.lineWidth = Math.max(0.8, 3 * f); c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + blow * long, by); c.lineTo(bx + blow * (long - 9 * f), by - 7 * f); c.moveTo(bx + blow * long, by); c.lineTo(bx + blow * (long - 9 * f), by + 7 * f); c.stroke();
+      c.font = `600 ${Math.max(9, 13 * f)}px system-ui, sans-serif`; c.textAlign = sim.from > 0 ? 'right' : 'left'; c.fillText(gust ? 'gust' : 'wind', bx, by + 21 * f); c.textAlign = 'left';
     }
 
     // ---------- sag: one line of the drawing as a strip --------------------------------------

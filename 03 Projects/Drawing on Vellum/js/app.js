@@ -20,9 +20,10 @@
   let inside = null, modelOnly = false, quietUntil = 0;              // the sheet whose drawing is being moved in its frame; deleting without asking until then
   const versions = new Map(), stills = new Map();   // past models, and pictures of the 3-D views held on one
   const cache = new Map();                        // sheet id -> { card, preview } pictures
-  let cloud, view3d, anim = null, ins = null;     // ins: pictures on a sheet (js/insert.js)
+  let cloud, view3d, ins = null;     // ins: pictures on a sheet (js/insert.js)
+  const anims = new Map(), madeFor = new Map(), MAX_ANIMS = 3;   // the animations open, by 3-D view: each has its own picture and panel
   let layers = null, bench = null, chest = null;  // flip and lift (js/layers.js), tests (js/bench.js), tools (js/chest.js)
-  let table = null, lead = '', measured = null;   // the table's edges now; the pencil or pen last picked, for the guides; what the scale reads
+  let table = null, lead = '', measured = null, measureTag = null;   // the table's edges now; the pencil or pen last picked, for the guides; what the scale reads, and where its tag is
 
   // ---------- data ----------------------------------------------------------
   const sheetById = (id) => state.sheets.find((s) => s.id === id);
@@ -602,7 +603,7 @@
     // 🎬 goes in the first free place after the chips on the sheet in use (chips() below), and only when there is room.
     const animBtn = $('#animOpen'), onView = !!(s && at && s.kind === 'view' && !tiny), slot = onView ? chipsOf(s, rr).length + 1 : 0;
     const animX = onView ? at[0] - 50 * k * slot : 0;
-    animBtn.hidden = !onView || animX < 4 || (anim && anim.view() === s.id);
+    animBtn.hidden = !onView || animX < 4 || anims.has(s.id);
     if (!animBtn.hidden) Object.assign(animBtn.style, { left: `${animX}px`, top: `${at[1] + board.offsetTop}px`, transform: `scale(${k})`, transformOrigin: 'top left' });
     chips(at && !layers.raised() ? s : null, at);
     if (layers.raised()) open.hidden = animBtn.hidden = true;
@@ -908,7 +909,7 @@
     const edges = V.table.want(shownSheets());         // the table grows as a sheet comes near its edge, and draws back
     if (!table) table = edges; else if (V.table.ease(table, edges, calm.matches ? 1 : 0.2)) draw();
     V.table.draw(ctx, table, v, state.view, prefs.table, !!max, max ? '' : inHand(), dpr);
-    let live3d = null, acting = null;                // acting: the view with the animation, where it is
+    let live3d = null, acting = new Map();           // acting: the 3-D views with an animation, and where each is on the page
     const seen = new Set(), near = new Set(), bars = [];
     const carried = gesture && gesture.kind === 'inside' ? O.stack(shownSheets(), gesture.s) : [];
     if (turnedId !== state.active) turnedId = null;
@@ -942,7 +943,7 @@
         note = 'loading…';
       } else if (lv === 'live') {
         // the live 3-D sits above the canvas, so only a view with nothing lying over it may be live
-        if (anim && anim.view() === s.id) paintBody(ctx, s, r.body, 'live');
+        if (anims.has(s.id)) paintBody(ctx, s, r.body, 'live');
         else if (s.kind === 'view' && on && view3d && (!s.rect.pin || turnedId === s.id) && (max || !B.covered(shownSheets(), s))) {
           live3d = { s, r };
           if (liveId !== s.id) wake();
@@ -962,10 +963,10 @@
         }
       }
       if (film) continue;                            // it has no title of its own: see the bar at the top
-      const plays = !!anim && anim.view() === s.id;
+      const inst = anims.get(s.id), plays = !!inst;
       if (plays) {
-        acting = r;
-        if (!max && !r.folded && B.covered(shownSheets(), s) && anim.canvas().width > 1) { ctx.globalAlpha = F.ink(s.rect); ctx.drawImage(anim.canvas(), r.body.x, r.body.y, r.body.w, r.body.h); ctx.globalAlpha = 1; }      // a sheet lies over it
+        acting.set(s.id, r);
+        if (!max && !r.folded && B.covered(shownSheets(), s) && inst.canvas().width > 1) { ctx.globalAlpha = F.ink(s.rect); ctx.drawImage(inst.canvas(), r.body.x, r.body.y, r.body.w, r.body.h); ctx.globalAlpha = 1; }      // a sheet lies over it
       }
       if (s.kind === 'view' && !plays && !r.folded && r.w >= 180 && (max || !B.covered(shownSheets(), s))) bars.push(barOf(s, r));
       if (max) {                                     // no title bar: the bar at the top names the sheet
@@ -1003,7 +1004,7 @@
         ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
       }
       const film1 = O.stack(shownSheets(), s).find((q) => q.rect.test);
-      ctx.fillText((turn && turn.back ? 'the back' : named(s)) + O.note(shownSheets(), s) + (film1 ? ` · ${film1.name.toLowerCase()}` : '') + tag + (plays ? ` · 🎬 ${anim.track() ? anim.track().name : 'playing'}` : stale), left, mid);
+      ctx.fillText((turn && turn.back ? 'the back' : named(s)) + O.note(shownSheets(), s) + (film1 ? ` · ${film1.name.toLowerCase()}` : '') + tag + (plays ? ` · 🎬 ${inst.track() ? inst.track().name : 'playing'}` : stale), left, mid);
       if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - control - room - 8 * z, mid); ctx.textAlign = 'left'; }
       ctx.restore();
       if (control) {
@@ -1024,7 +1025,9 @@
     place3d(live3d);
     bench.place();
     maxControls();
-    placeAnim(acting);
+    for (const [id, inst] of anims) placeAnim(id, acting.get(id));
+    acting.clear();
+    placeMeasure();
     V.versions.bars($('#viewbars'), bars);
     B.trim(cache, shownSheets(), seen, near);
     for (const id of stills.keys()) if (!near.has(id)) stills.delete(id);
@@ -1034,19 +1037,34 @@
   }
   // What the scale reads: a line with its length, until the next touch.
   function reading(c) {
+    measureTag = null;
     const m = measured, s = m && inUse();
     if (!m || !s || s.id !== m.id || layers.any()) return;
-    const r = screenRect(s), k = r.body.w / s.win.w, P = (p) => [r.body.x + (p[0] - s.win.u0) * k, r.body.y + (p[1] - s.win.v0) * k], a = P(m.a), b = P(m.b), len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (len < 4) return;
-    const n = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len], text = V.formatLength(Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]));
-    c.save();
-    c.strokeStyle = '#8a5a12'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]);
-    for (const q of [a, b]) { c.moveTo(q[0] - n[0] * 9, q[1] - n[1] * 9); c.lineTo(q[0] + n[0] * 9, q[1] + n[1] * 9); }
-    c.stroke();
-    c.font = '700 16px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const w = c.measureText(text).width + 18, x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2 - 26;
-    c.fillStyle = '#ffe3a8'; c.lineWidth = 1.5; c.strokeStyle = '#2d2a26'; c.beginPath(); c.roundRect(x - w / 2, y - 14, w, 28, 8); c.fill(); c.stroke(); c.fillStyle = '#2d2a26'; c.fillText(text, x, y + 1);
-    c.restore();
+    const r = screenRect(s), k = r.body.w / s.win.w, P = (p) => [r.body.x + (p[0] - s.win.u0) * k, r.body.y + (p[1] - s.win.v0) * k], a = P(m.a), b = P(m.b);
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 4) return;
+    measureTag = V.paintDim(c, a, b, V.formatLength(Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1])), k / V.designK);
+  }
+  // The ✓ beside the reading: it keeps the measurement in the drawing.
+  function placeMeasure() {
+    const ok = $('#measureOk'), t = measureTag, wide = board.clientWidth, high = board.clientHeight;
+    const seen = !!t && t.x + t.w > 0 && t.x < wide && t.y + t.h > 0 && t.y < high;      // while the tag is in sight, ✓ stays on the screen
+    ok.hidden = !seen;
+    if (!seen) return;
+    const floor = Math.min(high, $('#toolRows').getBoundingClientRect().top - board.offsetTop);      // above the tools
+    const x = t.x + t.w + 50 <= wide ? t.x + t.w + 6 : t.x - 50;                          // beside the tag, on whichever side has room
+    Object.assign(ok.style, { left: `${Math.round(Math.max(4, Math.min(x, wide - 48)))}px`, top: `${Math.round(Math.max(4, Math.min(t.y + t.h / 2 - 22, floor - 48)) + board.offsetTop)}px` });
+  }
+  // ✓: the reading becomes a dimension in the drawing. It is a stroke, so Undo, Redo and the eraser know it.
+  function keepMeasure() {
+    const m = measured, s = m && sheetById(m.id);
+    if (!s || s.partial) return;
+    undone.length = 0;
+    s.strokes = s.strokes || [];
+    s.strokes.push({ id: uid('dim'), pts: [[m.a[0], m.a[1], 0.5], [m.b[0], m.b[1], 0.5]], tool: 'scale' });
+    measured = null;
+    measureTag = null;
+    $('#measureOk').hidden = true;
+    touch(s); draw(); panels();
   }
   // The one live 3-D view sits over the active 3-D sheet. Twenty seconds after the last touch it rests: the board
   // shows its picture and the live one gives its memory back. The next touch wakes it.
@@ -1103,18 +1121,27 @@
   }
   // What the animation was made from; when it changes, the animation follows.
   const animKey = () => `${mkey}|${shownSheets().filter(isTrack).map((q) => `${q.id}:${q.name}:${(q.strokes || []).map((k) => `${k.id}.${k.pts.length}`)}`)}`;
-  let animMade = '';
   // Where the animation goes on this paint: in its 3-D view, or the whole screen when that view is maximized.
   // seen: the view's place on the screen, if it is on it. A sheet lying over the view covers the animation too.
-  function placeAnim(seen) {
-    if (!anim || !anim.isOpen()) return;
-    const s = sheetById(anim.view());
-    if (!s || V.sheetHidden(s) || s.rect.folded) { anim.close(); return; }
-    if (animMade !== animKey()) { animMade = animKey(); anim.renew(animData(s.id)); }
-    if (max && maxSheet().id === s.id) { anim.place({ full: true, top: Math.round($('#maxBar').getBoundingClientRect().bottom + 6) }); return; }
-    if (max || !seen || layers.raised() || seen.body.w < 60) { anim.place(null); return; }
+  function placeAnim(id, seen) {
+    const inst = anims.get(id);
+    if (!inst || !inst.isOpen()) return;
+    const s = sheetById(id);
+    if (!s || V.sheetHidden(s) || s.rect.folded) { inst.close(); return; }
+    if (madeFor.get(id) !== animKey()) { madeFor.set(id, animKey()); inst.renew(animData(id)); }
+    if (max && maxSheet().id === s.id) { inst.place({ full: true, top: Math.round($('#maxBar').getBoundingClientRect().bottom + 6) }); return; }
+    if (max || !seen || layers.raised() || seen.body.w < 60) { inst.place(null); return; }
     const b = seen.body;
-    anim.place({ x: b.x, y: b.y + board.offsetTop, w: b.w, h: b.h, scale: scaleOf(seen), use: state.active === s.id && !tinyOf(seen), locked: !!s.rect.lock, opacity: F.ink(s.rect), under: B.covered(shownSheets(), s) });
+    inst.place({ x: b.x, y: b.y + board.offsetTop, w: b.w, h: b.h, scale: scaleOf(seen), use: state.active === s.id && !tinyOf(seen), locked: !!s.rect.lock, opacity: F.ink(s.rect), under: B.covered(shownSheets(), s) });
+  }
+  // A new 3-D view's animation. Closing it frees its picture; the page may have up to MAX_ANIMS.
+  function makeAnim(id) {
+    if (!window.THREE) return null;
+    return V.createAnim(window.THREE, {      // js/anim.js
+      redraw: draw, fresh: newTrack,
+      closed() { const inst = anims.get(id); anims.delete(id); madeFor.delete(id); if (inst) inst.dispose(); draw(); },
+      track(view, tid) { const s = sheetById(view); if (s) { s.rect = Object.assign({}, s.rect, { path: tid }); touch(s); } },      // each 3-D view keeps its own track
+    });
   }
   // A blank sheet to draw a path on.
   function newTrack() { define(addSheet(), 'track', 'asked for from an animation'); toast('Draw one path, all the way round. It joins the animation’s list.'); }
@@ -1131,8 +1158,15 @@
   }
   // The animation panel; a browser without WebGL is told so, rather than nothing happening.
   function openAnim(id) {
-    if (!anim || !anim.open(animData(id))) { toast('The animation needs a browser that can show 3-D (WebGL).'); return; }
-    animMade = animKey();
+    let inst = anims.get(id);
+    if (!inst) {
+      if (anims.size >= MAX_ANIMS) { toast(`Up to ${MAX_ANIMS} animations at a time. End one first.`); return; }
+      inst = makeAnim(id);
+      if (!inst) { toast('The animation needs a browser that can show 3-D (WebGL).'); return; }
+      anims.set(id, inst);
+    }
+    if (!inst.open(Object.assign({ view: id }, animData(id)))) { anims.delete(id); toast('The animation needs a browser that can show 3-D (WebGL).'); return; }
+    madeFor.set(id, animKey());
     draw();
   }
   async function barPress(id, act) {
@@ -1216,13 +1250,15 @@
     const [x, y] = at(e), does = doing();
     if (layers.backUp(s)) {                          // on the back there is only shading, so no line can be harmed
       gesture = { kind: 'back', id: e.pointerId, s };
+      undone.length = 0;
       layers.down(s, x, y, does === 'erase' || does === 'cut');
       return;
     }
-    if (does === 'erase' || does === 'cut' || does === 'dust') { gesture = { kind: does, id: e.pointerId, s, gone: [], trail: [] }; rubOut(e, gesture); return; }
+    if (does === 'erase' || does === 'cut' || does === 'dust') { undone.length = 0; gesture = { kind: does, id: e.pointerId, s, gone: [], trail: [] }; rubOut(e, gesture); return; }
     if (does === 'measure') { const p = toInches(s, screenRect(s), x, y); measured = { id: s.id, a: p, b: p }; gesture = { kind: 'measure', id: e.pointerId, s }; draw(); return; }
     if (!s.strokes.length) s.made_at = V.revision(state.entries);
     const take = V.voice.current(), with_ = V.tools.TOOLS[tool] && V.tools.TOOLS[tool].ink ? tool : lead;
+    undone.length = 0;
     stroke = { id: e.pointerId, s, does, from: [x, y], ink: { id: uid('st'), pts: [], t: take ? take.ms() : null, take: take ? take.id : null } };
     if (with_) stroke.ink.tool = with_;               // none for the red pencil, as it always was
     addPoint(e);
@@ -1311,7 +1347,6 @@
       if (pointers.size === 2) { startPinch(); return; }
     }
     if (e.pointerType === 'pen') { endGesture(true); gesture = null; }
-    if (measured) { measured = null; draw(); }
     if (layers.raised()) { gesture = { kind: 'pan', id: e.pointerId, from: [x, y], v: Object.assign({}, state.view), h, moved: false }; return; }
     const test = h && !h.bar && !layers.any() && bench.current();
     if (test && O.stack(shownSheets(), h.sheet).includes(test) && bench.down(toInches(h.sheet, h.rect, x, y))) { gesture = { kind: 'dry', id: e.pointerId, s: h.sheet }; return; }
@@ -1795,14 +1830,52 @@
     if (chest) chest.refresh();
     $('#back').hidden = viewRev === null;
     $('#undoModel').disabled = !rev;
+    const redo = $('#redoStroke');
+    if (redo) redo.disabled = !undone.length;
+  }
+
+  // ---------- undo and redo: strokes, dimensions and shading ------------------------
+  // What Undo took back, newest last. Drawing, erasing or shading starts afresh, so it is cleared then, as in most drawing programs.
+  const undone = [];
+  function undoStroke() {
+    const on = inUse();
+    if (on && layers.backUp(on)) { const b = V.marks.back(on); if (b.length) undone.push({ sheet: on.id, back: b[b.length - 1] }); layers.undo(on); panels(); return; }
+    if (ins && ins.undoRemove()) return;
+    const s = active();
+    if (s && s.strokes.length) { undone.push({ sheet: s.id, stroke: s.strokes.pop() }); touch(s); draw(); panels(); }
+  }
+  function redoLast() {
+    const e = undone.pop();
+    if (!e) { toast('Nothing to redo.'); return; }
+    const s = sheetById(e.sheet);
+    if (!s || s.partial) { toast('That sheet is no longer here, so there is nothing to put back.'); panels(); return; }
+    if (e.stroke) { s.strokes = s.strokes || []; s.strokes.push(e.stroke); }
+    else s.rect = Object.assign({}, s.rect, { back: V.marks.back(s).concat([e.back]) });
+    touch(s); draw(); panels();
+  }
+  // The second row, under ⋯ More: Redo, and every tool in one tap, so none is only in the toolchest.
+  function buildMore() {
+    const redo = document.createElement('button');
+    redo.type = 'button'; redo.id = 'redoStroke'; redo.className = 'slot'; redo.title = 'Put back what Undo took back (Ctrl+Shift+Z)';
+    redo.append('↷', Object.assign(document.createElement('small'), { textContent: 'Redo' }));
+    redo.addEventListener('click', redoLast);
+    const tools = Object.keys(V.tools.TOOLS).map((id) => {
+      const t = V.tools.TOOLS[id], b = document.createElement('button'), c = document.createElement('canvas');
+      V.tools.icon(c, id, 44, 24);
+      b.type = 'button'; b.className = 'slot'; b.dataset.advTool = id; b.title = `${t.name}: ${t.say}`; b.setAttribute('aria-pressed', String(id === inHand()));
+      b.append(c, Object.assign(document.createElement('small'), { textContent: t.short }));
+      b.addEventListener('click', () => pick(id));
+      return b;
+    });
+    $('#advRow').replaceChildren(redo, ...tools);
   }
 
   // ---------- controls ---------------------------------------------------------
   function setTool(t) {
     tool = t;
     if (t === 'pencil') lead = ''; else if (V.tools.known(t) && V.tools.TOOLS[t].ink) lead = t;      // what the triangle and the curve draw with
-    if (measured) measured = null;
     for (const b of document.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === t));
+    for (const b of document.querySelectorAll('[data-adv-tool]')) b.setAttribute('aria-pressed', String(b.dataset.advTool === inHand()));
     chest.refresh();
     draw();
   }
@@ -1849,7 +1922,10 @@
   }
   function wire() {
     for (const b of document.querySelectorAll('[data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
-    $('#undoStroke').addEventListener('click', () => { const on = inUse(); if (layers.backUp(on)) { layers.undo(on); return; } if (ins && ins.undoRemove()) return; const s = active(); if (s && s.strokes.length) { s.strokes.pop(); touch(s); draw(); panels(); } });
+    $('#undoStroke').addEventListener('click', undoStroke);
+    buildMore();
+    $('#advOpen').addEventListener('click', () => { const row = $('#advRow'), open = row.hidden; row.hidden = !open; $('#advOpen').setAttribute('aria-expanded', String(open)); });
+    $('#measureOk').addEventListener('click', keepMeasure);
     $('#addSheet').addEventListener('click', addSheet);
     $('#addView').addEventListener('click', () => addView());
     $('#foldOthers').addEventListener('click', foldOthers);
@@ -1981,6 +2057,7 @@
       if (e.key === 'Escape' && inside) { inside = null; draw(); return; }
       if (e.key === 'Escape') { if (max && $('#drawer').hidden && $('#confirm').hidden) unmax(); $('#drawer').hidden = true; }
       if (/^(input|textarea|select)$/i.test(e.target.tagName)) return;
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); redoLast(); return; }
       if (e.key === 'p') setTool('pencil');
       if (e.key === 'h') setTool('hand');
       if (e.key === 'e') setTool('erase');
@@ -2090,10 +2167,6 @@
       const s = sheetById(liveId);
       if (s) { s.rect = Object.assign({}, s.rect, { cam: Object.assign({}, view3d.camera) }); cache.delete(s.id); touch(s); }
     });
-    if (window.THREE) anim = V.createAnim(window.THREE, {      // the 🎬 animation (js/anim.js)
-      redraw: draw, fresh: newTrack, closed: draw,
-      track(view, id) { const s = sheetById(view); if (s) { s.rect = Object.assign({}, s.rect, { path: id }); touch(s); } },      // each 3-D view keeps its own track
-    });
     let kept = null;
     try { kept = await V.store.get('prefs'); } catch (e) { fail(new Error('This browser will not keep anything after you close it.')); }
     if (kept) Object.assign(prefs, kept);
@@ -2140,7 +2213,7 @@
     loadNotes().catch(fail);
     loadVersionLog();
     // for the browser tests
-    window.vellum = { anim: () => anim, openAnim, newTrack, layers, bench, chest, addTest, pick, setTool, tool: () => tool, table: () => table, inUse, hit, fitAll, inserts: ins, askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
+    window.vellum = { anim: (id) => (id ? anims.get(id) : [...anims.values()][0]), anims: () => anims, measureTag: () => measureTag, addView, openAnim, newTrack, layers, bench, chest, addTest, pick, setTool, tool: () => tool, table: () => table, inUse, hit, fitAll, inserts: ins, askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
   }
   start().catch(fail);
 })();

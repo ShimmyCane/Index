@@ -59,6 +59,7 @@
   </div>
 
   <div id="toolRows">
+    <button type="button" id="advOpen" aria-expanded="false" aria-controls="advRow" title="More: redo, and every tool in one row">⋯<small>More</small></button>
   <nav id="tools" aria-label="Drawing tools">
     <button type="button" data-tool="pencil" title="Pencil (P)">✏️<small>Pencil</small></button>
     <button type="button" data-tool="hand" title="Move (H)">✋<small>Move</small></button>
@@ -69,6 +70,7 @@
     <button type="button" id="fit" title="Show every sheet. Again: the whole table (F)">⤢<small>Fit</small></button>
   </nav>
   <nav id="myTools" aria-label="My own tools"></nav>
+  <nav id="advRow" aria-label="More: redo and every tool" hidden></nav>
   </div>
   <div id="chest" role="dialog" aria-label="Toolchest" hidden></div>
   <div id="insertMenu" role="menu" aria-label="Insert" hidden>
@@ -91,6 +93,7 @@
     <button type="button" id="pickRemove">Remove</button>
     <button type="button" id="pickDone" class="go">Done</button>
   </div>
+  <button type="button" id="measureOk" class="measureOk" hidden title="Keep this measurement in the drawing" aria-label="Keep this measurement in the drawing">✓</button>
   <button type="button" id="pickHandle" title="Drag to resize the picture" aria-label="Drag to resize the picture" hidden>◢</button>
 
   <aside id="side">

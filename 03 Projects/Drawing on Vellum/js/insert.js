@@ -263,7 +263,7 @@
       c.setLineDash([6, 4]); c.strokeStyle = '#8d877b'; c.lineWidth = 1.5;
       c.strokeRect(x, y, w, h);
       c.setLineDash([]);
-      const f = Math.max(9, Math.min(16, w / 14));
+      const f = Math.max(4, w / 14);                       // the name grows with the picture
       c.save();
       c.beginPath(); c.rect(x, y, w, h); c.clip();
       c.fillStyle = '#2d2a26';
