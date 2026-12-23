@@ -49,3 +49,7 @@ Read `03 Projects/Drawing on Vellum/AI_BUILD.md`. A pasted Copy for AI block nee
 
 ## Lessons to apply
 D3, D5, D13, T10, P14, H2, H6, A10, T3, S1, S3, S4, S5, S9, S11, W2, W12. How each applies: the table at the end of the schematic.
+
+## What 🎬 does by model (1.2.0)
+`js/anim_modes.js` picks from the part names. Perch or feeder: birds (one flies in and pecks up seed, a second joins, both leave together), front elevation. Cranks or pedals: pedals turn level, flywheel and chain wheel spin, side elevation. Anything else: skating, now on a figure 8 about 27 feet long, with the free skate swept back and lifted 14 in, 8 strokes a lap, 18 s a lap, and ◎ Follow. The owner's words were "10 large" (dictated): the size is our reading, not confirmed.
+Known on main before 1.2.0: `tests/smoke.js` fails its Copy-for-AI check; `tests/smoke_detail.js` needs a checkout of another repo.

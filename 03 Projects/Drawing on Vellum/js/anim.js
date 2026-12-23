@@ -1,4 +1,4 @@
-/* Drawing on Vellum: the animation panel. Two copies of a model (one per foot) go round a track on the ice (three.js
+/* Drawing on Vellum: the animation panel. A skate model goes round a track on the ice, one copy per foot (feeders and bikes: js/anim_modes.js) (three.js
    r160). The model is any version of the invention; the track is the figure 8, or a sheet's drawn path. Each foot
    pushes, lifts its blade off the ice, swings it and sets it down. Nothing here writes the model. Opened from 🎬 on a
    3-D view or from the view's bar. */
@@ -6,11 +6,12 @@
   'use strict';
   const V = root.VL || (root.VL = {});
 
-  const LAP_SECONDS = 10;     // one lap at normal speed
-  const PUSHES = 6;           // pushes per lap, for each foot
+  const LAP_SECONDS = 18;     // one lap at normal speed
+  const PUSHES = 8;           // pushes per lap, for each foot: long, strong strokes
   const STANCE = 3.2;         // the two skates side by side, this far either side of the skater's centre line
-  const PUSH_OUT = 2.4;       // how far a pushing skate runs out to the side on the ice
-  const LIFT = 2.6;           // how high the free skate lifts off the ice in its swing
+  const PUSH_OUT = 6;         // how far a pushing skate runs out to the side on the ice
+  const LIFT = 14;            // how high the free skate lifts off the ice in its swing (inches; the boot is 12)
+  const KICK = 10;            // how far back it sweeps at the top of the swing
   const LEAN = 8;             // the skater leans into a curve: lean = curvature * LEAN, up to LEAN_MAX radians
   const LEAN_MAX = 0.32;
   const VERSION_GAP = 0.04;   // each version after the first is this far behind, so they can be told apart
@@ -22,8 +23,8 @@
 
   // The figure 8, shaped as it is drawn on sheet G: two round lobes, joined by two straight diagonals that cross in
   // the middle. Each line runs tangent into its circle, so there is no corner anywhere. It starts at the crossing.
-  const LOBE = 28;            // radius of a lobe
-  const APARTNESS = 37;       // from the crossing to the centre of each lobe (more than LOBE, or nothing crosses)
+  const LOBE = 70;            // radius of a lobe: the eight is some 27 feet long, big beside a skate
+  const APARTNESS = 92;       // from the crossing to the centre of each lobe (more than LOBE, or nothing crosses)
   function sampleFigure8() {
     const R = LOBE, c = APARTNESS, t = Math.sqrt(c * c - R * R);
     const cos = t / c, sin = R / c, beta = Math.acos(R / c);
@@ -110,16 +111,16 @@
   // One push of a skate, p from 0 to 1. On the ice the skate runs out to the side and back (the push), still flat.
   // Then the blade lifts off the ice, the leg swings through and the skate comes down again, with the toe pointed.
   function push(p) {
-    if (p < ON_ICE) return { up: 0, tilt: 0, out: PUSH_OUT * Math.sin(Math.PI * p / ON_ICE) };
+    if (p < ON_ICE) return { up: 0, tilt: 0, back: 0, out: PUSH_OUT * Math.sin(Math.PI * p / ON_ICE) };
     const s = Math.sin(Math.PI * (p - ON_ICE) / (1 - ON_ICE));
-    return { up: LIFT * s, tilt: -0.28 * s, out: 0 };
+    return { up: LIFT * s, tilt: -0.7 * s, back: KICK * s, out: 0 };
   }
 
   // Where skate k (0 right, 1 left) is at lap fraction f, with its push at `cycle`: beside the centre line.
   function skate(track, f, cycle, k) {
     const s = spot(track, f), p = push(frac(cycle * PUSHES + (k ? 0.5 : 0)));
     const across = (k ? -1 : 1) * (STANCE + p.out);
-    return { s, p, x: s.x + Math.cos(s.heading) * across, z: s.z - Math.sin(s.heading) * across };
+    return { s, p, x: s.x + Math.cos(s.heading) * across - Math.sin(s.heading) * p.back, z: s.z - Math.sin(s.heading) * across - Math.cos(s.heading) * p.back };
   }
 
   // The marks the two blades leave in one lap: only where a blade is on the ice, so each lift is a gap.
@@ -210,14 +211,18 @@
     return tex;
   }
 
+  const NOTE = 'One skater per version ticked: the two skates push in turn, and the free one sweeps back and lifts high before it comes down. ◎ Follow stays close to the skater. Drag to turn the view; pinch or scroll to zoom.';
+
   V.joinStrokes = joinStrokes;
   V.makeTrack = makeTrack;
   V.createAnim = function (THREE, doc) {
     doc = doc || document;
     let built = null, open = false, loops = 0, playing = false, autoStop = null, raf = null, lastT = 0;
     let tracks = [], versions = [], track = null, feetCount = 0;
+    let mode = 'skate', act = null, follow = false, wide = 0;   // act: the scene of a model that is not a skate
     const cam = { theta: 0.6, phi: 0.95, radius: 150, target: [0, 0, 0] };
     const rigCache = new Map();   // version id -> [foot 0, foot 1], each { root, foot }, built once
+    const actCache = new Map();   // version id -> its bird or pedal scene, built once
 
     const make = (tag, props, kids) => {
       const el = doc.createElement(tag);
@@ -252,6 +257,12 @@
       scene.add(trackLine);
       const guide = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x6f96a6, transparent: true, opacity: 0.3 }));
       scene.add(guide);   // the whole path, faint, so the eight reads where the blades are lifted
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 700), new THREE.MeshStandardMaterial({ color: 0xe9e2d3, roughness: 0.9 }));
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -0.02;
+      floor.receiveShadow = true;
+      floor.visible = false;
+      scene.add(floor);
       const mats = {
         wood: new THREE.MeshStandardMaterial({ color: 0xb0855a, roughness: 0.65 }),
         boot: new THREE.MeshStandardMaterial({ color: 0xfffdf7, roughness: 0.5 }),
@@ -267,6 +278,7 @@
       const closeB = button('✕ Close', 'Close the animation', 'go');
       const zoomIn = button('＋', 'Zoom in on the ice');
       const zoomOut = button('−', 'Zoom out from the ice');
+      const followB = button('◎ Follow', 'Keep the view on the skater, close up');
       const versionBox = make('div', { id: 'animVersions', className: 'row' });
       versionBox.setAttribute('role', 'group');
       versionBox.setAttribute('aria-label', 'Which versions to show');
@@ -275,11 +287,11 @@
       const slider = make('input', { id: 'animSlider', type: 'range', min: 0, max: 1000, value: 0 });
       slider.setAttribute('aria-label', 'Where in the lap');
       const lap = make('p', { id: 'animLap', className: 'quiet small' });
-      const note = make('p', { id: 'animNote', className: 'small', textContent: 'Each version is a pair of copies of the model, one per foot, a little behind the one before. On each push the blade leaves the ice, swings, and comes down again. Drag to turn the view; pinch or scroll to zoom.' });
-      panel.append(make('div', { className: 'animTop' }, [trackSel, playB, pauseB, stopB, zoomOut, zoomIn, closeB]), versionBox, stage, slider, lap, note);
+      const note = make('p', { id: 'animNote', className: 'small', textContent: NOTE });
+      panel.append(make('div', { className: 'animTop' }, [trackSel, playB, pauseB, stopB, zoomOut, zoomIn, followB, closeB]), versionBox, stage, slider, lap, note);
       doc.body.append(panel);
 
-      const ui = { panel, canvas, stage, slider, lap, playB, pauseB, trackSel, versionBox, scene, camera, renderer, trackLine, mats };
+      const ui = { panel, canvas, stage, slider, lap, playB, pauseB, trackSel, followB, note, versionBox, scene, camera, renderer, trackLine, mats };
 
       function view() {
         cam.phi = clamp(cam.phi, 0.15, 1.45);
@@ -325,6 +337,16 @@
       }
       // Draw the scene at the current lap.
       function show() {
+        if (mode !== 'skate') {
+          const u = frac(loops);
+          if (act) { act.update(u); lap.textContent = `${act.label(u)}${playing ? '' : ' · paused'}`; }
+          else lap.textContent = 'Tick a version above to see it move.';
+          slider.value = String(Math.round(u * 1000));
+          playB.textContent = playing ? '▶ Playing' : '▶ Play';
+          view();
+          renderer.render(scene, camera);
+          return;
+        }
         if (!track) return;
         const feet = feetOn();
         feetCount = feet.length;
@@ -337,6 +359,7 @@
         const shown = feetCount;
         lap.textContent = shown ? `Lap ${Math.floor(loops) + 1}${playing ? '' : ' · paused'}` : 'Tick a version above to see it on the track.';
         playB.textContent = playing ? '▶ Playing' : '▶ Play';
+        if (follow) { const s = spot(track, loops); cam.target = [s.x, 6, s.z]; }
         view();
         renderer.render(scene, camera);
       }
@@ -345,7 +368,7 @@
         const dt = lastT ? Math.min((now - lastT) / 1000, 0.1) : 0;
         lastT = now;
         if (playing) {
-          loops += dt / LAP_SECONDS;
+          loops += dt / (act ? act.period : LAP_SECONDS);
           if (autoStop !== null && loops >= autoStop) { loops = autoStop; autoStop = null; playing = false; }
         }
         show();
@@ -363,11 +386,48 @@
         // look from the near side, not too low, and far enough back that the whole path is in the picture
         const xs = t.pts.map((p) => p[0]), zs = t.pts.map((p) => p[1]);
         const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-        cam.target = [(x0 + x1) / 2, 0, (z0 + z1) / 2];
+        ui.setTarget = () => { cam.target = [(x0 + x1) / 2, 0, (z0 + z1) / 2]; };
+        ui.setTarget();
+        follow = false;
+        followB.setAttribute('aria-pressed', 'false');
         cam.theta = 0;
         cam.phi = 0.7;
         const tan = Math.tan(camera.fov * Math.PI / 360), edge = 14;
         cam.radius = Math.max(60, ((x1 - x0) / 2 + edge) / (tan * camera.aspect), ((z1 - z0) / 2 + edge) / tan);
+      };
+
+      // A feeder or a bike: show the latest ticked version, frame it, and hide the ice.
+      ui.setScene = () => {
+        const skating = mode === 'skate';
+        ice.visible = trackLine.visible = guide.visible = skating;
+        floor.visible = !skating;
+        trackSel.hidden = followB.hidden = !skating;
+        note.textContent = skating ? NOTE : '';
+        actCache.forEach((a) => { a.group.visible = false; });
+        act = null;
+        const v = !skating && versions.find((x) => x.on);
+        if (!v) return;
+        const key = `${mode}:${v.id}:${JSON.stringify(v.parts).length}`;
+        if (!actCache.has(key)) { const a = V.animScene(THREE, mode, v.parts); actCache.set(key, a); scene.add(a.group); }
+        act = actCache.get(key);
+        act.group.visible = true;
+        note.textContent = act.note;
+      };
+      ui.frame = () => {
+        if (!act) return;
+        const w = act.view, tan = Math.tan(camera.fov * Math.PI / 360);
+        let { halfW, halfH, mid } = w;
+        cam.target = [0, mid, 0];
+        if (halfW === undefined) {
+          act.update(0);
+          const box = new THREE.Box3().setFromObject(act.group), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+          cam.target = [c.x, c.y, c.z];
+          halfW = (Math.abs(Math.cos(w.theta)) * size.x + Math.abs(Math.sin(w.theta)) * size.z) / 2 + w.pad;
+          halfH = size.y / 2 + w.pad;
+        }
+        cam.theta = w.theta;
+        cam.phi = w.phi;
+        cam.radius = Math.max(halfW / (tan * camera.aspect), halfH / tan) * 1.1;
       };
 
       // Turn with one pointer, zoom with a pinch or the wheel.
@@ -394,6 +454,13 @@
       // Zoom from inside the panel as well as the wheel and pinch: the buttons move the camera in and out.
       zoomIn.addEventListener('click', () => { cam.radius *= 0.8; show(); });
       zoomOut.addEventListener('click', () => { cam.radius *= 1.25; show(); });
+      followB.addEventListener('click', () => {
+        follow = !follow;
+        followB.setAttribute('aria-pressed', String(follow));
+        if (follow) { wide = cam.radius; cam.radius = 120; cam.phi = 1.25; }
+        else { cam.radius = wide; cam.phi = 0.7; ui.setTarget(); }
+        show();
+      });
       playB.addEventListener('click', () => { playing = true; autoStop = null; ui.kick(); });
       pauseB.addEventListener('click', () => { playing = false; show(); ui.kick(); });
       stopB.addEventListener('click', () => { playing = false; autoStop = null; loops = 0; show(); ui.kick(); });
@@ -410,7 +477,15 @@
       built.trackSel.selectedIndex = Math.max(0, tracks.findIndex((t) => t.id === trackId));
       built.versionBox.replaceChildren(...versions.map((v) => {
         const box = make('input', { type: 'checkbox', checked: !!v.on });
-        box.addEventListener('change', () => { v.on = box.checked; built.show(); built.kick(); });
+        box.addEventListener('change', () => {
+          v.on = box.checked;
+          if (mode !== 'skate') {   // one feeder or bike at a time
+            if (v.on) { versions.forEach((o) => { if (o !== v) o.on = false; }); fill(trackId); }
+            built.setScene();
+          }
+          built.show();
+          built.kick();
+        });
         return make('label', { className: 'tick' }, [box, doc.createTextNode(` ${v.label}`)]);
       }));
     }
@@ -429,6 +504,7 @@
         versions = vs.length ? vs : [{ id: 'sample', label: 'Sample skate', parts: null }];
         // the latest version is on to start; the others are off until they are ticked
         versions.forEach((v, i) => { v.on = i === versions.length - 1; });
+        mode = V.animMode ? V.animMode(versions[versions.length - 1].parts) : 'skate';
         if (!built) built = build();
         if (!built) return false;
         rigCache.forEach((pair) => pair.forEach((r) => { r.root.visible = false; }));   // only the versions asked for show
@@ -438,6 +514,8 @@
         open = true;
         built.size();             // first, so the camera knows the shape of the stage
         built.setTrack(want);
+        built.setScene();
+        built.frame();
         loops = 0;
         autoStop = 2;            // it plays two laps, then waits for Play
         playing = true;
