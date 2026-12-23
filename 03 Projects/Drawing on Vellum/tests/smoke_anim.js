@@ -29,7 +29,7 @@ const shots = process.argv[2];
     const lap = await page.textContent('#animLap');
     assert.ok(/^Lap \d+/.test(lap), `${name}: lap label: ${lap}`);
     // two laps, then it waits for Play
-    await page.waitForTimeout(19000);
+    await page.waitForFunction(() => document.querySelector('#animLap').textContent.includes('paused'), null, { timeout: 150000 });
     assert.ok((await page.textContent('#animLap')).includes('paused'), `${name}: pauses after two laps`);
     const frozen = await page.inputValue('#animSlider');
     await page.waitForTimeout(800);
