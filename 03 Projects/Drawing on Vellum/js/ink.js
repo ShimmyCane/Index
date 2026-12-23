@@ -96,6 +96,7 @@
     sheet: 'not defined yet: x across, y up, in sheet inches. Ask what view it is.',
   };
   const NAMES = { front: 'front elevation', side: 'side elevation', top: 'plan', sketch: 'sketch', sheet: 'not defined yet' };
+  const TYPE_NAMES = { section: 'section', detail: 'detail', rcp: 'reflected ceiling plan' };
 
   // Sheets are lettered A to Z, then A1 to Z1, and so on.
   const letter = (i) => String.fromCharCode(65 + i % 26) + (i >= 26 ? Math.floor(i / 26) : '');
@@ -103,9 +104,9 @@
 
   // "This is a plan", "sheet B is a side elevation", "Front view." Returns { kind, letter, words } or null.
   // Only a sentence that names the sheet counts, so "the plan is to add a perch" defines nothing.
-  const TYPE = '((?:(?:front|top|(?:left |right )?side)[ -])?(?:floor[ -])?(?:plan(?![ -]+to\\b)|elevation)(?:[ -]view)?|(?:front|top|(?:left |right )?side)[ -]view|top[ -]down(?:[ -]view)?|sketch|section|(?:front|side)(?=\\s*(?:[.,;:!?]|$)))';
+  const TYPE = '((?:reflected[ -])?ceiling[ -]plan|rcp|detail|(?:(?:front|top|(?:left |right )?side)[ -])?(?:floor[ -])?(?:plan(?![ -]+to\\b)|elevation)(?:[ -]view)?|(?:front|top|(?:left |right )?side)[ -]view|top[ -]down(?:[ -]view)?|sketch|section|(?:front|side)(?=\\s*(?:[.,;:!?]|$)))';
   const PATH = '(?:(?:skating|skate|animation) )?(?:track|path)(?=\\s*(?:[.,;:!?]|$))';      // an animation follows it
-  const NAMING = new RegExp('(?:\\bthis(?: one| sheet| page| drawing)? is|\\bit(?:\'s| is)|\\bhere(?:\'s| is)|\\b(?:sheet|page) [a-z]\\d? is|(?:^|[.,;!?]\\s*)(?:(?:and|now|okay|so) )?[a-z]\\d? is)\\s+(?:(?:a|an|the|my) )?(?:' + TYPE + '\\b|(' + PATH + '))', 'g');
+  const NAMING = new RegExp('(?:\\bthis(?: one| sheet| page| drawing)? is|\\bit(?:\'s| is)|\\bhere(?:\'s| is)|\\b(?:sheet|page) [a-z]\\d{0,3}(?:\\.\\d{1,3})* is|(?:^|[.,;!?]\\s*)(?:(?:and|now|okay|so) )?[a-z]\\d{0,3}(?:\\.\\d{1,3})* is)\\s+(?:(?:a|an|the|my) )?(?:' + TYPE + '\\b|(' + PATH + '))', 'g');
   const BARE = new RegExp('(?:^|[.;!?]\\s*)(?:(?:a|an) )?' + TYPE + '(?=\\s*(?:[.,;:!?]|$| of\\b))', 'g');
   function readDefinition(text) {
     const heard = { bee: 'b', be: 'b', sea: 'c', see: 'c', dee: 'd' }, digits = { one: '1', two: '2', three: '3' };
@@ -115,8 +116,8 @@
     const found = [...clean.matchAll(NAMING), ...clean.matchAll(BARE)].sort((x, y) => x.index - y.index);
     if (!found.length) return null;
     const hit = found[found.length - 1], type = hit[1] || '';
-    const kind = !type ? 'track' : /side|left|right/.test(type) ? 'side' : /front/.test(type) ? 'front' : /plan|top/.test(type) ? 'top' : /elevation/.test(type) ? 'front' : 'sketch';
-    const named = /(?:sheet|page) ([a-z]\d?)\b/.exec(clean) || /(?:^|[.,;!?]\s*)(?:(?:and|now|okay|so) )?([a-z]\d?) is\b/.exec(clean);
+    const kind = !type ? 'track' : /ceiling|rcp/.test(type) ? 'rcp' : /section/.test(type) ? 'section' : /detail/.test(type) ? 'detail' : /side|left|right/.test(type) ? 'side' : /front/.test(type) ? 'front' : /plan|top/.test(type) ? 'top' : /elevation/.test(type) ? 'front' : 'sketch';
+    const named = /(?:sheet|page) ([a-z]\d{0,3}(?:\.\d{1,3})*)\b/.exec(clean) || /(?:^|[.,;!?]\s*)(?:(?:and|now|okay|so) )?([a-z]\d{0,3}(?:\.\d{1,3})*) is\b/.exec(clean);
     return { kind, letter: named ? named[1].toUpperCase() : null, words: hit[0].replace(/^[.,;!?]\s*/, '') };
   }
 
@@ -129,7 +130,7 @@
     }));
     const pictures = readPictures(sheet);
     const out = {
-      sheet: sheet.letter, id: sheet.id, name: sheet.rect && sheet.rect.named ? sheet.name : undefined, view: sheet.kind, definition: NAMES[sheet.kind], seen: WHERE[sheet.kind],
+      sheet: sheet.letter, id: sheet.id, name: sheet.rect && sheet.rect.named ? sheet.name : undefined, view: sheet.kind, type: (sheet.rect && sheet.rect.type) || undefined, definition: (sheet.rect && TYPE_NAMES[sheet.rect.type]) || NAMES[sheet.kind], seen: WHERE[sheet.kind],
       defined_by: sheet.def ? sheet.def.how : undefined, paper_width: sheet.win.w, drawn_on_revision: sheet.made_at,
       note: sheet.note || '',
       said,
@@ -156,7 +157,7 @@
   function packageBoard(model, sheets, invention) {
     return {
       invention, units: UNITS,
-      sheets: sheets.filter((s) => !s.partial && hasSomething(s)).sort((a, b) => letterIndex(a.letter) - letterIndex(b.letter)).map((s) => {
+      sheets: sheets.filter((s) => !s.partial && hasSomething(s)).sort((a, b) => (V.numbers ? V.numbers.compare(a.letter, b.letter) : letterIndex(a.letter) - letterIndex(b.letter))).map((s) => {
         const under = s.rect && s.rect.on && sheets.find((b) => b.id === s.rect.on && b.kind !== 'view' && !b.rect.deleted && !b.rect.archived);
         return under ? Object.assign(sheetData(model, s), { lies_on: under.letter }) : sheetData(model, s);
       }),

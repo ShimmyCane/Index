@@ -151,10 +151,10 @@ async function run(browser, [width, height], fake) {
   await show(p, SHEET);
   await calm(p);
 
-  // The Insert menu: four choices, each 48 px or taller; Escape closes it; the tools do not run under the gear.
+  // The Insert menu: five choices, each 48 px or taller; Escape closes it; the tools do not run under the gear.
   await p.click('#insertOpen');
   const rows = await p.$$eval('#insertMenu button', (bs) => bs.map((b) => b.getBoundingClientRect().height));
-  assert.strictEqual(rows.length, 4, `${tag}: four menu choices`);
+  assert.strictEqual(rows.length, 5, `${tag}: five menu choices`);
   assert.ok(rows.every((h) => h >= 48), `${tag}: menu choices are 48 px or taller`);
   await shot(p, '0-menu');
   await p.keyboard.press('Escape');

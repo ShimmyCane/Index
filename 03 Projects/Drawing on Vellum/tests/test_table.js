@@ -10,10 +10,11 @@ const near = (a, b, by = 1e-6) => assert.ok(Math.abs(a - b) <= by, `${a} is not 
 const line = (id, ...pts) => ({ id, pts: pts.map(([u, v]) => [u, v, 0.5]) });
 const sheet = (more) => Object.assign({ id: 'blank-A', kind: 'sheet', rect: { x: 0, y: 0 }, win: { u0: -20, v0: -20, w: 40, h: 28.75 }, strokes: [], made_at: null }, more);
 
-test('five buttons of your own: unknown and repeated ones go, and there are never more than five', () => {
+test('ten buttons of your own: unknown and repeated ones go, and there are never more than ten', () => {
   assert.deepStrictEqual(T.own(undefined), T.START);
   assert.deepStrictEqual(T.own(['hb', 'hb', 'spoon', 'toString', 'tri']), ['hb', 'tri']);
-  assert.strictEqual(T.own(Object.keys(T.TOOLS)).length, 5);
+  assert.strictEqual(T.own(Object.keys(T.TOOLS)).length, 10);
+  assert.strictEqual(T.SHOWN, 5);                 // five beside the usual tools; all ten in full screen
   assert.deepStrictEqual(T.own([]), []);
 });
 test('the triangle is true at every 15 degrees and keeps the length; a line well off that is left as it is', () => {

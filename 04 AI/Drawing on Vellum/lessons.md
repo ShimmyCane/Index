@@ -42,3 +42,8 @@
 - **Two kinds of delivery.** Drawings go to the database and show at once; code needs a merge. Say which part is where.
 - **Play each example, not only the sample.** The birds and pedals never played in the two examples: their models are version 0 and the loop began at 1.
 - **A class name is shared by the whole page.** `small` on the panel picked up a page rule and moved it 6 px. Measure a placed panel against its frame.
+
+## 2026-12-23 (1.4.0, numbers, stacks, tools)
+- **When a label can be edited, stop building ids from it.** The page named a sheet `<project>-<letter>`, and so did the tool that saves an AI's reply. After renumbering it would have marked another sheet. Look sheets up by number.
+- **One more button can push a toolbar off a phone.** Three layouts failed before a tab above the rows worked. Run the layout checks at phone width for every added control.
+- **Measure what the tools cover before fitting full screen.** A second row of tools lay over the 3-D view's own buttons. Fit the drawing above the rows' real height.

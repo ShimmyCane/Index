@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  const { TOOLS, GROUPS, OWN } = V.tools;
+  const { TOOLS, GROUPS, OWN, SHOWN } = V.tools;
   const $ = (s) => document.querySelector(s);
   function el(tag, attrs, ...kids) {
     const e = document.createElement(tag);
@@ -14,20 +14,20 @@
   }
   const picture = (id, w, h) => { const c = el('canvas', { 'aria-hidden': 'true' }); V.tools.icon(c, id, w, h); return c; };
 
-  // geo: { own(): ids, keep(ids), held(): id, pick(id), sheet(): the drawing in use, paper(type), test(kind), flip(), lift(), canLift(), toast }
+  // geo: { own(): ids, roomy(): a drawing fills the screen, keep(ids), held(): id, pick(id), sheet(): the drawing in use, paper(type), test(kind), flip(), lift(), canLift(), toast }
   V.createChest = function (geo) {
     const box = $('#chest'), bar = $('#myTools'), hand = $('#inHand');
     let open = 'Leads', shown = '';
-    // ---------- my five buttons --------------------------------------------------
+    // ---------- my own buttons: five, or ten in full screen -----------------------
     function buttons() {
-      const mine = geo.own(), held = geo.held(), key = JSON.stringify([mine, held, !box.hidden]);
+      const mine = geo.own(), held = geo.held(), count = geo.roomy() ? Math.min(OWN, Math.max(SHOWN, mine.length + 1)) : SHOWN, key = JSON.stringify([mine, held, !box.hidden, count]);      // full screen: all of them, and one empty
       if (key === shown) return;
       const at = bar.contains(document.activeElement) ? document.activeElement.dataset.own || document.activeElement.id : '';
       shown = key;
-      const slots = Array.from({ length: OWN }, (_, i) => {
+      const slots = Array.from({ length: count }, (_, i) => {
         const id = mine[i], t = TOOLS[id];
         if (!t) return el('button', { type: 'button', class: 'slot empty', title: 'Choose a tool for this button', 'aria-label': 'Empty button. Choose a tool', click: () => show(true) }, '＋');
-        return el('button', { type: 'button', class: 'slot', 'data-own': id, 'aria-pressed': String(held === id), title: `${t.name}: ${t.say} (${i + 1})`, click: () => geo.pick(id) }, picture(id, 44, 24), el('small', null, t.short));
+        return el('button', { type: 'button', class: 'slot', 'data-own': id, 'aria-pressed': String(held === id), title: `${t.name}: ${t.say} (${(i + 1) % 10})`, click: () => geo.pick(id) }, picture(id, 44, 24), el('small', null, t.short));
       });
       bar.replaceChildren(...slots, el('button', { type: 'button', id: 'chestOpen', 'aria-expanded': String(!box.hidden), 'aria-controls': 'chest', title: 'The toolchest', click: () => show(box.hidden) }, '🧰', el('small', null, 'Tools')));
       if (at) { const b = bar.querySelector(`[data-own="${at}"], #${CSS.escape(at)}`); if (b) b.focus(); }
@@ -40,10 +40,10 @@
     }
     // ---------- the drawers -----------------------------------------------------
     const card = (id) => {
-      const t = TOOLS[id], on = geo.own().includes(id), fixed = t.does === 'pencil' || t.does === 'erase';
+      const t = TOOLS[id], at = geo.own().indexOf(id), on = at >= 0, fixed = t.does === 'pencil' || t.does === 'erase';
       return el('div', { class: 'card' },
         el('button', { type: 'button', 'data-pick': id, 'aria-pressed': String(geo.held() === id), click: () => { geo.pick(id); show(false); } }, picture(id, 118, 38), el('b', null, t.name), el('small', null, t.say)),
-        fixed ? el('span', { class: 'fixed' }, 'Always there') : el('button', { type: 'button', class: 'keep', 'data-keep': id, 'aria-pressed': String(on), click: () => keep(id) }, on ? '✓ My button' : '＋ My button'));
+        fixed ? el('span', { class: 'fixed' }, 'Always there') : el('button', { type: 'button', class: 'keep', 'data-keep': id, 'aria-pressed': String(on), click: () => keep(id) }, on ? (at < SHOWN ? '✓ My button' : '✓ In full screen') : '＋ My button'));
     };
     const act = (name, say, attrs, run) => el('div', { class: 'card' }, el('button', Object.assign({ type: 'button', click: run }, attrs), el('b', null, name), el('small', null, say)));
     function sheets() {

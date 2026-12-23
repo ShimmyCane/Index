@@ -30,12 +30,12 @@ run(async (browser) => {
     assert.ok(await p.isVisible('#chest'), 'the toolchest on the table opens the drawers');
     assert.deepStrictEqual(await layout(p, '#chest'), []);
     await shot(d, `${size}-3-chest`);
-    // Five buttons, and no more
+    // Five beside the usual tools; a sixth waits for full screen
     await p.click('[data-drawer="Pens"]');
     await p.click('[data-keep="marker"]');
-    assert.ok(/full/.test(await p.textContent('#toast')));
+    assert.strictEqual(await p.textContent('[data-keep="marker"]'), '✓ In full screen');
+    assert.strictEqual(await p.$$eval('#myTools [data-own]', (l) => l.length), 5);
     await p.click('[data-keep="bold"]');
-    await p.click('[data-keep="marker"]');
     assert.deepStrictEqual(await p.$$eval('#myTools [data-own]', (l) => l.map((b) => b.dataset.own)), ['hb', 'b2', 'tri', 'shield', 'marker']);
     await p.click('[data-pick="bold"]');
     assert.deepStrictEqual([await held(p), await p.isVisible('#chest')], ['bold', false]);

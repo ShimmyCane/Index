@@ -94,6 +94,7 @@
     let lib = null, splats = null;
     let pendingFiles = [];      // removed pictures whose files go at the next change or page load
     let lastRemoved = null;     // { sheet, pic, strokes }: what Undo puts back
+    let wantUnder = false;      // the next file picked goes under the sheet, as its own sheet
     const pictures = (s) => (s && s.rect && s.rect.pics) || [];
     const sheetOf = (id) => geo.sheets().find((s) => s.id === id);
     const pickedPic = () => {
@@ -199,6 +200,35 @@
       }
       if (!recs.length) { if (![...files].some(isPicture)) geo.toast('That is not a picture. Try a JPEG or PNG.'); return []; }
       return (await commit(recs, spot)).map((p) => p.id);
+    }
+    // ---------- a picture as a sheet of its own, under the one in use, so it is traced like a plan ----------
+    async function asUnderlay(rec, at) {
+      await V.store.put(`pic:${rec.id}`, rec.blob);
+      const base = geo.underSheet(rec.name);
+      if (!base) return null;
+      const win = base.win, ratio = rec.w0 / rec.h0, w = Math.min(win.w * 0.94, win.h * 0.94 * ratio), h = w / ratio;
+      const box = at || { u: win.u0 + (win.w - w) / 2, v: win.v0 + (win.h - h) / 2, w, h };      // kept where it was, or filling the sheet
+      changed();
+      setPics(base, [{ id: rec.id, kind: 'photo', name: rec.name, u: box.u, v: box.v, w: box.w, h: box.h, fade: 1, type: rec.type, sent: false, from: rec.from }]);
+      images.set(rec.id, { state: 'ready', src: rec.src });
+      unpick(); touch(base); geo.layUnder(base);
+      return base;
+    }
+    async function underlayFiles(files) {
+      const f = [...files].find(isPicture);
+      let rec = null;
+      try { if (f) rec = photoRec(await prepare(f), nameOf(f, 'underlay'), { file: nameOf(f, 'underlay') }); } catch (e) { rec = null; }
+      if (!rec) { geo.toast('That picture could not be opened. Try a JPEG or PNG.'); return null; }
+      return asUnderlay(rec);
+    }
+    // The picked picture moves to its own sheet under the one it was on, in the same place.
+    async function pickedUnder() {
+      const pk = pickedPic();
+      if (!pk || pk.p.kind === 'detail') { geo.toast('A sketch detail stays on its sheet. Pick a photo or a snip.'); return; }
+      const blob = await V.store.get(`pic:${pk.p.id}`).catch(() => null);
+      if (!blob) { geo.toast('That picture is not on this device yet.'); return; }
+      const { p } = pk, rec = { id: uid('pic'), name: p.name, blob, type: p.type, w0: p.w, h0: p.h, src: (images.get(p.id) || {}).src || await decode(blob), from: p.from };
+      if (await asUnderlay(rec, { u: p.u, v: p.v, w: p.w, h: p.h })) { removePic(pk.s, p); lastRemoved = null; }
     }
     async function insertDetail(d) {
       if (!V.detail) { geo.toast('Details cannot be shown in this copy of the page.'); return null; }
@@ -501,11 +531,13 @@
 
     function wire() {
       $('#insertOpen').addEventListener('click', () => (($('#insertMenu').hidden) ? openMenu() : closeMenu()));
-      $('#insertPhoto').addEventListener('click', () => { closeMenu(); $('#insertFile').click(); });
+      $('#insertPhoto').addEventListener('click', () => { closeMenu(); wantUnder = false; $('#insertFile').click(); });
+      $('#insertUnder').addEventListener('click', () => { closeMenu(); wantUnder = true; $('#insertFile').click(); });
+      $('#pickUnder').addEventListener('click', () => pickedUnder().catch(geo.fail));
       $('#insertPaste').addEventListener('click', () => { closeMenu(); pasteButton(); });
       $('#insertDetail').addEventListener('click', () => { closeMenu(); if (lib) lib.open(); else geo.toast('The sketch detail library is not in this copy of the page.'); });
       $('#insertSplat').addEventListener('click', () => { closeMenu(); if (splats) splats.open(); else geo.toast('Splats are not available in this copy of the page.'); });
-      $('#insertFile').addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; addFiles(files).catch(geo.fail); });
+      $('#insertFile').addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; (wantUnder ? underlayFiles(files) : addFiles(files)).catch(geo.fail); wantUnder = false; });
       document.addEventListener('pointerdown', (e) => { if (!$('#insertMenu').hidden && !e.target.closest('#insertMenu, #insertOpen')) closeMenu(); }, true);
       document.addEventListener('paste', onPaste);
       board.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });

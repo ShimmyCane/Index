@@ -146,7 +146,7 @@ const ok = (name) => console.log('ok', name);
   assert.deepStrictEqual([b.rect.on, b.rect.see, b.rect.x, b.rect.y], [A, true, a.rect.x, a.rect.y]);
   assert.deepStrictEqual(b.win, a.win);
   assert.deepStrictEqual(b.strokes[0], before);
-  assert.ok((await p.textContent('#sheetList')).includes('B · not defined yet · on A'));
+  assert.ok((await p.textContent('#sheetList')).includes('B · on A'));
   ok('Lay over puts B on A at the same scale, with its strokes at the same inches');
 
   await show(p, A);

@@ -1,9 +1,9 @@
 # Drawing on Vellum: AI brief
 
-**Started:** 2026-12-22. **Status:** test build v1.1.0 (v0.12.0 kept as V0.12). Database applied to the Architecture project.
+**Started:** 2026-12-22. **Status:** test build v1.4.0 (v0.12.0 kept as V0.12). Database applied to the Architecture project.
 
 ## What it is
-A test bench for inventing together. Lettered sheets (A, B, C…), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.
+A test bench for inventing together. Numbered sheets (A, B, C…, or A1, A1.1), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.
 
 ## Decisions (owner, 2026-12-22)
 - Objects in the database, free drawing on top; a stroke stays a sketch until recognised.
@@ -38,7 +38,13 @@ Also in 0.10.0: 🔒 on the view's bar stops turning, zooming and moving; button
 - No schema change: everything is in `rect` or `stroke.tool`. V0.12 opens such sheets and keeps the fields.
 
 ## Waiting on the owner
-Convo v0.7: how worn a new sheet should look; museum and foam board; what comes next. Convo v0.5 (does a 3-D overlay need to match in inches; is 60,000 points the right place for ISSUES). Convo v0.4 (is the zigzag the V or W he meant; a pin after an undo; notes per project). Still open from v0.2: letters and sheet words.
+Convo v0.9: which CAD tools first; where a paste lands; whether "no limit on layers" meant something else. Convo v0.8: should sheet G be a track. Convo v0.7: how worn a new sheet should look; museum and foam board; what comes next. Convo v0.5 (does a 3-D overlay need to match in inches; is 60,000 points the right place for ISSUES). Convo v0.4 (is the zigzag the V or W he meant; a pin after an undo; notes per project). Still open from v0.2: letters and sheet words.
+
+## Stacks, underlays, rescale, tools (1.4.0, convo v0.9)
+- **His words:** keep it simple; the kind of drawing is helpful but stays off the title. Numbers organise the sheets into vertical stacks ("show me the A stack").
+- **Built:** three animations at once; ⋯ More (Redo, every tool); ✓ keeps a measurement; `js/numbers.js`; drag to reorder; rescale (⇲); live copy; picture underlay; ten own tools in full screen; `rect.type`, `tier`, `ref`, `scaled`. No schema change.
+- **Proposed, waiting for a yes:** a CAD tool shelf from Quick Detail in three steps (select and copy and group; colours and weights; text, dimensions, hatches). No scene history, no animation. He wants to talk about the tool set before more is built.
+- **Future, logged only:** a viewport into another project: pick a sheet, then bind it (a copy) or keep it linked (X-ref). With it, detail projects with many iterations (CMU parapet), a development sheet of loose details, block underlays.
 
 ## When asked to build
 Read `03 Projects/Drawing on Vellum/AI_BUILD.md`. A pasted Copy for AI block needs only a JSON reply.

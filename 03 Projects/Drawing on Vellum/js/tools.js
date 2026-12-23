@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  const OWN = 5;                                   // how many buttons of your own
+  const OWN = 10, SHOWN = 5;                       // buttons of your own: all ten in full screen, five beside the usual ones
   // ink, w (times the usual width), grain: a pencil's second, rougher pass; clear: see-through ink, one flat pass
   const TOOLS = {
     h2: { name: '2H pencil', short: '2H', group: 'Leads', does: 'draw', ink: '#8d979b', w: 0.6, grain: 1, say: 'Light, for setting out' },
@@ -101,7 +101,7 @@
   // What the AI is told a line was drawn with, when it was not the red pencil.
   const drawnWith = (stroke) => { const t = lineOf(stroke); return t ? `${t.name} (${t.say.toLowerCase()})` : undefined; };
 
-  V.tools = { TOOLS, GROUPS, START, OWN, known, own, straight, smooth, distance, cut, thin, lineOf, drawnWith };
+  V.tools = { TOOLS, GROUPS, START, OWN, SHOWN, known, own, straight, smooth, distance, cut, thin, lineOf, drawnWith };
   if (typeof module !== 'undefined' && module.exports) { module.exports = V; return; }
 
   // ---------- the pictures: each tool lies from its tip at 0,0 to the right, about 170 long --------------------

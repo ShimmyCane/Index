@@ -12,4 +12,4 @@
 - **Version log:** `version log.md`. Bump `BUILD` in `js/app.js` and every `?b=` in `index.html` together.
 - **AI notes:** `04 AI/Drawing on Vellum/` (Claude's working folder)
 
-The purpose is collaboration: a few sheets at a time, ask what is unclear, name sheets by their letter.
+The purpose is collaboration: a few sheets at a time, ask what is unclear, name sheets by their number.
