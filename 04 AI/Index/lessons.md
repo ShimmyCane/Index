@@ -19,3 +19,5 @@
 - Lay out toy pictures with "gravity": give each place a left and right edge and drop the piece onto what is below.
 - Before restructuring a page, fetch `origin/main`: other sessions were editing the same file, and their changes had to be ported by hand.
 - "Merge main into my branch" is not "merge my branch into main". Check with `git log origin/main` and a file on the live site.
+- A category page built from the home page should read the home page's sections, not keep a second list: one source, and the build runs on merge, so the pages cannot drift.
+- Turning a section heading into a link: scripts that read `h2.textContent` still work, because the link is inside the heading; add a negative margin so the bigger tap area does not move the layout.

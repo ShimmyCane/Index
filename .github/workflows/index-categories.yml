@@ -1,0 +1,38 @@
+name: Index category pages
+
+# Rebuilds categories/*.html from index.html on every merge to main, so each category
+# page always matches the home page. Same pattern as drafting-contents.yml.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '03 Projects/Index/**'
+      - '.github/workflows/index-categories.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build the category pages
+        run: node "03 Projects/Index/tools/build_categories.js"
+      - name: Commit if changed
+        run: |
+          git add categories
+          if git diff --cached --quiet; then
+            echo "category pages already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Index: rebuild category pages"
+          git push

@@ -1,0 +1,217 @@
+/* Category pages (categories/<slug>.html), generated from index.html.
+   Each page sets data-category on <body>; that picks its background and settings below.
+   No image or font files: every background is a CSS gradient. body[data-bg="plain"] switches the pattern off. */
+
+:root {
+    --ink: #1f1d3a;
+    --paper: #fffdfa;
+    --accent: #ff6b6b;
+    --pattern: none;
+    --pattern-size: auto;
+    --pattern-repeat: repeat;
+    --tile-h: 130px;
+    --title-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ---- one look per category --------------------------------------------- */
+
+/* Games: sunny cream with bright polka dots. Playful, big type. */
+body[data-category="games"] {
+    --paper: #fff6e5;
+    --accent: #ff6b6b;
+    --pattern: radial-gradient(circle at 14px 14px, #ffb02e 0 6px, transparent 7px),
+               radial-gradient(circle at 42px 42px, #8fe0bd 0 6px, transparent 7px);
+    --pattern-size: 56px 56px;
+    --tile-h: 140px;
+}
+
+/* Learning: exercise-book graph paper in soft blue. Calm and orderly. */
+body[data-category="learning"] {
+    --paper: #f6fbff;
+    --accent: #2f6fd0;
+    --pattern: linear-gradient(#cfe0f7 1px, transparent 1px),
+               linear-gradient(90deg, #cfe0f7 1px, transparent 1px);
+    --pattern-size: 28px 28px;
+}
+
+/* Family: ink, paper and sun. A sun in the corner over soft dots. */
+body[data-category="family"] {
+    --paper: #fff1df;
+    --accent: #c4572f;
+    --ink: #2b1d14;
+    --pattern: radial-gradient(circle at 100% 0%, #ffcf4a 0 150px, transparent 151px),
+               radial-gradient(circle at 18px 18px, #ffb199 0 3px, transparent 4px);
+    --pattern-size: 100% 100%, 40px 40px;
+}
+
+/* Architecture: studio work. Toned down, a fine drawing grid, no bright background. */
+body[data-category="architecture"] {
+    --paper: #eef2f5;
+    --accent: #1f3b57;
+    --pattern: linear-gradient(#d3dde6 1px, transparent 1px),
+               linear-gradient(90deg, #d3dde6 1px, transparent 1px);
+    --pattern-size: 24px 24px;
+    --title-font: "Segoe UI", system-ui, Arial, sans-serif;
+}
+
+/* Nursery: soft green with two hills at the bottom, like a garden bed. */
+body[data-category="nursery"] {
+    --paper: #eef8ea;
+    --accent: #3f8f4f;
+    --pattern: radial-gradient(ellipse 60% 30% at 20% 100%, #cfe8c4 0 99%, transparent 100%),
+               radial-gradient(ellipse 50% 26% at 82% 100%, #b9dfae 0 99%, transparent 100%);
+    --pattern-size: 100% 100%;
+    --pattern-repeat: no-repeat;
+}
+
+/* ---- page ---------------------------------------------------------------- */
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image: var(--pattern);
+    background-size: var(--pattern-size);
+    background-repeat: var(--pattern-repeat);
+    background-attachment: fixed;
+    font-family: var(--title-font);
+    line-height: 1.4;
+}
+
+body[data-bg="plain"] { background-image: none; }
+
+.wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 28px 16px 120px;
+}
+
+header { text-align: center; margin-bottom: 28px; }
+
+.back {
+    display: inline-block;
+    min-height: 48px;
+    line-height: 48px;
+    padding: 0 14px;
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+    background: #ffffffcc;
+    border-radius: 24px;
+}
+
+h1 {
+    margin: 12px 0 4px;
+    font-size: clamp(2.2rem, 7vw, 3.4rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+}
+
+.blurb { margin: 0; color: var(--ink); opacity: 0.8; }
+
+/* ---- tiles (same shapes as the home page's Geometric style) -------------- */
+
+.wall {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+}
+
+.wall a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--tile-h);
+    padding: 12px;
+    background: var(--c, #ddd);
+    color: var(--ink);
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    clip-path: var(--poly, polygon(0 0, 100% 0, 100% 100%, 0 100%));
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.wall a:hover,
+.wall a:focus-visible { transform: scale(1.03); filter: brightness(1.05); outline: none; }
+
+.wall a.tri   { --poly: polygon(50% 0, 100% 100%, 0 100%); align-items: flex-end; padding: 0 20% 12px; }
+.wall a.hex   { --poly: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.wall a.pent  { --poly: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); }
+.wall a.para  { --poly: polygon(15% 0, 100% 0, 85% 100%, 0 100%); }
+.wall a.chev  { --poly: polygon(0 0, 82% 0, 100% 50%, 82% 100%, 0 100%, 18% 50%); }
+.wall a.dia   { --poly: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.wall a.notch { --poly: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%); }
+
+/* Architecture: square studio tiles, no bold shapes. */
+body[data-category="architecture"] .wall a { clip-path: none; --poly: none; }
+
+@media (max-width: 480px) {
+    :root { --tile-h: 110px; }
+    .wall { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+}
+
+/* ---- ⚙️ settings (same placement as the home page) ----------------------- */
+
+.gear {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    width: 60px;
+    height: 60px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: #fff;
+    font-size: 28px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.panel {
+    position: fixed;
+    right: 18px;
+    bottom: 92px;
+    width: min(300px, calc(100vw - 36px));
+    padding: 14px;
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    z-index: 10;
+}
+
+.panel[hidden] { display: none; }
+
+.panel h3 {
+    margin: 8px 0 6px;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+}
+
+.panel button,
+.panel-link {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 0 0 8px;
+    padding: 10px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.panel button[aria-pressed="true"] { background: var(--accent); color: #fff; }
