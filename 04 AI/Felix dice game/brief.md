@@ -40,3 +40,8 @@ F1, F2, F3, F5, F9, F12, P1, P2, P3, P9, P11, P14, P15, H1, H3, H8, S3, S4, S5, 
 1. Felix and Jimmy answer convo v0.3 (mapping and the artwork level).
 2. Trace the artwork closer to his drawing, if asked.
 3. Family sign-in, then apply the `fdg_` database migration.
+
+## 2026-12-23: Monopoly dice and house sheet (0.4.1)
+
+- Both dice roll on the flat board and the piece moves by their sum. The bot shows each roll with its two faces.
+- `monopoly/review/houses_and_hotels.png` renders all eight house and hotel models and the 1 to 4 house progression headless. Not yet reviewed by Jimmy.
