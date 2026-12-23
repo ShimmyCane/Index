@@ -3,7 +3,7 @@
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
 **Purpose:** A test bench for inventing together: you draw and talk on lettered sheets, an AI proposes the 3-D model, you accept what is right.
 **Status:** test build v1.1.0 (2026-12-23). Database **applied** (Architecture project).
-**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.7.md` (the picks from `ideas/index.html`, and what was built). **History:** `version log.md`.
+**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.8.md` (animations on the board, track sheets); before it `convo/convo v0.7.md` (the picks from `ideas/index.html`). **History:** `version log.md`.
 
 ## Try it
 
@@ -100,6 +100,11 @@ A version is a revision of the operation log, so nothing is copied and older ver
 ### Handling a 3-D view
 Drag turns it. Two fingers slide and pinch; on a desktop Shift, the middle or the right button slides, and Ctrl or the wheel zooms (after Make 3D's viewer). ⌖ goes back to the middle. The angle and slide are kept in `rect.cam`. ⤓ saves the version shown as **DXF** (3-D faces, a layer for each part name, inches), **GLB** (glTF 2.0, metres, y up, with colours) or **JSON** (the parts) (`js/export3d.js`).
 
+### Animation
+🎬 on a 3-D view plays in that view's own frame. The panel (`#animPanel`) is put over the frame on every paint, as the live 3-D view is, so it moves and scales with the board. Its controls show only while the view is in use; otherwise the touch goes to the board. If a sheet lies over the view, the board paints the animation under it. Off the screen it waits. ⤢ on the view shows it full screen with every control; Close goes back, still playing. One animation at a time.
+
+**Skating track** is a plan with a mark: `kind` stays `top` and `rect.track` is true (kept as false when undone). Only these sheets are offered as paths, after the built-in figure 8. A 3-D view keeps its choice in `rect.path`. A track is not part of the model, so it is not sent to the AI. The lap time and the pushes follow the track's length; a drawing under 300" across is enlarged.
+
 ### Panels as viewports
 - **◢** (lower right of the panel in use) stretches it (`rect.w`, `rect.h`; 640 by 460 if absent). A drawing keeps its scale: a bigger frame shows more.
 - **✥** moves the drawing inside its frame, like a viewport in CAD: drag to place, pinch or scroll to zoom, ⌖ Centre to refit. With a mouse, Shift-drag and Shift-scroll do it directly. The model and the strokes move together, and so does a whole stack, so a tracing stays on what it traces. `rect.hand` marks a window placed by hand, which is not refitted when the model grows (`js/frame.js`).
@@ -161,7 +166,7 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `js/projects.js`, `js/board.js`, `js/overlay.js`, `js/remove.js` | Projects; the roll of sheets; layers; archive and delete |
 | `js/frame.js`, `js/autosave.js`, `js/export3d.js` | Panel size, window and opacity; the save light and timing; DXF, GLB and JSON files |
 | `js/versions.js`, `js/max.js` | Versions and pins on the 3-D views, the notes list; maximize |
-| `js/anim.js` | The model moving on a drawn track |
+| `js/anim.js`, `js/anim_modes.js` | The animation in a 3-D view: skating on a track; birds and pedals |
 | `js/tools.js`, `js/marks.js`, `js/look.js` | What each tool does; a sheet's back and wear; how paper looks |
 | `js/table.js`, `js/chest.js`, `css/table.css` | The table and what lies on it; the toolchest and five own buttons |
 | `js/layers.js` | Flip, shade, lift |

@@ -20,7 +20,7 @@ First real project: Rabbit Skates, six sheets, sent and saved from a signed-in d
 
 Nine more notes were built in 0.7.0: 3-D slide and zoom, opacity and lock, 3-D overlays, stretch, viewports, export, quick delete, the save light, sheet names, the model under a drawing only when asked for, grids up to 100'.
 
-## Animation (0.12.0)
+## Animation (0.12.0; the panel and the track list are superseded by 1.3.0, below)
 🎬 (upper right of a 3-D view, or the view's bar) opens the animation panel. The model runs on a track: any version of the model, several at once (tick boxes; the latest starts on), two copies per version, one per foot, each a little behind the one before. The track starts on a built figure 8 (0.12.0): two equal lobes and two crossing tangent straights, the shape of sheet G. Sheet paths stay in the list. Sheet G holds two traces, one per skate, in separate pieces, so chaining its strokes into one lap does not work. The ice shows each blade's trace with gaps at the lifts. The two skates of one skater are side by side (3.2 units each side of the centre line); their pushes alternate. Each skate runs out to the side on the ice, then lifts its blade, swings through and comes down; the skater leans into each curve from the track's curvature. The track is smoothed over about 1/80 of its length, so pencil jitter and stroke joins do not kink it. Zoom is also on the panel (＋ and −). The strokes of a sheet are joined by nearest ends, so any gap between strokes is a straight cut.
 Also in 0.10.0: 🔒 on the view's bar stops turning, zooming and moving; buttons on a sheet shrink as it is zoomed out and go under a quarter of the page width; the version log is in ⚙️ (read from `version log.md`).
 
@@ -53,3 +53,9 @@ D3, D5, D13, T10, P14, H2, H6, A10, T3, S1, S3, S4, S5, S9, S11, W2, W12. How ea
 ## What 🎬 does by model (1.2.0)
 `js/anim_modes.js` picks from the part names. Perch or feeder: birds (one flies in and pecks up seed, a second joins, both leave together), front elevation. Cranks or pedals: pedals turn level, flywheel and chain wheel spin, side elevation. Anything else: skating, now on a figure 8 about 27 feet long, with the free skate swept back and lifted 14 in, 8 strokes a lap, 18 s a lap, and ◎ Follow. The owner's words were "10 large" (dictated): the size is our reading, not confirmed.
 Known on main before 1.2.0: `tests/smoke.js` fails its Copy-for-AI check; `tests/smoke_detail.js` needs a checkout of another repo.
+
+## Animation on the board, and track sheets (1.3.0)
+- **His words:** quick animations in the same panel, full screen only when he selects it. Offering every drawing as a path was "nonsensical"; he wants special boards. This replaces "sheet paths stay in the list" (0.12.0).
+- **How:** `placeAnim` in `js/app.js` says where on every paint; `js/anim.js` has two forms, `quick` and `full`. `rect.track` marks a track, `rect.path` is a view's choice.
+- **Three figures** (Serpentine, Clover, Rosette) were added straight to his project in the database on 2026-12-23, letters M, N and O. He reviews drawings there, without a merge. Code still needs a merge.
+- Examples start at version 0, so `animData` counts from 0. Before 1.3.0 they played the sample skate.

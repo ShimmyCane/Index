@@ -39,16 +39,20 @@ const ball = (id, x) => ({ op: 'add', id, shape: 'ball', name: id, color: 'wood'
   // the 🎬 on the bar opens the panel with both versions as tick boxes, the latest on
   await page.click('#viewbars button[data-act="animate"]');
   assert.strictEqual(await page.isVisible('#animPanel'), true, 'the bar 🎬 opens the panel');
+  assert.strictEqual(await page.isVisible('#animVersions'), false, 'the ticks are for the whole screen');
+  await page.click('#maxOpen');
+  await page.waitForSelector('#animVersions', { state: 'visible' });
   const boxes = await page.$$eval('#animVersions input', (els) => els.map((e) => [e.parentElement.textContent.trim(), e.checked]));
   assert.deepStrictEqual(boxes, [['v1', false], ['v2', true]], 'v1 off, v2 (latest) on');
   const tracks = await page.$$eval('#animTrack option', (els) => els.map((e) => e.textContent));
-  assert.ok(tracks[0] === 'Figure 8', 'the figure 8 is first in the track list');
+  assert.deepStrictEqual(tracks, ['Figure 8', '＋ New track…'], 'the figure 8, and no sheet that was not made a track');
   await page.waitForTimeout(1500);
   await page.locator('#animVersions input').nth(0).check();
   await page.waitForTimeout(800);
   assert.strictEqual(await page.evaluate(() => document.querySelectorAll('#animVersions input:checked').length), 2, 'both versions can be on together');
   if (shots) await page.locator('#animStage').screenshot({ path: `${shots}/model-versions.png` });
-  await page.click('#animPanel button:has-text("Close")');
+  await page.click('#animClose');
+  await page.click('#maxClose');
 
   // zoomed far out: the buttons on the sheet go
   await page.evaluate(() => { const v = window.vellum; v.state.view.z = 0.02; v.draw(); });

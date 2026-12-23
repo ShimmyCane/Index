@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V = window.VL;
-  const BUILD = '1.2.0';
+  const BUILD = '1.3.0';
   const B = V.board, F = V.frame, { BAR } = B;     // panels on the board, in board units (js/board.js, js/frame.js)
   const LOD = { card: 240, live: 1000 };          // on-screen widths where the detail changes
   const $ = (s) => document.querySelector(s);
@@ -38,8 +38,12 @@
   }
   const isDrawing = (s) => s.kind !== 'view';
   const KINDS = { sheet: 'not defined yet', front: 'Front elevation', side: 'Side elevation', top: 'Plan', sketch: 'Sketch', view: '3-D view' };
+  // A track sheet (rect.track) is a plan that an animation follows. It is not part of the model, so the AI does not get it.
+  const TRACK = 'Skating track', TRACK_WIDE = 430;
+  const isTrack = (s) => !!s.rect.track && isDrawing(s);
+  const kindName = (s) => (isTrack(s) ? TRACK : KINDS[s.kind]);
   // A name of your own keeps what the sheet is beside it: "Boot (side elevation)".
-  const named = (s) => (s.rect.named && s.kind !== 'sheet' && s.kind !== 'view' ? `${s.name} (${KINDS[s.kind].toLowerCase()})` : s.name);
+  const named = (s) => (s.rect.named && s.kind !== 'sheet' && s.kind !== 'view' ? `${s.name} (${kindName(s).toLowerCase()})` : s.name);
   const title = (s) => (s.letter ? `${s.letter} · ${named(s)}` : s.name);
 
   // What the sheets show: the model, any proposals on top, or an earlier revision being looked at.
@@ -70,7 +74,7 @@
   const modelKey = () => `${viewRev}|${state.entries.map((e) => `${e.id}:${e.status[0]}${e.rev ?? ''}`).join(',')}`;
   let mkey = '';
   const partsKey = (s) => (held(s) ? `v${worldOf(s).sig}` : `m${mkey}`);
-  const contentKey = (s) => `${s.rect.see ? F.paper(s.rect) : 1}|${B.dims(s).w}x${B.dims(s).h}|${s.rect.model ? 1 : 0}|${s.rect.grid || 0}|${s.kind === 'view' ? JSON.stringify([s.rect.cam || null, s.rect.ver ?? null]) : ''}|${held(s) ? worldOf(s).sig : mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w, s.win.h]}|${ins ? ins.key(s) : ''}|${V.marks.key(s, V.revision(state.entries))}${s.rect.test ? testKey(O.stack(shownSheets(), s).filter((q) => !q.rect.test)) : ''}`;
+  const contentKey = (s) => `${s.rect.track ? 'track|' : ''}${s.rect.see ? F.paper(s.rect) : 1}|${B.dims(s).w}x${B.dims(s).h}|${s.rect.model ? 1 : 0}|${s.rect.grid || 0}|${s.kind === 'view' ? JSON.stringify([s.rect.cam || null, s.rect.ver ?? null]) : ''}|${held(s) ? worldOf(s).sig : mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w, s.win.h]}|${ins ? ins.key(s) : ''}|${V.marks.key(s, V.revision(state.entries))}${s.rect.test ? testKey(O.stack(shownSheets(), s).filter((q) => !q.rect.test)) : ''}`;
   // What a test depends on: the lines, the pictures and the model of the drawings under it, wherever their frame is.
   const testKey = (list) => String(V.look.seedOf(JSON.stringify(list.map((s) => [s.id, (s.strokes || []).map((k) => [k.id, k.pts.length, k.pts[0]]), (s.rect.pics || []).filter((p) => p.kind === 'detail').map((p) => [p.id, p.u, p.v, p.w]), s.rect.model && canUnder(s) ? [s.kind, current().model.parts] : 0]))));
 
@@ -202,12 +206,17 @@
   // What a sheet is, whether said, typed or picked. The latest one wins.
   function define(s, kind, how) {
     if (!s || s.kind === 'view' || s.partial) return;
+    const track = kind === 'track', was = isTrack(s), blank = !(s.strokes || []).length && !V.marks.any(s);
+    if (track) kind = 'top';
     const stack = O.stack(shownSheets(), s), toOrigin = (q) => { const before = Object.assign({}, q.win); V.reframe(q, kind); V.marks.follow(q, before); };      // pictures, shading and tests go with the lines
     if (stack.length > 1 && !loaded(stack)) return;
     s.def = kind === 'sheet' ? null : { how };
+    if (track !== was) {
+      s.rect = Object.assign({}, s.rect, { track });          // kept as false, so another device's copy does not bring it back
+      cache.delete(s.id);
+    }
     if (s.kind !== kind) {
       s.kind = kind;
-      if (!s.rect.named) s.name = KINDS[kind];
       if (kind !== 'sketch' && kind !== 'sheet') {
         const model = current().model;
         if (stack.length > 1) {                      // shift them all alike, so their lines still match
@@ -218,6 +227,8 @@
       }
       cache.delete(s.id);
     }
+    if (!s.rect.named) s.name = kindName(s);
+    if (track && !was && blank && stack.length === 1) { const h = TRACK_WIDE * B.dims(s).h / B.dims(s).w; s.win = { u0: -TRACK_WIDE / 2, v0: -h / 2, w: TRACK_WIDE, h }; }      // room for a skater
     touch(s);
     panels();
     draw();
@@ -591,7 +602,7 @@
     // 🎬 goes in the first free place after the chips on the sheet in use (chips() below), and only when there is room.
     const animBtn = $('#animOpen'), onView = !!(s && at && s.kind === 'view' && !tiny), slot = onView ? chipsOf(s, rr).length + 1 : 0;
     const animX = onView ? at[0] - 50 * k * slot : 0;
-    animBtn.hidden = !onView || animX < 4;
+    animBtn.hidden = !onView || animX < 4 || (anim && anim.view() === s.id);
     if (!animBtn.hidden) Object.assign(animBtn.style, { left: `${animX}px`, top: `${at[1] + board.offsetTop}px`, transform: `scale(${k})`, transformOrigin: 'top left' });
     chips(at && !layers.raised() ? s : null, at);
     if (layers.raised()) open.hidden = animBtn.hidden = true;
@@ -826,6 +837,7 @@
       V.paintDrawing(c, lines, s.win, box, { level: lv, marked: w.marked });
       if (under && w.ghostIds.size) V.paintDrawing(c, V.derive(w.ghost, s).filter((p) => w.ghostIds.has(p.id)), s.win, box, { level: lv, ghost: true });
       V.paintStrokes(c, s.strokes || [], s.win, box);
+      if (isTrack(s) && !behind) V.trackMark(c, s, box);
       if (film) bench.paint(c, s, box, lv, c === ctx && !opaque);
       if (behind) { V.look.veil(c, s, box, 0.62, V.revision(state.entries)); c.globalAlpha = 1; V.look.shading(c, s, box, true); }
       if (s.kind === 'sheet' && !behind && !V.marks.back(s).length && !(s.strokes || []).length && !(s.rect.pics || []).length && lv !== 'card' && !s.rect.see) hint(c, box, ['Draw here.', 'Then say “this is a plan” or “this is an elevation”.']);
@@ -896,7 +908,7 @@
     const edges = V.table.want(shownSheets());         // the table grows as a sheet comes near its edge, and draws back
     if (!table) table = edges; else if (V.table.ease(table, edges, calm.matches ? 1 : 0.2)) draw();
     V.table.draw(ctx, table, v, state.view, prefs.table, !!max, max ? '' : inHand(), dpr);
-    let live3d = null;
+    let live3d = null, acting = null;                // acting: the view with the animation, where it is
     const seen = new Set(), near = new Set(), bars = [];
     const carried = gesture && gesture.kind === 'inside' ? O.stack(shownSheets(), gesture.s) : [];
     if (turnedId !== state.active) turnedId = null;
@@ -930,7 +942,8 @@
         note = 'loading…';
       } else if (lv === 'live') {
         // the live 3-D sits above the canvas, so only a view with nothing lying over it may be live
-        if (s.kind === 'view' && on && view3d && (!s.rect.pin || turnedId === s.id) && (max || !B.covered(shownSheets(), s))) {
+        if (anim && anim.view() === s.id) paintBody(ctx, s, r.body, 'live');
+        else if (s.kind === 'view' && on && view3d && (!s.rect.pin || turnedId === s.id) && (max || !B.covered(shownSheets(), s))) {
           live3d = { s, r };
           if (liveId !== s.id) wake();
           paintBody(ctx, s, r.body, Date.now() > restAt ? 'live' : 'paper');       // left alone, it is a picture too
@@ -949,7 +962,12 @@
         }
       }
       if (film) continue;                            // it has no title of its own: see the bar at the top
-      if (s.kind === 'view' && !r.folded && r.w >= 180 && (max || !B.covered(shownSheets(), s))) bars.push(barOf(s, r));
+      const plays = !!anim && anim.view() === s.id;
+      if (plays) {
+        acting = r;
+        if (!max && !r.folded && B.covered(shownSheets(), s) && anim.canvas().width > 1) { ctx.globalAlpha = F.ink(s.rect); ctx.drawImage(anim.canvas(), r.body.x, r.body.y, r.body.w, r.body.h); ctx.globalAlpha = 1; }      // a sheet lies over it
+      }
+      if (s.kind === 'view' && !plays && !r.folded && r.w >= 180 && (max || !B.covered(shownSheets(), s))) bars.push(barOf(s, r));
       if (max) {                                     // no title bar: the bar at the top names the sheet
         if (s.kind === 'view') { ctx.strokeStyle = '#2d2a26'; ctx.lineWidth = 1.5; ctx.strokeRect(r.x, r.body.y, r.w, r.h); }
         if (turn) ctx.restore();
@@ -985,7 +1003,7 @@
         ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
       }
       const film1 = O.stack(shownSheets(), s).find((q) => q.rect.test);
-      ctx.fillText((turn && turn.back ? 'the back' : named(s)) + O.note(shownSheets(), s) + (film1 ? ` · ${film1.name.toLowerCase()}` : '') + tag + stale, left, mid);
+      ctx.fillText((turn && turn.back ? 'the back' : named(s)) + O.note(shownSheets(), s) + (film1 ? ` · ${film1.name.toLowerCase()}` : '') + tag + (plays ? ` · 🎬 ${anim.track() ? anim.track().name : 'playing'}` : stale), left, mid);
       if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - control - room - 8 * z, mid); ctx.textAlign = 'left'; }
       ctx.restore();
       if (control) {
@@ -1006,6 +1024,7 @@
     place3d(live3d);
     bench.place();
     maxControls();
+    placeAnim(acting);
     V.versions.bars($('#viewbars'), bars);
     B.trim(cache, shownSheets(), seen, near);
     for (const id of stills.keys()) if (!near.has(id)) stills.delete(id);
@@ -1076,11 +1095,29 @@
   // What the animation panel gets: each version of the model, and the paths drawn on sheets (the tracks).
   function animData(id) {
     const latest = V.revision(state.entries), versions = [];
-    for (let r = 1; r <= latest; r++) { const m = V.replay(state.entries, r); if (m.parts.length) versions.push({ id: `v${r}`, label: `v${r}`, parts: m.parts }); }
-    const tracks = shownSheets().filter((q) => q.kind !== 'view' && q.strokes && q.strokes.length)
-      .map((q) => ({ id: q.id, letter: q.letter, name: `${q.letter ? q.letter + ' · ' : ''}${q.name} path`, strokes: q.strokes }));
-    return { versions, tracks };
+    for (let r = 0; r <= latest; r++) { const m = V.replay(state.entries, r); if (m.parts.length) versions.push({ id: `v${r}`, label: r ? `v${r}` : 'Start', parts: m.parts }); }      // an example starts with a model
+    const paths = shownSheets().filter(isTrack), s = sheetById(id);
+    paths.filter((q) => q.partial).forEach(fetchSheet);       // it joins the list once it is here
+    const tracks = paths.filter((q) => (q.strokes || []).length).map((q) => ({ id: q.id, name: `${q.letter ? q.letter + ' · ' : ''}${q.name}`, strokes: q.strokes }));
+    return { view: id, versions, tracks, track: s && s.rect.path, version: s && `v${V.versions.shown(s.rect, latest, viewRev)}` };
   }
+  // What the animation was made from; when it changes, the animation follows.
+  const animKey = () => `${mkey}|${shownSheets().filter(isTrack).map((q) => `${q.id}:${q.name}:${(q.strokes || []).map((k) => `${k.id}.${k.pts.length}`)}`)}`;
+  let animMade = '';
+  // Where the animation goes on this paint: in its 3-D view, or the whole screen when that view is maximized.
+  // seen: the view's place on the screen, if it is on it. A sheet lying over the view covers the animation too.
+  function placeAnim(seen) {
+    if (!anim || !anim.isOpen()) return;
+    const s = sheetById(anim.view());
+    if (!s || V.sheetHidden(s) || s.rect.folded) { anim.close(); return; }
+    if (animMade !== animKey()) { animMade = animKey(); anim.renew(animData(s.id)); }
+    if (max && maxSheet().id === s.id) { anim.place({ full: true, top: Math.round($('#maxBar').getBoundingClientRect().bottom + 6) }); return; }
+    if (max || !seen || layers.raised() || seen.body.w < 60) { anim.place(null); return; }
+    const b = seen.body;
+    anim.place({ x: b.x, y: b.y + board.offsetTop, w: b.w, h: b.h, scale: scaleOf(seen), use: state.active === s.id && !tinyOf(seen), locked: !!s.rect.lock, opacity: F.ink(s.rect), under: B.covered(shownSheets(), s) });
+  }
+  // A blank sheet to draw a path on.
+  function newTrack() { define(addSheet(), 'track', 'asked for from an animation'); toast('Draw one path, all the way round. It joins the animation’s list.'); }
   // The version log (version log.md, which is also on the GitHub page), in settings.
   async function loadVersionLog() {
     if (location.protocol === 'file:') { $('#versionLogNote').textContent = 'The version log is on the GitHub page for this project.'; return; }   // a file cannot be fetched
@@ -1094,7 +1131,9 @@
   }
   // The animation panel; a browser without WebGL is told so, rather than nothing happening.
   function openAnim(id) {
-    if (!anim || !anim.open(animData(id))) toast('The animation needs a browser that can show 3-D (WebGL).');
+    if (!anim || !anim.open(animData(id))) { toast('The animation needs a browser that can show 3-D (WebGL).'); return; }
+    animMade = animKey();
+    draw();
   }
   async function barPress(id, act) {
     const s = sheetById(id);
@@ -1647,7 +1686,7 @@
     if (!s || V.sheetHidden(s)) return;
     s.speech.push(said);
     if (d && d.letter && s.letter !== d.letter) toast(`There is no sheet ${d.letter} yet.`);
-    if (d && (!d.letter || d.letter === s.letter)) { define(s, d.kind, `said: “${d.words}”`); toast(`Sheet ${s.letter}: ${KINDS[d.kind]}.`); }
+    if (d && (!d.letter || d.letter === s.letter)) { define(s, d.kind, `said: “${d.words}”`); toast(`Sheet ${s.letter}: ${kindName(s)}.`); }
     else touch(s);
     panels();
   }
@@ -1702,7 +1741,7 @@
     $('#underlay').disabled = !drawing || !canUnder(s);
     $('#underlay').checked = !!s && !!s.rect.model;
     $('#record').disabled = !drawing && !V.voice.current();
-    $('#define').value = drawing && s.kind !== 'sheet' ? s.kind : '';
+    $('#define').value = !drawing || s.kind === 'sheet' ? '' : isTrack(s) ? 'track' : s.kind;
     $('#defHow').textContent = drawing && s.def ? `Defined: ${s.def.how}` : '';
     const grid = $('#grid'), step = drawing ? O.stack(shownSheets(), s).find(isDrawing).rect.grid || '' : '', listed = [...grid.options].some((q) => q.value === String(step));
     grid.options[grid.options.length - 1].textContent = listed ? 'Custom…' : `Custom: ${V.formatLength(step)}`;
@@ -1848,7 +1887,7 @@
       if (!s || s.partial || name === s.name) { panels(); return; }
       s.rect = Object.assign({}, s.rect, { named: !!name });
       if (!name) delete s.rect.named;
-      s.name = name || KINDS[s.kind] || '3-D view';
+      s.name = name || kindName(s) || '3-D view';
       cache.delete(s.id);
       touch(s); panels(); draw();
     });
@@ -2051,7 +2090,10 @@
       const s = sheetById(liveId);
       if (s) { s.rect = Object.assign({}, s.rect, { cam: Object.assign({}, view3d.camera) }); cache.delete(s.id); touch(s); }
     });
-    if (window.THREE) anim = V.createAnim(window.THREE);   // the 🎬 animation panel (js/anim.js)
+    if (window.THREE) anim = V.createAnim(window.THREE, {      // the 🎬 animation (js/anim.js)
+      redraw: draw, fresh: newTrack, closed: draw,
+      track(view, id) { const s = sheetById(view); if (s) { s.rect = Object.assign({}, s.rect, { path: id }); touch(s); } },      // each 3-D view keeps its own track
+    });
     let kept = null;
     try { kept = await V.store.get('prefs'); } catch (e) { fail(new Error('This browser will not keep anything after you close it.')); }
     if (kept) Object.assign(prefs, kept);
@@ -2098,7 +2140,7 @@
     loadNotes().catch(fail);
     loadVersionLog();
     // for the browser tests
-    window.vellum = { layers, bench, chest, addTest, pick, setTool, tool: () => tool, table: () => table, inUse, hit, fitAll, inserts: ins, askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
+    window.vellum = { anim: () => anim, openAnim, newTrack, layers, bench, chest, addTest, pick, setTool, tool: () => tool, table: () => table, inUse, hit, fitAll, inserts: ins, askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
   }
   start().catch(fail);
 })();

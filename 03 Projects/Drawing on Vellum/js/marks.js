@@ -78,7 +78,7 @@
       const seen = new Set(), g = (t.g || []).concat(m.g || []).filter((q) => { const k = JSON.stringify(q); return !seen.has(k) && seen.add(k); });
       if (g.length) out.wear.g = g.slice(-GHOSTS);
     }
-    for (const k of ['paper', 'test']) if (mine[k] === undefined && theirs[k] !== undefined) out[k] = theirs[k];
+    for (const k of ['paper', 'test', 'track', 'path']) if (mine[k] === undefined && theirs[k] !== undefined) out[k] = theirs[k];
     return out;
   }
   // Part of the key of a stored picture: what of these changes how the sheet looks.

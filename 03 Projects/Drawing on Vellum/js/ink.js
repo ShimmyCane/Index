@@ -104,7 +104,8 @@
   // "This is a plan", "sheet B is a side elevation", "Front view." Returns { kind, letter, words } or null.
   // Only a sentence that names the sheet counts, so "the plan is to add a perch" defines nothing.
   const TYPE = '((?:(?:front|top|(?:left |right )?side)[ -])?(?:floor[ -])?(?:plan(?![ -]+to\\b)|elevation)(?:[ -]view)?|(?:front|top|(?:left |right )?side)[ -]view|top[ -]down(?:[ -]view)?|sketch|section|(?:front|side)(?=\\s*(?:[.,;:!?]|$)))';
-  const NAMING = new RegExp('(?:\\bthis(?: one| sheet| page| drawing)? is|\\bit(?:\'s| is)|\\bhere(?:\'s| is)|\\b(?:sheet|page) [a-z]\\d? is|(?:^|[.,;!?]\\s*)(?:(?:and|now|okay|so) )?[a-z]\\d? is)\\s+(?:(?:a|an|the|my) )?' + TYPE + '\\b', 'g');
+  const PATH = '(?:(?:skating|skate|animation) )?(?:track|path)(?=\\s*(?:[.,;:!?]|$))';      // an animation follows it
+  const NAMING = new RegExp('(?:\\bthis(?: one| sheet| page| drawing)? is|\\bit(?:\'s| is)|\\bhere(?:\'s| is)|\\b(?:sheet|page) [a-z]\\d? is|(?:^|[.,;!?]\\s*)(?:(?:and|now|okay|so) )?[a-z]\\d? is)\\s+(?:(?:a|an|the|my) )?(?:' + TYPE + '\\b|(' + PATH + '))', 'g');
   const BARE = new RegExp('(?:^|[.;!?]\\s*)(?:(?:a|an) )?' + TYPE + '(?=\\s*(?:[.,;:!?]|$| of\\b))', 'g');
   function readDefinition(text) {
     const heard = { bee: 'b', be: 'b', sea: 'c', see: 'c', dee: 'd' }, digits = { one: '1', two: '2', three: '3' };
@@ -113,8 +114,8 @@
       .replace(/\b(sheet|page) ([a-z]) (one|two|three|\d)\b/g, (m, s, l, d) => `${s} ${l}${digits[d] || d}`);
     const found = [...clean.matchAll(NAMING), ...clean.matchAll(BARE)].sort((x, y) => x.index - y.index);
     if (!found.length) return null;
-    const hit = found[found.length - 1], type = hit[1];
-    const kind = /side|left|right/.test(type) ? 'side' : /front/.test(type) ? 'front' : /plan|top/.test(type) ? 'top' : /elevation/.test(type) ? 'front' : 'sketch';
+    const hit = found[found.length - 1], type = hit[1] || '';
+    const kind = !type ? 'track' : /side|left|right/.test(type) ? 'side' : /front/.test(type) ? 'front' : /plan|top/.test(type) ? 'top' : /elevation/.test(type) ? 'front' : 'sketch';
     const named = /(?:sheet|page) ([a-z]\d?)\b/.exec(clean) || /(?:^|[.,;!?]\s*)(?:(?:and|now|okay|so) )?([a-z]\d?) is\b/.exec(clean);
     return { kind, letter: named ? named[1].toUpperCase() : null, words: hit[0].replace(/^[.,;!?]\s*/, '') };
   }
@@ -138,7 +139,8 @@
     return out;
   }
   const UNITS = 'inches, x width, y depth (front to back), z up';
-  const hasSomething = (s) => s.kind !== 'view' && ((s.strokes || []).some((x) => !x.built) || (s.note || '').trim() || (s.speech || []).length || ((s.rect && s.rect.pics) || []).length > 0);
+  const hasSomething = (s) => s.kind !== 'view' && !(s.rect && s.rect.track) && (        // a skating track is not part of the model
+    (s.strokes || []).some((x) => !x.built) || (s.note || '').trim() || (s.speech || []).length || ((s.rect && s.rect.pics) || []).length > 0);
   // The pictures on a sheet, in the same inches as its strokes (up is +, as in readStroke). Corners in model inches.
   function readPictures(sheet) {
     const f = V.VIEWS[sheet.kind] || V.VIEWS.front, [x, y] = f.axes;
