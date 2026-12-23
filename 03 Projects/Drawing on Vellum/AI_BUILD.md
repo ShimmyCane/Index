@@ -50,6 +50,7 @@ This is a collaboration, a few steps at a time. Build what the sheets show, ask 
 ## Before you build
 
 - **Draw the strokes and look at them.** The package gives sizes and boxes, not shapes. In stored strokes the vertical is positive downward; in the package it is positive upward.
+- A sheet with `rect.track` true is a **skating track**: a path for the animation, not a part. It is not in the package. To draw one for the person, add a sheet of kind `top` with one closed stroke, `rect.track` true and a free letter; change no other row.
 - Use every sheet, and compare the plan, side and front with each other. A detail sketch may show a support, not another copy of the part.
 - Render the result from more than one angle before saving.
 

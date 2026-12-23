@@ -35,3 +35,10 @@
 - **Two answers need two rules.** For water a small gap is a hole; for telling inside from outside it must be closed. One grid for both gave wrong answers for one or the other.
 - **No figure, no answer.** Two boards had no stiffness worth trusting, so they are listed and disabled, not guessed.
 - **Check that things overlap, not that one is lower than another.** A layout check that assumed the gear sits at the foot of the page failed when it moved up a row, with nothing touching.
+
+## 2026-12-23 (1.3.0, animation on the board)
+- **Look for a request that was not in the notes.** He had asked for the animation in the panel before; it was in no note and was missed. When he says "I had requested", write the request in the convo at once.
+- **Do not offer everything because it is possible.** Any drawing can be a path, so all were listed, and the list made no sense. Let the person mark the few that are meant for it.
+- **Two kinds of delivery.** Drawings go to the database and show at once; code needs a merge. Say which part is where.
+- **Play each example, not only the sample.** The birds and pedals never played in the two examples: their models are version 0 and the loop began at 1.
+- **A class name is shared by the whole page.** `small` on the panel picked up a page rule and moved it 6 px. Measure a placed panel against its frame.

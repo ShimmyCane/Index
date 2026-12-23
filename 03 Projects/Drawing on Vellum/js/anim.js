@@ -1,15 +1,19 @@
-/* Drawing on Vellum: the animation panel. A skate model goes round a track on the ice, one copy per foot (feeders and bikes: js/anim_modes.js) (three.js
-   r160). The model is any version of the invention; the track is the figure 8, or a sheet's drawn path. Each foot
-   pushes, lifts its blade off the ice, swings it and sets it down. Nothing here writes the model. Opened from 🎬 on a
-   3-D view or from the view's bar. */
+/* Drawing on Vellum: the animation. It plays inside a 3-D view, in the view's own frame on the board; with that view
+   maximized it fills the screen and shows every control. A skate model goes round a track on the ice, one copy per
+   foot (feeders and bikes: js/anim_modes.js) (three.js r160). The model is any version of the invention; the track is
+   the figure 8, or a track sheet (rect.track). Each foot pushes, lifts its blade off the ice, swings it and sets it
+   down. Nothing here writes the model. js/app.js says where it goes on every paint (place). */
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
 
-  const LAP_SECONDS = 18;     // one lap at normal speed
-  const PUSHES = 8;           // pushes per lap, for each foot: long, strong strokes
+  const LAP_SECONDS = 18;     // one lap of the figure 8; a longer track takes longer, at the same speed
+  const PUSHES = 8;           // pushes in a lap of the figure 8, for each foot: long, strong strokes
+  const EIGHT = 917;          // the length of the figure 8, in inches
+  const ROOM = 300;           // a track drawn smaller than this across is enlarged, so a skater fits on it
   const STANCE = 3.2;         // the two skates side by side, this far either side of the skater's centre line
   const PUSH_OUT = 6;         // how far a pushing skate runs out to the side on the ice
+  const TIGHT = 70;           // on a curve tighter than this radius the push is shorter, so a small loop stays round
   const LIFT = 14;            // how high the free skate lifts off the ice in its swing (inches; the boot is 12)
   const KICK = 10;            // how far back it sweeps at the top of the swing
   const LEAN = 8;             // the skater leans into a curve: lean = curvature * LEAN, up to LEAN_MAX radians
@@ -68,6 +72,26 @@
     return cur;
   }
 
+  // A small drawing, made big enough to skate on. A large one keeps its size.
+  function roomy(raw) {
+    const span = (i) => Math.max(...raw.map((p) => p[i])) - Math.min(...raw.map((p) => p[i])), k = Math.max(1, ROOM / (Math.max(span(0), span(1)) || ROOM));
+    return raw.map((p) => [p[0] * k, p[1] * k]);
+  }
+  // On a track sheet: where the lap starts, and which way it goes.
+  function trackMark(c, sheet, box) {
+    const path = joinStrokes(sheet.strokes), k = box.w / sheet.win.w;
+    if (!path || path.length < 3) return;
+    const at = (p) => [box.x + (p[0] - sheet.win.u0) * k, box.y + (p[1] - sheet.win.v0) * k], a = at(path[0]), size = clamp(box.w * 0.02, 4, 16);
+    const b = at(path.find((p) => { const q = at(p); return Math.hypot(q[0] - a[0], q[1] - a[1]) > size * 2; }) || path[path.length - 1]), turn = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    c.save();
+    c.translate(a[0], a[1]);
+    c.rotate(turn);
+    c.fillStyle = '#ffe3a8'; c.strokeStyle = '#2d2a26'; c.lineWidth = Math.max(1, size * 0.14); c.lineJoin = 'round';
+    c.beginPath(); c.arc(0, 0, size * 0.62, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(size * 2.7, 0); c.lineTo(size * 1.2, -size * 0.75); c.lineTo(size * 1.2, size * 0.75); c.closePath(); c.fill(); c.stroke();
+    c.restore();
+  }
+
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
   // Smoothing (pencil jitter and joins between strokes) over about 1/80 of the path, then the path at equal
@@ -95,7 +119,8 @@
     // eased over a stretch of the path, so a skater leans in and out of a curve and does not snap over
     const ease = Math.round(n / 30);
     const curv = bend.map((_, i) => { let sum = 0; for (let d = -ease; d <= ease; d++) sum += bend[(i + d + n) % n]; return sum / (2 * ease + 1); });
-    return { id, name, pts, n, curv, step, total };
+    const laps = clamp(total / EIGHT, 0.5, 3);
+    return { id, name, pts, n, curv, step, total, seconds: LAP_SECONDS * laps, pushes: Math.max(4, Math.round(PUSHES * laps)) };
   }
 
   // Where a skate is at lap fraction f: its [x, z] on the track, the heading it faces, and the curvature there.
@@ -118,14 +143,14 @@
 
   // Where skate k (0 right, 1 left) is at lap fraction f, with its push at `cycle`: beside the centre line.
   function skate(track, f, cycle, k) {
-    const s = spot(track, f), p = push(frac(cycle * PUSHES + (k ? 0.5 : 0)));
-    const across = (k ? -1 : 1) * (STANCE + p.out);
+    const s = spot(track, f), p = push(frac(cycle * track.pushes + (k ? 0.5 : 0)));
+    const across = (k ? -1 : 1) * (STANCE + p.out * Math.min(1, 1 / (Math.abs(s.curv) * TIGHT || 1)));
     return { s, p, x: s.x + Math.cos(s.heading) * across - Math.sin(s.heading) * p.back, z: s.z - Math.sin(s.heading) * across - Math.cos(s.heading) * p.back };
   }
 
   // The marks the two blades leave in one lap: only where a blade is on the ice, so each lift is a gap.
   function traces(track) {
-    const out = [], steps = 1440;
+    const out = [], steps = 180 * track.pushes;
     for (let k = 0; k < 2; k++) {
       let last = null;
       for (let i = 0; i <= steps; i++) {
@@ -206,22 +231,26 @@
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(12, 8);
+    tex.repeat.set(30, 20);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   }
 
-  const NOTE = 'One skater per version ticked: the two skates push in turn, and the free one sweeps back and lifts high before it comes down. ◎ Follow stays close to the skater. Drag to turn the view; pinch or scroll to zoom.';
+  const NOTE = 'One skater per version ticked: the two skates push in turn, and the free one sweeps back and lifts high before it comes down. ◎ Follow stays close to the skater. Drag to turn the view; pinch or scroll to zoom. For a path of your own, set a drawing to “Skating track” in its Sheet panel.';
 
   V.joinStrokes = joinStrokes;
   V.makeTrack = makeTrack;
-  V.createAnim = function (THREE, doc) {
+  V.trackMark = trackMark;
+  // tell: { redraw() the board must paint again, track(view, id) a track was chosen, fresh() a new track sheet is wanted, closed() }
+  V.createAnim = function (THREE, tell, doc) {
     doc = doc || document;
+    tell = Object.assign({ redraw() {}, track() {}, fresh() {}, closed() {} }, tell);
+    let viewId = null, spotNow = null, turned = false, sizeTimer = 0;       // spotNow: where it is on the page, null while out of sight
     let built = null, open = false, loops = 0, playing = false, autoStop = null, raf = null, lastT = 0;
     let tracks = [], versions = [], track = null, feetCount = 0;
-    let mode = 'skate', act = null, follow = false, wide = 0;   // act: the scene of a model that is not a skate
+    let mode = 'skate', act = null, follow = false;   // act: the scene of a model that is not a skate
     const cam = { theta: 0.6, phi: 0.95, radius: 150, target: [0, 0, 0] };
-    const rigCache = new Map();   // version id -> [foot 0, foot 1], each { root, foot }, built once
+    const rigCache = new Map();   // version and its parts -> [foot 0, foot 1], each { root, foot }, built once
     const actCache = new Map();   // version id -> its bird or pedal scene, built once
 
     const make = (tag, props, kids) => {
@@ -235,7 +264,7 @@
     function build() {
       const canvas = doc.createElement('canvas');
       let renderer;
-      try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+      try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); }      // kept, for the board to paint when a sheet lies over it
       catch (e) { return null; }
       renderer.shadowMap.enabled = true;
       const scene = new THREE.Scene();
@@ -249,7 +278,7 @@
       Object.assign(sun.shadow.camera, { left: -300, right: 300, top: 240, bottom: -240, near: 10, far: 1200 });
       scene.add(sun);
 
-      const ice = new THREE.Mesh(new THREE.PlaneGeometry(900, 700), new THREE.MeshStandardMaterial({ color: 0xffffff, map: iceTexture(THREE, doc), roughness: 0.2 }));
+      const ice = new THREE.Mesh(new THREE.PlaneGeometry(2250, 1750), new THREE.MeshStandardMaterial({ color: 0xffffff, map: iceTexture(THREE, doc), roughness: 0.2 }));
       ice.rotation.x = -Math.PI / 2;
       ice.receiveShadow = true;
       scene.add(ice);
@@ -272,13 +301,14 @@
       const panel = make('div', { id: 'animPanel', hidden: true });
       const trackSel = make('select', { id: 'animTrack' });
       trackSel.setAttribute('aria-label', 'Track');
-      const playB = button('▶ Play', 'Play');
-      const pauseB = button('⏸ Pause', 'Pause');
-      const stopB = button('■ Stop', 'Back to the start and stop');
-      const closeB = button('✕ Close', 'Close the animation', 'go');
-      const zoomIn = button('＋', 'Zoom in on the ice');
-      const zoomOut = button('−', 'Zoom out from the ice');
-      const followB = button('◎ Follow', 'Keep the view on the skater, close up');
+      const worded = (id, sign, word, label, cls) => { const b = button('', label, cls); b.id = id; b.append(sign, make('span', { className: 'word', textContent: ` ${word}` })); return b; };      // the word goes in a small frame
+      const playB = worded('animPlay', '▶', 'Play', 'Play');
+      const pauseB = worded('animPause', '⏸', 'Pause', 'Pause');
+      const stopB = worded('animStop', '■', 'Stop', 'Back to the start and stop');
+      const closeB = worded('animClose', '✕', 'End', 'End the animation and show the 3-D view', 'go');
+      const zoomIn = button('＋', 'Zoom in on the ice', 'zoom');
+      const zoomOut = button('−', 'Zoom out from the ice', 'zoom');
+      const followB = worded('animFollow', '◎', 'Follow', 'Keep the view on the skater, close up');
       const versionBox = make('div', { id: 'animVersions', className: 'row' });
       versionBox.setAttribute('role', 'group');
       versionBox.setAttribute('aria-label', 'Which versions to show');
@@ -300,12 +330,23 @@
         camera.position.set(tx + cam.radius * Math.sin(cam.phi) * Math.sin(cam.theta), ty + cam.radius * Math.cos(cam.phi), tz + cam.radius * Math.sin(cam.phi) * Math.cos(cam.theta));
         camera.lookAt(tx, ty, tz);
       }
-      function size() {
-        const w = Math.max(stage.clientWidth, 1), h = Math.max(stage.clientHeight, 1);
-        renderer.setPixelRatio(Math.min(root.devicePixelRatio || 1, 2));
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
+      // The picture takes the size of its frame. While the board is being zoomed only its size on the page changes, so the
+      // old picture is stretched and a sharp one follows; a new shape is drawn at once. Returns true if the shape changed.
+      let now = { w: 0, h: 0 }, next = 0;          // next: the width a sharp picture is on its way for
+      function size(w, h) {
+        const shape = Math.abs(w / h - camera.aspect) > 0.01 || !now.w;
+        const set = () => {
+          now = { w, h };
+          next = 0;
+          renderer.setPixelRatio(Math.min(root.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h, false);
+        };
+        if (!shape && next && Math.abs(next - w) < 1) return false;      // asked for already: painting again does not put it off
+        clearTimeout(sizeTimer);
+        next = 0;
+        if (shape) { set(); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+        else if (Math.abs(now.w - w) > 1) { next = w; sizeTimer = setTimeout(() => { set(); show(); }, 120); }
+        return shape;
       }
       // A skate faces along the track, rolled into the curve; the push and the lift move it on its own.
       function place(rig, f) {
@@ -319,9 +360,9 @@
       function feetOn() {
         const out = [];
         versions.forEach((v, vi) => {
-          if (rigCache.has(v.id)) rigCache.get(v.id).forEach((r) => { r.root.visible = !!v.on; });
+          if (rigCache.has(v.key)) rigCache.get(v.key).forEach((r) => { r.root.visible = !!v.on; });
           if (!v.on) return;
-          if (!rigCache.has(v.id)) {
+          if (!rigCache.has(v.key)) {
             const pair = [0, 1].map((k) => {
               const root = new THREE.Group(), foot = new THREE.Group();
               foot.add(v.parts ? modelRig(THREE, v.parts) : sampleSkate(THREE, mats));
@@ -329,20 +370,22 @@
               scene.add(root);
               return { root, foot, k, vi };
             });
-            rigCache.set(v.id, pair);
+            rigCache.set(v.key, pair);
           }
-          for (const r of rigCache.get(v.id)) { r.vi = vi; out.push(r); }
+          for (const r of rigCache.get(v.key)) { r.vi = vi; out.push(r); }
         });
         return out;
       }
       // Draw the scene at the current lap.
       function show() {
+        if (!spotNow) return;
+        panel.dataset.playing = String(playing);
+        if (spotNow.under) tell.redraw();
         if (mode !== 'skate') {
           const u = frac(loops);
           if (act) { act.update(u); lap.textContent = `${act.label(u)}${playing ? '' : ' · paused'}`; }
           else lap.textContent = 'Tick a version above to see it move.';
           slider.value = String(Math.round(u * 1000));
-          playB.textContent = playing ? '▶ Playing' : '▶ Play';
           view();
           renderer.render(scene, camera);
           return;
@@ -358,7 +401,6 @@
         slider.value = String(Math.round(frac(loops) * 1000));
         const shown = feetCount;
         lap.textContent = shown ? `Lap ${Math.floor(loops) + 1}${playing ? '' : ' · paused'}` : 'Tick a version above to see it on the track.';
-        playB.textContent = playing ? '▶ Playing' : '▶ Play';
         if (follow) { const s = spot(track, loops); cam.target = [s.x, 6, s.z]; }
         view();
         renderer.render(scene, camera);
@@ -368,11 +410,11 @@
         const dt = lastT ? Math.min((now - lastT) / 1000, 0.1) : 0;
         lastT = now;
         if (playing) {
-          loops += dt / (act ? act.period : LAP_SECONDS);
+          loops += dt / (act ? act.period : track.seconds);
           if (autoStop !== null && loops >= autoStop) { loops = autoStop; autoStop = null; playing = false; }
         }
         show();
-        if (playing) raf = requestAnimationFrame(tick);
+        if (playing && spotNow) raf = requestAnimationFrame(tick);        // out of sight, it waits
       }
       ui.kick = () => { if (!raf) { lastT = 0; raf = requestAnimationFrame(tick); } };
       ui.show = show;
@@ -383,13 +425,19 @@
         guide.geometry = new THREE.BufferGeometry().setFromPoints(t.pts.map((p) => new THREE.Vector3(p[0], 0.05, p[1])));
         trackLine.geometry.dispose();
         trackLine.geometry = new THREE.BufferGeometry().setFromPoints(traces(t).flat().map((p) => new THREE.Vector3(p[0], 0.08, p[1])));
-        // look from the near side, not too low, and far enough back that the whole path is in the picture
+        follow = false;
+        followB.setAttribute('aria-pressed', 'false');
+        turned = false;
+        ui.look();
+      };
+      // Look from the near side, not too low, and far enough back that the whole path is in the picture.
+      ui.look = () => {
+        if (mode !== 'skate') { ui.frame(); return; }
+        const t = track;
         const xs = t.pts.map((p) => p[0]), zs = t.pts.map((p) => p[1]);
         const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
         ui.setTarget = () => { cam.target = [(x0 + x1) / 2, 0, (z0 + z1) / 2]; };
         ui.setTarget();
-        follow = false;
-        followB.setAttribute('aria-pressed', 'false');
         cam.theta = 0;
         cam.phi = 0.7;
         const tan = Math.tan(camera.fov * Math.PI / 360), edge = 14;
@@ -402,6 +450,7 @@
         ice.visible = trackLine.visible = guide.visible = skating;
         floor.visible = !skating;
         trackSel.hidden = followB.hidden = !skating;
+        panel.dataset.mode = mode;
         note.textContent = skating ? NOTE : '';
         actCache.forEach((a) => { a.group.visible = false; });
         act = null;
@@ -438,6 +487,7 @@
         if (!was) return;
         const before = [...pts.values()];
         pts.set(e.pointerId, [e.clientX, e.clientY]);
+        turned = true;
         if (pts.size === 1) { cam.theta -= (e.clientX - was[0]) * 0.008; cam.phi -= (e.clientY - was[1]) * 0.008; }
         else {
           const after = [...pts.values()];
@@ -449,16 +499,16 @@
       const up = (e) => pts.delete(e.pointerId);
       canvas.addEventListener('pointerup', up);
       canvas.addEventListener('pointercancel', up);
-      canvas.addEventListener('wheel', (e) => { e.preventDefault(); cam.radius *= Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)); show(); }, { passive: false });
+      canvas.addEventListener('wheel', (e) => { e.preventDefault(); turned = true; cam.radius *= Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)); show(); }, { passive: false });
 
       // Zoom from inside the panel as well as the wheel and pinch: the buttons move the camera in and out.
-      zoomIn.addEventListener('click', () => { cam.radius *= 0.8; show(); });
-      zoomOut.addEventListener('click', () => { cam.radius *= 1.25; show(); });
+      zoomIn.addEventListener('click', () => { turned = true; cam.radius *= 0.8; show(); });
+      zoomOut.addEventListener('click', () => { turned = true; cam.radius *= 1.25; show(); });
       followB.addEventListener('click', () => {
         follow = !follow;
         followB.setAttribute('aria-pressed', String(follow));
-        if (follow) { wide = cam.radius; cam.radius = 120; cam.phi = 1.25; }
-        else { cam.radius = wide; cam.phi = 0.7; ui.setTarget(); }
+        if (follow) { cam.radius = 120; cam.phi = 1.25; }
+        else { turned = false; ui.look(); }
         show();
       });
       playB.addEventListener('click', () => { playing = true; autoStop = null; ui.kick(); });
@@ -466,14 +516,37 @@
       stopB.addEventListener('click', () => { playing = false; autoStop = null; loops = 0; show(); ui.kick(); });
       closeB.addEventListener('click', () => api.close());
       slider.addEventListener('input', () => { loops = Math.floor(loops) + Number(slider.value) / 1000; show(); });
-      trackSel.addEventListener('change', () => { ui.setTrack(tracks[trackSel.selectedIndex]); show(); });
-      root.addEventListener('resize', () => { if (open) { size(); show(); } });
+      trackSel.addEventListener('change', () => {
+        const t = tracks[trackSel.selectedIndex];
+        if (!t) { trackSel.selectedIndex = tracks.indexOf(track); tell.fresh(); return; }       // “New track…”
+        ui.setTrack(t);
+        tell.track(viewId, t.id);
+        show();
+      });
+      // Where it goes: over its view on the board (quick), or the whole screen under the bar at the top (full).
+      ui.place = (at) => {
+        const slept = !spotNow;
+        spotNow = at;
+        panel.hidden = !at || !!at.under;
+        if (!at) return;
+        panel.className = at.full ? 'full' : `quick${at.use ? '' : ' idle'}${at.w / at.scale < 330 ? ' slim' : ''}${at.w / at.scale < 640 ? ' narrow' : ''}`;
+        const css = at.full ? { left: '0px', top: `${at.top}px`, width: '', height: '', opacity: '' } : { left: `${at.x}px`, top: `${at.y}px`, width: `${at.w}px`, height: `${at.h}px`, opacity: String(at.opacity) };
+        Object.assign(panel.style, css);
+        panel.style.setProperty('--k', String(at.full ? 1 : at.scale));
+        canvas.style.pointerEvents = at.full || (at.use && !at.locked) ? '' : 'none';      // a view not in use is moved with the board
+        const up = at.full ? 0 : Math.min(44 * at.scale, at.h * 0.14);          // the picture sits a little higher, clear of the controls
+        const shape = at.full ? size(Math.max(stage.clientWidth, 1), Math.max(stage.clientHeight, 1)) : size(at.w, at.h);
+        if (up) camera.setViewOffset(at.w, at.h, 0, up, at.w, at.h); else camera.clearViewOffset();
+        if (shape && !turned && !follow) ui.look();
+        if (slept || shape) show();
+        if (slept) ui.kick();
+      };
       return ui;
     }
 
     // The track list and the version boxes, from what the open call gives.
     function fill(trackId) {
-      built.trackSel.replaceChildren(...tracks.map((t, i) => make('option', { value: String(i), textContent: t.name })));
+      built.trackSel.replaceChildren(...tracks.map((t, i) => make('option', { value: String(i), textContent: t.name })), make('option', { value: 'new', textContent: '＋ New track…' }));
       built.trackSel.selectedIndex = Math.max(0, tracks.findIndex((t) => t.id === trackId));
       built.versionBox.replaceChildren(...versions.map((v) => {
         const box = make('input', { type: 'checkbox', checked: !!v.on });
@@ -490,46 +563,62 @@
       }));
     }
 
+    // tracks: [{ id, name, strokes }]; versions: [{ id, label, parts }] (parts null: the sample skate). The figure 8 is
+    // always first in the list. on: the version ticked to start with, else the latest.
+    function take(o, on) {
+      const drawn = (o.tracks || []).map((t) => { const raw = joinStrokes(t.strokes); return raw && raw.length > 2 ? { id: t.id, name: t.name, raw: roomy(raw) } : null; }).filter(Boolean);
+      tracks = [{ id: 'figure8', name: 'Figure 8', raw: sampleFigure8() }, ...drawn].map((t) => makeTrack(t.id, t.name, t.raw));
+      versions = (o.versions && o.versions.length ? o.versions : [{ id: 'sample', label: 'Sample skate', parts: null }]).map((v) => Object.assign({}, v, { key: `${v.id}:${JSON.stringify(v.parts)}` }));
+      versions.forEach((v, i) => { v.on = on ? on(v) : i === versions.length - 1; });
+      if (!versions.some((v) => v.on)) versions[versions.length - 1].on = true;
+      mode = V.animMode ? V.animMode(versions[versions.length - 1].parts) : 'skate';
+    }
+
     const api = {
-      // tracks: [{ id, name, strokes }] or [{ id, name, pts }]; versions: [{ id, label, parts }] (parts null: the sample skate);
-      // track: the id to start on, else the figure 8, which is always first in the list.
+      // Starts it in a 3-D view: opts { view, tracks, versions, track, version }. It is seen once it has been placed.
       open(opts) {
         const o = opts || {};
-        const drawn = (o.tracks || []).map((t) => {
-          const raw = t.pts || joinStrokes(t.strokes);
-          return raw && raw.length > 2 ? { id: t.id, name: t.name, raw } : null;
-        }).filter(Boolean);
-        tracks = [{ id: 'figure8', name: 'Figure 8', raw: sampleFigure8() }, ...drawn].map((t) => makeTrack(t.id, t.name, t.raw));
-        const vs = (o.versions || []).map((v) => Object.assign({}, v));
-        versions = vs.length ? vs : [{ id: 'sample', label: 'Sample skate', parts: null }];
-        // the latest version is on to start; the others are off until they are ticked
-        versions.forEach((v, i) => { v.on = i === versions.length - 1; });
-        mode = V.animMode ? V.animMode(versions[versions.length - 1].parts) : 'skate';
         if (!built) built = build();
         if (!built) return false;
+        take(o, o.version ? (v) => v.id === o.version : null);
         rigCache.forEach((pair) => pair.forEach((r) => { r.root.visible = false; }));   // only the versions asked for show
         const want = tracks.find((t) => t.id === o.track) || tracks[0];
         fill(want.id);
-        built.panel.hidden = false;
+        viewId = o.view;
         open = true;
-        built.size();             // first, so the camera knows the shape of the stage
-        built.setTrack(want);
-        built.setScene();
-        built.frame();
         loops = 0;
+        built.setScene();
+        built.setTrack(want);
         autoStop = 2;            // it plays two laps, then waits for Play
         playing = true;
-        built.kick();
+        if (spotNow) built.kick();
         return true;
       },
+      // The sheets or the model changed while it is open: the same track and versions stay chosen.
+      renew(o) {
+        if (!open) return;
+        const was = track.id, ticked = new Set(versions.filter((v) => v.on).map((v) => v.id)), same = JSON.stringify(track.pts);
+        take(o, (v) => ticked.has(v.id));
+        rigCache.forEach((pair) => pair.forEach((r) => { r.root.visible = false; }));
+        const want = tracks.find((t) => t.id === was) || tracks[0];
+        fill(want.id);
+        built.setScene();
+        if (want.id === was && JSON.stringify(want.pts) === same) track = want; else built.setTrack(want);
+        built.show();
+      },
+      // Where to show it on this paint: { x, y, w, h, scale, use, locked, opacity, under } on the board, { full, top }, or null.
+      place(at) { if (open) built.place(at); },
       close() {
-        if (!built) return;
-        built.panel.hidden = true;
-        open = false;
-        playing = false;
-        autoStop = null;
+        if (!open) return;
+        built.place(null);
+        open = playing = false;
+        viewId = autoStop = null;
+        tell.closed();
       },
       isOpen: () => open,
+      view: () => viewId,
+      track: () => (open && mode === 'skate' ? track : null),
+      canvas: () => (built ? built.canvas : null),
     };
     return api;
   };
