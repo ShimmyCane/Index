@@ -37,3 +37,9 @@ READ (aloud if needed) -> DO (tap, order, find the sentence) -> WRITE or TELL ->
 - The texts and questions are original and drafted by the tutor. **A grown-up should try them before trusting the level labels.** Reading levels were not measured.
 - A tablet cannot hear a child read. Listening to reading aloud is the grown-up's job.
 - The read-aloud voice is the device's own; how it sounds varies, and it was not tested on an iPad.
+
+## One word at a time (added 2026-12-23)
+- Copied from the speed reader in Felix Gear Wars (`lore.html`, same author): words in one place, the eye's letter marked, speed set by a slider.
+- Evidence: [Rayner and others, 2016](https://journals.sagepub.com/doi/pdf/10.1177/1529100615623267) (seen as a search summary, not opened) found little support for speed reading as a way to understand more, and that removing eye movements tends to hurt recall at faster speeds. Gear Wars' own note says much the same.
+- So: off by default, not offered in kindergarten, started slow (grade 1: 50 words a minute, up to grade 5: 140; adults on passages: 250, others 120). These speeds are a judgement, not a standard.
+- To find out whether it helps one reader: the grown-up note after each lesson says how it was read and how many tries were missed. Compare a few of each.

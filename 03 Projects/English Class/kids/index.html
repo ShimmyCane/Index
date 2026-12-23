@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>English Class: Kids K-5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?b=2026-12-22-22">
-<link rel="stylesheet" href="kids.css?b=2026-12-22-22">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?b=2026-12-23-23">
+<link rel="stylesheet" href="kids.css?b=2026-12-23-23">
 </head>
 <body>
 
@@ -42,7 +42,7 @@
     <h2 id="lTitle"></h2>
     <p id="lGoal" class="goal"></p>
     <div class="story">
-      <button id="readAll" class="big" type="button">🔊 Read to me</button>
+      <div class="storyTools"><button id="readAll" class="plainBtn" type="button">Read to me</button><div id="speedSlot" class="speed"></div></div>
       <div id="passage"></div>
     </div>
     <div id="dots" class="dots" aria-hidden="true"></div>
@@ -61,15 +61,16 @@
   </section>
   <section class="dsec">
     <h3>For grown-ups</h3>
-    <p class="hint">Stars stay on this device. What a child writes is saved here too. To send it to the family database, open the English Class home page, sign in and choose that child.</p>
+    <p class="hint">Lesson ticks stay on this device. What a child writes is saved here too. To send it to the family database, open the English Class home page, sign in and choose that child.</p>
     <label class="check"><input type="checkbox" id="showErrors"> Show errors (at the bottom of the page)</label>
-    <p class="hint">Build 2026-12-22-22.</p>
+    <p class="hint">Build 2026-12-23-23.</p>
   </section>
 </aside>
 
 <section id="errors" class="errors" hidden aria-label="Errors"><h3>Errors</h3><ul id="errorList" class="list"></ul></section>
 
-<script src="../js/k5.js?b=2026-12-22-22"></script>
-<script src="kids.js?b=2026-12-22-22"></script>
+<script src="../js/speedread.js?b=2026-12-23-23"></script>
+<script src="../js/k5.js?b=2026-12-23-23"></script>
+<script src="kids.js?b=2026-12-23-23"></script>
 </body>
 </html>

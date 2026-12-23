@@ -29,3 +29,8 @@ Project-specific lessons, dated. General lessons are promoted to `04 AI/lessons_
 1. **Keep lessons as data and generate the plan from it.** One JSON file drives the page and the printed lesson plans, so they cannot disagree.
 2. **A browser test that plays every lesson** from the data file finds broken answers and tiles before a child does.
 3. **For young children, put AI on the grown-up's side.** A copy-out coaching question with no name and no child's writing.
+
+## 2026-12-23
+
+1. **For reading work, keep the frame plain.** Colour, shape and stars competed with the words.
+2. **Copy a working feature from the other repo before designing a new one,** and carry its research note with it.

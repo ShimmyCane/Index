@@ -6,9 +6,10 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-22-22';
+  var BUILD = '2026-12-23-23';
   /* Version log, newest first. Every merge that changes the app adds a line here and bumps BUILD and the ?b= labels in index.html. */
   var VERSION_LOG = [
+    ['2026-12-23-23', 'Plain reading look. One word at a time (speed reading) on passages and Story steps.'],
     ['2026-12-22-22', 'Story steps: lessons for kindergarten to grade 5, with read-to-me, and a note for the grown-up.'],
     ['2026-12-12-21', 'Practice page: ten ideas to try (pick one, link two, same-day check, and seven more), each with a yes or no.'],
     ['2026-12-12-20', 'Quick practice has a four-week plan with daily ticks, and quick one-to-two-minute drills.'],
@@ -645,6 +646,7 @@
     if (open) { lastItem = { id: id, label: panel.querySelector('.phead span').textContent }; setPos(id, '', ''); }
     var btn = panel.querySelector('.phead'), body = panel.querySelector('.pbody');
     body.hidden = !open;
+    if (!open && window.ECSpeed) window.ECSpeed.stop();
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     btn.querySelector('.mark').textContent = open ? '▾' : '▸';
     var state = load('panels', {}); state[id] = open; store('panels', state);
@@ -725,7 +727,12 @@
     var p = list[passageIndex];
     var box = $('passageBox'); clear(box);
     box.appendChild(el('p', { cls: 'hint', text: (p.title || 'Passage') + (p.author ? ', ' + p.author : '') + (p.year ? ' (' + p.year + ')' : '') + '. Public domain.' }));
-    box.appendChild(el('p', { cls: 'passage', text: p.text }));
+    var body = el('p', { cls: 'passage', text: p.text });
+    if (window.ECSpeed) {
+      box.appendChild(window.ECSpeed.make(function () { return p.text; },
+        function (on) { body.classList.toggle('veiled', on); }, currentBand() === 'adult' ? 250 : 120));
+    }
+    box.appendChild(body);
     p.questions.forEach(function (q) { box.appendChild(questionBlock(q)); });
     var tabs = $('passageTabs'); clear(tabs);
     var prev = el('button', { text: '‹ Previous', attrs: { type: 'button' } });

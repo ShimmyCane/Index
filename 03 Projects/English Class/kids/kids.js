@@ -8,7 +8,8 @@
   var REVISIT_DAYS = 7;
   var errs = [];
   var state = load('k5', { learner: null, names: [], grade: {}, done: {} });
-  var cfg = load('k5cfg', { sound: true, rate: 0.85, showErrors: false });
+  var SPEEDS = { '1': 50, '2': 80, '3': 100, '4': 120, '5': 140 };
+  var cfg = load('k5cfg', { sound: false, rate: 0.85, showErrors: false });
   var cur = null; // { lesson, step, misses, stars }
 
   function $(id) { return document.getElementById(id); }
@@ -56,7 +57,7 @@
   }
   function speak(text) {
     if (!window.speechSynthesis) return;
-    speechSynthesis.cancel();
+    window.ECSpeed.stop(); speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, ''));
     u.lang = 'en-US'; u.rate = Number(cfg.rate);
     speechSynthesis.speak(u);
@@ -79,7 +80,7 @@
     var me = learner();
     if (!me || !me.member) return null;
     var s = load('submissions', []).filter(function (x) { return x.ref === 'K5-' + id && x.member === me.member; })[0];
-    return s ? { stars: 0, at: s.at } : null;
+    return s ? { at: s.at } : null;
   }
 
   function show(id) { ['pick', 'list', 'lesson'].forEach(function (s) { $(s).hidden = !(s === id || (id === 'list' && s === 'pick')); }); }
@@ -93,7 +94,7 @@
     });
     var g = $('grades'); clear(g);
     K5.levels.forEach(function (lv) {
-      var b = button('pill', lv.emoji + ' ' + (lv.id === 'K' ? 'K' : 'Grade ' + lv.id), function () {
+      var b = button('pill', (lv.id === 'K' ? 'K' : 'Grade ' + lv.id), function () {
         if (!state.learner) { $('newName').focus(); return; }
         state.grade[state.learner] = lv.id; save();
       });
@@ -114,7 +115,7 @@
       b.appendChild(el('span', null, ls.goal));
       if (d) {
         var old = (Date.now() - Date.parse(d.at)) / 86400000 >= REVISIT_DAYS;
-        b.appendChild(el('span', null, (d.stars ? new Array(d.stars + 1).join('⭐') : '✔ done') + (old ? ' · try again?' : '')));
+        b.appendChild(el('span', null, '✓ done' + (old ? ' · try again?' : '')));
       }
       box.appendChild(b);
     });
@@ -128,6 +129,12 @@
     $('lTitle').textContent = ls.title;
     $('lGoal').textContent = ls.goal;
     renderPassage(); renderStep();
+    var tools = $('speedSlot'); clear(tools);
+    var def = SPEEDS[level().id];
+    if (def) tools.appendChild(window.ECSpeed.make(
+      function () { return ls.read.join(' '); },
+      function (on) { $('passage').classList.toggle('veiled', on); },
+      def, function (wpm) { cur.oneAt = wpm; }));
     window.scrollTo(0, 0);
   }
   function renderPassage(onTap) {
@@ -143,7 +150,7 @@
     ls.steps.forEach(function (_, i) { dots.appendChild(el('i', i <= cur.step ? 'on' : '')); });
     var box = $('step'); clear(box);
     box.appendChild(el('h2', null, s.q));
-    box.appendChild(button('pill', '🔊 Hear it', function () {
+    box.appendChild(button('pill', 'Hear it', function () {
       speak(s.q + (s.options ? '. ' + s.options.join('. ') : ''));
     }));
     var say = el('p', 'say'); say.setAttribute('aria-live', 'polite');
@@ -163,6 +170,7 @@
   }
   function answer(ok, btn, s, say) {
     if (cur.solved) return;
+    window.ECSpeed.stop();
     if (!ok) {
       cur.missed++;
       btn.classList.add('wrong'); tone([220]);
@@ -236,18 +244,19 @@
   function next() { cur.solved = false; cur.step++; renderStep(); }
   function finish() {
     var ls = cur.lesson;
-    var stars = cur.missed === 0 ? 3 : (cur.missed <= 2 ? 2 : 1);
+    var missed = cur.missed;
     state.done[state.learner] = state.done[state.learner] || {};
-    state.done[state.learner][ls.id] = { stars: stars, at: new Date().toISOString() };
+    state.done[state.learner][ls.id] = { missed: missed, oneAt: cur.oneAt || 0, at: new Date().toISOString() };
     store('k5', state);
-    tone([523, 659, 784, 1046]);
     renderPassage();
     var box = $('step'); clear(box);
-    box.appendChild(el('p', 'stars', new Array(stars + 1).join('⭐')));
+    box.appendChild(el('p', 'stars', '✓ Done'));
     box.appendChild(el('h2', null, 'You did it, ' + learner().name + '!'));
     if (cur.lost) box.appendChild(el('p', 'say', 'This device could not keep the writing. Copy it somewhere before leaving.'));
     var g = el('div', 'grown');
     g.appendChild(el('h3', null, 'For your grown-up'));
+    g.appendChild(el('p', null, 'This time: ' + (cur.oneAt ? 'one word at a time, ' + cur.oneAt + ' words a minute' : 'read as a page') +
+      '; ' + (missed ? missed + (missed === 1 ? ' try' : ' tries') + ' missed.' : 'every answer right first time.')));
     g.appendChild(el('p', null, 'Away from the screen: ' + ls.off));
     g.appendChild(el('p', null, 'Praise: ' + ls.praise));
     g.appendChild(el('p', null, 'Ask: ' + ls.ask));
@@ -264,7 +273,7 @@
     box.appendChild(button('big', 'All lessons', leave));
     cur.solved = false;
   }
-  function leave() { if (window.speechSynthesis) speechSynthesis.cancel(); cur = null; renderList(); }
+  function leave() { window.ECSpeed.stop(); if (window.speechSynthesis) speechSynthesis.cancel(); cur = null; renderList(); }
 
   function drawer(open) {
     $('drawer').hidden = !open; $('sheetBg').hidden = !open;
