@@ -31,7 +31,7 @@
   // now under them, so they stay true to it. from: the window before, to: after (see shift).
   function carry(strokes, from, to) {
     const k = to.w / from.w, near = (n) => Math.round(n * 1000) / 1000;
-    return strokes.map((s) => Object.assign({}, s, { pts: s.pts.map((p) => [near(to.u0 + (p[0] - from.u0) * k), near(to.v0 + (p[1] - from.v0) * k), ...p.slice(2)]) }));
+    return strokes.map((s) => Object.assign({}, s, { pts: s.pts.map((p) => [near(to.u0 + (p[0] - from.u0) * k), near(to.v0 + (p[1] - from.v0) * k), ...p.slice(2)]) }, s.h ? { h: near(s.h * k) } : null, s.box ? { box: near(s.box * k) } : null));
   }
   // The window for a grid of this many inches: unchanged if 8 to 64 squares fit across it, or else zoomed to 24,
   // about the origin when that is in sight.

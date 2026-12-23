@@ -832,17 +832,17 @@
     const S = (p) => [p[0] * k + ox, p[1] * k + oy];
     const ac = { factor: f, measure: D.measure, caps: true, roundTo: 1 / 16 };
     const annoPx = Math.max(PAPER.line * f * k, 0.75);
-    const list = D.clean(items);
+    const list = D.clean(items), alpha = place && finite(place.alpha) ? place.alpha : 1;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = alpha;
     list.forEach((it) => { if (it.kind === 'image') drawImage(ctx, it, S, k); });
     list.forEach((it) => {
       if (it.kind === 'image') return;
       const ink = penOf(it);
       ctx.strokeStyle = ink;
       ctx.fillStyle = ink;
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = alpha;
       if (it.kind === 'stroke') strokeItem(ctx, it, S, k);
       else if (it.kind === 'line' || it.kind === 'rect') {
         const pts = it.kind === 'rect'
@@ -856,8 +856,17 @@
       else if (it.kind === 'dim') paintPrims(ctx, dimPrims(it, ac), S, k, annoPx);
       else if (it.kind === 'hatch') paintPrims(ctx, hatchPrimsCached(it, f), S, k, annoPx);
     });
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = alpha;
   };
+
+  // The primitives of one note, dimension or hatch in real inches, and the corners of a text one, for picking (js/cad.js).
+  D.prims = function (it, factor) {
+    const f = posOr(factor, 1), ac = { factor: f, measure: D.measure, caps: true, roundTo: 1 / 16 };
+    if (it.kind === 'note') return noteLayout(it, ac).prims;
+    if (it.kind === 'dim') return dimPrims(it, ac);
+    return it.kind === 'hatch' ? hatchPrims(it, f) : [];
+  };
+  D.textCorners = (p) => textCorners(p, { measure: D.measure });
 
   // Draws items to fit a canvas of w by h CSS pixels, centred, with pad pixels round the edge. Clears to paper first.
   D.drawFit = function (ctx, items, factor, w, h, pad) {

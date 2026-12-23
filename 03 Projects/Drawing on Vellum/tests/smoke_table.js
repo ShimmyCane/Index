@@ -23,24 +23,24 @@ run(async (browser) => {
     await p.mouse.click(...await lies(p, 'b2'));
     assert.strictEqual(await held(p), 'b2');
     assert.strictEqual(await p.getAttribute('[data-tool="pencil"]', 'aria-pressed'), 'false');
-    assert.strictEqual(await p.getAttribute('[data-own="b2"]', 'aria-pressed'), 'true');
+    assert.deepStrictEqual([await p.getAttribute('#chestOpen', 'aria-pressed'), await p.textContent('#chestOpen small')], ['true', await p.evaluate(() => window.VL.tools.TOOLS.b2.short)], 'the 🧰 button shows what is in the hand');
     await p.mouse.click(...await lies(p, 'b2'));
     assert.strictEqual(await held(p), 'pencil');
     await p.mouse.click(...await lies(p, 'chest'));
     assert.ok(await p.isVisible('#chest'), 'the toolchest on the table opens the drawers');
     assert.deepStrictEqual(await layout(p, '#chest'), []);
     await shot(d, `${size}-3-chest`);
-    // Five beside the usual tools; a sixth waits for full screen
+    // None of my buttons on the board: they are for full screen
     await p.click('[data-drawer="Pens"]');
     await p.click('[data-keep="marker"]');
     assert.strictEqual(await p.textContent('[data-keep="marker"]'), '✓ In full screen');
-    assert.strictEqual(await p.$$eval('#myTools [data-own]', (l) => l.length), 5);
+    assert.strictEqual(await p.$$eval('#myTools [data-own]', (l) => l.length), 0);
     await p.click('[data-keep="bold"]');
-    assert.deepStrictEqual(await p.$$eval('#myTools [data-own]', (l) => l.map((b) => b.dataset.own)), ['hb', 'b2', 'tri', 'shield', 'marker']);
+    assert.deepStrictEqual(await p.evaluate(() => window.VL.tools.own(window.vellum.prefs.mine)), ['hb', 'b2', 'tri', 'shield', 'marker'], 'bold was mine already, so it comes off');
     await p.click('[data-pick="bold"]');
     assert.deepStrictEqual([await held(p), await p.isVisible('#chest')], ['bold', false]);
     if (size !== 'laptop') { assert.deepStrictEqual([d.errors, fake.problems], [[], []]); await d.context.close(); return; }
-    ok('the table, its edges, picking up, the toolchest and five buttons of my own, at three sizes');
+    ok('the table, its edges, picking up, the toolchest and choosing my own buttons, at three sizes');
 
     // The line each tool leaves
     await show(p);

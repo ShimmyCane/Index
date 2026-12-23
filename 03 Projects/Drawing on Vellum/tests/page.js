@@ -56,6 +56,13 @@ async function draw(d, shares, steps) {
 }
 const show = async (page) => { await page.evaluate(() => window.vellum.fit([window.vellum.inUse()])); await page.waitForTimeout(80); };
 const inUse = (page) => page.evaluate(() => { const s = window.vellum.inUse(); return JSON.parse(JSON.stringify(Object.assign({}, s, { thumb: undefined }))); });
+// A tool out of the toolchest, as a hand would take it; Redo and Insert are in there too.
+async function take(page, id) {
+  await page.click('#chestOpen');
+  if (!(await page.isVisible(`[data-pick="${id}"]`))) await page.click(`[data-drawer="${await page.evaluate((t) => window.VL.tools.TOOLS[t].group, id)}"]`);
+  await page.click(`[data-pick="${id}"]`);
+}
+const redo = async (page) => { await page.click('#chestOpen'); await page.click('#redoStroke'); await page.click('#chestClose'); };
 async function signIn(page) {
   await page.click('#gear');
   await page.fill('#email', 'someone@example.com');
@@ -82,4 +89,4 @@ const run = (main) => (async () => {
 const SIZES = { phone: [390, 844], tablet: [820, 1180], laptop: [1366, 860] };
 const shooter = (dir) => async (d, name) => { if (dir) await d.page.screenshot({ path: path.join(dir, `${name}.png`) }); };
 const ok = (name) => console.log('ok', name);
-module.exports = { fakeDatabase, device, places, draw, show, inUse, signIn, layout, run, SIZES, shooter, ok };
+module.exports = { fakeDatabase, device, places, draw, show, inUse, take, redo, signIn, layout, run, SIZES, shooter, ok };

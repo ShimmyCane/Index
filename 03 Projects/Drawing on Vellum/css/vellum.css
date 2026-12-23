@@ -1,5 +1,5 @@
 /* Drawing on Vellum: paper and ink (studio track). Targets at least 48 px for the iPad. */
-:root { --ink: #2d2a26; --paper: #eaf5f4; --card: #fffdf7; --line: #2d2a26; --red: #c2461f; --side: 320px; color-scheme: light; }
+:root { --ink: #2d2a26; --paper: #e9f5f5; --card: #fffdf7; --line: #2d2a26; --red: #c2461f; --side: 320px; color-scheme: light; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; overscroll-behavior: none; }
@@ -21,17 +21,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 #live3d { position: fixed; z-index: 1; overflow: hidden; }
 #live3d canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 #toolRows { position: fixed; left: 10px; bottom: 10px; z-index: 3; display: flex; flex-wrap: wrap-reverse; gap: 8px 22px; max-width: calc(100% - 90px); pointer-events: none; }
-#tools, #myTools, #advRow { display: flex; gap: 6px; pointer-events: auto; }
-#advRow { flex-wrap: wrap; }
-#advRow[hidden] { display: none; }
-#advRow button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 52px; min-height: 56px; padding: 0 6px; box-shadow: 0 3px 0 var(--line); }
-#advRow button[aria-pressed="true"] { background: #ffe3a8; }
-#advRow small { font-size: 11px; }
-/* ⋯ More is a tab on top of the tools, so no row gets longer: it pulls up one more. */
-#advOpen { position: absolute; left: 0; bottom: calc(100% + 6px); display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 76px; min-height: 48px; padding: 0 8px; box-shadow: 0 3px 0 var(--line); pointer-events: auto; }
-#advOpen small { font-size: 12px; }
-#advOpen[aria-expanded="true"] { background: #ffe3a8; }
-body.maxed #advOpen { position: static; order: 4; }      /* in full screen it joins the row, so it never lies on the drawing */
+#tools, #myTools { display: flex; gap: 6px; pointer-events: auto; }
+#myTools[hidden] { display: none; }
 #measureScale { position: fixed; z-index: 3; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 22px; font-weight: 700; background: #ffe3a8; box-shadow: 0 3px 0 var(--line); }
 #scaleBar input[type="text"] { width: 120px; min-height: 48px; }
 #scaleBar button, #liftBar button { min-height: 48px; }

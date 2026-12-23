@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Drawing on Vellum</title>
-  <link rel="stylesheet" href="css/vellum.css?b=1.4.0">
-  <link rel="stylesheet" href="css/insert.css?b=1.4.0">
-  <link rel="stylesheet" href="css/detail.css?b=1.4.0">
-  <link rel="stylesheet" href="css/splat.css?b=1.4.0">
-  <link rel="stylesheet" href="css/table.css?b=1.4.0">
+  <link rel="stylesheet" href="css/vellum.css?b=1.5.0">
+  <link rel="stylesheet" href="css/insert.css?b=1.5.0">
+  <link rel="stylesheet" href="css/detail.css?b=1.5.0">
+  <link rel="stylesheet" href="css/splat.css?b=1.5.0">
+  <link rel="stylesheet" href="css/table.css?b=1.5.0">
 </head>
 <body>
   <header>
@@ -59,18 +59,20 @@
   </div>
 
   <div id="toolRows">
-    <button type="button" id="advOpen" aria-expanded="false" aria-controls="advRow" title="More: redo, and every tool in one row">⋯<small>More</small></button>
   <nav id="tools" aria-label="Drawing tools">
     <button type="button" data-tool="pencil" title="Pencil (P)">✏️<small>Pencil</small></button>
     <button type="button" data-tool="hand" title="Move (H)">✋<small>Move</small></button>
     <button type="button" data-tool="erase" title="Erase (E)">⌫<small>Erase</small></button>
-    <button type="button" id="insertOpen" title="Insert a photo, a sketch detail or a splat" aria-haspopup="true" aria-expanded="false">🖼️<small>Insert</small></button>
     <button type="button" id="talk" title="Record while you draw">🎙<small>Talk</small></button>
-    <button type="button" id="undoStroke" title="Remove the last stroke">↶<small>Stroke</small></button>
+    <button type="button" id="undoStroke" title="Undo the last change (Ctrl+Z)">↶<small>Undo</small></button>
     <button type="button" id="fit" title="Show every sheet. Again: the whole table (F)">⤢<small>Fit</small></button>
+    <button type="button" id="chestOpen" aria-expanded="false" aria-controls="chest" title="The toolchest: every tool, Insert and Redo">🧰<small>Tools</small></button>
   </nav>
-  <nav id="myTools" aria-label="My own tools"></nav>
-  <nav id="advRow" aria-label="More: redo and every tool" hidden></nav>
+  <nav id="myTools" aria-label="My own tools" hidden></nav>
+  </div>
+  <div id="chestActs" hidden>
+    <button type="button" id="insertOpen" title="Insert a photo, a sketch detail or a splat" aria-haspopup="true" aria-expanded="false">🖼️ Insert</button>
+    <button type="button" id="redoStroke" title="Put back what Undo took back (Ctrl+Shift+Z)" disabled>↷ Redo</button>
   </div>
   <div id="chest" role="dialog" aria-label="Toolchest" hidden></div>
   <div id="insertMenu" role="menu" aria-label="Insert" hidden>
@@ -94,6 +96,21 @@
     <button type="button" id="pickUnder" title="Move the picture to its own sheet under this one">Underlay</button>
     <button type="button" id="pickRemove">Remove</button>
     <button type="button" id="pickDone" class="go">Done</button>
+  </div>
+  <div id="cadBar" class="topBar" role="toolbar" aria-label="CAD tool" hidden>
+    <b id="cadName"></b>
+    <form id="cadWords" hidden><input id="cadText" type="text" maxlength="200" autocomplete="off" aria-label="The words" placeholder="Type the words"><button type="submit" class="go">OK</button><button type="button" id="cadNoWords">Cancel</button></form>
+    <div id="cadActs" class="cadRow"><button type="button" data-cad="copy">Copy</button><button type="button" data-cad="paste">Paste</button><button type="button" data-cad="double">Duplicate</button><button type="button" data-cad="group">Group</button><button type="button" data-cad="words">Words</button><button type="button" data-cad="delete">Delete</button></div>
+    <div id="cadModes" class="cadRow" role="group" aria-label="Kind of dimension"></div>
+    <div id="cadFill" class="cadRow"><label for="cadPattern">Material</label><select id="cadPattern"></select></div>
+    <div id="cadLink" class="cadRow"><label for="cadSheet">Show here</label><select id="cadSheet"></select><button type="button" data-lens="link" class="go">Link</button><button type="button" data-lens="make">＋ New detail sheet</button><button type="button" data-lens="cancel">Cancel</button></div>
+    <div id="cadLens" class="cadRow"><button type="button" data-lens="open" class="go">Open</button><button type="button" data-lens="stack">Stack</button><button type="button" data-lens="unlink">Unlink</button></div>
+    <div id="cadBack" class="cadRow"><button type="button" data-lens="back"></button></div>
+    <button type="button" data-cad="style" aria-expanded="false">Style</button>
+    <div id="cadColours" class="cadRow" role="group" aria-label="Colour"></div>
+    <div id="cadWeights" class="cadRow" role="group" aria-label="Line weight"></div>
+    <button type="button" id="cadDone" class="go">Done</button>
+    <small id="cadSays"></small>
   </div>
   <button type="button" id="measureOk" class="measureOk" hidden title="Keep this measurement in the drawing" aria-label="Keep this measurement in the drawing">✓</button>
   <button type="button" id="measureScale" class="measureOk" hidden title="Rescale: type what this length should be" aria-label="Rescale: type what this length should be">⇲</button>
@@ -192,7 +209,7 @@
       </div>
     </section>
     <section class="panel" data-collapsed="false">
-      <button class="panelHead" type="button" aria-expanded="true">🕘 <span>Versions</span><i>▾</i></button>
+      <button class="panelHead" type="button" aria-expanded="true">🕘 <span>3-D versions</span><i>▾</i></button>
       <div class="panelBody">
         <ul id="revisions" class="list"></ul>
         <div class="row"><button id="allVersions" type="button" hidden>Show all</button></div>
@@ -256,39 +273,42 @@
   <div id="toast" role="status" hidden></div>
   <div id="errors" hidden><div><strong>Problems</strong><button id="closeErrors" type="button">Clear</button></div><ul id="errorList"></ul></div>
 
-  <script src="vendor/three/three.min.js?b=1.4.0"></script>
-  <script src="js/model.js?b=1.4.0"></script>
-  <script src="js/derive.js?b=1.4.0"></script>
-  <script src="js/numbers.js?b=1.4.0"></script>
-  <script src="js/ink.js?b=1.4.0"></script>
-  <script src="js/paint.js?b=1.4.0"></script>
-  <script src="js/tools.js?b=1.4.0"></script>
-  <script src="js/marks.js?b=1.4.0"></script>
-  <script src="js/view3d.js?b=1.4.0"></script>
-  <script src="js/store.js?b=1.4.0"></script>
-  <script src="js/voice.js?b=1.4.0"></script>
-  <script src="js/cloud.js?b=1.4.0"></script>
-  <script src="js/projects.js?b=1.4.0"></script>
-  <script src="js/board.js?b=1.4.0"></script>
-  <script src="js/versions.js?b=1.4.0"></script>
-  <script src="js/remove.js?b=1.4.0"></script>
-  <script src="js/overlay.js?b=1.4.0"></script>
-  <script src="js/frame.js?b=1.4.0"></script>
-  <script src="js/autosave.js?b=1.4.0"></script>
-  <script src="js/export3d.js?b=1.4.0"></script>
-  <script src="js/max.js?b=1.4.0"></script>
-  <script src="js/anim_modes.js?b=1.4.0"></script>
-  <script src="js/anim.js?b=1.4.0"></script>
-  <script src="js/detail.js?b=1.4.0"></script>
-  <script src="js/splat.js?b=1.4.0"></script>
-  <script src="js/insert.js?b=1.4.0"></script>
-  <script src="js/look.js?b=1.4.0"></script>
-  <script src="js/table.js?b=1.4.0"></script>
-  <script src="js/layers.js?b=1.4.0"></script>
-  <script src="js/chest.js?b=1.4.0"></script>
-  <script src="js/rain.js?b=1.4.0"></script>
-  <script src="js/sag.js?b=1.4.0"></script>
-  <script src="js/bench.js?b=1.4.0"></script>
-  <script src="js/app.js?b=1.4.0"></script>
+  <script src="vendor/three/three.min.js?b=1.5.0"></script>
+  <script src="js/model.js?b=1.5.0"></script>
+  <script src="js/derive.js?b=1.5.0"></script>
+  <script src="js/numbers.js?b=1.5.0"></script>
+  <script src="js/ink.js?b=1.5.0"></script>
+  <script src="js/paint.js?b=1.5.0"></script>
+  <script src="js/tools.js?b=1.5.0"></script>
+  <script src="js/cad.js?b=1.5.0"></script>
+  <script src="js/lens.js?b=1.5.0"></script>
+  <script src="js/marks.js?b=1.5.0"></script>
+  <script src="js/view3d.js?b=1.5.0"></script>
+  <script src="js/store.js?b=1.5.0"></script>
+  <script src="js/voice.js?b=1.5.0"></script>
+  <script src="js/cloud.js?b=1.5.0"></script>
+  <script src="js/projects.js?b=1.5.0"></script>
+  <script src="js/board.js?b=1.5.0"></script>
+  <script src="js/versions.js?b=1.5.0"></script>
+  <script src="js/remove.js?b=1.5.0"></script>
+  <script src="js/overlay.js?b=1.5.0"></script>
+  <script src="js/frame.js?b=1.5.0"></script>
+  <script src="js/autosave.js?b=1.5.0"></script>
+  <script src="js/export3d.js?b=1.5.0"></script>
+  <script src="js/max.js?b=1.5.0"></script>
+  <script src="js/anim_modes.js?b=1.5.0"></script>
+  <script src="js/anim.js?b=1.5.0"></script>
+  <script src="js/detail.js?b=1.5.0"></script>
+  <script src="js/splat.js?b=1.5.0"></script>
+  <script src="js/insert.js?b=1.5.0"></script>
+  <script src="js/look.js?b=1.5.0"></script>
+  <script src="js/table.js?b=1.5.0"></script>
+  <script src="js/layers.js?b=1.5.0"></script>
+  <script src="js/chest.js?b=1.5.0"></script>
+  <script src="js/cadui.js?b=1.5.0"></script>
+  <script src="js/rain.js?b=1.5.0"></script>
+  <script src="js/sag.js?b=1.5.0"></script>
+  <script src="js/bench.js?b=1.5.0"></script>
+  <script src="js/app.js?b=1.5.0"></script>
 </body>
 </html>

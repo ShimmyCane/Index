@@ -2,8 +2,8 @@
 
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
 **Purpose:** A test bench for inventing together: you draw and talk on numbered sheets, an AI proposes the 3-D model, you accept what is right.
-**Status:** test build v1.1.0 (2026-12-23). Database **applied** (Architecture project).
-**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.8.md` (animations on the board, track sheets); before it `convo/convo v0.7.md` (the picks from `ideas/index.html`). **History:** `version log.md`.
+**Status:** test build v1.5.0 (2026-12-23). Database **applied** (Architecture project).
+**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v1.0.md` (CAD tools, lenses); before it `convo/convo v0.9.md` (stacks, underlays, rescale). **History:** `version log.md`.
 
 ## Try it
 
@@ -35,6 +35,31 @@ Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap,
 - **The table** has edges that grow when a sheet nears them and draw back after. The surface is a setting (`prefs.table`). **Fit** shows the sheets; pressed again, the whole table. While the view is still, the table is one kept picture (`V.table.draw`), so drawing stays quick on a sharp screen.
 - **Tools** lie on it: tap one to pick it up, tap its place to put it back. 🧰 opens the chest. Your own buttons (`prefs.mine`): five beside the usual tools, up to ten in full screen (keys 1 to 9, then 0). **⋯ More**, a tab above the tools, pulls up Redo and every tool.
 - A line remembers its tool (`stroke.tool`; none = the red pencil). The triangle and the French curve draw with the pen last held. The shield cuts a line and keeps the first piece's id.
+- **↶ Undo** takes back the last change of any kind on the sheet in use (add, rub out, move, restyle, paste); **Redo** puts it back.
+
+## CAD tools
+
+🧰 → **CAD**: Select, Colour pen, Text, Dimension, Hatch, Lens. Rules in `js/cad.js` (pure), the bar and the handling in `js/cadui.js`. All of it is in the sheet's `strokes`, so it saves, syncs and undoes like any line. A newer field is only added:
+
+| Stroke | Extra fields | What |
+|---|---|---|
+| `tool: 'cpen'` | `c` colour, `weight` `w1` to `w4` | A coloured line |
+| `tool: 'note'` | `text`, `h`, `box`, `c`; `pts` tip and words | Words with an arrow |
+| `tool: 'dim'` | `mode` `ortho`, `aligned`, `angular`; `orient`, `h`, `c` | A dimension |
+| `tool: 'hatch'` | `pattern`, `h`, `c`, `bare`; `pts` the area | A material fill |
+| any | `g` | Group |
+
+Words, dimensions and hatches are read by the AI as `annotations`, not as lines; the rain, sag and animation readers skip them. V0.12 and older pages draw them as plain red lines.
+
+## Lenses (a detail inside its bubble)
+
+A detail sheet keeps its bubbles in `rect.lenses`: `[{on, u, v, rx, ry, fit}]`, the bubble in the inches of the sheet `on`. `fit: false` means the detail is drawn in place (same inches), so it shows where it lies; `fit: true` scales it into the bubble. Rules in `js/lens.js`.
+
+- It shows when the bubble is at least 80 px across, fully from 130 px, over the section's lines (which stay very faint). Up to three deep.
+- **Lens** tool: tap in a bubble (the hand-drawn loop, or closed lines) or drag from the middle. **Link**, or **＋ New detail sheet** (numbered under the section, its paper the bubble). On a linked bubble: **Open, Stack, Unlink**. A double tap with the hand opens it.
+- A number stack takes the details linked to its sheets, whatever their numbers.
+- A rescale, a new origin or a move of the model under the section keeps the bubble, and a detail drawn in place, with its lines.
+- Under an open lens the eraser does nothing, and a line drawn there brings a message.
 
 ## The two sides of a sheet, and its past
 
@@ -47,6 +72,7 @@ Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap,
 | `type` | `section`, `detail` or `rcp` | A tag: drawn and built as a front elevation, a sketch and a plan. Never in the title |
 | `tier` | Place in a number stack, after a drag | Cleared by **By number** and by renumbering |
 | `ref` | A live copy: the id of the sheet it shows | Shows that sheet's lines, pictures and shading, plus its own |
+| `lenses` | The bubbles this detail shows in: `on`, `u`, `v`, `rx`, `ry`, `fit` | See **Lenses** |
 | `scaled` | How far it has been rescaled, percent | Shown in the Sheet panel |
 
 ⇋ flips a sheet (shading only on the back). ☰ lifts a stack apart to choose a layer. When a sheet's origin moves, `V.marks.follow` moves pictures, shading, ghosts and the Keep dry mark with the lines.
@@ -107,7 +133,7 @@ Flat views are the outline of each part, nearest last, with overall width and he
 
 ### Versions
 
-A version is a revision of the operation log, so nothing is copied and older versions are always there. Each 3-D view shows the latest, or steps back and forward with ◀ ▶. 📌 pins it to a version: it becomes a still picture until **Turn**. The Versions panel lists the last 5 changes, with Show all. The pin is kept in `sheet.rect` (`ver`, `pin`). A pin follows the version number, so after Undo last accept and a new accept the same number can show different parts. Sheets, operations and notes are read 1000 rows at a time (`js/versions.js`, `js/cloud.js`).
+A version is a revision of the operation log, so nothing is copied and older versions are always there. Each 3-D view shows the latest, or steps back and forward with ◀ ▶. 📌 pins it to a version: it becomes a still picture until **Turn**. The **3-D versions** panel lists the last 5 changes, with Show all. The pin is kept in `sheet.rect` (`ver`, `pin`). A pin follows the version number, so after Undo last accept and a new accept the same number can show different parts. Sheets, operations and notes are read 1000 rows at a time (`js/versions.js`, `js/cloud.js`).
 
 ### Handling a 3-D view
 Drag turns it. Two fingers slide and pinch; on a desktop Shift, the middle or the right button slides, and Ctrl or the wheel zooms (after Make 3D's viewer). ⌖ goes back to the middle. The angle and slide are kept in `rect.cam`. ⤓ saves the version shown as **DXF** (3-D faces, a layer for each part name, inches), **GLB** (glTF 2.0, metres, y up, with colours) or **JSON** (the parts) (`js/export3d.js`).
@@ -183,6 +209,8 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `js/table.js`, `js/chest.js`, `css/table.css` | The table and what lies on it; the toolchest and your own buttons (five, ten in full screen) |
 | `js/layers.js` | Flip, shade, lift; number stacks and dragging in them |
 | `js/numbers.js` | Sheet numbers and number stacks (pure) |
+| `js/cad.js`, `js/cadui.js` | CAD rules (pure); the CAD bar and handling |
+| `js/lens.js` | Where a detail shows in its bubble (pure) |
 | `js/rain.js`, `js/sag.js`, `js/bench.js` | The two tests, and the film that shows them |
 | `js/insert.js`, `js/detail.js`, `js/splat.js` (and their `css/`) | Pictures on a sheet; the sketch library and its painter (from Quick Detail); the splat viewer (Spark in `vendor/spark/`, loaded only when used) |
 | `splats/` | The splat list, how to add one, and a made-up sample |
@@ -207,7 +235,6 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 
 Sections and hidden lines; curves and bends; moving a part with the Pencil; options (A, B, C of a design); STL export.
 
-- **CAD shelf** (proposed in `convo/convo v0.9.md`, waiting for a yes): select, move, copy, paste, group; colours and line weights; text, dimensions, hatches. Without scene history or animation.
 - **Viewport into another project:** open another project from a sheet, pick a sheet, then bind it (a copy) or keep it linked (an X-ref). Lets detail projects of their own (for example CMU parapet iterations), a development sheet of loose details and block underlays be picked from.
 
 ## Lessons to apply

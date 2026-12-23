@@ -152,7 +152,7 @@ async function run(browser, [width, height], fake) {
   await calm(p);
 
   // The Insert menu: five choices, each 48 px or taller; Escape closes it; the tools do not run under the gear.
-  await p.click('#insertOpen');
+  await p.click('#chestOpen'); await p.click('#insertOpen');
   const rows = await p.$$eval('#insertMenu button', (bs) => bs.map((b) => b.getBoundingClientRect().height));
   assert.strictEqual(rows.length, 5, `${tag}: five menu choices`);
   assert.ok(rows.every((h) => h >= 48), `${tag}: menu choices are 48 px or taller`);
@@ -178,7 +178,7 @@ async function run(browser, [width, height], fake) {
   // 2. The Insert menu's photo choice (the file chooser, as on a phone).
   await p.click('#pickDone');
   const chosen = p.waitForEvent('filechooser');
-  await p.click('#insertOpen');
+  await p.click('#chestOpen'); await p.click('#insertOpen');
   await p.click('#insertPhoto');
   await (await chosen).setFiles({ name: 'photo.png', mimeType: 'image/png', buffer: SNIP });
   await p.waitForFunction((sid) => (window.vellum.state.sheets.find((s) => s.id === sid).rect.pics || []).length === 2, SHEET);
@@ -349,7 +349,7 @@ async function sketchAndRace(browser, [width, height]) {
   // the library: a sketch goes on the sheet at real size
   await pasteSnip(p);
   await p.waitForFunction((sid) => (window.vellum.state.sheets.find((s) => s.id === sid).rect.pics || []).length === 1, SHEET);
-  await p.click('#insertOpen');
+  await p.click('#chestOpen'); await p.click('#insertOpen');
   await p.click('#insertDetail');
   const card = p.locator('.dl-card[data-id="sk1"]');
   await card.waitFor({ timeout: 10000 });
@@ -399,7 +399,7 @@ async function sketchAndRace(browser, [width, height]) {
   await p.evaluate(() => window.vellum.syncSheets());
   for (const q of await pics(p, SHEET)) assert.ok(fake.files.has(`${SHEET}/${q.id}`), `${tag}: ${q.id} is in the bucket`);
   // the splat choice opens its own dialog, with no error
-  await p.click('#insertOpen');
+  await p.click('#chestOpen'); await p.click('#insertOpen');
   await p.click('#insertSplat');
   await p.waitForTimeout(300);
   assert.deepStrictEqual(d.errors, [], `${tag}: no page errors in the sketch and race scenario`);

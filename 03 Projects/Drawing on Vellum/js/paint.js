@@ -109,25 +109,34 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const s of strokes) {
+      if (V.cad && V.cad.isItem(s)) {                     // text, a dimension or a hatch: Quick Detail's painter, in inches
+        const { item, factor } = V.cad.detailItem(s);
+        V.detail.paint(ctx, [item], factor, { x: box.x - win.u0 * k, y: box.y - win.v0 * k, k, alpha: ctx.globalAlpha * (s.built ? 0.3 : 1) });
+        continue;
+      }
       if (s.tool === 'scale' && s.pts.length > 1) {          // a kept measurement: a dimension, not a line
         const P = (p) => [box.x + (p[0] - win.u0) * k, box.y + (p[1] - win.v0) * k];
         const p0 = s.pts[0], p1 = s.pts[s.pts.length - 1];
         paintDim(ctx, P(p0), P(p1), V.formatLength(Math.hypot(p1[0] - p0[0], p1[1] - p0[1])), k / V.designK);
         continue;
       }
-      const t = V.tools && V.tools.lineOf(s);          // drawn with a tool from the table; without one, the red pencil
-      if (t) { toolLine(ctx, s, t, win, box, base); continue; }
-      ctx.strokeStyle = s.built ? 'rgba(194,70,31,0.25)' : RED;
-      ctx.lineWidth = base;
+      let t = V.tools && V.tools.lineOf(s);            // drawn with a tool from the table; without one, the red pencil
+      const colour = V.cad && V.cad.colourOf(s.c), wide = (V.cad && V.cad.WEIGHTS[s.weight]) || 1;      // chosen with the CAD tools
+      if (t) { if (colour || wide !== 1) t = Object.assign({}, t, { ink: colour || t.ink, w: t.w * wide }); toolLine(ctx, s, t, win, box, base); continue; }
+      const keep = ctx.globalAlpha;
+      ctx.strokeStyle = colour || (s.built ? 'rgba(194,70,31,0.25)' : RED);
+      if (colour && s.built) ctx.globalAlpha = keep * 0.3;
+      ctx.lineWidth = base * wide;
       if (s.built) { // one path, so a faded stroke stays faded where its pieces meet
         ctx.beginPath();
         s.pts.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](box.x + (p[0] - win.u0) * k, box.y + (p[1] - win.v0) * k));
         ctx.stroke();
+        ctx.globalAlpha = keep;
         continue;
       }
       for (let i = 1; i < s.pts.length; i++) {
         const a = s.pts[i - 1], b = s.pts[i];
-        ctx.lineWidth = base * (0.55 + (b[2] || 0.5));
+        ctx.lineWidth = base * wide * (0.55 + (b[2] || 0.5));
         ctx.beginPath();
         ctx.moveTo(box.x + (a[0] - win.u0) * k, box.y + (a[1] - win.v0) * k);
         ctx.lineTo(box.x + (b[0] - win.u0) * k, box.y + (b[1] - win.v0) * k);

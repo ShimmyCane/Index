@@ -1,6 +1,6 @@
 # Drawing on Vellum: AI brief
 
-**Started:** 2026-12-22. **Status:** test build v1.4.0 (v0.12.0 kept as V0.12). Database applied to the Architecture project.
+**Started:** 2026-12-22. **Status:** test build v1.5.0 (v0.12.0 kept as V0.12). Database applied to the Architecture project.
 
 ## What it is
 A test bench for inventing together. Numbered sheets (A, B, C…, or A1, A1.1), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.
@@ -65,3 +65,9 @@ Known on main before 1.2.0: `tests/smoke.js` fails its Copy-for-AI check; `tests
 - **How:** `placeAnim` in `js/app.js` says where on every paint; `js/anim.js` has two forms, `quick` and `full`. `rect.track` marks a track, `rect.path` is a view's choice.
 - **Three figures** (Serpentine, Clover, Rosette) were added straight to his project in the database on 2026-12-23, letters M, N and O. He reviews drawings there, without a merge. Code still needs a merge.
 - Examples start at version 0, so `animData` counts from 0. Before 1.3.0 they played the sample skate.
+
+## CAD tools and lenses (1.5.0, 2026-12-23)
+- Asked for: the CAD tool set (select, group, copy and paste, colours, weights, words, dimensions, hatches), without history or animation. In 🧰 → CAD; `js/cad.js`, `js/cadui.js`.
+- Asked for: detail sheets that show inside a section's call-out bubbles when zoomed in, linked and stacked. **Lens**; `js/lens.js`, `rect.lenses`. He draws a detail in place (same inches) on a small sheet, so in place is the main case.
+- Open: where a line drawn inside an open lens should go (convo v1.0).
+

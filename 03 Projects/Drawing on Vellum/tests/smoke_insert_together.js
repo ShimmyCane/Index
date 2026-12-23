@@ -48,7 +48,7 @@ async function run(browser, [width, height]) {
   assert.ok(one.v >= win.v0 && one.v + one.h <= win.v0 + win.h, `${T}: a tall photo fits on the sheet`);
 
   // 2. A detail from the library.
-  await p.click('#insertOpen'); await p.click('#insertDetail'); await p.click('.dl-card[data-id="sk1"]'); await p.waitForSelector('.dl-put:not([disabled])');
+  await p.click('#chestOpen'); await p.click('#insertOpen'); await p.click('#insertDetail'); await p.click('.dl-card[data-id="sk1"]'); await p.waitForSelector('.dl-put:not([disabled])');
   const bar = await p.locator('.dl-head').boundingBox(); assert.ok(bar.width <= width && await p.evaluate(() => getComputedStyle(document.querySelector('.dl-head')).position !== 'fixed'), `${T}: the library keeps its own title bar`);
   const facts = await p.textContent('.dl-dialog, [role="dialog"]:has(.dl-put)');
   await shot('library'); await p.click('.dl-put:not([disabled])'); await many(2);
@@ -57,7 +57,7 @@ async function run(browser, [width, height]) {
   await until(async () => (await p.isVisible('#pickBar')) && (await p.textContent('#pickName')) === 'Sill detail', 'the detail is picked'); assert.ok(!(await p.isVisible('#pickHandle')), `${T}: a detail keeps its true size, so it has no resize handle`);
 
   // 3. A splat from the list, turned a little, then put on the sheet.
-  await p.click('#insertOpen'); await p.click('#insertSplat'); await p.click('.splat-list button');
+  await p.click('#chestOpen'); await p.click('#insertOpen'); await p.click('#insertSplat'); await p.click('.splat-list button');
   const loaded = () => p.waitForFunction(() => { const v = document.querySelector('.splat-viewer'); return !v.hidden && document.querySelector('.splat-stage canvas') && !document.querySelector('[data-part="progressText"]').textContent.trim(); }, null, { timeout: 90000 });
   await loaded(); await shot('splat');
   const head = await p.locator('.splat-head').boundingBox(), frame = await p.locator('.splat-box').boundingBox();

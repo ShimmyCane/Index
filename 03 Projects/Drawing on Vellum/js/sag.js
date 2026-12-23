@@ -56,7 +56,7 @@
   }
   // The ends of a stroke that is one line, left end first; null for a closed or wandering one.
   function lineOf(stroke) {
-    if (stroke.tool === 'scale') return null;                 // a kept measurement is not a strip to test
+    if (['scale', 'note', 'dim', 'hatch'].includes(stroke.tool)) return null;      // a measurement, words or a hatch is not a strip to test
     const p = stroke.pts, a = p[0], b = p[p.length - 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     let run = 0, off = 0;
     for (let i = 1; i < p.length; i++) run += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
