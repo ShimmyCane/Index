@@ -4,7 +4,7 @@ Open work across the nursery. Project to-do lists stay in each project (`03 Proj
 
 ## Waiting on Jimmy
 
-- [ ] **Drawing on Vellum:** pick from the ideas page (convo v0.6); try inserting a photo, a detail and a splat on the iPad with sign-in. Convo v0.4 and v0.5 are still open.
+- [ ] **Drawing on Vellum:** try 1.1.0 on the iPad (table, tools, flip, rain, sag; insert a photo, a detail and a splat with sign-in), then answer convo v0.7. Later: wind; earthquake with the 3-D model. Convo v0.4 and v0.5 are still open.
 - [ ] **Supabase, Architecture:** dashboard, Authentication, then Sign In / Providers, then Email. Turn off "allow new users to sign up". Save.
 - [ ] **Supabase, Family:** same setting as above (Authentication, Sign In / Providers, Email). Turn off "allow new users to sign up". Save.
 - [ ] **Supabase, both projects:** Authentication, then Attack protection or Password security. Turn on leaked-password protection. Save.

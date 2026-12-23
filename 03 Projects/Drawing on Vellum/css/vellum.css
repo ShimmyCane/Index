@@ -20,11 +20,12 @@ button:disabled { opacity: 0.4; cursor: default; }
 .panel-closed #board { width: 100%; }
 #live3d { position: fixed; z-index: 1; overflow: hidden; }
 #live3d canvas { width: 100%; height: 100%; display: block; touch-action: none; }
-#tools { position: fixed; left: 10px; bottom: 10px; z-index: 3; display: flex; gap: 6px; }
-#tools button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 52px; min-height: 56px; padding: 0 6px; box-shadow: 0 3px 0 var(--line); }
-#tools button[aria-pressed="true"] { background: #ffe3a8; }
+#toolRows { position: fixed; left: 10px; bottom: 10px; z-index: 3; display: flex; flex-wrap: wrap-reverse; gap: 8px 22px; max-width: calc(100% - 90px); pointer-events: none; }
+#tools, #myTools { display: flex; gap: 6px; pointer-events: auto; }
+#tools button, #myTools button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 52px; min-height: 56px; padding: 0 6px; box-shadow: 0 3px 0 var(--line); }
+#tools button[aria-pressed="true"], #myTools button[aria-pressed="true"] { background: #ffe3a8; }
 #talk[aria-pressed="true"] { background: #f6c3b4; }
-#tools small { font-size: 11px; }
+#tools small, #myTools small { font-size: 11px; }
 #side { position: fixed; top: 60px; right: 0; bottom: 0; width: var(--side); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 8px 90px; background: var(--paper); border-left: 2px solid var(--line); z-index: 2; }
 .panel-closed #side { display: none; }
 .panel { border: 2px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 8px; }
@@ -75,13 +76,12 @@ textarea, input[type="text"], input[type="email"], input[type="password"], input
 @media (max-width: 899px) {
   #board { width: 100%; }
   #side { top: auto; left: 0; width: 100%; height: 46%; border-left: 0; border-top: 2px solid var(--line); z-index: 4; }
-  #tools { bottom: 10px; }
-  body:not(.panel-closed) #tools { bottom: calc(46% + 8px); }
+  body:not(.panel-closed) #toolRows { bottom: calc(46% + 8px); }
 }
 @media (max-width: 640px) { header .build { display: none; } header .pill { position: fixed; left: 6px; top: 64px; } }
 @media (max-width: 700px) { h1 { display: none; } header { justify-content: flex-end; } .home { margin-right: auto; } }
-@media (max-width: 500px) { header { gap: 5px; padding: 0 5px; } header button, header select { padding: 0 6px; } #invention { max-width: 120px; } #refresh .word { display: none; } #tools { gap: 3px; left: 5px; } #tools button { min-width: 48px; padding: 0 2px; } }
-@media print { header, #tools, #side, #gear, #drawer, #toast, #errors, #live3d, #viewbars, .chip, #grip, #fadeBox, #insideBar, #exportBox { display: none !important; } #board { position: static; width: 100%; height: 100vh; } }
+@media (max-width: 500px) { header { gap: 5px; padding: 0 5px; } header button, header select { padding: 0 6px; } #invention { max-width: 120px; } #refresh .word { display: none; } #tools, #myTools { gap: 3px; } #tools button, #myTools button { min-width: 48px; padding: 0 1px; } }
+@media print { header, #toolRows, .topBar, #chest, #testLayer, #inHand, #side, #gear, #drawer, #toast, #errors, #live3d, #viewbars, .chip, #grip, #fadeBox, #insideBar, #exportBox { display: none !important; } #board { position: static; width: 100%; height: 100vh; } }
 #confirm { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(45,42,38,0.45); }
 #confirm[hidden] { display: none; }
 #confirm > div { max-width: 420px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 14px; }
@@ -96,7 +96,7 @@ button.danger { background: var(--red); border-color: var(--red); color: #fff; }
 #maxClose { pointer-events: auto; }
 body.maxed header, body.maxed #side, body.maxed #gear, body.maxed #drawer { display: none; }
 body.maxed #board { top: 0; left: 0; width: 100%; height: 100%; }
-body.maxed #tools, body.maxed:not(.panel-closed) #tools { bottom: 10px; }
+body.maxed #toolRows, body.maxed:not(.panel-closed) #toolRows { bottom: 10px; }
 @media print { #maxOpen, #maxBar { display: none !important; } }
 
 /* the sheet in use: see-through, lock, move inside, stretch */

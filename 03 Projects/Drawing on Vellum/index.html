@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/insert.css?b=1.1.0">
   <link rel="stylesheet" href="css/detail.css?b=1.1.0">
   <link rel="stylesheet" href="css/splat.css?b=1.1.0">
+  <link rel="stylesheet" href="css/table.css?b=1.1.0">
 </head>
 <body>
   <header>
@@ -24,11 +25,15 @@
 
   <canvas id="board" aria-label="The board of sheets"></canvas>
   <div id="live3d" hidden><canvas aria-label="3-D view: drag to turn, two fingers or Shift to slide, pinch or Ctrl to zoom"></canvas></div>
+  <canvas id="testLayer" aria-hidden="true" hidden></canvas>
+  <canvas id="inHand" aria-hidden="true" hidden></canvas>
 
   <button id="maxOpen" type="button" title="Maximize this sheet" aria-label="Maximize this sheet" hidden>⤢</button>
   <button id="animOpen" type="button" title="Animate this 3-D view" aria-label="Animate this 3-D view" hidden>🎬</button>
   <button id="insideOpen" class="chip" type="button" data-do="inside" title="Move the drawing inside its frame" aria-label="Move the drawing inside its frame" hidden>✥</button>
   <button id="lockOpen" class="chip" type="button" data-do="lock" hidden>🔓</button>
+  <button id="flipOpen" class="chip" type="button" data-do="flip" title="Flip it over and shade the back" aria-label="Flip it over and shade the back" hidden>⇋</button>
+  <button id="liftOpen" class="chip" type="button" data-do="lift" title="Lift the layers" aria-label="Lift the layers" hidden>☰</button>
   <button id="underOpen" class="chip" type="button" data-do="under" title="Show the model under this drawing" aria-label="Show the model under this drawing" hidden>🧊</button>
   <button id="fadeOpen" class="chip" type="button" data-do="fade" title="Opacity" aria-label="Opacity of this sheet" hidden>◑</button>
   <button id="grip" type="button" title="Drag to stretch the panel" aria-label="Drag to stretch the panel" hidden>◢</button>
@@ -39,10 +44,21 @@
     <span id="maxLayers" role="group" aria-label="Which layer to draw on"></span>
     <button type="button" class="maxTool" data-do="under" id="maxUnder" title="Show the model under this drawing" aria-label="Show the model under this drawing">🧊</button>
     <button type="button" class="maxTool" data-do="inside" id="maxInside" title="Move the drawing inside its frame" aria-label="Move the drawing inside its frame">✥</button>
+    <button type="button" class="maxTool" data-do="flip" id="maxFlip" title="Flip it over and shade the back" aria-label="Flip it over and shade the back">⇋</button>
+    <button type="button" class="maxTool" data-do="lift" id="maxLift" title="Lift the layers" aria-label="Lift the layers">☰</button>
     <button type="button" class="maxTool" data-do="fade" id="maxFade" title="Opacity" aria-label="Opacity of this sheet">◑</button>
     <button id="maxClose" type="button" class="go" title="Back to the board (Esc)">✕ Close</button>
   </div>
 
+  <div id="flipBar" class="topBar" role="toolbar" aria-label="The back of the sheet" hidden><b>The back: shading only</b><span id="shades" role="group" aria-label="Colour of the shading"></span><button type="button" id="flipDone" class="go">Flip back</button></div>
+  <div id="liftBar" class="topBar" role="toolbar" aria-label="Lift the layers" hidden><label for="liftBy">Lift</label><input id="liftBy" type="range" min="0" max="100" step="1"><small>Tap a layer to work on it</small><button type="button" id="liftDone" class="go">Lay flat</button></div>
+  <div id="testBar" class="topBar" role="region" aria-label="Test" hidden>
+    <div class="testHead"><b id="testName"></b><span id="testSays"></span><button type="button" id="testFold" aria-expanded="true">Options ▾</button><button type="button" id="testOff">Remove</button></div>
+    <div id="testSet"></div>
+    <small id="testNote"></small>
+  </div>
+
+  <div id="toolRows">
   <nav id="tools" aria-label="Drawing tools">
     <button type="button" data-tool="pencil" title="Pencil (P)">✏️<small>Pencil</small></button>
     <button type="button" data-tool="hand" title="Move (H)">✋<small>Move</small></button>
@@ -50,8 +66,11 @@
     <button type="button" id="insertOpen" title="Insert a photo, a sketch detail or a splat" aria-haspopup="true" aria-expanded="false">🖼️<small>Insert</small></button>
     <button type="button" id="talk" title="Record while you draw">🎙<small>Talk</small></button>
     <button type="button" id="undoStroke" title="Remove the last stroke">↶<small>Stroke</small></button>
-    <button type="button" id="fit" title="Show the whole board (F)">⤢<small>Fit</small></button>
+    <button type="button" id="fit" title="Show every sheet. Again: the whole table (F)">⤢<small>Fit</small></button>
   </nav>
+  <nav id="myTools" aria-label="My own tools"></nav>
+  </div>
+  <div id="chest" role="dialog" aria-label="Toolchest" hidden></div>
   <div id="insertMenu" role="menu" aria-label="Insert" hidden>
     <button type="button" id="insertPhoto" role="menuitem">🖼️ Photo or picture</button>
     <button type="button" id="insertPaste" role="menuitem">📋 Paste</button>
@@ -115,6 +134,10 @@
         </select>
         <p id="defHow" class="quiet small"></p>
         <label class="check"><input id="underlay" type="checkbox"> Show the model under this drawing</label>
+        <label for="paper">Paper</label>
+        <select id="paper"><option value="vellum">Vellum</option><option value="mylar">Mylar</option><option value="trace">Trace</option></select>
+        <div class="row"><button id="flipSheet" type="button">⇋ Shade the back</button><button id="liftSheets" type="button">☰ Lift the layers</button></div>
+        <div class="row"><button id="testRain" type="button">🌧 Rain test</button><button id="testSag" type="button">⚖️ Sag test</button></div>
         <label for="grid">Grid: one square is</label>
         <select id="grid">
           <option value="">Automatic</option><option value="1">1"</option><option value="2">2"</option><option value="6">6"</option><option value="12">1'</option><option value="24">2'</option><option value="60">5'</option><option value="120">10'</option><option value="240">20'</option><option value="600">50'</option><option value="1200">100'</option><option value="custom">Custom…</option>
@@ -174,6 +197,8 @@
       <p id="checkResult"></p>
     </div>
     <label class="tick"><input id="finger" type="checkbox"> Draw with a finger (when there is no Pencil)</label>
+    <h3 class="notesHead">🪵 The table</h3>
+    <div class="row pair" id="surfaces" role="group" aria-label="What the table is covered with"></div>
     <h3 class="notesHead">📝 Notes<span id="noteCount"></span></h3>
     <label for="feedback">Notes for improvement (about the sheet in use)</label>
     <textarea id="feedback" rows="2"></textarea>
@@ -215,6 +240,8 @@
   <script src="js/derive.js?b=1.1.0"></script>
   <script src="js/ink.js?b=1.1.0"></script>
   <script src="js/paint.js?b=1.1.0"></script>
+  <script src="js/tools.js?b=1.1.0"></script>
+  <script src="js/marks.js?b=1.1.0"></script>
   <script src="js/view3d.js?b=1.1.0"></script>
   <script src="js/store.js?b=1.1.0"></script>
   <script src="js/voice.js?b=1.1.0"></script>
@@ -232,6 +259,13 @@
   <script src="js/detail.js?b=1.1.0"></script>
   <script src="js/splat.js?b=1.1.0"></script>
   <script src="js/insert.js?b=1.1.0"></script>
+  <script src="js/look.js?b=1.1.0"></script>
+  <script src="js/table.js?b=1.1.0"></script>
+  <script src="js/layers.js?b=1.1.0"></script>
+  <script src="js/chest.js?b=1.1.0"></script>
+  <script src="js/rain.js?b=1.1.0"></script>
+  <script src="js/sag.js?b=1.1.0"></script>
+  <script src="js/bench.js?b=1.1.0"></script>
   <script src="js/app.js?b=1.1.0"></script>
 </body>
 </html>

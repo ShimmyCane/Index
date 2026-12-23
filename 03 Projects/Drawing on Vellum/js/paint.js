@@ -88,6 +88,8 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const s of strokes) {
+      const t = V.tools && V.tools.lineOf(s);          // drawn with a tool from the table; without one, the red pencil
+      if (t) { toolLine(ctx, s, t, win, box, base); continue; }
       ctx.strokeStyle = s.built ? 'rgba(194,70,31,0.25)' : RED;
       ctx.lineWidth = base;
       if (s.built) { // one path, so a faded stroke stays faded where its pieces meet
@@ -105,6 +107,19 @@
         ctx.stroke();
       }
     }
+  }
+
+  // Pencils follow the pressure and have a second, rougher pass; pens are even; a marker is one see-through band.
+  function toolLine(ctx, s, t, win, box, base) {
+    const k = box.w / win.w, x = (p) => box.x + (p[0] - win.u0) * k, y = (p) => box.y + (p[1] - win.v0) * k, w = base * t.w, keep = ctx.globalAlpha;
+    const path = (off) => { ctx.beginPath(); s.pts.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](x(p) + (off ? (((i * 37) % 7) / 7 - 0.5) * off : 0), y(p) + (off ? (((i * 53) % 5) / 5 - 0.5) * off : 0))); ctx.stroke(); };
+    ctx.strokeStyle = t.ink;
+    if (s.built) ctx.globalAlpha = keep * 0.3;        // already built from: faded, like the red ones
+    if (!t.grain || s.built) { ctx.lineCap = t.clear ? 'butt' : 'round'; ctx.lineWidth = w; path(0); } else {
+      for (let i = 1; i < s.pts.length; i++) { const a = s.pts[i - 1], b = s.pts[i]; ctx.lineWidth = w * (0.55 + (b[2] || 0.5)); ctx.beginPath(); ctx.moveTo(x(a), y(a)); ctx.lineTo(x(b), y(b)); ctx.stroke(); }
+      if (box.w > 400) { ctx.globalAlpha = keep * 0.35; ctx.lineWidth = w * 0.6; path(w * 1.3); }
+    }
+    ctx.globalAlpha = keep; ctx.lineCap = 'round';
   }
 
   Object.assign(V, { paintDrawing, paintStrokes, PAPER, INK, RED });

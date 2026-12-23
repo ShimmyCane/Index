@@ -2,8 +2,8 @@
 
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
 **Purpose:** A test bench for inventing together: you draw and talk on lettered sheets, an AI proposes the 3-D model, you accept what is right.
-**Status:** test build v1.1.0 (2026-12-22). Database **applied** (Architecture project).
-**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.6.md`, answered on `ideas/index.html`. **History:** `version log.md`.
+**Status:** test build v1.1.0 (2026-12-23). Database **applied** (Architecture project).
+**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.7.md` (the picks from `ideas/index.html`, and what was built). **History:** `version log.md`.
 
 ## Try it
 
@@ -29,6 +29,29 @@ Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap,
 **⤢** (upper right of the sheet in use) maximizes it, with everything laid over it, up to 24 times the whole-sheet size; ✕ Close or Escape returns to the same board view (`js/max.js`).
 
 **Archive** hides and can be restored. **Delete** asks first, then clears the drawing, words and recordings for good; the model's operation log stays.
+
+## The table and the tools
+
+- **The table** has edges that grow when a sheet nears them and draw back after. The surface is a setting (`prefs.table`). **Fit** shows the sheets; pressed again, the whole table. While the view is still, the table is one kept picture (`V.table.draw`), so drawing stays quick on a sharp screen.
+- **Tools** lie on it: tap one to pick it up, tap its place to put it back. 🧰 opens the chest. Five own buttons (`prefs.mine`, keys 1 to 5).
+- A line remembers its tool (`stroke.tool`; none = the red pencil). The triangle and the French curve draw with the pen last held. The shield cuts a line and keeps the first piece's id.
+
+## The two sides of a sheet, and its past
+
+| In `sheet.rect` | What | Rule |
+|---|---|---|
+| `paper` | `mylar` or `trace`; none = vellum | Changes the look only |
+| `wear` | `e` rubbed out, `m` moved, `g` ghosts of lines | Grows with real use; the brush clears `g` |
+| `back` | Shading: colour, width, points in inches, as seen from the front | Never among the strokes, never sent to the AI |
+| `test` | On a test film only: `rain` or `sag`, its settings and result | The film is a `sketch` sheet laid on the drawing (`rect.on`), without a letter |
+
+⇋ flips a sheet (shading only on the back). ☰ lifts a stack apart to choose a layer. When a sheet's origin moves, `V.marks.follow` moves pictures, shading, ghosts and the Keep dry mark with the lines.
+
+## Tests on a drawing
+
+- One film per stack. Touches pass through it to the drawing, and a changed drawing starts the test again. It goes when its drawing goes.
+- **Rain** (`js/rain.js`): the lines become a grid of solid cells; drops fall, run, drip and pool. Small gaps count as holes for water but not when telling the dry side from the wet. The slant wanders and gusts come at uneven times. Left out: suction, materials, sealant.
+- **Sag** (`js/sag.js`): a strip 0.5" wide, held at both ends or one, under its own weight and a load, by the usual beam formula. Low and high stiffness give two answers. No trusted figure (museum board, foam board) means no answer. Sources: `research/05_materials/`.
 
 ## The one rule that makes two-way work
 
@@ -120,7 +143,7 @@ For each sheet with something on it: letter, what it is and how you said it, wha
 
 ## Ideas and research
 
-`ideas/index.html` holds twelve working sketches (table, sheets, overlays, the back of a sheet, tools, toolchest, and tests for rain, gravity, materials, wind and earthquake). Nothing from it is in the app until picked. `research/README.md` is the index to the notes behind them. The suggestion: **a test is an overlay** laid on a detail whose back is shaded with its materials.
+`ideas/index.html` holds twelve working sketches (table, sheets, overlays, the back of a sheet, tools, toolchest, and tests for rain, gravity, materials, wind and earthquake). Picked and built in 1.1.0: 1 to 8 and 10. Not wanted: 9, will it tip. Later: 11, wind; 12, earthquake, with the 3-D model on a shake table. `research/README.md` is the index to the notes behind them.
 
 ## Database (applied 2026-12-22)
 
@@ -139,16 +162,20 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `js/frame.js`, `js/autosave.js`, `js/export3d.js` | Panel size, window and opacity; the save light and timing; DXF, GLB and JSON files |
 | `js/versions.js`, `js/max.js` | Versions and pins on the 3-D views, the notes list; maximize |
 | `js/anim.js` | The model moving on a drawn track |
+| `js/tools.js`, `js/marks.js`, `js/look.js` | What each tool does; a sheet's back and wear; how paper looks |
+| `js/table.js`, `js/chest.js`, `css/table.css` | The table and what lies on it; the toolchest and five own buttons |
+| `js/layers.js` | Flip, shade, lift |
+| `js/rain.js`, `js/sag.js`, `js/bench.js` | The two tests, and the film that shows them |
 | `js/insert.js`, `js/detail.js`, `js/splat.js` (and their `css/`) | Pictures on a sheet; the sketch library and its painter (from Quick Detail); the splat viewer (Spark in `vendor/spark/`, loaded only when used) |
 | `splats/` | The splat list, how to add one, and a made-up sample |
 | `v0.12/`, `ideas/`, `research/` | The first version; sketches to pick from; notes |
 | `tools/check_ops.js`, `AI_BUILD.md` | How a Claude session writes proposals |
-| `tests/test_core.js`, `tests/smoke.js` | Logic tests (Node) and browser check (Playwright) |
+| `tests/test_*.js`, `tests/smoke*.js` | Logic tests (Node) and browser checks (Playwright). `tests/page.js` is shared by the newer ones |
 
 ## Tests and limits
 
 - [x] Logic tests (`tests/test_*.js`).
-- [x] Browser checks (`tests/smoke*.js`) at laptop, iPad and phone sizes with pen and touch events, stand-ins for speech and the database, no errors. 70 sheets paint in about 1 ms headless.
+- [x] Browser checks (`tests/smoke*.js`) at laptop, iPad and phone sizes with pen and touch events, stand-ins for speech and the database, no errors. 70 sheets paint in about 1 ms of script headless. A line of 40 points on a sharp screen takes as long as in V0.12.
 - [x] The security test passed on the live database, rolled back, before the script was applied.
 - [ ] A real iPad and Apple Pencil. [ ] Live speech recognition. [ ] A real sign-in and database.
 

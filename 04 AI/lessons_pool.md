@@ -440,3 +440,9 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **To tell many repos something, keep one table keyed by repo name.** A skill reads that repo's rows and writes back a status. The repo filter is an instruction, not a lock, so say so.
 - **A note that a public repo's session will read holds nothing about a person.** The session may copy it into a commit.
 - **Give a shared-login page an honest line:** who can read the answers.
+
+## From Drawing on Vellum 1.1.0 (2026-12-23)
+
+- **Time a canvas frame, not the script.** The script can take under 1 ms while the frame takes 40. Read one pixel back to force the work, at `deviceScaleFactor` 2, and compare with the version before. Keep a background that does not change as a picture.
+- **An old test that starts failing may have found something real.** A time limit in a test failed because drawing had become slow; measure before raising the limit.
+- **When a coordinate origin moves, move everything measured from it in one function.** Lines moved and photos stayed behind.

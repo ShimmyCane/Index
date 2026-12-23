@@ -73,6 +73,8 @@
     const unit = sheet.win.w / 100, c = classify(stroke, unit), f = V.VIEWS[sheet.kind];
     const at = (p) => { const m = V.toModel(f, p[0], p[1]); for (const k in m) m[k] = r1(m[k]); return m; };
     const out = { stroke: stroke.id, shape: c.shape };
+    const tool = V.tools && V.tools.drawnWith(stroke);
+    if (tool) out.drawn_with = tool;
     if (c.direction) out.direction = c.direction;
     const [u0, v0, u1, v1] = c.bbox, middle = [(u0 + u1) / 2, (v0 + v1) / 2];
     const size = { [f.axes[0]]: r1(u1 - u0), [f.axes[1]]: r1(v1 - v0) };

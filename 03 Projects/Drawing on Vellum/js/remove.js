@@ -25,7 +25,7 @@
     s.dropFiles = [];
     s.rect = Object.assign({}, s.rect, { deleted: true });
     delete s.rect.pics;
-    delete s.rect.gone;
+    for (const k of ['gone', 'back', 'wear', 'test', 'paper']) delete s.rect[k];
     Object.assign(s, { strokes: [], speech: [], takes: [], note: '', reply: '', package: null, preview: null, thumb: null, def: null, status: 'draft', partial: false });
     return takes;
   }

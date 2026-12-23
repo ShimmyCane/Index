@@ -26,3 +26,12 @@
 - **Sketch an idea so that it answers a touch.** A rain sketch that really runs showed that a drip groove alone still leaks 22% under the frame; the upturn stops it. A picture would have hidden that.
 - **Write the unit in the contract, then test one builder's number against the other's.** The library said a detail was 10 inches wide and the sheet made it 40: one builder multiplied real inches by the scale, and its own test expected the mistake.
 - **Test a dialog inside the real page.** Two windows used a `<header>` element and picked up the page's fixed header. Each had passed in a page of its own.
+
+## 2026-12-23 (1.1.0, the picks)
+- **Time the frame, not the script.** The page reported 0.6 ms a paint while each frame took 40 ms on a sharp screen: canvas work is done after the script returns. Read one pixel back to time it, at `deviceScaleFactor` 2, against the version before.
+- **What does not change should be a picture.** Enlarged patterns and gradients over the whole screen cost 25 ms a frame; the same table kept as a picture costs 2.
+- **An old test that fails may be the first to see it.** "Two strokes within 5 seconds" failed because drawing had become slow. Raising the 5 seconds would have hidden it.
+- **Moving an origin moves everything measured from it.** Defining a sheet moved its lines and left its photos. Put all that is measured from the origin in one function.
+- **Two answers need two rules.** For water a small gap is a hole; for telling inside from outside it must be closed. One grid for both gave wrong answers for one or the other.
+- **No figure, no answer.** Two boards had no stiffness worth trusting, so they are listed and disabled, not guessed.
+- **Check that things overlap, not that one is lower than another.** A layout check that assumed the gear sits at the foot of the page failed when it moved up a row, with nothing touching.

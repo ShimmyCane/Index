@@ -346,11 +346,11 @@ const ok = (name) => console.log('ok', name);
     await d.page.emulateMedia({ media: 'screen' });
     await d.page.click('#closeDrawer');
     const layout = await d.page.evaluate(() => {
-      const fit = document.querySelector('#fit').getBoundingClientRect(), gear = document.querySelector('#gear').getBoundingClientRect();
+      const gear = document.querySelector('#gear').getBoundingClientRect();
       return {
         overflow: document.documentElement.scrollWidth - window.innerWidth,
-        offscreen: [...document.querySelectorAll('header > *, #tools button, #gear')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > window.innerWidth + 1 || r.left < -1); }).map((e) => e.id || e.textContent),
-        clash: fit.right > gear.left && fit.bottom > gear.top,
+        offscreen: [...document.querySelectorAll('header > *, #toolRows button, #gear')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > window.innerWidth + 1 || r.left < -1); }).map((e) => e.id || e.textContent),
+        clash: [...document.querySelectorAll('#toolRows button')].some((e) => { const r = e.getBoundingClientRect(); return r.right > gear.left && r.left < gear.right && r.bottom > gear.top && r.top < gear.bottom; }),
       };
     });
     assert.deepStrictEqual(layout, { overflow: 0, offscreen: [], clash: false }, name);

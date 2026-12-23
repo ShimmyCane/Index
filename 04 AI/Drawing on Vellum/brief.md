@@ -31,8 +31,14 @@ Also in 0.10.0: 🔒 on the view's bar stops turning, zooming and moving; button
 - **Tests as overlays:** shade the back to say what a part is made of, lay a Rain, Wind, Shake or Load sheet over it, results in red.
 - The splat repos hold viewers but no splat files; the sample is made up. Real captures of rooms or people never go in this public repo.
 
+## His picks, built (1.1.0, convo v0.7)
+- **Built:** the table (surface in ⚙️), sheets that age by real use, lift a stack, flip and shade the back (**shading only**, so lines cannot be harmed), working tools, toolchest with **5** own buttons, tests as a film over the drawing, rain on anything drawn (random, gusts), sag for **model making**.
+- **No:** will it tip. **Later:** wind around a plan; earthquake with his **3-D model on a shake table**.
+- The back does not set a material, so the tests do not read it.
+- No schema change: everything is in `rect` or `stroke.tool`. V0.12 opens such sheets and keeps the fields.
+
 ## Waiting on the owner
-Convo v0.6: his picks from the ideas page. Convo v0.5 (does a 3-D overlay need to match in inches; is 60,000 points the right place for ISSUES). Convo v0.4 (is the zigzag the V or W he meant; a pin after an undo; notes per project). Still open from v0.2: letters and sheet words.
+Convo v0.7: how worn a new sheet should look; museum and foam board; what comes next. Convo v0.5 (does a 3-D overlay need to match in inches; is 60,000 points the right place for ISSUES). Convo v0.4 (is the zigzag the V or W he meant; a pin after an undo; notes per project). Still open from v0.2: letters and sheet words.
 
 ## When asked to build
 Read `03 Projects/Drawing on Vellum/AI_BUILD.md`. A pasted Copy for AI block needs only a JSON reply.

@@ -272,13 +272,13 @@
       c.restore();
     }
     // Pictures are painted under the grid and the lines, so a drawing is always on top and can be traced over.
-    function paint(c, s, box, opaque) {
+    function paint(c, s, box, opaque, only) {
       const list = pictures(s);
       if (!list.length) return;
       const kk = box.w / s.win.w, keep = c.globalAlpha, ink = opaque ? 1 : V.frame.ink(s.rect);
       for (const p of list) {
         const x = box.x + (p.u - s.win.u0) * kk, y = box.y + (p.v - s.win.v0) * kk, w = p.w * kk, h = p.h * kk;
-        if (x > box.x + box.w || y > box.y + box.h || x + w < box.x || y + h < box.y) continue;
+        if ((only && p.kind !== only) || x > box.x + box.w || y > box.y + box.h || x + w < box.x || y + h < box.y) continue;
         const e = entry(p, s.id);
         c.globalAlpha = ink * (p.fade === undefined ? 1 : p.fade);
         if (e.state === 'ready' && p.kind === 'detail' && e.b) {
@@ -328,7 +328,7 @@
         top: `${Math.min(Math.max(y, 6), Math.max(6, v.h - bh - 6)) + top}px`,
       });
     }
-    function unpick() { picked = null; geo.draw(); }
+    function unpick() { if (picked) { picked = null; geo.draw(); } }
     function pick(s, p) { picked = { sheet: s.id, pic: p.id }; geo.draw(); }
 
     // A picture goes; its file stays until Undo is no longer possible, and its bucket file goes at the next sync.

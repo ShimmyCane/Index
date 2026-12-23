@@ -17,8 +17,3 @@
 /* The corner handle: a 48 px touch target, centred on the picture's lower right corner. */
 #pickHandle { position: fixed; z-index: 5; width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 50%; background: #ffe3a8; touch-action: none; cursor: nwse-resize; }
 #pickHandle[hidden] { display: none; }
-
-/* Seven tools on a phone: the row wraps before it runs under the gear button. */
-@media (max-width: 500px) {
-  #tools { flex-wrap: wrap; max-width: calc(100% - 76px); }
-}
