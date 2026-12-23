@@ -4,6 +4,7 @@ Open work across the nursery. Project to-do lists stay in each project (`03 Proj
 
 ## Waiting on Jimmy
 
+- [ ] **Drawing on Vellum:** look at the three new figures in Rabbit Skates (M, N, O), then say whether to merge 1.3.0 (animation in the 3-D view's frame, track sheets) and answer convo v0.8. Also try the table, tools and tests on the iPad (convo v0.7). Later: wind; earthquake with the 3-D model. Convo v0.4 and v0.5 are still open.
 - [ ] **Supabase, Architecture:** dashboard, Authentication, then Sign In / Providers, then Email. Turn off "allow new users to sign up". Save.
 - [ ] **Supabase, Family:** same setting as above (Authentication, Sign In / Providers, Email). Turn off "allow new users to sign up". Save.
 - [ ] **Supabase, both projects:** Authentication, then Attack protection or Password security. Turn on leaked-password protection. Save.
@@ -34,6 +35,7 @@ Run with `/clean-up-databases`. Report: `01 Planning/clean_up_<date>.md` once ru
 - **Drafting:** field test in AutoCAD and Revit.
 - **Salmon Leap:** answers to `convo v0.1`; V10 and V15 not built.
 - **Shimmy Specs:** see its `todo.md`; first real section template.
+- **My Curiosities (the tutor):** `03 Projects/My Curiosities/planning/todo.md`; database waits for a confirmation; 18 tickets in the learning repos.
 - **Graduated projects:** their to-dos live in their own repos.
 
 ## Recurring (added 2026-11-22)

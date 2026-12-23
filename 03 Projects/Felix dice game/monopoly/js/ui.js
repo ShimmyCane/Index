@@ -578,7 +578,7 @@
     }
     if (!faces) {
       faces = E.rollDice(G.state);            // two dice, from the game's own seeded random
-      try { await Dice.roll(faces[0]); } catch (err) { reportError(err); }
+      try { await Dice.rollMany(faces); } catch (err) { reportError(err); }   // both dice tumble
     }
     $("hint").textContent = "掷出 " + faces[0] + " 和 " + faces[1] + "，合计 " + (faces[0] + faces[1]) + "。";
     var events = run("roll", function () { return E.roll(G.state, faces); });
@@ -711,10 +711,11 @@
       } else {
         events = run("botTurn", function () { return E.botTurn(G.state); });
         if (events) {
-          var rollEv = events.find(function (e) { return e && e.kind === "roll"; });
-          if (rollEv) {
-            var shown = Array.isArray(rollEv.value) ? rollEv.value[0] : rollEv.value;
-            try { await Dice.roll(shown); } catch (err) { reportError(err); }
+          // show every roll the bot made this turn, with both real faces each time
+          for (var r = 0; r < events.length; r++) {
+            var rollEv = events[r];
+            if (!rollEv || rollEv.kind !== "roll" || !Array.isArray(rollEv.dice)) continue;
+            try { await Dice.rollMany(rollEv.dice); } catch (err) { reportError(err); }
           }
         }
       }
@@ -1201,7 +1202,7 @@
     loadSettings();
     if (Dice) {
       Dice.setSound(G.settings.sound);
-      Dice.init($("dice"));
+      Dice.init($("dice"), 2);                // two dice side by side
     }
     buildBoard();
     fitDice();

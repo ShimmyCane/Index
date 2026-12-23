@@ -428,3 +428,21 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Check a browser feature before designing around it.** Confirm the target browser supports it first.
 - **Fetch before branching.** A local main behind the remote drops merged work when a new branch starts from it.
 - **Put each shell edit in a quoted heredoc file.** Double-quoted shell strings expand `$()` and backticks.
+
+## From My Curiosities, the tutor (2026-12-22)
+- **Record what the player said, not only what the parent noticed.** Two taps after a game (again or enough, what next) would fill the largest gap in every project.
+- **Mark notes about people as said, seen or guessed,** with a source and a date. A project named after someone is not proof of an interest.
+- **A shared family login is one person to the database.** Keep notes a child should not read in tables with no browser access.
+- **Results need an idea's id, not a chapter name.** Otherwise nothing can say what to bring back.
+- **A public ticket can point at private data without naming it.** Tell the owner directly instead.
+- **Fix links when a project graduates.** Relative paths to old neighbours break silently.
+- **One queue, one sender.** A page that saves to a database can double-send and drop an answer on two quick taps. Test fast taps against a slow pretend server.
+- **To tell many repos something, keep one table keyed by repo name.** A skill reads that repo's rows and writes back a status. The repo filter is an instruction, not a lock, so say so.
+- **A note that a public repo's session will read holds nothing about a person.** The session may copy it into a commit.
+- **Give a shared-login page an honest line:** who can read the answers.
+
+## From Drawing on Vellum 1.1.0 (2026-12-23)
+
+- **Time a canvas frame, not the script.** The script can take under 1 ms while the frame takes 40. Read one pixel back to force the work, at `deviceScaleFactor` 2, and compare with the version before. Keep a background that does not change as a picture.
+- **An old test that starts failing may have found something real.** A time limit in a test failed because drawing had become slow; measure before raising the limit.
+- **When a coordinate origin moves, move everything measured from it in one function.** Lines moved and photos stayed behind.

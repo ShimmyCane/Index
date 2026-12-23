@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Drawing on Vellum V0.12</title>
+  <link rel="stylesheet" href="css/vellum.css?b=0.12.0">
+</head>
+<body>
+  <header>
+    <a class="home" href="../index.html" title="Back to the current version">←</a>
+    <h1>Drawing on Vellum · V0.12</h1>
+    <select id="invention" aria-label="Which project"></select>
+    <button id="addSheet" type="button">＋ Sheet</button>
+    <button id="refresh" type="button" class="go" title="Refresh">⟳<span class="word"> Refresh</span></button>
+    <button id="pill" type="button" class="pill" data-level="local" title="Is my work saved?"><i aria-hidden="true"></i><span>LOCAL ONLY</span></button>
+    <span id="build" class="build"></span>
+    <button id="panelToggle" type="button" aria-label="Show or hide the panel">☰</button>
+  </header>
+
+  <canvas id="board" aria-label="The board of sheets"></canvas>
+  <div id="live3d" hidden><canvas aria-label="3-D view: drag to turn, two fingers or Shift to slide, pinch or Ctrl to zoom"></canvas></div>
+
+  <button id="maxOpen" type="button" title="Maximize this sheet" aria-label="Maximize this sheet" hidden>⤢</button>
+  <button id="animOpen" type="button" title="Animate this 3-D view" aria-label="Animate this 3-D view" hidden>🎬</button>
+  <button id="insideOpen" class="chip" type="button" data-do="inside" title="Move the drawing inside its frame" aria-label="Move the drawing inside its frame" hidden>✥</button>
+  <button id="lockOpen" class="chip" type="button" data-do="lock" hidden>🔓</button>
+  <button id="underOpen" class="chip" type="button" data-do="under" title="Show the model under this drawing" aria-label="Show the model under this drawing" hidden>🧊</button>
+  <button id="fadeOpen" class="chip" type="button" data-do="fade" title="Opacity" aria-label="Opacity of this sheet" hidden>◑</button>
+  <button id="grip" type="button" title="Drag to stretch the panel" aria-label="Drag to stretch the panel" hidden>◢</button>
+  <div id="fadeBox" hidden><label for="fade">Opacity</label><input id="fade" type="range" min="10" max="100" step="5"><output id="fadeSaid" for="fade"></output></div>
+  <div id="insideBar" hidden><b id="insideSays"></b><span id="insideWhat" class="pair" role="group" aria-label="What moves"><button type="button" data-moves="all">Both</button><button type="button" data-moves="model">Model only</button></span><button id="insideCentre" type="button">⌖ Centre</button><button id="insideDone" type="button" class="go">Done</button></div>
+  <div id="maxBar" hidden>
+    <strong id="maxName"></strong>
+    <span id="maxLayers" role="group" aria-label="Which layer to draw on"></span>
+    <button type="button" class="maxTool" data-do="under" id="maxUnder" title="Show the model under this drawing" aria-label="Show the model under this drawing">🧊</button>
+    <button type="button" class="maxTool" data-do="inside" id="maxInside" title="Move the drawing inside its frame" aria-label="Move the drawing inside its frame">✥</button>
+    <button type="button" class="maxTool" data-do="fade" id="maxFade" title="Opacity" aria-label="Opacity of this sheet">◑</button>
+    <button id="maxClose" type="button" class="go" title="Back to the board (Esc)">✕ Close</button>
+  </div>
+
+  <nav id="tools" aria-label="Drawing tools">
+    <button type="button" data-tool="pencil" title="Pencil (P)">✏️<small>Pencil</small></button>
+    <button type="button" data-tool="hand" title="Move (H)">✋<small>Move</small></button>
+    <button type="button" data-tool="erase" title="Erase (E)">⌫<small>Erase</small></button>
+    <button type="button" id="talk" title="Record while you draw">🎙<small>Talk</small></button>
+    <button type="button" id="undoStroke" title="Remove the last stroke">↶<small>Stroke</small></button>
+    <button type="button" id="fit" title="Show the whole board (F)">⤢<small>Fit</small></button>
+  </nav>
+
+  <aside id="side">
+    <section class="panel" data-collapsed="true">
+      <button class="panelHead" type="button" aria-expanded="false">🗂️ <span>Projects</span><i>▾</i></button>
+      <div class="panelBody">
+        <label for="projectName">This project’s name</label>
+        <input id="projectName" type="text" maxlength="60" autocomplete="off">
+        <div class="row"><button id="renameProject" type="button">Rename</button><button id="newProject" type="button">＋ New project</button></div>
+        <ul id="projectList" class="list"></ul>
+        <div class="row"><button id="archiveProject" type="button">Archive project</button><button id="deleteProject" type="button">Delete project…</button></div>
+        <div id="archivedProjectsBox" hidden><h4>Archived</h4><ul id="archivedProjects" class="list"></ul></div>
+      </div>
+    </section>
+    <section class="panel" data-collapsed="true">
+      <button class="panelHead" type="button" aria-expanded="false">📚 <span>Sheets<span id="sheetCount"></span></span><i>▾</i></button>
+      <div class="panelBody">
+        <div class="row"><button id="addView" type="button">＋ 3-D view</button></div>
+        <div class="row"><button id="foldOthers" type="button">Fold others</button><button id="unfoldAll" type="button">Unfold all</button></div>
+        <div class="row"><button id="stagger" type="button">Stagger</button><button id="spread" type="button">Spread</button></div>
+        <label for="layBase">Lay the sheet in use over</label>
+        <select id="layBase"></select>
+        <div class="row"><button id="layOver" type="button">Lay over</button><button id="liftOff" type="button">Lift off</button></div>
+        <ul id="sheetList" class="sheets"></ul>
+        <div class="row"><button id="archiveSheet" type="button">Archive sheet</button><button id="deleteSheet" type="button">Delete sheet…</button></div>
+        <div id="archivedSheetsBox" hidden><h4>Archived</h4><ul id="archivedSheets" class="list"></ul></div>
+      </div>
+    </section>
+    <section class="panel" data-collapsed="false">
+      <button class="panelHead" type="button" aria-expanded="true">📄 <span id="sheetName">Sheet</span><i>▾</i></button>
+      <div class="panelBody">
+        <label for="rename">Name</label>
+        <input id="rename" type="text" maxlength="60" autocomplete="off" placeholder="Name this sheet">
+        <label for="define">This sheet is (say it, type it, or pick)</label>
+        <select id="define">
+          <option value="">not defined yet</option>
+          <option value="top">Plan (seen from above)</option>
+          <option value="front">Front elevation</option>
+          <option value="side">Side elevation</option>
+          <option value="sketch">Sketch (ideas only)</option>
+        </select>
+        <p id="defHow" class="quiet small"></p>
+        <label class="check"><input id="underlay" type="checkbox"> Show the model under this drawing</label>
+        <label for="grid">Grid: one square is</label>
+        <select id="grid">
+          <option value="">Automatic</option><option value="1">1"</option><option value="2">2"</option><option value="6">6"</option><option value="12">1'</option><option value="24">2'</option><option value="60">5'</option><option value="120">10'</option><option value="240">20'</option><option value="600">50'</option><option value="1200">100'</option><option value="custom">Custom…</option>
+        </select>
+        <div id="gridCustom" class="row" hidden><input id="gridSize" type="number" inputmode="decimal" min="0.125" max="1200" step="any" aria-label="Grid size"><select id="gridUnit" aria-label="Feet or inches"><option value="ft">feet</option><option value="in">inches</option></select><button id="gridSet" type="button">Set</button></div>
+        <label for="note">What it is and what you want</label>
+        <textarea id="note" rows="3" placeholder="For example: This is a plan. The tray is a square, with a perch on two sides."></textarea>
+        <div class="row"><button id="record" type="button">🎙 Record</button></div>
+        <ul id="heard" class="heard"></ul>
+        <div id="takes" class="row"></div>
+      </div>
+    </section>
+    <section class="panel" data-collapsed="false">
+      <button class="panelHead" type="button" aria-expanded="true">🤝 <span>Work together</span><i>▾</i></button>
+      <div class="panelBody">
+        <div class="row"><button id="copy" type="button" class="go">1 · Copy for AI</button></div>
+        <textarea id="copyBox" rows="4" hidden readonly></textarea>
+        <label for="replyBox">2 · Paste the reply</label>
+        <textarea id="replyBox" rows="3" placeholder='{"reply": "…", "operations": […]}'></textarea>
+        <div class="row"><button id="applyReply" type="button">3 · Show as proposals</button></div>
+        <p id="reply" class="reply"></p>
+        <p class="quiet small">Signed in (⚙️)? Send the sheets to the database instead, then press ⟳ Refresh.</p>
+        <button id="send" type="button">Send to the database</button>
+      </div>
+    </section>
+    <section class="panel" data-collapsed="false">
+      <button class="panelHead" type="button" aria-expanded="true">🧱 <span>Proposals<span id="propCount"></span></span><i>▾</i></button>
+      <div class="panelBody">
+        <ul id="proposals" class="list"></ul>
+        <button id="acceptAll" type="button" class="go" hidden>Accept all</button>
+      </div>
+    </section>
+    <section class="panel" data-collapsed="false">
+      <button class="panelHead" type="button" aria-expanded="true">🕘 <span>Versions</span><i>▾</i></button>
+      <div class="panelBody">
+        <ul id="revisions" class="list"></ul>
+        <div class="row"><button id="allVersions" type="button" hidden>Show all</button></div>
+        <div class="row"><button id="back" type="button" hidden>Back to now</button><button id="undoModel" type="button">Undo last accept</button></div>
+      </div>
+    </section>
+  </aside>
+
+  <div id="viewbars"></div>
+
+  <button id="gear" type="button" aria-label="Settings">⚙️</button>
+  <div id="drawer" hidden>
+    <div class="row end"><strong>Settings</strong><button id="closeDrawer" type="button">Close</button></div>
+    <form id="signIn">
+      <p>Sign in to save sheets to the database and get the AI’s work.</p>
+      <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit" class="go">Sign in</button>
+    </form>
+    <div id="signedIn" hidden>
+      <p>Signed in. Sheets save to the database.</p>
+      <div class="row"><button id="check" type="button">Check the database</button><button id="signOut" type="button">Sign out</button></div>
+      <p id="checkResult"></p>
+    </div>
+    <label class="tick"><input id="finger" type="checkbox"> Draw with a finger (when there is no Pencil)</label>
+    <h3 class="notesHead">📝 Notes<span id="noteCount"></span></h3>
+    <label for="feedback">Notes for improvement (about the sheet in use)</label>
+    <textarea id="feedback" rows="2"></textarea>
+    <button id="saveNote" type="button">Save note</button>
+    <ul id="noteList" class="list"></ul>
+    <label class="tick"><input id="showDone" type="checkbox"> Show done notes too</label>
+    <h3 class="notesHead">🗄️ This is V0.12</h3>
+    <p>The version before the big table, kept as it was. It opens the same projects. <a href="../index.html">Go to the current version</a></p>
+    <h3 class="notesHead">📜 Version log</h3>
+    <ul id="versionLog" class="list"></ul>
+    <p id="versionLogNote" class="quiet small"></p>
+    <p><a href="https://shimmycane.github.io/Make-3D/">Make 3D</a> · <a href="https://shimmycane.github.io/Quick-Detail/">Quick Detail</a></p>
+    <button id="startOver" type="button">Start over on this device</button>
+    <p class="build">Build <span id="build2"></span></p>
+  </div>
+
+  <div id="confirm" role="alertdialog" aria-labelledby="confirmText" hidden>
+    <div>
+      <p id="confirmText"></p>
+      <div class="row end"><button id="confirmNo" type="button">Cancel</button><button id="confirmYes" type="button" class="danger">Delete</button></div>
+      <button id="confirmQuiet" type="button" class="danger" hidden>Delete, and don’t ask for 1 minute</button>
+    </div>
+  </div>
+  <div id="exportBox" role="dialog" aria-labelledby="exportText" hidden>
+    <div>
+      <p id="exportText"></p>
+      <button type="button" data-file="dxf"><b>DXF</b> for CAD: AutoCAD, Rhino, SketchUp, FreeCAD</button>
+      <button type="button" data-file="glb"><b>GLB</b> for most 3-D programs, with colours</button>
+      <button type="button" data-file="json"><b>JSON</b> the parts themselves, open and readable</button>
+      <button id="exportClose" type="button">Cancel</button>
+    </div>
+  </div>
+  <div id="toast" role="status" hidden></div>
+  <div id="errors" hidden><div><strong>Problems</strong><button id="closeErrors" type="button">Clear</button></div><ul id="errorList"></ul></div>
+
+  <script src="vendor/three/three.min.js?b=0.12.0"></script>
+  <script src="js/model.js?b=0.12.0"></script>
+  <script src="js/derive.js?b=0.12.0"></script>
+  <script src="js/ink.js?b=0.12.0"></script>
+  <script src="js/paint.js?b=0.12.0"></script>
+  <script src="js/view3d.js?b=0.12.0"></script>
+  <script src="js/store.js?b=0.12.0"></script>
+  <script src="js/voice.js?b=0.12.0"></script>
+  <script src="js/cloud.js?b=0.12.0"></script>
+  <script src="js/projects.js?b=0.12.0"></script>
+  <script src="js/board.js?b=0.12.0"></script>
+  <script src="js/versions.js?b=0.12.0"></script>
+  <script src="js/remove.js?b=0.12.0"></script>
+  <script src="js/overlay.js?b=0.12.0"></script>
+  <script src="js/frame.js?b=0.12.0"></script>
+  <script src="js/autosave.js?b=0.12.0"></script>
+  <script src="js/export3d.js?b=0.12.0"></script>
+  <script src="js/max.js?b=0.12.0"></script>
+  <script src="js/anim.js?b=0.12.0"></script>
+  <script src="js/app.js?b=0.12.0"></script>
+</body>
+</html>

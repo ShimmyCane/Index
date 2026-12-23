@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vellum ideas to pick</title>
+<meta name="claude:search" content="Twelve working sketches for a drafting-table drawing app: a big table with edges, worn vellum and Mylar, stacked overlays, a sheet that flips so its back can be shaded, tools and a toolchest, and small tests for materials, gravity, rain, wind and earthquakes. Try each one, pick what to build, and copy the picks as text. Looks like paper on a green drafting table.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&family=Barlow:wght@400;600&display=swap">
+<style>
+:root { --ground: #b7c4b6; --sheet: #f8f5ea; --ink: #23292a; --soft: #56605e; --red: #b8321f; --blue: #2f6f9f; --line: #23292a; --pick: #f3cf5b; color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 12px; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 Barlow, "Segoe UI", system-ui, sans-serif; overflow-x: clip; padding-bottom: 96px; }
+h1, h2, h3 { font-family: "Barlow Semi Condensed", Barlow, "Arial Narrow", system-ui, sans-serif; font-weight: 600; line-height: 1.1; margin: 0; }
+h1 { font-size: clamp(32px, 5vw, 48px); }
+h2 { font-size: clamp(28px, 3.6vw, 38px); }
+h3 { font-size: 25px; }
+p { margin: 0 0 10px; max-width: 66ch; }
+a { color: inherit; }
+main { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+.top { padding: 22px 0 14px; display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: end; justify-content: space-between; }
+.top p { margin: 0; max-width: 52ch; }
+.part { padding: 52px 0 6px; }
+.part p { margin-top: 8px; }
+.idea { background: var(--sheet); margin: 18px 0; box-shadow: 0 1px 0 #fff inset, 3px 5px 0 rgba(35, 41, 42, .22); display: grid; grid-template-columns: minmax(0, 1fr); }
+.idea.wide .stage canvas { max-height: 74vh; }
+.stage { position: relative; background: #dcd9cb; }
+canvas { display: block; width: 100%; touch-action: pan-y; }
+canvas.grab { touch-action: none; cursor: grab; }
+canvas.draw { touch-action: none; cursor: crosshair; }
+.side { padding: 18px 20px 20px; }
+@media (min-width: 980px) {
+  .idea { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+  .idea.wide { grid-template-columns: minmax(0, 1fr); }
+  .idea.wide .side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 40px; }
+}
+.try { color: var(--soft); }
+.tag { display: inline-block; background: var(--pick); padding: 2px 9px; font-weight: 600; font-size: 14px; margin: 0 0 8px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; align-items: center; background: #ece8d9; }
+.controls label.slide { display: flex; align-items: center; gap: 8px; flex: 1 1 220px; min-height: 48px; }
+input[type=range] { flex: 1; accent-color: var(--ink); height: 32px; min-width: 90px; }
+button, .chip span { font: 600 16px Barlow, system-ui, sans-serif; min-height: 48px; padding: 0 14px; border: 2px solid var(--line); background: var(--sheet); color: var(--ink); cursor: pointer; border-radius: 4px; }
+button[aria-pressed=true], .chip input:checked + span { background: var(--ink); color: var(--sheet); }
+button:focus-visible, input:focus-visible + span, textarea:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.reads { padding: 10px 14px; background: #ece8d9; border-top: 1px solid #cfc9b4; font-size: 17px; min-height: 70px; }
+.reads b { font-size: 21px; font-variant-numeric: tabular-nums; }
+.reads .bad { color: var(--red); }
+.not { font-size: 15px; color: var(--soft); }
+fieldset { border: 0; padding: 0; margin: 14px 0 0; }
+legend { font-weight: 600; padding: 0 0 6px; }
+.chip { position: relative; display: inline-block; margin: 0 6px 8px 0; }
+.chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.chip span { display: inline-flex; align-items: center; }
+.verdict { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.verdict .chip { margin: 0 -2px 0 0; }
+.verdict .chip span { width: 100%; justify-content: center; border-radius: 0; padding: 0 4px; }
+.verdict .chip input:checked + span { background: var(--pick); color: var(--ink); }
+textarea { width: 100%; min-height: 56px; margin-top: 12px; padding: 10px; font: inherit; border: 2px solid #9a9c90; border-radius: 4px; background: #fffef9; color: var(--ink); }
+.chest { display: grid; gap: 8px; padding: 16px; background: linear-gradient(#8a5a34, #6f4526); }
+.drawer { background: linear-gradient(#b98251, #a26c3f); box-shadow: 0 2px 0 #54331b, 0 1px 0 #d9a672 inset; }
+.drawer > button { width: 100%; background: none; border: 0; color: #2b180a; display: flex; justify-content: space-between; align-items: center; text-align: left; min-height: 56px; }
+.drawer > button i { width: 54px; height: 12px; border-radius: 0 0 9px 9px; background: linear-gradient(#e8d9a8, #9b8443); box-shadow: 0 2px 2px rgba(0, 0, 0, .4); }
+.tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; padding: 10px; background: #3f5148; box-shadow: 0 6px 10px rgba(0, 0, 0, .45) inset; }
+.tray button { min-height: 76px; padding: 4px; font-size: 14px; display: grid; justify-items: center; align-content: center; background: #f1ede0; }
+.tray canvas, .slot canvas { width: 92px; height: 34px; pointer-events: none; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; background: #dcd9cb; }
+.bar button { min-width: 74px; min-height: 66px; padding: 4px 8px; font-size: 14px; display: grid; justify-items: center; align-content: center; }
+.bar .slot canvas { width: 62px; height: 26px; }
+.bar .empty { border-style: dashed; color: var(--soft); }
+.bar .fixed { opacity: .75; }
+#done { position: fixed; inset: auto 0 0 0; z-index: 5; background: var(--ink); color: var(--sheet); padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
+#done button { background: var(--pick); border-color: var(--pick); color: var(--ink); }
+#out { width: 100%; max-width: 760px; min-height: 120px; margin: 0; }
+#mats, #flipTools { display: contents; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Drawing on Vellum: ideas to pick</h1>
+    <p>Twelve sketches you can touch. Choose Build, Later or No for each, then press <b>Copy my picks</b> and paste them in the chat.</p>
+  </header>
+  <div id="page"></div>
+</main>
+<div id="done"><span id="count" role="status"></span><button id="copy" type="button">Copy my picks</button><textarea id="out" hidden readonly aria-label="Your picks as text"></textarea></div>
+
+<script>
+{
+'use strict';
+// ---------------------------------------------------------------- the ideas
+const IDEAS = [
+  { part: 'The table', lead: 'What you work on, and what the sheets feel like.' },
+  { id: 'table', name: 'One large table', tag: 'Suggested first', wide: true, say: 'The board becomes a real table with an edge and a floor beyond it. It grows when you push a sheet or a 3-D view near the edge, and shrinks back when you clear the space.', tryIt: 'Drag a sheet towards an edge. Change the surface.', ask: 'Which surface?', opts: ['Green board cover', 'Maple', 'Ivory board cover', 'Let me switch in settings'] },
+  { id: 'sheets', name: 'Sheets with a past', tag: 'Suggested first', say: 'Vellum is warm and fibrous. Mylar is cool, smooth and barely tears. Trace is thin and yellow. Each one ages in its own way.', tryIt: 'Drag the three sheets over the drawing, then age them.', ask: 'What makes a sheet age?', opts: ['Real use: erasing, moving, versions', 'A slider I set', 'Just a little, always the same'] },
+  { id: 'stack', name: 'Overlays you can lift', say: 'Overlays hang on a pin bar, as they did in the drafting room, so they always line up. Lift the stack to see what is on which sheet.', tryIt: 'Pull the lift slider.', ask: 'When does it show depth?', opts: ['Only while I lift it', 'A small shadow always, more when lifted'] },
+  { id: 'flip', name: 'Flip it and shade the back', tag: 'Suggested second', say: 'Shade on the back and it shows softly through the front. Erase a line on the front and the shading stays. The colour you shade with can also say what the thing is made of.', tryIt: 'Flip the sheet, shade a wall, flip back, then erase a front line.', ask: 'What is the back for?', opts: ['Shading that also sets the material', 'Shading only', 'Private notes'] },
+  { part: 'The tools', lead: 'What is lying around, and what you choose to keep at hand.' },
+  { id: 'lying', name: 'Tools on the table', say: 'Pencils, pens, a scale and an eraser lie on the table. They are not decoration: pick one up and it draws the way that tool does.', tryIt: 'Tap a tool, then draw on the sheet.', ask: 'How real?', opts: ['Working tools I pick up', 'Decoration only', 'Both, and I can hide them'] },
+  { id: 'chest', name: 'Toolchest and my own tools', tag: 'Suggested first', say: 'Everything lives in a chest with four drawers. You put the few you like into empty buttons beside Pencil, Move and Erase.', tryIt: 'Open a drawer and tap a tool. Tap it in the bar to put it back.', ask: 'How many buttons of my own?', opts: ['3', '5', '8'] },
+  { part: 'The test bench', lead: 'Real forces on your own drawing. Each sketch below computes; none of them is an engineer’s check.' },
+  { id: 'how', name: 'How a test would work', tag: 'Decide this first', wide: true, say: 'My suggestion: a test is another overlay. You draw a detail, flip it and shade what each part is made of, then lay a Rain, Wind, Shake or Load sheet over it. The result is drawn in red on that sheet and kept with the version you tested.', tryIt: '', ask: 'Which way?', opts: ['A test sheet laid over my drawing', 'A separate test bench page', 'Claude reviews the detail and writes notes'] },
+  { id: 'water', name: 'Rain on a detail', tag: 'Suggested second', say: 'Drops run along the lines you drew. Water clings to the underside of a sill and creeps back to the wall, unless a groove makes it let go.', tryIt: 'Turn the drip groove on, then the back upturn. Or draw your own flashing in red.', ask: 'Which details first?', opts: ['Window sill', 'Parapet and coping', 'Roof edge', 'Anything I draw'] },
+  { id: 'gravity', name: 'Gravity: will it tip?', say: 'The weight of every part, one arrow, and a base. If the arrow lands outside the base, it falls. This is your birdfeeder.', tryIt: 'Add a squirrel. Push the roof. Shrink the base.', ask: 'What should it answer first?', opts: ['Will it tip?', 'Where does the load go?', 'Both'] },
+  { id: 'material', name: 'Materials: how much does it sag?', say: 'The same shelf in different materials, carrying the same books. A part’s colour becomes a real material with a weight and a stiffness.', tryIt: 'Change the material, then the span.', ask: 'Materials for what?', opts: ['Buildings', 'Model making', 'Both'] },
+  { id: 'wind', name: 'Wind around a plan', say: 'Draw walls in plan and see where the wind speeds up, where it is calm, and which faces are pushed or pulled.', tryIt: 'Choose a plan, or draw your own walls with the pencil.', ask: 'Plan or section?', opts: ['Plan', 'Section', 'Both'] },
+  { id: 'quake', name: 'Earthquake: find its rhythm', say: 'Every building has its own rhythm. When the ground shakes at that rhythm, the sway builds up.', tryIt: 'Press “Shake at its own rhythm”, then add bracing or isolators.', ask: 'What should it use?', opts: ['Simple frame, like this', 'My 3-D model on a shake table'] },
+];
+const LIMIT = {
+  water: 'Not proof. No air pressure, no real splashing, and the size of a drop is a guess. It shows paths, not amounts.',
+  gravity: 'Not proof. Pine at 30 lb per cubic foot, seed taken as 40 (my assumption). No wind gusts, and the ground is level and hard.',
+  material: 'Not proof. Typical stiffness, long-term creep ignored, ends free to turn. The sag is drawn five times deeper so you can see it.',
+  wind: 'Not proof. Flat, slow, and in a narrow tunnel, so the speeds read high. It shows the pattern, not design pressures.',
+  quake: 'Not proof. A made-up shake and equal floors. The sway is drawn twelve times larger.',
+};
+
+// ---------------------------------------------------------------- the page
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const CONTROLS = {
+  table: '<button data-surface="green" aria-pressed="true">Green cover</button><button data-surface="maple" aria-pressed="false">Maple</button><button data-surface="ivory" aria-pressed="false">Ivory cover</button><button id="tableReset">Put back</button>',
+  sheets: '<label class="slide">New <input id="age" type="range" min="0" max="100" value="55" aria-label="Age of the sheets"> Old</label>',
+  stack: '<label class="slide">Flat <input id="lift" type="range" min="0" max="100" value="70" aria-label="Lift the stack"> Lifted</label>',
+  flip: '<button id="flipIt">Flip</button><span id="flipTools"></span>',
+  lying: '<button id="lyingClear">Clear the sheet</button><span id="lyingNow"></span>',
+  water: '<button data-w="slope">Slope: out</button><button data-w="drip" aria-pressed="false">Drip groove</button><button data-w="dam" aria-pressed="false">Back upturn</button><button data-w="clear">Undo my lines</button>',
+  gravity: '<label class="slide">Squirrel <input id="gS" type="range" min="0" max="30" value="2" aria-label="Weight on the perch, pounds"></label><label class="slide">Push <input id="gF" type="range" min="0" max="8" step="0.5" value="0" aria-label="Push at the roof, pounds"></label><label class="slide">Base <input id="gB" type="range" min="4" max="18" value="10" aria-label="Base width, inches"></label>',
+  material: '<span id="mats"></span><label class="slide">Span <input id="span" type="range" min="24" max="72" step="2" value="48" aria-label="Span, inches"></label>',
+  wind: '<button data-plan="box" aria-pressed="false">Box</button><button data-plan="court" aria-pressed="true">Courtyard</button><button data-plan="gap" aria-pressed="false">Two towers</button><button data-plan="round" aria-pressed="false">Round</button><button data-plan="none" aria-pressed="false">Empty</button>',
+  quake: '<button id="qTune">Shake at its own rhythm</button><button data-q="brace" aria-pressed="false">Bracing</button><button data-q="soft" aria-pressed="false">Open ground floor</button><button data-q="iso" aria-pressed="false">Isolators</button><label class="slide">Floors <input id="qN" type="range" min="1" max="8" value="4" aria-label="Number of floors"></label><label class="slide">Shake <input id="qF" type="range" min="0.3" max="8" step="0.1" value="1.2" aria-label="Shakes per second"></label>',
+};
+const DRAWS = { table: 'grab', sheets: 'grab', flip: 'draw', lying: 'draw', water: 'draw', wind: 'draw' };
+const MINE = { table: 0, sheets: 0, stack: 1, flip: 0, lying: 2, chest: 1, how: 0, water: 0, gravity: 0, material: 2, wind: 0, quake: 0 };      // what Claude suggests
+let count = 0;
+document.getElementById('page').innerHTML = IDEAS.map((q) => {
+  if (q.part) return `<section class="part"><h2>${esc(q.part)}</h2><p>${esc(q.lead)}</p></section>`;
+  count++;
+  const n = count, radio = (name, list) => list.map((o, i) => `<label class="chip"><input type="radio" id="${name}-${i}" name="${name}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('');
+  const stage = q.id === 'chest' ? '<div id="chestBox"></div>' : `<canvas id="c-${q.id}" class="${DRAWS[q.id] || ''}" role="img" aria-label="Sketch: ${esc(q.name)}"></canvas>`;
+  return `<section class="idea${q.wide ? ' wide' : ''}" id="${q.id}"><div class="stage">${stage}${CONTROLS[q.id] ? `<div class="controls">${CONTROLS[q.id]}</div>` : ''}${LIMIT[q.id] ? `<div class="reads" id="r-${q.id}" aria-live="off"></div>` : ''}</div>
+    <div class="side"><div>${q.tag ? `<span class="tag">${esc(q.tag)}</span>` : ''}<h3>${n}. ${esc(q.name)}</h3><p style="margin-top:8px">${esc(q.say)}</p>${q.tryIt ? `<p class="try">Try: ${esc(q.tryIt)}</p>` : ''}${LIMIT[q.id] ? `<p class="not">${esc(LIMIT[q.id])}</p>` : ''}</div>
+    <div><fieldset><legend>${esc(q.ask)}</legend>${radio(q.id + '-opt', q.opts)}<p class="not">My suggestion: ${esc(q.opts[MINE[q.id]].replace(/^[A-Z](?=[a-z ])/, (l) => l.toLowerCase()))}</p></fieldset><fieldset class="v"><legend>Build it?</legend><div class="verdict">${radio(q.id + '-go', ['Build', 'Later', 'No'])}</div></fieldset>
+    <textarea id="${q.id}-note" placeholder="In my own words (optional)" aria-label="Notes on ${esc(q.name)}"></textarea></div></div></section>`;
+}).join('');
+
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n)), mix = (a, b, t) => a + (b - a) * t;
+function seeded(n) { let s = n * 7919 + 13; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
+
+// ---------------------------------------------------------------- canvases
+// Each sketch draws in its own units, W across. Only those on screen run.
+const stages = []; let grow = 1;
+const letters = (px) => `600 ${Math.round(px * grow)}px "Barlow Semi Condensed", "Arial Narrow", sans-serif`;
+function stage(id, W, ratio, draw, tick) {
+  const cv = $('#c-' + id), c = cv.getContext('2d'), st = { cv, c, W, H: W * ratio, k: 1, dirty: true, seen: false };
+  const size = () => {
+    const narrow = cv.clientWidth < 560, r = typeof ratio === 'function' ? ratio(cv.clientWidth) : narrow ? Math.max(ratio, 0.72) : ratio;
+    st.H = W * r; cv.style.height = `${cv.clientWidth * r}px`;
+    const d = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(cv.clientWidth * r * d);
+    st.k = cv.width / W; st.dirty = true;
+  };
+  st.paint = () => { grow = clamp(14 * W / (cv.clientWidth || W) / 21, 1, 2); c.setTransform(st.k, 0, 0, st.k, 0, 0); c.clearRect(0, 0, W, st.H); draw(c, W, st.H, st); };
+  st.tick = tick; st.at = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * W / b.width]; };
+  const sizer = new ResizeObserver(size); sizer.observe(cv); size();
+  const watcher = new IntersectionObserver((es) => { st.seen = es[es.length - 1].isIntersecting; }, { rootMargin: '80px' }); watcher.observe(cv);
+  stages.push(st);
+  return st;
+}
+let last = 0;
+function frame(t) {
+  const dt = Math.min((t - last) / 1000, 0.05); last = t;
+  for (const s of stages) { if (!s.seen) continue; if (s.tick && s.tick(dt) !== false) s.dirty = true; if (s.dirty) { s.dirty = false; s.paint(); } }
+  requestAnimationFrame(frame);
+}
+function drag(st, down, move, up) {
+  let id = null;
+  st.cv.addEventListener('pointerdown', (e) => { if (id !== null || down(st.at(e), e) === false) return; id = e.pointerId; try { st.cv.setPointerCapture(id); } catch (x) { /* synthetic event */ } e.preventDefault(); st.dirty = true; });
+  st.cv.addEventListener('pointermove', (e) => { if (e.pointerId === id) { move(st.at(e), e); st.dirty = true; } });
+  for (const n of ['pointerup', 'pointercancel']) st.cv.addEventListener(n, (e) => { if (e.pointerId === id) { id = null; if (up) up(st.at(e), e); st.dirty = true; } });
+}
+
+// ---------------------------------------------------------------- paper, wood and lines
+function tile(w, h, paint) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); return c; }
+const FIBRES = tile(420, 420, (c, w, h) => {
+  const r = seeded(3);
+  for (let i = 0; i < 1500; i++) { c.strokeStyle = `rgba(${r() > 0.5 ? '120,100,60' : '255,255,250'},${0.05 + r() * 0.12})`; c.lineWidth = 0.4 + r() * 0.8; const x = r() * w, y = r() * h, a = r() * 7, l = 4 + r() * 16; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l, y + Math.sin(a) * l, x + Math.cos(a + 0.6) * l * 1.6, y + Math.sin(a + 0.6) * l * 1.6); c.stroke(); }
+  for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(90,75,45,${r() * 0.07})`; c.fillRect(r() * w, r() * h, 1, 1); }
+});
+const GRAIN = tile(420, 420, (c, w, h) => { const r = seeded(9); for (let i = 0; i < 26000; i++) { c.fillStyle = `rgba(${r() > 0.5 ? '20,40,30' : '255,255,255'},${r() * 0.09})`; c.fillRect(r() * w, r() * h, 1.2, 1.2); } });
+const WOOD = tile(900, 640, (c, w, h) => {
+  const r = seeded(5);
+  for (let p = 0; p < 5; p++) {
+    const y0 = p * h / 5, tone = 208 + r() * 16;
+    c.fillStyle = `rgb(${tone + 12},${tone - 26},${tone - 78})`; c.fillRect(0, y0, w, h / 5);
+    for (let i = 0; i < 46; i++) { const y = y0 + r() * h / 5, a = 1 + r() * 5, f = 0.004 + r() * 0.006, q = r() * 9; c.strokeStyle = `rgba(140,88,40,${0.05 + r() * 0.17})`; c.lineWidth = 0.5 + r() * 1.5; c.beginPath(); for (let x = 0; x <= w; x += 20) c.lineTo(x, clamp(y + Math.sin(x * f + q) * a, y0, y0 + h / 5)); c.stroke(); }
+    c.fillStyle = 'rgba(90,52,20,.55)'; c.fillRect(0, y0, w, 1.4);
+  }
+});
+const SURFACE = { green: ['#8fa593', GRAIN], maple: ['#dcb884', WOOD], ivory: ['#ddd6c1', GRAIN] };
+
+function tableTop(c, x, y, w, h, kind) {
+  const [col, tex] = SURFACE[kind];
+  c.save(); c.shadowColor = 'rgba(20,18,14,.5)'; c.shadowBlur = 46; c.shadowOffsetY = 30; c.fillStyle = '#4c3523'; c.fillRect(x, y, w, h + 13); c.restore();
+  const edge = c.createLinearGradient(0, y + h, 0, y + h + 15); edge.addColorStop(0, '#b07c4a'); edge.addColorStop(1, '#6b4526');
+  c.fillStyle = edge; c.fillRect(x, y + h, w, 15);                          // the front edge, seen from above
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  c.fillStyle = col; c.fillRect(x, y, w, h);
+  c.fillStyle = c.createPattern(tex, 'repeat'); c.translate(x, y); c.fillRect(0, 0, w, h); c.translate(-x, -y);
+  const light = c.createRadialGradient(x + w * 0.3, y + h * 0.1, 40, x + w * 0.4, y + h * 0.4, Math.max(w, h) * 0.8); light.addColorStop(0, 'rgba(255,250,225,.34)'); light.addColorStop(1, 'rgba(30,30,20,.2)');
+  c.fillStyle = light; c.fillRect(x, y, w, h); c.restore();
+  c.strokeStyle = kind === 'maple' ? '#8f6234' : '#b9793f'; c.lineWidth = 9; c.strokeRect(x + 4.5, y + 4.5, w - 9, h - 9);   // hardwood lipping
+  c.strokeStyle = 'rgba(255,240,205,.5)'; c.lineWidth = 1.2; c.strokeRect(x + 1, y + 1, w - 2, h - 2);
+}
+
+const PAPERS = {
+  vellum: { fill: [245, 239, 220], alpha: 0.86, old: [226, 203, 150], tex: 1, tear: 1 },
+  mylar: { fill: [225, 234, 236], alpha: 0.6, old: [214, 224, 220], tex: 0.12, tear: 0.12 },
+  trace: { fill: [250, 229, 160], alpha: 0.52, old: [235, 196, 104], tex: 0.6, tear: 1.25 },
+};
+// The outline of a sheet: nearly straight when new, with nicks, tears and a turned corner when old.
+function outline(w, h, age, tear, seed) {
+  const r = seeded(seed), pts = [], sides = [[0, 0, 1, 0, w], [w, 0, 0, 1, h], [w, h, -1, 0, w], [0, h, 0, -1, h]];
+  const cuts = [];
+  for (const [x, y, dx, dy, len] of sides) {
+    const rips = [];
+    for (let i = 0; i < 4; i++) { const at = 0.08 + r() * 0.84, need = 0.3 + r() * 0.9, deep = (6 + r() * 34); if (age * tear > need) rips.push([at * len, deep * clamp((age * tear - need) * 2.4, 0.2, 1.3)]); }
+    rips.sort((a, b) => a[0] - b[0]);
+    let ri = 0;
+    for (let d = 0; d < len; d += 9) {
+      const j = (r() - 0.3) * (0.4 + age * tear * 1.3);
+      pts.push([x + dx * d - dy * j, y + dy * d + dx * j]);
+      if (ri < rips.length && d >= rips[ri][0]) {
+        const [, deep] = rips[ri++], lean = (r() - 0.5) * deep, tip = [x + dx * (d + lean) - dy * deep, y + dy * (d + lean) + dx * deep], mid = [x + dx * (d + lean * 0.3 + 2) - dy * deep * 0.5, y + dy * (d + lean * 0.3 + 2) + dx * deep * 0.5];
+        pts.push(mid, tip, [mid[0] + dx * 1.8, mid[1] + dy * 1.8], [x + dx * (d + 4), y + dy * (d + 4)]); cuts.push([mid, tip]);
+      }
+    }
+  }
+  return { pts, cuts };
+}
+const shape = (c, pts) => { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); };
+// Draws one sheet with its corner at 0,0. lift is how far it floats above what is under it.
+function paper(c, w, h, o) {
+  const P = PAPERS[o.type || 'vellum'], age = o.age || 0, lift = o.lift ?? 1, { pts, cuts } = outline(w, h, age, P.tear, o.seed || 1), r = seeded((o.seed || 1) + 50);
+  c.save(); c.beginPath(); c.rect(-400, -400, w + 800, h + 800); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); c.clip('evenodd');
+  c.shadowColor = `rgba(25,25,15,${0.42 - Math.min(lift, 6) * 0.03})`; c.shadowBlur = (5 + lift * 6) * (o.scale || 1); c.shadowOffsetX = (2 + lift * 2) * (o.scale || 1); c.shadowOffsetY = (3 + lift * 4) * (o.scale || 1); c.fillStyle = '#000'; shape(c, pts); c.fill(); c.restore();
+  c.save(); shape(c, pts); c.clip();
+  const tone = P.fill.map((n, i) => mix(n, P.old[i], age * 0.75)), rgb = tone.map(Math.round).join(',');
+  c.fillStyle = `rgba(${rgb},${o.alpha ?? P.alpha})`; c.fillRect(-9, -9, w + 18, h + 18);
+  c.globalAlpha = P.tex; c.fillStyle = c.createPattern(FIBRES, 'repeat'); c.fillRect(-9, -9, w + 18, h + 18); c.globalAlpha = 1;
+  if (o.type === 'mylar') { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(0.35, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.34)'); g.addColorStop(0.62, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(120,150,165,.18)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  if (o.draw) o.draw(c, w, h);
+  if (o.type !== 'mylar') {                                            // creases, handled edges, a ring from a cup
+    for (let i = 0; i < Math.round(age * 7); i++) { const x = r() * w, y = r() * h, a = r() * 3.1, l = 40 + r() * w * 0.6; for (const [off, col] of [[0, 'rgba(95,72,35,.20)'], [1.4, 'rgba(255,255,248,.55)']]) { c.strokeStyle = col; c.lineWidth = 1; c.beginPath(); c.moveTo(x - Math.cos(a) * l, y - Math.sin(a) * l + off); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l + off); c.stroke(); } }
+    const rim = c.createLinearGradient(0, 0, 0, h); rim.addColorStop(0, `rgba(130,92,35,${age * 0.3})`); rim.addColorStop(0.12, 'rgba(130,92,35,0)'); rim.addColorStop(0.9, 'rgba(130,92,35,0)'); rim.addColorStop(1, `rgba(130,92,35,${age * 0.38})`); c.fillStyle = rim; c.fillRect(0, 0, w, h);
+    if (age > 0.7 && o.type !== 'trace') { c.strokeStyle = `rgba(120,72,25,${(age - 0.7) * 0.9})`; c.lineWidth = 3.5; c.beginPath(); c.arc(w * 0.78, h * 0.76, 27, 0.4, 5.9); c.stroke(); }
+  }
+  c.restore();
+  c.strokeStyle = o.type === 'mylar' ? 'rgba(70,90,100,.55)' : 'rgba(110,88,50,.5)'; c.lineWidth = 0.9; shape(c, pts); c.stroke();
+  for (const [a, b] of cuts) { c.strokeStyle = 'rgba(255,255,250,.8)'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(a[0] - 1.2, a[1]); c.lineTo(b[0] - 1, b[1]); c.stroke(); }
+  if (age > 0.35 && o.type !== 'mylar') {                               // a turned corner
+    const n = 12 + age * 26; c.fillStyle = 'rgba(30,25,15,.25)'; c.beginPath(); c.moveTo(w - n, h); c.lineTo(w - n + 4, h - n + 5); c.lineTo(w, h - n); c.closePath(); c.fill();
+    c.fillStyle = `rgb(${tone.map((t) => Math.round(t * 0.93)).join(',')})`; c.beginPath(); c.moveTo(w - n, h + 0.5); c.lineTo(w - n + 1, h - n + 1); c.lineTo(w + 0.5, h - n); c.closePath(); c.fill(); c.strokeStyle = 'rgba(100,80,45,.6)'; c.lineWidth = 0.8; c.stroke();
+  }
+  if (o.tape) for (const [x, y, a] of [[4, 4, -0.7], [w - 4, 4, 0.7]].concat(o.tape > 2 ? [[4, h - 4, 0.7]] : [])) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(232,214,160,.86)'; c.fillRect(-22, -8, 44, 16); c.strokeStyle = 'rgba(140,115,60,.35)'; c.lineWidth = 0.8; c.strokeRect(-22, -8, 44, 16); c.restore(); }
+}
+// A pencil line: two uneven passes, ends a little past the corner.
+function lead(c, pts, o = {}) {
+  const w = o.w || 1.3, col = o.col || '45,48,50', a = o.a ?? 0.8;
+  for (let pass = 0; pass < (o.ink ? 1 : 2); pass++) {
+    const r = seeded(Math.round(pts[0][0] * 3 + pts[0][1] * 7 + pts.length + pass * 31) + 1);
+    c.strokeStyle = `rgba(${col},${pass ? a * 0.45 : a})`; c.lineWidth = pass ? w * 0.6 : w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+    pts.forEach((p, i) => { const j = o.ink ? 0 : 0.55; c[i ? 'lineTo' : 'moveTo'](p[0] + (r() - 0.5) * j, p[1] + (r() - 0.5) * j); }); c.stroke();
+  }
+}
+const box = (c, x, y, w, h, o) => { const e = (o && o.over) ?? 3; lead(c, [[x - e, y], [x + w + e, y]], o); lead(c, [[x + w, y - e], [x + w, y + h + e]], o); lead(c, [[x + w + e, y + h], [x - e, y + h]], o); lead(c, [[x, y + h + e], [x, y - e]], o); };
+// A small cabin: section, elevation and plan, about 200 wide.
+function section(c, x, y, s, o = {}) {
+  c.save(); c.translate(x, y); c.scale(s, s); const heavy = { w: 2.6, a: 0.9 }, thin = { w: 0.9, a: 0.6 };
+  lead(c, [[-14, 130], [214, 130]], heavy); lead(c, [[20, 130], [20, 62], [28, 62], [28, 130]], heavy); lead(c, [[172, 130], [172, 78], [180, 78], [180, 130]], heavy);
+  lead(c, [[2, 66], [96, 18], [198, 84]], heavy); lead(c, [[2, 73], [96, 26], [194, 90]], { w: 1.5 }); lead(c, [[28, 122], [172, 122]], { w: 1.6 });
+  lead(c, [[118, 122], [118, 72], [168, 72]], thin); lead(c, [[60, 122], [60, 98], [86, 98], [86, 122]], thin); lead(c, [[64, 98], [64, 84]], thin);
+  if (!o.plain) { for (let i = 0; i < 13; i++) lead(c, [[-10 + i * 17, 131], [-18 + i * 17, 141]], thin); lead(c, [[-6, 156], [206, 156]], thin); for (const q of [20, 180]) { lead(c, [[q, 148], [q, 162]], thin); lead(c, [[q - 4, 160], [q + 4, 152]], { w: 1.6 }); } }
+  c.restore();
+}
+function plan(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s); const heavy = { w: 2.8, a: 0.9 }, thin = { w: 0.9, a: 0.55 };
+  box(c, 0, 0, 190, 120, heavy); box(c, 8, 8, 174, 104, { w: 1.6 }); lead(c, [[112, 8], [112, 66]], heavy); lead(c, [[118, 8], [118, 66]], heavy); lead(c, [[112, 84], [112, 112]], heavy);
+  c.strokeStyle = 'rgba(45,48,50,.55)'; c.lineWidth = 1; c.beginPath(); c.arc(112, 84, 18, -Math.PI / 2, 0); c.stroke(); lead(c, [[112, 66], [130, 84]], thin);
+  box(c, 22, 20, 46, 30, thin); box(c, 134, 22, 36, 50, thin); lead(c, [[134, 36], [170, 36]], thin); for (let i = 0; i < 6; i++) lead(c, [[30 + i * 9, 84], [30 + i * 9, 111]], thin);
+  c.restore();
+}
+
+// ---------------------------------------------------------------- tools, drawn lying from tip (0,0) to the right
+function barrel(c, x, w, h, cols) { const g = c.createLinearGradient(0, -h / 2, 0, h / 2); cols.forEach((q, i) => g.addColorStop(i / (cols.length - 1), q)); c.fillStyle = g; c.fillRect(x, -h / 2, w, h); }
+const metal = ['#f4f6f6', '#c3c9cb', '#8b9396', '#5f676a'];
+function wooden(col, tip) { return (c) => { c.fillStyle = tip; c.beginPath(); c.moveTo(0, 0); c.lineTo(7, -1.7); c.lineTo(7, 1.7); c.fill(); c.fillStyle = '#e4c08d'; c.beginPath(); c.moveTo(6, -1.5); c.lineTo(25, -5); c.lineTo(25, 5); c.lineTo(6, 1.5); c.fill(); barrel(c, 24, 116, 10, col); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(24, -1.8, 116, 1); barrel(c, 140, 12, 10, metal); barrel(c, 152, 11, 9, ['#eea79d', '#d9766a', '#b3564b']); }; }
+function penOf(band, wide) { return (c) => { c.fillStyle = '#c9ced0'; c.fillRect(0, -wide / 2, 9, wide); barrel(c, 9, 14, 6, metal); barrel(c, 23, 9, 11, [band, band]); barrel(c, 32, 118, 13, ['#4b5052', '#25292b', '#101314']); barrel(c, 128, 5, 14, [band, band]); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(34, -4, 90, 1.3); }; }
+const TOOLS = {
+  h2: { name: '2H pencil', group: 'Leads', line: { w: 0.9, a: 0.42, col: '70,76,80' }, art: wooden(['#4d8a72', '#2e6b55', '#1c4a39'], '#777') },
+  hb: { name: 'HB pencil', group: 'Leads', line: { w: 1.6, a: 0.75, col: '45,48,50' }, art: wooden(['#f7cf5a', '#e6ad2a', '#b9821a'], '#333') },
+  b2: { name: '2B pencil', group: 'Leads', line: { w: 3.4, a: 0.72, col: '32,32,34' }, art: wooden(['#4f7fc0', '#2d5c9c', '#1b3d6d'], '#1b1b1b') },
+  red: { name: 'Red pencil', group: 'Leads', line: { w: 2.2, a: 0.78, col: '196,52,34' }, art: wooden(['#e36a55', '#c43a26', '#8d2314'], '#c43422') },
+  fine: { name: 'Pen 0.25', group: 'Pens', line: { w: 0.8, a: 1, col: '18,20,22', ink: 1 }, art: penOf('#e9e6dc', 1.3) },
+  bold: { name: 'Pen 0.70', group: 'Pens', line: { w: 2.4, a: 1, col: '18,20,22', ink: 1 }, art: penOf('#4c7fc4', 2.6) },
+  marker: { name: 'Grey marker', group: 'Pens', line: { w: 15, a: 0.17, col: '80,84,92', ink: 1 }, art: (c) => { c.fillStyle = '#777d86'; c.beginPath(); c.moveTo(0, 4); c.lineTo(10, -5); c.lineTo(16, -5); c.lineTo(16, 5); c.fill(); barrel(c, 16, 24, 16, ['#777', '#444', '#222']); barrel(c, 40, 100, 21, ['#fff', '#d9d8d2', '#a8a69c']); barrel(c, 122, 18, 22, ['#8d939c', '#737984', '#565b64']); } },
+  scale: { name: 'Scale', group: 'Guides', art: (c) => { barrel(c, 0, 168, 25, ['#fbf4dc', '#efe3bd', '#cdbb88', '#a8935f']); c.strokeStyle = '#4a3f27'; c.lineWidth = 0.7; for (let i = 0; i <= 40; i++) { c.beginPath(); c.moveTo(4 + i * 4, -12.5); c.lineTo(4 + i * 4, i % 10 ? (i % 5 ? -8.5 : -6) : -3); c.stroke(); } c.strokeStyle = 'rgba(180,50,30,.8)'; c.beginPath(); c.moveTo(0, 2); c.lineTo(168, 2); c.stroke(); } },
+  tri: { name: 'Triangle', group: 'Guides', art: (c) => { c.fillStyle = 'rgba(238,150,70,.38)'; c.strokeStyle = 'rgba(150,80,25,.85)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, 34); c.lineTo(140, 34); c.lineTo(0, -48); c.closePath(); c.moveTo(22, 20); c.lineTo(22, -12); c.lineTo(76, 20); c.closePath(); c.fill('evenodd'); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(3, 31); c.lineTo(3, -40); c.stroke(); } },
+  curve: { name: 'French curve', group: 'Guides', art: (c) => { c.fillStyle = 'rgba(110,175,150,.42)'; c.strokeStyle = 'rgba(35,95,75,.85)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(4, 14); c.bezierCurveTo(-8, -24, 46, -38, 60, -12); c.bezierCurveTo(72, 8, 108, -28, 146, -8); c.bezierCurveTo(158, 2, 138, 18, 110, 14); c.bezierCurveTo(80, 10, 66, 36, 38, 30); c.bezierCurveTo(20, 28, 8, 28, 4, 14); c.closePath(); c.moveTo(38, 2); c.ellipse(28, 2, 11, 14, 0.5, 0, 7); c.fill('evenodd'); c.stroke(); } },
+  rubber: { name: 'White eraser', group: 'Erasers', line: { erase: 1, w: 18 }, art: (c) => { barrel(c, 0, 30, 25, ['#fff', '#f3f2ec', '#cfcdc2']); barrel(c, 26, 48, 27, ['#5e92c9', '#326aa5', '#214a78']); c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(26, -4, 48, 7); } },
+  shield: { name: 'Erasing shield', group: 'Erasers', art: (c) => { barrel(c, 0, 96, 50, ['#f3f5f5', '#c8cdcf', '#aab1b3', '#cfd4d5']); c.globalCompositeOperation = 'destination-out'; for (const [x, y, w, h] of [[10, -16, 34, 4], [10, -6, 22, 3], [54, -16, 7, 26], [70, -14, 12, 12], [10, 6, 34, 7]]) c.fillRect(x, y, w, h); c.beginPath(); c.arc(76, 10, 6, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over'; } },
+  brush: { name: 'Dusting brush', group: 'Erasers', art: (c) => { barrel(c, 70, 104, 11, ['#d59a5c', '#a86a34', '#74441d']); barrel(c, 0, 74, 14, ['#d59a5c', '#a86a34', '#74441d']); const r = seeded(4); for (let i = 0; i < 120; i++) { const x = 3 + r() * 68; c.strokeStyle = `rgba(${40 + r() * 60},${30 + r() * 40},25,.75)`; c.lineWidth = 1; c.beginPath(); c.moveTo(x, 6); c.lineTo(x + (r() - 0.5) * 8, 26 + r() * 7); c.stroke(); } } },
+};
+// Tools are drawn once each and then reused, so a table full of them stays quick.
+const ART = {};
+function toolArt(id) { return ART[id] || (ART[id] = tile(620, 400, (c) => { c.setTransform(3, 0, 0, 3, 30, 200); TOOLS[id].art(c); })); }
+function put(c, id, x, y, a, s = 1, lift = 1) { c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); c.shadowColor = 'rgba(20,18,10,.45)'; c.shadowBlur = 4 + lift * 5; c.shadowOffsetX = 2 + lift * 3; c.shadowOffsetY = 3 + lift * 4; c.drawImage(toolArt(id), -10, -200 / 3, 620 / 3, 400 / 3); c.restore(); }
+
+// ================================================================ 1. the table
+{
+  const start = () => [{ x: 150, y: 130, w: 300, h: 215, type: 'vellum', age: 0.45, seed: 4, a: -0.02, draw: (c) => section(c, 48, 22, 1) }, { x: 500, y: 95, w: 290, h: 215, type: 'mylar', age: 0.2, seed: 8, a: 0.015, draw: (c) => plan(c, 48, 42, 1) }, { x: 395, y: 270, w: 270, h: 180, type: 'trace', age: 0.6, seed: 12, a: 0.045, draw: (c) => { lead(c, [[30, 130], [84, 62], [150, 40], [225, 88], [240, 130]], { w: 3, a: 0.7, col: '188,50,30' }); lead(c, [[34, 134], [238, 132]], { w: 2, a: 0.6, col: '188,50,30' }); lead(c, [[96, 130], [100, 82], [128, 80], [130, 130]], { w: 2, a: 0.6, col: '188,50,30' }); } }];
+  let list = start(), kind = 'green', held = null, off = [0, 0];
+  const home = { x0: 85, y0: 55, x1: 925, y1: 500 }, slab = Object.assign({}, home);
+  const want = () => list.reduce((b, s) => ({ x0: Math.min(b.x0, s.x - 45), y0: Math.min(b.y0, s.y - 40), x1: Math.max(b.x1, s.x + s.w + 45), y1: Math.max(b.y1, s.y + s.h + 45) }), home);
+  let cam = { x: 0, y: 0, k: 1 };
+  const st = stage('table', 1000, (px) => (px < 560 ? 0.8 : 0.58), (c, W, H) => {
+    const floor = c.createLinearGradient(0, 0, 0, H); floor.addColorStop(0, '#5b5f5c'); floor.addColorStop(1, '#434744'); c.fillStyle = floor; c.fillRect(0, 0, W, H);
+    c.save(); c.scale(cam.k, cam.k); c.translate(-cam.x, -cam.y);
+    tableTop(c, slab.x0, slab.y0, slab.x1 - slab.x0, slab.y1 - slab.y0, kind);
+    const bx = slab.x0 + 28, by = slab.y1 - 52; put(c, 'scale', bx, by, -0.05, 1.05); put(c, 'hb', bx + 205, by + 6, 0.1); put(c, 'red', bx + 228, by - 14, 0.18); put(c, 'bold', bx + 410, by + 10, -0.08); put(c, 'rubber', slab.x0 + 34, slab.y0 + 42, 0.25, 0.9); put(c, 'brush', slab.x1 - 210, by - 14, 0.05); put(c, 'tri', slab.x1 - 132, slab.y0 + 262, 0.35, 0.8);
+    // a corner of the toolchest
+    const tx = slab.x1 - 128, ty = slab.y0 + 22; c.save(); c.shadowColor = 'rgba(20,15,8,.55)'; c.shadowBlur = 18; c.shadowOffsetX = 6; c.shadowOffsetY = 12; c.fillStyle = '#7b4f2c'; c.fillRect(tx, ty, 104, 138); c.restore();
+    for (let i = 0; i < 4; i++) { c.fillStyle = '#b98251'; c.fillRect(tx + 6, ty + 7 + i * 32, 92, 27); c.fillStyle = 'rgba(255,225,170,.45)'; c.fillRect(tx + 6, ty + 7 + i * 32, 92, 1.5); c.fillStyle = '#e8d49a'; c.fillRect(tx + 38, ty + 18 + i * 32, 28, 6); c.fillStyle = 'rgba(60,35,10,.6)'; c.fillRect(tx + 38, ty + 24 + i * 32, 28, 2); }
+    for (const s of list) { c.save(); c.translate(s.x + s.w / 2, s.y + s.h / 2); c.rotate(s === held ? s.a * 0.4 : s.a); c.translate(-s.w / 2, -s.h / 2); paper(c, s.w, s.h, Object.assign({ lift: s === held ? 4 : 0.8, tape: s === list[0] ? 2 : 0 }, s)); c.restore(); }
+    c.restore();
+  }, () => {
+    const to = want(); let moved = false;
+    for (const k of ['x0', 'y0', 'x1', 'y1']) { const d = to[k] - slab[k]; if (d) { slab[k] = calm || Math.abs(d) < 0.3 ? to[k] : slab[k] + d * 0.14; moved = true; } }
+    const m = 38, k = Math.min(1000 / (slab.x1 - slab.x0 + m * 2), st.H / (slab.y1 - slab.y0 + m * 2)), goal = held ? Object.assign({}, cam, { k: Math.min(cam.k, k) }) : { k };
+    goal.x = (slab.x0 + slab.x1) / 2 - 500 / goal.k; goal.y = (slab.y0 + slab.y1) / 2 - st.H / 2 / goal.k + 4 / goal.k;
+    for (const q of ['k', 'x', 'y']) { const d = goal[q] - cam[q]; if (d) { if (held && q !== 'k' && !moved) continue; cam[q] = calm || !st.ready || Math.abs(d) < (q === 'k' ? 0.0005 : 0.2) ? goal[q] : cam[q] + d * 0.14; moved = true; } }
+    st.ready = true;
+    if (held && moved && held.at) { held.x = held.at[0] / cam.k + cam.x - off[0]; held.y = held.at[1] / cam.k + cam.y - off[1]; }
+    return moved;
+  });
+  drag(st, ([x, y]) => {
+    const p = [x / cam.k + cam.x, y / cam.k + cam.y], s = [...list].reverse().find((q) => p[0] > q.x && p[0] < q.x + q.w && p[1] > q.y && p[1] < q.y + q.h);
+    if (!s) return false;
+    list = list.filter((q) => q !== s).concat(s); held = s; s.at = [x, y]; off = [p[0] - s.x, p[1] - s.y];
+  }, ([x, y]) => { held.at = [x, y]; held.x = clamp(x / cam.k + cam.x - off[0], -700, 1500); held.y = clamp(y / cam.k + cam.y - off[1], -500, 1100); }, () => { held.at = null; held = null; });
+  $$('[data-surface]').forEach((b) => b.addEventListener('click', () => { kind = b.dataset.surface; $$('[data-surface]').forEach((q) => q.setAttribute('aria-pressed', q === b)); st.dirty = true; }));
+  $('#tableReset').addEventListener('click', () => { list = start(); st.dirty = true; });
+}
+
+// ================================================================ 2. sheets with a past
+{
+  const list = [{ x: 60, y: 60, w: 250, h: 330, type: 'vellum', seed: 21, a: -0.03, label: 'Vellum' }, { x: 325, y: 130, w: 250, h: 330, type: 'mylar', seed: 22, a: 0.02, label: 'Mylar' }, { x: 590, y: 70, w: 250, h: 330, type: 'trace', seed: 23, a: 0.035, label: 'Trace' }];
+  let held = null, off;
+  const st = stage('sheets', 900, 0.58, (c, W, H) => {
+    c.fillStyle = '#93a896'; c.fillRect(0, 0, W, H); c.fillStyle = c.createPattern(GRAIN, 'repeat'); c.fillRect(0, 0, W, H);
+    c.save(); c.translate(100, 95); paper(c, 700, 330, { type: 'vellum', seed: 3, alpha: 1, lift: 0.3, draw: (q) => { section(q, 42, 42, 1.45); plan(q, 392, 60, 1.35); } }); c.restore();
+    const age = $('#age').value / 100;
+    for (const s of list) { c.save(); c.translate(s.x, s.y); c.rotate(s.a); paper(c, s.w, s.h, { type: s.type, seed: s.seed, age, lift: s === held ? 4 : 1.1, draw: (q) => { q.fillStyle = 'rgba(40,40,40,.8)'; q.font = letters(26); q.fillText(s.label, 18, s.h - 22); if (age > 0.3 && s.type === 'vellum') { q.globalAlpha = 0.16; lead(q, [[30, 60], [150, 60], [150, 140], [30, 140], [30, 60]], { w: 2.4 }); q.globalAlpha = 1; lead(q, [[40, 74], [190, 74], [190, 150], [40, 150], [40, 74]], { w: 2 }); } } }); c.restore(); }
+  });
+  drag(st, ([x, y]) => { const s = [...list].reverse().find((q) => x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h); if (!s) return false; list.push(list.splice(list.indexOf(s), 1)[0]); held = s; off = [x - s.x, y - s.y]; }, ([x, y]) => { held.x = clamp(x - off[0], -120, 780); held.y = clamp(y - off[1], -160, 400); }, () => { held = null; });
+  $('#age').addEventListener('input', () => { st.dirty = true; });
+}
+
+// ================================================================ 3. the stack
+{
+  const blue = '47,111,159', red = '190,52,32', layers = [
+    ['Base plan', 'vellum', (c) => { c.save(); c.scale(1.7, 1.7); plan(c, 22, 26, 1); c.restore(); }],
+    ['Structure', 'mylar', (c) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { c.fillStyle = `rgba(${red},.8)`; c.fillRect(42 + i * 102, 48 + j * 95, 11, 11); lead(c, [[47 + i * 102, 26], [47 + i * 102, 268]], { w: 0.9, col: red, a: 0.45 }); } for (let j = 0; j < 3; j++) lead(c, [[20, 53 + j * 95], [385, 53 + j * 95]], { w: 0.9, col: red, a: 0.45 }); }],
+    ['Water', 'mylar', (c) => { lead(c, [[60, 230], [60, 150], [210, 150], [210, 70], [340, 70]], { w: 4, col: blue, a: 0.85 }); lead(c, [[210, 150], [300, 150], [300, 220]], { w: 4, col: blue, a: 0.85 }); for (const p of [[60, 230], [340, 70], [300, 220]]) { c.fillStyle = `rgba(${blue},.9)`; c.beginPath(); c.arc(p[0], p[1], 8, 0, 7); c.fill(); } }],
+    ['Today’s idea', 'trace', (c) => { lead(c, [[250, 60], [330, 40], [386, 110], [340, 190], [262, 176], [250, 60]], { w: 3.6, a: 0.8 }); lead(c, [[110, 250], [180, 236], [250, 250]], { w: 3, a: 0.7 }); }]];
+  const st = stage('stack', 900, 0.62, (c, W, H) => {
+    c.fillStyle = '#93a896'; c.fillRect(0, 0, W, H); c.fillStyle = c.createPattern(GRAIN, 'repeat'); c.fillRect(0, 0, W, H);
+    const t = $('#lift').value / 100, turn = t * 0.62, squash = mix(1, 0.5, t), gap = t * 92, w = 420, h = 290, ox = W / 2 - 10 - t * 46, oy = H / 2 + t * 118;
+    layers.forEach(([name, type, draw], i) => {
+      c.save(); c.translate(ox, oy - i * gap); c.scale(1, squash); c.rotate(-turn); c.translate(-w / 2, -h / 2);
+      paper(c, w, h, { type, seed: 31 + i, age: 0.15, lift: 0.6 + t * 3, draw });
+      c.fillStyle = '#4c5356'; for (let p = 0; p < 7; p++) { c.beginPath(); c.arc(30 + p * 60, 9, 4.2, 0, 7); c.fill(); }      // the pin holes
+      c.restore();
+      if (t > 0.35) { const p = [ox + Math.cos(turn) * w / 2 + Math.sin(turn) * h / 2 + 16, oy - i * gap + (Math.cos(turn) * h / 2 - Math.sin(turn) * w / 2) * squash + 8]; c.globalAlpha = clamp((t - 0.35) * 4, 0, 1); c.fillStyle = '#1f2624'; c.font = letters(21); c.fillText(name, Math.min(p[0], W - 118 * grow), p[1]); c.globalAlpha = 1; }
+    });
+    if (t > 0.05) { c.save(); for (let p = 0; p < 7; p++) { const u = 30 + p * 60 - w / 2, v = 9 - h / 2, x = ox + u * Math.cos(turn) + v * Math.sin(turn), y = oy + (-u * Math.sin(turn) + v * Math.cos(turn)) * squash; const g = c.createLinearGradient(x - 3, 0, x + 3, 0); g.addColorStop(0, '#eef1f1'); g.addColorStop(1, '#6e777a'); c.globalAlpha = 0.5; c.fillStyle = g; c.fillRect(x - 2.6, y - gap * 3 - 12, 5.2, gap * 3 + 14); } c.restore(); }
+  });
+  $('#lift').addEventListener('input', () => { st.dirty = true; });
+}
+
+// ================================================================ 4. flip and shade
+{
+  const MATS = [['Wood', '196,142,72'], ['Concrete', '128,132,134'], ['Insulation', '222,130,140'], ['Earth', '122,88,52']];
+  const w = 700, h = 440; let side = 0, spin = 0, tool = 'pencil', mat = 0, now = null;       // spin 0 = front, 1 = back
+  const scribble = (x, y, ww, hh, col) => { const out = [], r = seeded(x + y); for (let i = 0; i < hh / 7; i++) { const yy = y + i * 7; out.push({ col, pts: [[x + r() * 5, yy + 6], [x + ww - r() * 5, yy]] }); } return out; };
+  const front = [[[60, 340], [640, 340]], [[150, 340], [150, 150], [190, 150], [190, 340]], [[110, 150], [250, 150], [250, 120], [110, 120], [110, 150]], [[190, 300], [560, 300]], [[190, 270], [560, 270]], [[560, 340], [560, 90]], [[600, 340], [600, 90]], [[190, 200], [330, 120], [470, 200]], [[330, 268], [330, 190], [420, 190], [420, 268]]].map((pts) => ({ pts }));
+  const back = [...scribble(152, 152, 36, 186, MATS[1][1]), ...scribble(192, 272, 366, 26, MATS[0][1])];     // held in front coordinates
+  const st = stage('flip', 900, 0.62, (c, W, H) => {
+    c.fillStyle = '#93a896'; c.fillRect(0, 0, W, H); c.fillStyle = c.createPattern(GRAIN, 'repeat'); c.fillRect(0, 0, W, H);
+    const ang = spin * Math.PI, cos = Math.cos(ang), behind = cos < 0, up = Math.sin(ang);
+    c.save(); c.translate(W / 2, H / 2 - up * 26); c.transform(Math.abs(cos) < 0.02 ? 0.02 : cos, up * 0.1 * (cos < 0 ? -1 : 1), 0, 1, 0, 0); c.translate(-w / 2, -h / 2);
+    paper(c, w, h, { type: 'vellum', seed: 41, age: 0.35, lift: 1 + up * 6, draw: (q) => {
+      const shade = () => { for (const s of back) lead(q, s.pts, { w: 9, col: s.col, a: behind ? 0.5 : 0.26 }); };
+      const lines = () => { q.globalAlpha = behind ? 0.3 : 1; for (const s of front) lead(q, s.pts, { w: 2.4 }); q.globalAlpha = 1; };
+      if (behind) { lines(); shade(); } else { shade(); lines(); }
+      if (up > 0.05) { q.fillStyle = `rgba(40,30,10,${up * 0.22})`; q.fillRect(0, 0, w, h); }
+    } });
+    c.restore();
+    c.fillStyle = '#1f2624'; c.font = letters(22); c.fillText(side ? 'The back' : 'The front', 24, H - 20);
+  }, (dt) => { const d = side - spin; if (Math.abs(d) < 0.001) { if (spin !== side) { spin = side; return true; } return false; } spin = calm ? side : clamp(spin + Math.sign(d) * dt * 1.5, 0, 1); if (Math.abs(side - spin) < dt * 1.5) spin = side; return true; });
+  const local = ([x, y]) => { const u = x - 450 + w / 2, v = y - st.H / 2 + h / 2; return [side ? w - u : u, v]; };
+  const near = (s, p) => s.pts.some((a, i) => { const b = s.pts[i + 1] || a, dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) < 13; });
+  const rub = (p) => { const l = side ? back : front; for (let i = l.length - 1; i >= 0; i--) if (near(l[i], p)) l.splice(i, 1); };
+  const use = (p) => { if (tool === 'erase') rub(p); else now.pts.push(p); };
+  drag(st, (p) => { if (spin !== side) return false; const q = local(p); if (q[0] < 0 || q[0] > w || q[1] < 0 || q[1] > h) return false; if (tool !== 'erase') { now = side ? { col: MATS[mat][1], pts: [q] } : { pts: [q] }; (side ? back : front).push(now); } else rub(q); }, (p) => use(local(p)), () => { now = null; });
+  const buttons = () => { $('#flipTools').innerHTML = (side ? MATS.map((m, i) => `<button data-mat="${i}" aria-pressed="${tool !== 'erase' && i === mat}" style="border-left:14px solid rgb(${m[1]})">${m[0]}</button>`).join(' ') : `<button data-ft="pencil" aria-pressed="${tool === 'pencil'}">Pencil</button>`) + ` <button data-ft="erase" aria-pressed="${tool === 'erase'}">Eraser</button>`; };
+  $('#flipIt').addEventListener('click', () => { side = 1 - side; tool = 'pencil'; buttons(); st.dirty = true; });
+  $('#flipTools').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.mat) { mat = +b.dataset.mat; tool = 'pencil'; } else tool = b.dataset.ft; buttons(); });
+  buttons();
+}
+
+// ================================================================ 5. tools on the table
+{
+  const spots = [['h2', 672, 70, 0.08], ['hb', 690, 112, -0.05], ['b2', 668, 152, 0.1], ['red', 694, 196, -0.1], ['fine', 676, 246, 0.06], ['bold', 690, 290, -0.04], ['marker', 676, 340, 0.05], ['rubber', 700, 400, -0.18]];
+  let held = 'hb', tip = [430, 250]; const strokes = [];
+  const sheetAt = [40, 40, 590, 450]; let now = null;
+  const line = (c, s) => { const t = TOOLS[s.id].line; if (s.pts.length > 1) lead(c, s.pts, t); };
+  const st = stage('lying', 900, 0.6, (c, W, H) => {
+    c.fillStyle = '#93a896'; c.fillRect(0, 0, W, H); c.fillStyle = c.createPattern(GRAIN, 'repeat'); c.fillRect(0, 0, W, H);
+    c.save(); c.translate(sheetAt[0], sheetAt[1]); paper(c, sheetAt[2], sheetAt[3], { type: 'vellum', seed: 51, age: 0.3, tape: 3, draw: (q) => {
+      let y = 44; for (const id of ['h2', 'hb', 'b2', 'red', 'fine', 'bold', 'marker']) { lead(q, [[150, y], [230, y - 5], [310, y + 4], [390, y]], TOOLS[id].line); q.fillStyle = 'rgba(35,38,40,.8)'; q.font = '20px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; q.fillText(TOOLS[id].name, 26, y + 6); y += 29; }
+      q.translate(-sheetAt[0], -sheetAt[1]); for (const s of strokes) line(q, s); q.translate(sheetAt[0], sheetAt[1]);
+    } }); c.restore();
+    for (const [id, x, y, a] of spots) if (id !== held) put(c, id, x, y, a, 1.12);
+    put(c, held, tip[0], tip[1], -0.75, 1.12, now ? 0.8 : 3);
+  });
+  const said = () => { $('#lyingNow').textContent = `In your hand: ${TOOLS[held].name}`; };
+  const rub = (p) => { for (let i = strokes.length - 1; i >= 0; i--) if (strokes[i].pts.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 18)) strokes.splice(i, 1); };
+  drag(st, (p) => {
+    const pick = spots.find(([id, x, y]) => id !== held && p[0] > x - 14 && p[0] < x + 205 && Math.abs(p[1] - y - 2) < 21);
+    if (pick) { held = pick[0]; tip = [430, 300]; said(); return; }
+    if (p[0] > 640) return false;
+    tip = p; if (held === 'rubber') rub(p); else strokes.push(now = { id: held, pts: [p] });
+  }, (p) => { if (now) { tip = p; now.pts.push(p); } else if (held === 'rubber') { tip = p; rub(p); } }, () => { now = null; });
+  st.cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) { const p = st.at(e); if (p[0] < 640) { tip = p; st.dirty = true; } } });
+  $('#lyingClear').addEventListener('click', () => { strokes.length = 0; st.dirty = true; });
+  said();
+}
+
+// ================================================================ 6. the toolchest
+{
+  const groups = [...new Set(Object.values(TOOLS).map((t) => t.group))]; let open = 'Leads', mine = ['b2', 'scale'];
+  const root = $('#chestBox');
+  const icon = (cv, id) => { const c = cv.getContext('2d'); cv.width = 276; cv.height = 102; c.drawImage(toolArt(id), 8, 0, 620, 400, 0, -18, 276, 178 * 0.78); };
+  function show() {
+    root.innerHTML = `<div class="bar"><button class="fixed" disabled>Pencil</button><button class="fixed" disabled>Move</button><button class="fixed" disabled>Erase</button>${[0, 1, 2, 3, 4].map((i) => (mine[i] ? `<button class="slot" data-back="${i}" title="Put it back"><canvas data-icon="${mine[i]}"></canvas>${TOOLS[mine[i]].name}</button>` : '<button class="empty" disabled>Empty</button>')).join('')}</div>
+      <div class="chest">${groups.map((g) => `<div class="drawer"><button data-open="${g}" aria-expanded="${open === g}">${g}<i aria-hidden="true"></i></button>${open === g ? `<div class="tray">${Object.entries(TOOLS).filter(([id, t]) => t.group === g && !mine.includes(id)).map(([id, t]) => `<button data-take="${id}"><canvas data-icon="${id}"></canvas>${t.name}</button>`).join('') || '<span style="color:#fff">All of these are in your bar.</span>'}</div>` : ''}</div>`).join('')}</div>`;
+    root.querySelectorAll('[data-icon]').forEach((cv) => icon(cv, cv.dataset.icon));
+  }
+  root.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.open) open = open === b.dataset.open ? '' : b.dataset.open; else if (b.dataset.take) { if (mine.length >= 5) mine.shift(); mine.push(b.dataset.take); } else if (b.dataset.back) mine.splice(+b.dataset.back, 1); show(); });
+  show();
+}
+
+// ================================================================ hatches, for sections
+function hatch(c, x, y, w, h, kind) {
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.lineWidth = 0.9; const r = seeded(Math.round(x + y * 3 + w));
+  if (kind === 'wood') { c.fillStyle = '#e6cc9c'; c.fillRect(x, y, w, h); c.strokeStyle = 'rgba(120,75,30,.65)'; for (let i = -h; i < w + h; i += 9) { c.beginPath(); c.moveTo(x + i, y + h); c.quadraticCurveTo(x + i + h * 0.4, y + h * 0.35, x + i + h, y); c.stroke(); } }
+  else if (kind === 'concrete') { c.fillStyle = '#cfd0ca'; c.fillRect(x, y, w, h); for (let i = 0; i < w * h / 90; i++) { c.fillStyle = 'rgba(60,62,60,.6)'; c.fillRect(x + r() * w, y + r() * h, 1.4, 1.4); if (i % 9 === 0) { c.strokeStyle = 'rgba(60,62,60,.65)'; const a = x + r() * w, b = y + r() * h; c.beginPath(); c.moveTo(a, b); c.lineTo(a + 7, b + 2); c.lineTo(a + 3, b + 7); c.closePath(); c.stroke(); } } }
+  else if (kind === 'insulation') { c.fillStyle = '#f4d6d6'; c.fillRect(x, y, w, h); c.strokeStyle = 'rgba(170,80,90,.7)'; c.beginPath(); for (let i = 0; i < h; i += 1) c.lineTo(x + w / 2 + Math.sin(i / 5) * w * 0.42, y + i); c.stroke(); }
+  else if (kind === 'brick') { c.fillStyle = '#d99f86'; c.fillRect(x, y, w, h); c.strokeStyle = 'rgba(120,50,30,.7)'; for (let i = -h; i < w + h; i += 6) { c.beginPath(); c.moveTo(x + i, y + h); c.lineTo(x + i + h, y); c.stroke(); } }
+  else if (kind === 'steel') { c.fillStyle = '#aeb7bb'; c.fillRect(x, y, w, h); c.strokeStyle = 'rgba(30,40,45,.7)'; for (let i = -h; i < w + h; i += 7) for (const o of [0, 2]) { c.beginPath(); c.moveTo(x + i + o, y + h); c.lineTo(x + i + h + o, y); c.stroke(); } }
+  else if (kind === 'clear') { c.fillStyle = 'rgba(160,205,220,.6)'; c.fillRect(x, y, w, h); c.strokeStyle = 'rgba(60,110,130,.6)'; for (let i = 0; i < w; i += 34) { c.beginPath(); c.moveTo(x + i, y + h); c.lineTo(x + i + 12, y); c.stroke(); } }
+  c.restore();
+}
+
+// ================================================================ 7. how a test works: three pictures
+{
+  const detail = (c, shaded) => { c.save(); c.translate(24, 22); if (shaded) { hatch(c, 64, 92, 42, 86, 'brick'); hatch(c, 30, 92, 30, 86, 'insulation'); hatch(c, 24, 72, 110, 15, 'concrete'); hatch(c, 46, 0, 26, 66, 'wood'); } const o = { w: 2 }; box(c, 64, 92, 42, 86, o); box(c, 30, 92, 30, 86, o); box(c, 24, 72, 110, 15, o); box(c, 46, 0, 26, 66, o); c.restore(); };
+  const st = stage('how', 1000, (px) => (px < 700 ? 1.02 : 0.32), (c, W, H, s) => {
+    c.fillStyle = '#93a896'; c.fillRect(0, 0, W, H); c.fillStyle = c.createPattern(GRAIN, 'repeat'); c.fillRect(0, 0, W, H);
+    const stacked = H > W * 0.6, k = stacked ? 1.18 : 1, step = stacked ? 330 : 0, words = ['Draw the detail', 'Shade the back: what it is made of', 'Lay a Rain sheet over it'];
+    for (let i = 0; i < 3; i++) {
+      c.save(); c.translate(stacked ? 90 : 60 + i * 322, stacked ? 24 + i * step : 28); c.scale(k, k);
+      paper(c, 205, 218, { type: 'vellum', seed: 61 + i, age: 0.2, lift: 0.8, draw: (q) => detail(q, i > 0) });
+      if (i === 2) { c.translate(16, -9); paper(c, 205, 218, { type: 'mylar', seed: 66, alpha: 0.3, lift: 3, draw: (q) => { for (let n = 0; n < 34; n++) { const r = seeded(n + 5), x = 116 + r() * 90, y = r() * 80; lead(q, [[x, y], [x - 5, y + 11]], { w: 1.1, col: '47,111,159', a: 0.75, ink: 1 }); } lead(q, [[158, 105], [156, 112], [132, 113], [131, 200]], { w: 3, col: '47,111,159', a: 0.8, ink: 1 }); c.strokeStyle = 'rgba(196,40,24,.95)'; c.lineWidth = 3; c.beginPath(); c.ellipse(119, 113, 26, 15, 0, 0, 7); c.stroke(); } }); }
+      c.restore();
+      c.fillStyle = '#18201d'; c.font = letters(stacked ? 24 : 20);
+      if (stacked) { const parts = words[i].split(': '); parts.forEach((p, n) => c.fillText(p, 400, 130 + i * step + n * 42, 570)); } else c.fillText(words[i], 60 + i * 322, 280, 290);
+    }
+  });
+}
+
+// ================================================================ 8. rain on a window sill
+{
+  // One cell is a sixteenth of an inch, roughly. Outside is on the right.
+  const GW = 250, GH = 155, solid = new Uint8Array(GW * GH), set = { slope: 0, drip: false, dam: false }, mine = [];
+  let drops = [], got = 0, all = 0, stain, picture, now = null; const WALL = 132, INSIDE = 74;
+  const at = (x, y) => x < 0 || x >= GW || y < 0 ? 0 : y >= GH ? 0 : solid[y * GW + x];
+  function parts(c, look) {                       // the detail; look = false paints only what is solid
+    const f = (x, y, w, h, kind) => { if (look) { hatch(c, x * 3.6, y * 3.6, w * 3.6, h * 3.6, kind); c.strokeStyle = '#23292a'; c.lineWidth = 2; c.strokeRect(x * 3.6, y * 3.6, w * 3.6, h * 3.6); } else c.fillRect(x, y, w, h); };
+    f(110, 98, 22, 60, 'brick'); f(92, 98, 15, 60, 'insulation'); f(76, 98, 13, 60, 'wood');
+    f(86, 48, 24, 24, 'wood');                                                        // window rail, two cells above the sill
+    if (look) { c.fillStyle = 'rgba(150,200,220,.65)'; c.fillRect(96 * 3.6, 0, 5 * 3.6, 48 * 3.6); c.strokeRect(96 * 3.6, -4, 5 * 3.6, 48 * 3.6 + 4); } else c.fillRect(96, 0, 5, 48);
+    const k = look ? 3.6 : 1, tilt = set.slope === 0 ? 5 : set.slope === 1 ? 0 : -5;            // the sill, from the room to past the wall
+    c.beginPath(); c.moveTo(78 * k, 74 * k); c.lineTo(110 * k, 74 * k); c.lineTo(160 * k, (74 + tilt) * k); c.lineTo(160 * k, 95 * k);
+    if (set.drip) { c.lineTo(153 * k, 95 * k); c.lineTo(153 * k, 90 * k); c.lineTo(147 * k, 90 * k); c.lineTo(147 * k, 95 * k); }
+    c.lineTo(78 * k, 95 * k); c.closePath(); if (look) { c.save(); c.clip(); hatch(c, 78 * k, 66 * k, 84 * k, 34 * k, 'concrete'); c.restore(); c.stroke(); } else c.fill();
+    if (set.dam) { c.fillStyle = look ? '#5d6a70' : '#000'; c.fillRect(79 * k, 62 * k, 2 * k, 13 * k); }
+    for (const s of mine) { c.strokeStyle = look ? '#b8321f' : '#000'; c.lineWidth = 2.6 * k; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); s.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0] * k, p[1] * k)); c.stroke(); }
+  }
+  function build(keep) {
+    const m = tile(GW, GH, (c) => { c.fillStyle = '#000'; parts(c, false); }), d = m.getContext('2d').getImageData(0, 0, GW, GH).data;
+    for (let i = 0; i < solid.length; i++) solid[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+    picture = tile(900, 558, (c) => parts(c, true));
+    if (!keep) { drops = []; got = all = 0; stain = tile(900, 558, () => {}); } else drops = drops.filter((q) => !at(q.x, q.y));
+  }
+  // One drop, one cell: falls, runs down a face, clings under a ledge, creeps through a gap.
+  function step(q) {
+    const under = at(q.x, q.y + 1), over = at(q.x, q.y - 1), L = at(q.x - 1, q.y), R = at(q.x + 1, q.y);
+    if (q.free > 0) { q.free--; if (!under) { q.y++; return; } q.free = 0; }
+    if (!under) {
+      if (over && !L && !R) {                     // hanging from an underside
+        if (Math.random() < 0.004) { q.free = 14; return; }
+        if (!at(q.x + q.dir, q.y - 1)) { q.free = 14; return; }                        // the edge of a groove: it lets go
+        q.x += q.dir; return;
+      }
+      if (over && at(q.x + q.dir, q.y) === 0 && (L || R)) { q.y++; return; }
+      if (L || R) {                                // running down a face
+        const s = L ? -1 : 1;
+        if (!at(q.x + s, q.y + 1) && at(q.x + s, q.y)) { if (Math.random() < 0.6) { q.x += s; q.y++; q.dir = s; } else { q.free = 14; q.y++; } return; }   // round the nose, or off it
+        q.y++; return;
+      }
+      if (Math.random() < 0.22 && !at(q.x - 1, q.y)) q.x--;                            // wind towards the window
+      q.y++; return;
+    }
+    for (const s of [q.dir, -q.dir]) if (!at(q.x + s, q.y) && !at(q.x + s, q.y + 1)) { q.x += s; q.y++; q.dir = s; return; }
+    if (!at(q.x + q.dir, q.y)) q.x += q.dir; else { q.dir = -q.dir; q.stuck = (q.stuck || 0) + 1; }
+  }
+  const st = stage('water', 900, () => 0.62, (c, W, H) => {
+    c.fillStyle = '#f5f0df'; c.fillRect(0, 0, W, H); c.fillStyle = c.createPattern(FIBRES, 'repeat'); c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(47,111,159,.07)'; c.fillRect(WALL * 3.6, 0, W, H);
+    c.drawImage(picture, 0, 0); c.drawImage(stain, 0, 0);
+    c.fillStyle = 'rgba(38,104,160,.9)'; for (const q of drops) { c.beginPath(); c.arc(q.x * 3.6 + 1.8, q.y * 3.6 + 1.8, q.free ? 3 : 2.5, 0, 7); c.fill(); }
+    c.fillStyle = '#23292a'; c.font = letters(21); c.fillText('Inside', 24, 40); c.textAlign = 'right'; c.fillText('Outside', W - 24, 40); c.textAlign = 'left';
+    const pct = all > 30 ? Math.round(100 * got / all) : null;
+    $('#r-water').innerHTML = pct === null ? 'It has just started to rain…' : `<b class="${pct > 1 ? 'bad' : ''}">${pct}%</b> of the drops got into the wall or the room (${got} of ${all}).`;
+  }, () => {
+    if (drops.length < 260) for (let i = 0; i < 2; i++) drops.push({ x: 104 + Math.floor(Math.random() * 120), y: 0, dir: Math.random() < 0.5 ? -1 : 1, age: 0 });
+    const ink = stain.getContext('2d');
+    ink.fillStyle = 'rgba(38,104,160,.05)';
+    for (const q of drops) { for (let i = 0; i < 3; i++) { step(q); if (!q.free && (at(q.x, q.y + 1) || at(q.x - 1, q.y) || at(q.x + 1, q.y) || at(q.x, q.y - 1))) { q.wet = true; ink.fillRect(q.x * 3.6, q.y * 3.6, 3.6, 3.6); } } q.age++; }
+    drops = drops.filter((q) => {
+      if (q.x < INSIDE + 2 || (q.x < WALL - 8 && q.y > 94 && q.y < 98) || (q.x < WALL - 8 && q.y >= 98)) { all++; got++; ink.save(); ink.fillStyle = 'rgba(200,45,28,.5)'; ink.beginPath(); ink.arc(q.x * 3.6 + 2, q.y * 3.6 + 2, 5, 0, 7); ink.fill(); ink.restore(); return false; }
+      if (q.y >= GH - 1 || q.x >= GW - 1 || q.age > 700) { if (q.wet) all++; return false; }
+      return true;
+    });
+  });
+  drag(st, (p) => { now = [[p[0] / 3.6, p[1] / 3.6]]; mine.push(now); }, (p) => { now.push([p[0] / 3.6, p[1] / 3.6]); build(true); }, () => { now = null; build(); });
+  $$('[data-w]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.w;
+    if (k === 'slope') { set.slope = (set.slope + 1) % 3; b.textContent = `Slope: ${['out', 'flat', 'in'][set.slope]}`; } else if (k === 'clear') mine.length = 0; else { set[k] = !set[k]; b.setAttribute('aria-pressed', set[k]); }
+    build(); st.dirty = true;
+  }));
+  build();
+}
+
+// ================================================================ 9. gravity: the birdfeeder
+{
+  const PINE = 30 / 1728, SEED = 40 / 1728;                                             // pounds per cubic inch
+  let fall = 0, speed = 0;
+  const calc = () => {
+    const b = +$('#gB').value, sq = +$('#gS').value, F = +$('#gF').value, r = b / 2;
+    const p = [[Math.PI * r * r * 1, 0.5], [Math.PI * 0.875 ** 2 * 9, 5.5], [14 * 12, 10.5], [4 * Math.PI * 0.375 ** 2 * 8, 15], [2 * 9.24 * 14 * 0.75, 20], [Math.PI * 0.375 ** 2 * 14, 22.5]].map(([v, z]) => [v * PINE, z]).concat([[6 * 5 * 8 * SEED, 15]]);
+    const W = p.reduce((s, q) => s + q[0], 0), z = p.reduce((s, q) => s + q[0] * q[1], 0) / W, land = (sq * 7 + F * 20) / (W + sq), zc = (W * z + sq * 12) / (W + sq), xc = sq * 7 / (W + sq);
+    return { b, r, sq, F, W, land, zc, xc, tips: land > r };
+  };
+  const st = stage('gravity', 900, 0.62, (c, W, H) => {
+    const g = calc(), k = Math.min(17, H / 30), gx = W * 0.45, gy = H - 52;
+    c.fillStyle = '#f5f0df'; c.fillRect(0, 0, W, H); c.fillStyle = c.createPattern(FIBRES, 'repeat'); c.fillRect(0, 0, W, H);
+    lead(c, [[40, gy], [W - 40, gy]], { w: 3 }); for (let i = 0; i < 30; i++) lead(c, [[52 + i * 28, gy + 3], [40 + i * 28, gy + 17]], { w: 0.9, a: 0.5 });
+    c.save(); c.translate(gx + g.r * k, gy); c.rotate(fall); c.translate(-g.r * k, 0); const Y = (z) => -z * k;
+    const part = (x, z, w, h, kind) => { hatch(c, x * k, Y(z + h), w * k, h * k, kind); c.strokeStyle = '#23292a'; c.lineWidth = 1.8; c.strokeRect(x * k, Y(z + h), w * k, h * k); };
+    part(-g.r, 0, g.b, 1, 'wood'); part(-0.875, 1, 1.75, 9, 'wood'); part(-6, 10, 12, 1, 'wood'); part(-2.5, 11, 5, 8, 'clear'); part(-4.4, 11, 0.75, 8, 'wood'); part(3.6, 11, 0.75, 8, 'wood'); part(6, 10.2, 1.4, 0.7, 'wood'); { const roof = new Path2D(`M${-7.6 * k} ${Y(17.3)} L0 ${Y(23.7)} L${7.6 * k} ${Y(17.3)} L${7.1 * k} ${Y(16.7)} L0 ${Y(22.6)} L${-7.1 * k} ${Y(16.7)} Z`); c.save(); c.clip(roof); hatch(c, -8 * k, Y(24), 16 * k, 8 * k, 'wood'); c.restore(); c.strokeStyle = '#23292a'; c.lineWidth = 1.8; c.stroke(roof); lead(c, [[-4.2 * k, Y(19)], [4.2 * k, Y(19)]], { w: 1.8 }); }
+    c.fillStyle = 'rgba(190,150,70,.55)'; c.fillRect(-2.4 * k, Y(16.5), 4.8 * k, 5.5 * k);
+    if (g.sq) { const s = 0.75 + g.sq / 26, x = 7 * k, y = Y(11); c.save(); c.translate(x, y); c.scale(s * k / 17, s * k / 17); c.fillStyle = '#8a5b38'; c.strokeStyle = '#3a2413'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(8, 0); c.bezierCurveTo(40, -4, 44, -52, 20, -56); c.bezierCurveTo(4, -56, 14, -36, 20, -30); c.bezierCurveTo(24, -18, 16, -10, 6, -6); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.ellipse(0, -15, 13, 16, 0.2, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.ellipse(-8, -34, 10, 8, -0.2, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.ellipse(-4, -43, 3, 5, 0.2, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#1a1008'; c.beginPath(); c.arc(-11, -36, 1.8, 0, 7); c.fill(); c.restore(); }
+    c.restore();
+    if (g.F && !fall) { const y = gy - 20 * k, x = gx - 7 * k - 14, l = 24 + g.F * 14; c.strokeStyle = c.fillStyle = '#2f6f9f'; c.lineWidth = 5; c.beginPath(); c.moveTo(x - l, y); c.lineTo(x - 10, y); c.stroke(); c.beginPath(); c.moveTo(x, y); c.lineTo(x - 15, y - 9); c.lineTo(x - 15, y + 9); c.fill(); }
+    if (!fall) {                                                                        // the one arrow: weight and push together
+      const x0 = gx + g.xc * k, y0 = gy - g.zc * k, x1 = gx + clamp(g.land, -9, 24) * k, col = g.tips ? '#b8321f' : '#1e6b4a'; c.strokeStyle = c.fillStyle = col; c.lineWidth = 3.5; c.setLineDash([9, 6]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, gy - 8); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(x0, y0, 7, 0, 7); c.fill(); c.beginPath(); c.moveTo(x1, gy + 1); c.lineTo(x1 - 8, gy - 15); c.lineTo(x1 + 8, gy - 15); c.fill();
+      c.lineWidth = 6; c.beginPath(); c.moveTo(gx - g.r * k, gy + 7); c.lineTo(gx + g.r * k, gy + 7); c.stroke();
+    }
+    $('#r-gravity').innerHTML = `It weighs <b>${g.W.toFixed(1)} lb</b>. The arrow lands <b class="${g.tips ? 'bad' : ''}">${g.land.toFixed(1)} in</b> from the middle and the base reaches ${g.r.toFixed(1)} in: ${g.tips ? '<b class="bad">it tips.</b>' : 'it stands.'}`;
+  }, (dt) => { if (!calc().tips) { if (!fall) return false; fall = speed = 0; return true; } if (fall >= 1.18) return false; speed += (0.6 + Math.sin(fall) * 9) * dt; fall = Math.min(1.18, fall + speed * dt); return true; });
+  for (const id of ['#gS', '#gF', '#gB']) $(id).addEventListener('input', () => { fall = speed = 0; st.dirty = true; });
+}
+
+// ================================================================ 10. materials: a shelf
+{
+  // Stiffness E in psi, weight in lb per cubic foot, from research/05_materials (acrylic, steel, aluminium, fir, basswood).
+  const M = { fir: ['Fir', 1.95e6, 30, 'wood'], bass: ['Basswood', 1.46e6, 26, 'wood'], steel: ['Steel', 29e6, 490, 'steel'], alu: ['Aluminium', 10e6, 169, 'steel'], acrylic: ['Acrylic', 0.464e6, 74, 'clear'] }; let pick = 'fir';
+  $('#mats').innerHTML = Object.entries(M).map(([k, m]) => `<button data-mat2="${k}" aria-pressed="${k === pick}">${m[0]}</button>`).join(' ');
+  const calc = () => { const L = +$('#span').value, [name, E, dens] = M[pick], b = 10, t = 0.75, I = b * t ** 3 / 12, own = b * t * dens / 1728, w = 25 / 12 + own, sag = 5 * w * L ** 4 / (384 * E * I); return { L, name, sag, limit: L / 240, own: own * L }; };
+  const inch = (n) => (n < 0.01 ? 'under 0.01 in' : `${n.toFixed(2)} in`);
+  let seen = 0;
+  const st = stage('material', 900, 0.56, (c, W, H) => {
+    const g = calc(), k = 11, x0 = W / 2 - g.L * k / 2, y0 = H * 0.62, y = (x) => { const s = clamp(x / g.L, 0, 1); return seen * 5 * k * (16 / 5) * (s - 2 * s ** 3 + s ** 4); };
+    c.fillStyle = '#f5f0df'; c.fillRect(0, 0, W, H); c.fillStyle = c.createPattern(FIBRES, 'repeat'); c.fillRect(0, 0, W, H);
+    for (const s of [-1, 1]) { const x = s < 0 ? x0 - 20 : x0 + g.L * k; hatch(c, x, y0 + 9, 20, H, 'brick'); c.strokeStyle = '#23292a'; c.lineWidth = 2; c.strokeRect(x, y0 + 9, 20, H); }
+    c.strokeStyle = 'rgba(47,111,159,.8)'; c.lineWidth = 1.6; c.setLineDash([8, 6]); c.beginPath(); for (let i = 0; i <= 40; i++) { const s = i / 40, d = g.limit * 5 * k * (16 / 5) * (s - 2 * s ** 3 + s ** 4); c.lineTo(x0 + s * g.L * k, y0 + 9 + d); } c.stroke(); c.setLineDash([]);
+    const r = seeded(8); for (let x = 0.6; x < g.L - 1.6;) { const w = 0.9 + r() * 1.3, h = 6.5 + r() * 4, yy = y0 + y(x + w / 2) - 1; c.fillStyle = ['#b3483a', '#3f6f8f', '#d9a441', '#5f7d5b', '#7a5a83', '#c9c2ae'][Math.floor(r() * 6)]; c.fillRect(x0 + x * k, yy - h * k, w * k - 1, h * k); c.strokeStyle = 'rgba(30,30,30,.6)'; c.lineWidth = 1; c.strokeRect(x0 + x * k, yy - h * k, w * k - 1, h * k); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(x0 + x * k + 2, yy - h * k * 0.8, w * k - 5, 3); x += w; }
+    c.save(); c.beginPath(); for (let i = 0; i <= 40; i++) { const x = i / 40 * g.L; c.lineTo(x0 - 6 + x * (g.L * k + 12) / g.L, y0 + y(x)); } for (let i = 40; i >= 0; i--) { const x = i / 40 * g.L; c.lineTo(x0 - 6 + x * (g.L * k + 12) / g.L, y0 + 0.75 * k + y(x)); } c.closePath(); c.save(); c.clip(); hatch(c, x0 - 8, y0 - 4, g.L * k + 16, 300, M[pick][3]); c.restore(); c.strokeStyle = '#23292a'; c.lineWidth = 2; c.stroke(); c.restore();
+    const over = g.sag > g.limit;
+    $('#r-material').innerHTML = `${g.name}, ${Math.floor(g.L / 12)}'-${g.L % 12}" span: sags <b class="${over ? 'bad' : ''}">${inch(g.sag)}</b>. A usual limit is ${inch(g.limit)} (span ÷ 240, the dashed line). The shelf itself weighs ${g.own.toFixed(1)} lb.`;
+  }, () => { const to = Math.min(calc().sag, 3.6), d = to - seen; if (Math.abs(d) < 0.0008) return false; seen += calm ? d : d * 0.12; return true; });
+  $('#mats').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; pick = b.dataset.mat2; $$('[data-mat2]').forEach((q) => q.setAttribute('aria-pressed', q === b)); st.dirty = true; });
+  $('#span').addEventListener('input', () => { st.dirty = true; });
+}
+
+// ================================================================ 11. wind: a small lattice-Boltzmann tunnel
+{
+  const NX = 200, NY = 112, N = NX * NY, U = 0.1, OM = 1 / 0.56, S = 4.5, EX = [0, 1, 0, -1, 0, 1, -1, -1, 1], EY = [0, 0, 1, 0, -1, 1, 1, -1, -1], WT = [4 / 9, 1 / 9, 1 / 9, 1 / 9, 1 / 9, 1 / 36, 1 / 36, 1 / 36, 1 / 36], OP = [0, 3, 4, 1, 2, 7, 8, 5, 6];
+  let f = EX.map(() => new Float32Array(N)), g = EX.map(() => new Float32Array(N)); const wall = new Uint8Array(N), ux = new Float32Array(N), uy = new Float32Array(N), rho = new Float32Array(N);
+  const eq = (i, r, x, y) => { const e = EX[i] * x + EY[i] * y; return WT[i] * r * (1 + 3 * e + 4.5 * e * e - 1.5 * (x * x + y * y)); };
+  const FREE = EX.map((_, i) => eq(i, 1, U, 0));
+  let bits = [], now = null; const specks = [];
+  const rect = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i > 1 && i < NX - 2 && j > 1 && j < NY - 2) wall[j * NX + i] = 1; };
+  const PLANS = { none: () => {}, box: () => rect(62, 42, 28, 28), court: () => { rect(56, 34, 40, 6); rect(56, 70, 40, 6); rect(56, 34, 6, 42); rect(90, 56, 6, 20); }, gap: () => { rect(62, 24, 24, 26); rect(62, 60, 24, 26); }, round: () => { for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) if (Math.hypot(i - 74, j - 56) < 14) wall[j * NX + i] = 1; } };
+  let planName = 'court';
+  const brush = (p) => { const x = Math.round(p[0] / S), y = Math.round(p[1] / S); rect(x - 1, y - 1, 3, 3); };
+  const reset = (fresh) => { wall.fill(0); PLANS[planName](); bits.forEach((s) => s.forEach(brush)); if (fresh) for (let i = 0; i < 9; i++) f[i].fill(FREE[i]); };
+  reset(true);
+  for (let i = 0; i < 520; i++) specks.push({ x: Math.random() * NX, y: Math.random() * NY, px: 0, py: 0, life: Math.random() * 90 });
+  function flow() {
+    for (let i = 0; i < N; i++) {
+      if (wall[i]) { ux[i] = uy[i] = 0; continue; }
+      let r = 0, x = 0, y = 0; for (let q = 0; q < 9; q++) { const v = f[q][i]; r += v; x += v * EX[q]; y += v * EY[q]; }
+      x /= r; y /= r; const sp = Math.hypot(x, y); if (!(sp < 0.28)) { const m = sp ? 0.28 / sp : 0; x = x * m || 0; y = y * m || 0; if (!(r > 0.5 && r < 1.6)) r = 1; }
+      rho[i] = r; ux[i] = x; uy[i] = y; for (let q = 0; q < 9; q++) f[q][i] += OM * (eq(q, r, x, y) - f[q][i]);
+    }
+    for (let q = 0; q < 9; q++) { const src = f[q], dst = g[q], back = f[OP[q]]; for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const i = y * NX + x, sx = x - EX[q], sy = y - EY[q]; if (sx < 0 || sy < 0 || sy >= NY) dst[i] = FREE[q]; else if (sx >= NX) dst[i] = src[i]; else { const j = sy * NX + sx; dst[i] = wall[j] ? back[i] : src[j]; } } }
+    [f, g] = [g, f];
+  }
+  const img = new ImageData(NX, NY), layer = tile(NX, NY, () => {}); let frames = 0;
+  const st = stage('wind', 900, () => 0.56, (c, W, H) => {
+    let fast = 0;
+    for (let i = 0; i < N; i++) { const s = Math.hypot(ux[i], uy[i]) / U, d = img.data, o = i * 4; if (!wall[i] && s > fast) fast = s; const up = clamp((s - 1) / 0.6, 0, 1), dn = clamp((1 - s) / 1, 0, 1); d[o] = mix(mix(246, 226, up), 128, dn * 0.8); d[o + 1] = mix(mix(240, 128, up), 166, dn * 0.8); d[o + 2] = mix(mix(222, 92, up), 190, dn * 0.8); d[o + 3] = 255; }
+    layer.getContext('2d').putImageData(img, 0, 0); c.imageSmoothingEnabled = true; c.fillStyle = '#f5f0df'; c.fillRect(0, 0, W, H); c.drawImage(layer, 0, 0, NX * S, NY * S); c.globalAlpha = 0.7; c.fillStyle = c.createPattern(FIBRES, 'repeat'); c.fillRect(0, 0, W, H); c.globalAlpha = 1;
+    c.strokeStyle = 'rgba(35,41,42,.5)'; c.lineWidth = 1.1; c.beginPath(); for (const p of specks) { const i = Math.floor(p.y) * NX + Math.floor(p.x); if (wall[i]) continue; c.moveTo(p.x * S, p.y * S); c.lineTo((p.x - ux[i] * 85) * S, (p.y - uy[i] * 85) * S); } c.stroke();
+    c.fillStyle = '#23292a'; for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) if (wall[y * NX + x]) c.fillRect(x * S, y * S, S + 0.4, S + 0.4);
+    // each face: red pushes in, blue pulls out
+    c.lineWidth = 2.4; for (let y = 3; y < NY - 3; y++) for (let x = 3; x < NX - 3; x++) { if (!wall[y * NX + x]) continue; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = (y + dy) * NX + x + dx; if (wall[j] || (dx ? y : x) % 5) continue; const p = clamp((rho[j] - 1) / 3 / (0.5 * U * U), -2, 2); if (Math.abs(p) < 0.12) continue; const X = (x + 0.5 + dx) * S, Y = (y + 0.5 + dy) * S, l = Math.abs(p) * 20 + 3; c.strokeStyle = p > 0 ? '#b8321f' : '#1f5f95'; c.beginPath(); c.moveTo(X, Y); c.lineTo(X + dx * l, Y + dy * l); c.stroke(); } }
+    c.fillStyle = '#23292a'; c.font = letters(21); c.fillText('Wind →', 20, 34);
+    if (frames % 12 === 0 || !$('#r-wind').textContent) $('#r-wind').innerHTML = `Fastest spot: <b>${fast.toFixed(1)} times</b> the open wind. Reddish air is faster, bluish air is calmer. Lines on the walls: red is pushed, blue is pulled.`;
+  }, () => { frames++; for (let i = 0; i < 5; i++) flow(); for (const p of specks) { const i = Math.floor(p.y) * NX + Math.floor(p.x); p.x += ux[i] * 7; p.y += uy[i] * 7; if (--p.life < 0 || p.x >= NX - 1 || p.x < 0 || p.y < 0 || p.y >= NY - 1 || wall[Math.floor(p.y) * NX + Math.floor(p.x)]) { p.x = Math.random() * (NX - 2); p.y = Math.random() * (NY - 1); p.life = 40 + Math.random() * 90; } } });
+  drag(st, (p) => { now = [p]; bits.push(now); brush(p); }, (p) => { const a = now[now.length - 1], n = Math.ceil(Math.hypot(p[0] - a[0], p[1] - a[1]) / 4) || 1; for (let i = 1; i <= n; i++) { const q = [mix(a[0], p[0], i / n), mix(a[1], p[1], i / n)]; now.push(q); brush(q); } }, () => { now = null; });
+  $$('[data-plan]').forEach((b) => b.addEventListener('click', () => { planName = b.dataset.plan; bits = []; reset(true); $$('[data-plan]').forEach((q) => q.setAttribute('aria-pressed', q === b)); }));
+}
+
+// ================================================================ 12. earthquake
+{
+  const on = { brace: false, soft: false, iso: false }, BASE = 47 * 47, G = 386, STOREY = 144; let x = [], v = [], t = 0, ground = 0, worst = 0, peaks = [];
+  const n = () => +$('#qN').value;
+  // Springs between the floors, for floors of equal weight. The first is the isolator when there is one.
+  const springs = () => { const k = Array.from({ length: n() }, () => BASE * (on.brace ? 4 : 1)); if (on.soft) k[0] = BASE * 0.3; if (on.iso) k.unshift((2 * Math.PI / 2.6) ** 2 * (n() + 1)); return k; };
+  function period(k) { let s = k.map((_, i) => i + 1), w2 = 1; for (let it = 0; it < 40; it++) { const y = []; let shear = s.reduce((a, b) => a + b, 0), at = 0; k.forEach((q, i) => { at += shear / q; y.push(at); shear -= s[i]; }); w2 = s.reduce((a, b, i) => a + b * y[i], 0) / y.reduce((a, b) => a + b * b, 0); const m = Math.max(...y); s = y.map((q) => q / m); } return 2 * Math.PI / Math.sqrt(w2); }
+  const restart = () => { x = springs().map(() => 0); v = x.slice(); worst = 0; peaks = []; t = 0; };
+  const quake = (s, w) => 0.22 * G * Math.min(1, s / 1.2) * (Math.sin(w * s) + 0.35 * Math.sin(1.7 * w * s + 1) + 0.25 * Math.sin(0.55 * w * s + 2)) * (0.75 + 0.25 * Math.sin(s * 0.9));
+  const st = stage('quake', 900, 0.62, (c, W, H) => {
+    const N = n(), hh = Math.min(76, (H - 130) / N), bw = 230, gy = H - 58, big = 12 * hh / STOREY * 1.6, gx = W * 0.36 + ground * 16, iso = on.iso ? 1 : 0;
+    c.fillStyle = '#f5f0df'; c.fillRect(0, 0, W, H); c.fillStyle = c.createPattern(FIBRES, 'repeat'); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#c9b48b'; c.fillRect(gx - 210, gy, 420 + bw * 0, 26); lead(c, [[gx - 210, gy], [gx + 210, gy]], { w: 3 }); for (let i = 0; i < 15; i++) lead(c, [[gx - 200 + i * 29, gy + 4], [gx - 212 + i * 29, gy + 22]], { w: 1, a: 0.5 });
+    const X = (i) => gx + (i < 0 ? 0 : (x[i] || 0)) * big, base = iso ? 0 : -1, lift = iso ? 16 : 0, Y = (f) => gy - lift - f * hh;
+    if (iso) { for (const s of [-1, 1]) { c.fillStyle = '#23292a'; c.beginPath(); c.moveTo(gx + s * 95 - 17, gy); c.lineTo(gx + s * 95 + 17, gy); c.lineTo(X(0) + s * 95 + 17, gy - 12); c.lineTo(X(0) + s * 95 - 17, gy - 12); c.fill(); } c.fillStyle = '#7d8587'; c.fillRect(X(0) - bw / 2 - 8, gy - 17, bw + 16, 7); }
+    for (let f = 0; f < N; f++) {
+      const a = X(base + f), b = X(base + f + 1), y0 = Y(f), y1 = Y(f + 1), drift = Math.abs((x[base + f + 1] || 0) - (base + f < 0 ? 0 : x[base + f])) / STOREY, hot = clamp(drift / 0.012, 0, 1), col = `rgb(${mix(35, 200, hot)},${mix(41, 40, hot)},${mix(42, 26, hot)})`;
+      c.strokeStyle = col; c.lineWidth = on.soft && f === 0 ? 4 : 7; for (const s of [-1, 0, 1]) { c.beginPath(); c.moveTo(a + s * bw / 2, y0); c.bezierCurveTo(a + s * bw / 2, y0 - hh * 0.5, b + s * bw / 2, y1 + hh * 0.5, b + s * bw / 2, y1); c.stroke(); }
+      if (on.brace && !(on.soft && f === 0)) { c.lineWidth = 3; for (const s of [-1, 0]) { c.beginPath(); c.moveTo(a + s * bw / 2, y0); c.lineTo(b + (s + 1) * bw / 2, y1); c.moveTo(a + (s + 1) * bw / 2, y0); c.lineTo(b + s * bw / 2, y1); c.stroke(); } }
+      c.fillStyle = '#d8d3c1'; c.fillRect(b - bw / 2 - 9, y1 - 6, bw + 18, 12); c.strokeStyle = '#23292a'; c.lineWidth = 1.8; c.strokeRect(b - bw / 2 - 9, y1 - 6, bw + 18, 12);
+    }
+    // the sway of the roof, as a pencil trace
+    const px = W * 0.68, py = H * 0.4; lead(c, [[px, py], [W - 24, py]], { w: 1, a: 0.5 }); c.strokeStyle = '#b8321f'; c.lineWidth = 2; c.beginPath(); peaks.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](px + i * (W - 24 - px) / 240, py - clamp(q * 26, -H * 0.3, H * 0.3))); c.stroke(); c.fillStyle = '#23292a'; c.font = letters(20); c.fillText('Sway at the roof', px, 40);
+    const T = period(springs());
+    $('#r-quake').innerHTML = `Its own rhythm: one sway every <b>${T.toFixed(2)} s</b>. The ground: one every ${(1 / $('#qF').value).toFixed(2)} s. Worst floor-to-floor lean so far: <b class="${worst > 0.01 ? 'bad' : ''}">${(worst * 100).toFixed(2)}%</b> of the storey height.`;
+  }, (dt) => {
+    const k = springs(), w = 2 * Math.PI * $('#qF').value, T1 = 2 * Math.PI / period(k), steps = Math.max(1, Math.round(dt * 2400)), h = dt / steps, damp = 2 * 0.03 / T1;
+    if (x.length !== k.length) restart();
+    for (let s = 0; s < steps; s++) { t += h; const a = quake(t, w); const fs = k.map((q, i) => { const d = x[i] - (i ? x[i - 1] : 0), dv = v[i] - (i ? v[i - 1] : 0); return q * (d + damp * dv * (on.iso && !i ? 4 : 1)); }); for (let i = 0; i < x.length; i++) { v[i] += (-fs[i] + (fs[i + 1] || 0) - a) * h; } for (let i = 0; i < x.length; i++) x[i] += v[i] * h; }
+    for (let i = on.iso ? 1 : 0; i < x.length; i++) worst = Math.max(worst, Math.abs(x[i] - (i ? x[i - 1] : 0)) / STOREY);
+    ground = Math.sin(w * t) * Math.min(1, t / 1.2); peaks.push(x[x.length - 1] - (on.iso ? x[0] : 0)); if (peaks.length > 240) peaks.shift();
+  });
+  $$('[data-q]').forEach((b) => b.addEventListener('click', () => { on[b.dataset.q] = !on[b.dataset.q]; b.setAttribute('aria-pressed', on[b.dataset.q]); restart(); st.dirty = true; }));
+  $('#qN').addEventListener('input', restart); $('#qF').addEventListener('input', () => { worst = 0; });
+  $('#qTune').addEventListener('click', () => { $('#qF').value = clamp(1 / period(springs()), 0.3, 8).toFixed(1); restart(); });
+  window.sketch = { period: () => period(springs()) };
+}
+
+// ---------------------------------------------------------------- picks: kept on this device, copied as text
+const KEY = 'vellum-ideas-1', list = IDEAS.filter((q) => q.id), out = $('#out');
+let kept = {}; try { kept = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { /* private window */ }
+const val = (name) => { const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ''; };
+for (const q of list) { const k = kept[q.id] || {}; for (const [n, v] of [['opt', k.opt], ['go', k.go]]) $$(`input[name="${q.id}-${n}"]`).forEach((r) => { r.checked = r.value === v; }); $(`#${q.id}-note`).value = k.note || ''; }
+const read = () => Object.fromEntries(list.map((q) => [q.id, { go: val(q.id + '-go'), opt: val(q.id + '-opt'), note: $(`#${q.id}-note`).value.trim() }]));
+function tally() { const r = read(), n = (g) => list.filter((q) => r[q.id].go === g).length; $('#count').textContent = `${n('Build')} to build, ${n('Later')} later, ${n('No')} no`; try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* private window */ } }
+document.querySelector('main').addEventListener('input', tally); document.querySelector('main').addEventListener('change', tally); tally();
+$('#copy').addEventListener('click', async () => {
+  const r = read(), text = 'My picks from “Vellum ideas to pick” (convo v0.6):\n' + list.map((q, i) => { const a = r[q.id]; return `${i + 1}. ${q.name}: ${a.go || 'not decided'}${a.opt ? `. ${q.ask} ${a.opt}` : ''}${a.note ? `. Note: ${a.note}` : ''}`; }).join('\n');
+  try { await navigator.clipboard.writeText(text); $('#copy').textContent = 'Copied. Paste it in the chat'; out.hidden = true; } catch (e) { out.hidden = false; out.value = text; out.focus(); out.select(); $('#copy').textContent = 'Select all, then copy'; }
+  setTimeout(() => { $('#copy').textContent = 'Copy my picks'; }, 5000);
+});
+requestAnimationFrame(frame);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => stages.forEach((s) => { s.dirty = true; }));
+}
+</script>
+</body>
+</html>

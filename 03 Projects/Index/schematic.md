@@ -2,7 +2,7 @@
 
 **This project folder is for the main website:** the nursery home page of this repository. It is not a nursery seed, it will not graduate, and it has no tile of its own.
 
-**Status:** in use · **Updated:** 2026-11-25
+**Status:** in use · **Updated:** 2026-12-23
 
 ## Files
 
@@ -18,10 +18,24 @@
 | `js/tile-colors.js` | Colours all styles like countries on a map: touching tiles never share a colour. Holds one palette per style. It also rebuilds the walls on a style change, a Nursery reorder or a width change. |
 | `js/arrange.js` | The ↕️ Reorder button (every style except Bauhaus): drag a tile onto another in the same category. Arrow keys too. Undo and Original order. Saved in `index-order` and used by every style. |
 | `js/favorites.js` | A heart in each tile's upper right, placed inside the shape and clear of the words (on stickers, pinned on the corner). Saved in `index-favs`. |
+| `css/categories.css` | The five category pages: one background per category (set by `body[data-category]`), the shared tile shapes, and the ⚙️ panel. Gradients only, no image files. |
+| `js/categories.js` | The ⚙️ panel of a category page: Pattern or Plain background, saved in `cat-bg`. |
+| `tools/build_categories.js` | Builds `categories/<slug>.html` from the sections of `index.html`. Run on every merge to `main` by `.github/workflows/index-categories.yml`, which commits the result. |
+| `categories/*.html` (repo root) | Generated: Games, Learning, Family, Architecture and Nursery, each with only its own tiles. Do not edit by hand. |
 | `index_summary.html` | Code summary made by `/summarize-code`. Rebuild it after a change to the files above. |
 | `schematic.md`, `CLAUDE.md` | This note and the Claude Code pointer. |
 
 There are no image, font or audio assets. Colours come from the palettes in `js/tile-colors.js`; the `--c` on each tile in `index.html` is only the fallback if that script does not run.
+
+## Category pages (2026-12-23)
+
+Each section heading on the home page links to its own page, so a person can be sent just the games, with no architecture or family tiles. The home page still shows everything.
+
+- **Pages:** `categories/games.html`, `learning.html`, `family.html`, `architecture.html`, `nursery.html`. Each has a title, a short line, a back link to the home page and its tiles.
+- **Source of truth:** the tiles in `index.html`. Edit a tile there; the category page follows on merge. Never edit the category pages.
+- **Backgrounds and settings:** one look per category in `css/categories.css`: Games (cream with polka dots), Learning (blue graph paper), Family (paper, a sun and dots), Architecture (a toned-down drawing grid, square tiles), Nursery (soft green with hills). The ⚙️ panel offers Pattern or Plain for the background.
+- **Build:** `node "03 Projects/Index/tools/build_categories.js"`. The category pages stamp a build version (`BUILD` in the script) on their CSS and JS links; bump it when those files change.
+- **Not in the category pages:** the home page's arrangement, hearts and Bauhaus or Masonry styles. Category pages show the written order.
 
 ## Styles (Jimmy, 2026-11-25)
 
@@ -35,6 +49,7 @@ There are no image, font or audio assets. Colours come from the palettes in `js/
 ## Rules
 
 - `index.html`, `css/` and `js/` here are human-only. Claude changes them only when Jimmy asks for that change. The standing exception: `/start-project` adds a Nursery tile with a project's first build, and `/graduate-project` moves that one tile.
+- Category pages are generated: edit the tiles in `index.html`, not `categories/`.
 - No scripts or style blocks in `index.html`: add them to this folder.
 - Paths from the root page are written like `03%20Projects/Index/css/index.css`.
 - Plain HTML, CSS and JavaScript. No build step. It also opens by double-click.

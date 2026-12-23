@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing on Vellum: convo v0.1 (answer form)</title>
+<style>
+:root{--ink:#2f2d3d;--paper:#fffdf7;--sun:#ffe9a8;--mint:#c9efd9;--line:#2f2d3d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.45 system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:18px 14px 150px}
+h1{font-size:1.45rem;margin:.2em 0}.sub{color:#555;margin:0 0 12px}
+.ctx{border:2.5px solid var(--line);border-radius:16px;background:#fff;padding:8px 14px;margin:12px 0}
+.ctx summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}.ctx li{margin:.3em 0;font-size:.92rem}
+.q{border:2.5px solid var(--line);border-radius:18px;background:#fff;padding:14px;margin:16px 0;box-shadow:0 4px 0 var(--line)}
+.q h2{font-size:1.05rem;margin:0 0 4px}.q p{margin:0 0 8px}
+.opt{display:flex;gap:12px;align-items:flex-start;min-height:52px;padding:10px 12px;border:2.5px solid var(--line);border-radius:14px;margin:8px 0;cursor:pointer;background:var(--paper)}
+.opt:has(input:checked){background:var(--sun)}
+.opt input{width:24px;height:24px;margin-top:2px;flex:none}
+.tag{font-size:.72rem;background:var(--mint);border:2px solid var(--line);border-radius:99px;padding:0 8px;margin-left:6px;white-space:nowrap}
+textarea{width:100%;min-height:60px;margin-top:8px;padding:10px;border:2.5px solid var(--line);border-radius:14px;font:inherit;background:#fff}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2.5px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-weight:700;min-height:52px;padding:0 20px;border:2.5px solid var(--line);border-radius:14px;background:var(--sun);color:var(--ink);box-shadow:0 4px 0 var(--line);cursor:pointer}
+button.alt{background:#fff}#st{font-size:.9rem;min-width:140px}
+</style></head><body><main>
+<h1 id="h"></h1>
+<p class="sub">Answer what you can. Leave the rest. Tap <b>Copy answers</b> at the bottom, then paste into the chat. Your answers are saved on this device as you go.</p>
+<div id="ctx"></div><div id="qs"></div>
+</main>
+<div class="bar"><span id="st"></span><button id="copy" type="button">Copy answers</button><button class="alt" id="clear" type="button">Clear</button></div>
+<script>
+var DATA = {"title": "Drawing on Vellum: convo v0.1", "context": ["Quick Detail already draws in real inches on an endless sheet, with strokes, notes, dimensions, hatches, branches of history and a cloud copy. Its drawing code can also make the low-resolution previews.", "Make 3D already builds a model by replaying a list of operations and checks each one against rules. That is your \"operations, not drawings\" layer, for boxes and simple solids.", "Make 3D has no wall or window object and its viewer is perspective only. Vellum would add the objects and derive its own plans, sections and elevations.", "I ran a wall with a window through Make 3D's engine as four boxes. It was accepted and the volume was exact, so a CAD kernel is not needed for the first build.", "The two tools disagree on direction: Quick Detail has y pointing down, Make 3D has Z pointing up. Each sheet will carry its own frame to convert between them.", "Nothing is built yet and no database table has been created."], "questions": [{"n": 1, "title": "Objects or geometry", "text": "Your brief asks which underlying model feels closer. What should the database hold?", "options": ["Objects (walls, openings, floors) in the database, free drawing on the vellum, and a stroke stays a sketch until it is recognised", "Geometry first (points, lines, surfaces, solids) with objects recognised later, which needs a CAD kernel from the start", "Objects only, with no free sketching"], "multi": false, "suggested": ["Objects (walls, openings, floors) in the database, free drawing on the vellum, and a stroke stays a sketch until it is recognised"]}, {"n": 2, "title": "First build", "text": "What should the first version prove?", "options": ["Drawing changes the model: one room with a plan, elevation, section and 3-D view on a small board", "The board first: your existing drawings and scenes as sheets, low-resolution until zoomed, with no drawing into 3-D yet", "Both in one build, which is bigger and slower to review"], "multi": false, "suggested": ["Drawing changes the model: one room with a plan, elevation, section and 3-D view on a small board"]}, {"n": 3, "title": "Who reads the strokes", "text": "How should a drawn line become a wall?", "options": ["Plain rules first, and AI later through a reply you paste in, with no key in the page", "AI from the start, through a server function that holds the key, where each reading costs money", "Rules only, no AI"], "multi": false, "suggested": ["Plain rules first, and AI later through a reply you paste in, with no key in the page"]}, {"n": 4, "title": "Drawing device", "text": "What do you draw with first?", "options": ["Computer with a mouse or trackpad, then iPad pen", "iPad and Apple Pencil first", "Both from the first build"], "multi": false, "suggested": ["Computer with a mouse or trackpad, then iPad pen"]}, {"n": 5, "title": "Software", "text": "Your brief suggests React, TypeScript, OpenCascade and SQLite. What should it be built with?", "options": ["Plain HTML and JavaScript reusing both repos, Supabase for storage, and a CAD kernel only when curves or booleans need it", "React and TypeScript as in the brief, which rewrites the reused code and adds a build step"], "multi": false, "suggested": ["Plain HTML and JavaScript reusing both repos, Supabase for storage, and a CAD kernel only when curves or booleans need it"]}, {"n": 6, "title": "Your existing work", "text": "Should the board show the drawings and scenes you already have?", "options": ["Yes, as read-only sheets linked to the originals, with vellum on top", "Yes, copied in so their own lines can be changed", "No, start clean"], "multi": false, "suggested": ["Yes, as read-only sheets linked to the originals, with vellum on top"]}]};
+var KEY = 'convo-answers:' + DATA.title;
+var saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+function $(s) { return document.querySelector(s); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+$('#h').textContent = DATA.title;
+if (DATA.context.length) $('#ctx').innerHTML = '<details class="ctx"><summary>What I found first</summary><ul>' + DATA.context.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></details>';
+$('#qs').innerHTML = DATA.questions.map(function (q) {
+  var t = q.multi ? 'checkbox' : 'radio';
+  var opts = q.options.map(function (o) {
+    var s = q.suggested.indexOf(o) >= 0 ? '<span class="tag">suggested</span>' : '';
+    return '<label class="opt"><input type="' + t + '" name="q' + q.n + '" value="' + esc(o) + '"><span>' + esc(o) + s + '</span></label>';
+  }).join('');
+  return '<section class="q" data-n="' + q.n + '"><h2>' + q.n + '. ' + esc(q.title) + '</h2><p>' + esc(q.text) + '</p>' + opts +
+    '<textarea placeholder="Other, in my own words (optional)"></textarea></section>';
+}).join('');
+function read() {
+  var out = {};
+  document.querySelectorAll('.q').forEach(function (s) {
+    out[s.dataset.n] = { picks: [].map.call(s.querySelectorAll('input:checked'), function (i) { return i.value; }), note: s.querySelector('textarea').value.trim() };
+  });
+  return out;
+}
+document.querySelectorAll('.q').forEach(function (s) {
+  var v = saved[s.dataset.n] || { picks: [], note: '' };
+  s.querySelectorAll('input').forEach(function (i) { i.checked = v.picks.indexOf(i.value) >= 0; });
+  s.querySelector('textarea').value = v.note || '';
+});
+function status() {
+  var r = read(), n = Object.keys(r).filter(function (k) { return r[k].picks.length || r[k].note; }).length;
+  $('#st').textContent = n + ' of ' + DATA.questions.length + ' answered';
+}
+document.addEventListener('input', function () { try { localStorage.setItem(KEY, JSON.stringify(read())); } catch (e) {} status(); });
+function answers() {
+  var r = read();
+  return 'ANSWERS to ' + DATA.title + '\n\n' + DATA.questions.map(function (q) {
+    var v = r[q.n], a = v.picks.length ? v.picks.join('; ') : 'Not sure yet';
+    return q.n + '. ' + q.title + '\n   - Answer: ' + a + (v.note ? '\n   - In my words: ' + v.note : '');
+  }).join('\n\n');
+}
+$('#copy').onclick = function () {
+  var t = answers();
+  function ok() { $('#st').textContent = 'Copied. Paste it into the chat.'; }
+  function fallback() { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { $('#st').textContent = 'Select the text and copy it.'; } }
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+};
+$('#clear').onclick = function () { if (confirm('Clear all answers on this page?')) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); } };
+status();
+</script></body></html>

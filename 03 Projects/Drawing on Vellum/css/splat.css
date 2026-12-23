@@ -1,0 +1,34 @@
+/* Drawing on Vellum: the splat dialog (js/splat.js). Same look as the rest of the page: 2px lines, 48 px targets. */
+[hidden] { display: none !important; }
+.splat-dialog { position: fixed; inset: 0; z-index: 20; background: rgba(45, 42, 38, 0.45); display: flex; align-items: stretch; justify-content: center; padding: 8px; }
+.splat-box { display: flex; flex-direction: column; width: 100%; max-width: 1100px; min-width: 0; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 12px; padding: 10px; gap: 8px; overflow: hidden; }
+.splat-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.splat-head h2 { margin: 0 auto 0 0; font: 700 18px Georgia, serif; min-width: 0; }
+.splat-dialog button { min-height: 48px; min-width: 48px; padding: 0 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 0 var(--line); }
+.splat-dialog button.go { background: var(--ink); color: var(--card); }
+.splat-dialog button:disabled { opacity: 0.4; cursor: default; }
+.splat-dialog button.splat-hint { background: #ffe3a8; }
+.splat-start { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; }
+.splat-lede { margin: 0; }
+.splat-note { margin: 0; font-size: 13px; opacity: 0.8; }
+.splat-list { display: flex; flex-direction: column; gap: 8px; }
+.splat-big { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; padding: 10px 12px; }
+.splat-big .splat-name { font-weight: 700; overflow-wrap: anywhere; }
+.splat-big small { font-size: 13px; opacity: 0.8; overflow-wrap: anywhere; }
+.splat-linkbox { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.splat-linkbox label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; min-width: 0; }
+.splat-linkbox input { min-height: 48px; padding: 0 10px; border: 2px solid var(--line); border-radius: 10px; font: inherit; color: var(--ink); background: #fff; min-width: 0; width: 100%; }
+.splat-viewer { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: 8px; }
+.splat-stage { position: relative; flex: 1 1 auto; min-height: 260px; background: var(--paper); border: 2px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.splat-stage canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.splat-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.splat-check { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 8px; }
+.splat-check input { width: 22px; height: 22px; }
+.splat-progress { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 0; font-size: 14px; }
+.splat-progress button { min-height: 44px; }
+@media (max-width: 500px) {
+  .splat-dialog { padding: 4px; }
+  .splat-box { padding: 8px; }
+  .splat-stage { min-height: 220px; }
+  .splat-tools button { flex: 1 1 130px; }
+}

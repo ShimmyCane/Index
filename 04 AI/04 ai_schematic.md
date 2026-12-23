@@ -22,6 +22,7 @@ Layout:
 - <Project>/brief.md and lessons.md: current nursery projects.
 
 Current projects with notes:
+- Drawing on Vellum/: test build v1.3.0 (2026-12-23); `brief.md`, `lessons.md`.
 - Index/: the main website.
 - Shimmy Specs/: spec-writing process app; MVP with accounts and cloud saving. Questions in `03 Projects/Shimmy Specs/convo/convo v0.3.md`.
 - Cheetah Simulator/: 0.4.0, stages 1 and 2. Nested notes: `V2 Gibbon Swing/`, `V3 Sea Turtle Race/`, `V4 Golden Eagle Dive/` (ideas, nothing built).
@@ -30,7 +31,7 @@ Current projects with notes:
 - Salmon Leap/: V1 to V5 built.
 - Listen to Dad/: MVP 0.1.0 built (device storage only). See `Listen to Dad/brief.md`.
 - Drafting/: MVP 0.2; not yet opened in AutoCAD or Revit.
-- My Curiosities/: MVP 0.1.0 (2026-12-11); Track A; device storage only; database planned. See `My Curiosities/brief.md`.
+- My Curiosities/: the family tutor. App MVP 0.1.0 (2026-12-11), device storage only. Research, planning and 18 tickets added 2026-12-22; database live since 2026-12-22 and a 20 Questions page (0.2.0). See `My Curiosities/brief.md` and `lessons.md`.
 - Athena's Sing Along/: MVP 0.1.0 (2026-12-14); Track A; listening-first vocal practice; device storage, database planned. Graduated 2026-12-21 to `ShimmyCane/Athena-s-Piano-Companion` (`sing/ai/brief.md`).
 
 Graduated/ holds: Adventure, Athena's Piano Companion, Better Parenting, Critique Detail, Felix Continents, Felix Gear Wars, Felix Stickers, Generate Clouds, Living Room Scene (removed 2026-11-22; lessons only), Make-3D x Construct (also its scene-craft and model-iteration lessons), Mind Palace, Our Family Compass, Paper Airplanes x A-10 Warthog, QC keynotes, Rhythm Sticks, 中文笔画. Whether each repo holds its own copy has not been checked, so nothing was deleted. Older records still name the old paths (`04 AI/<Project>/`).
