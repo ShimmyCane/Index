@@ -15,7 +15,7 @@ idea → MVP → device-tested → in use → graduated (copied to its own repo)
 Schematic (updated 2026-11-25):
 
 Main website (not a seed):
-- Index/: this project folder is for the main website. Styles and scripts of the home page (root `index.html`), its code summary, and rules for changing it. (`schematic.md`, `CLAUDE.md`, `css/`, `js/`, `index_summary.html`)
+- Index/: this project folder is for the main website. Styles and scripts of the home page (root `index.html`), its code summary, and rules for changing it. (`schematic.md`, `CLAUDE.md`, `css/`, `js/`, `index_summary.html`; the category page builder (`tools/`) and its styles and ⚙️ script (`categories.css`, `categories.js`). The generated category pages are in `categories/` at the repo root.)
 
 Nursery projects:
 - Drawing on Vellum/: status: test build v1.1.0 (2026-12-23; database applied; V0.12 kept in `v0.12/`, ideas in `ideas/`, notes in `research/`). Track B, iPad first. A test bench for inventing together: lettered sheets defined by speaking ("this is a plan"), an AI proposes parts for one 3-D model, you accept. (`index.html`, `css/`, `js/`, `vendor/`, `supabase/`, `tools/`, `tests/`, `AI_BUILD.md`, `vision.md`, `schematic.md`, `CLAUDE.md`, `database.json`, `version log.md`, `convo/`; AI notes in `04 AI/Drawing on Vellum/`)
