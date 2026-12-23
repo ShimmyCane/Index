@@ -120,7 +120,7 @@ test('the checker saves only proposals, refuses bad parts and warns about floati
   assert.deepStrictEqual([out.ops.length, out.refused.length, out.warnings], [1, 1, ['nothing is holding up bell']]);
   assert.ok(out.sql.includes("'proposed'") && !out.sql.includes("'accepted'") && out.sql.includes("status = 'read'"));
   assert.ok(out.sql.includes('$vlx$'), 'the quoting tag avoids the text inside');
-  assert.ok(out.sql.includes('$vl$birdfeeder-B$vl$') && out.sql.includes('where id in ($vl$birdfeeder-A$vl$, $vl$birdfeeder-B$vl$)'), 'each row goes to its lettered sheet');
+  assert.ok(out.sql.includes("letter = $vl$B$vl$ limit 1)") && out.sql.includes('letter in ($vl$A$vl$, $vl$B$vl$)') && !out.sql.includes('birdfeeder-B'), 'each row goes to its numbered sheet, whatever its id');
 });
 
 test('lengths print as feet and inches', () => {

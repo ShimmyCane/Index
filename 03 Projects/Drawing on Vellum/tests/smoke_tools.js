@@ -279,7 +279,7 @@ const middle = async (page, sel) => { const b = await page.locator(sel).bounding
   await p.evaluate((A) => { const v = window.vellum, s = v.state.sheets.find((x) => x.id === A); v.state.active = A; v.define(s, 'front', 'picked'); v.fit([s]); }, A);
   await p.waitForTimeout(150);
   await p.fill('#rename', 'Boot'); await p.press('#rename', 'Enter');
-  assert.strictEqual(await p.textContent('#sheetName'), 'Sheet A · Boot (front elevation)');
+  assert.strictEqual(await p.textContent('#sheetName'), 'Sheet A · Boot');
   await p.selectOption('#define', 'side'); await p.selectOption('#define', 'front');
   assert.strictEqual((await sheet(p, A)).name, 'Boot', 'a new definition keeps the name');
   const plain = (await picture(d, A)).n;

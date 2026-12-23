@@ -1,13 +1,13 @@
 # Building the model from sent sheets
 
-For a Claude session. The sheets are **lettered** (A, B, C… then A1, B1…), and the person defines each one by saying, typing or picking what it is: *"this is a plan"*, *"this is an elevation"*.
+For a Claude session. The sheets have **numbers** (A, B, C…, or A1, A1.1, A2 once renumbered), and the person defines each one by saying, typing or picking what it is: *"this is a plan"*, *"this is an elevation"*.
 
 Two ways the sheets reach you:
 
 - **Pasted** (works today, no database): they press **1 · Copy for AI** and paste the text into the chat. Answer with the JSON it asks for, in a code block they can copy. They paste it under **2 · Paste the reply**.
 - **From the database:** they sign in, press **Send to the database** and ask you to **"build my Vellum sheets"**. Project: Architecture (`xabgankckrcuhcgdolrg`). Follow the steps below.
 
-This is a collaboration, a few steps at a time. Build what the sheets show, ask about what they don't, and name sheets by their letter.
+This is a collaboration, a few steps at a time. Build what the sheets show, ask about what they don't, and name sheets by their number.
 
 ## Rules
 
@@ -19,7 +19,12 @@ This is a collaboration, a few steps at a time. Build what the sheets show, ask 
 
 ## Reading a sheet
 
-- `sheet` is the letter. `definition` is what the person said it is, and `defined_by` how they said it. `seen` says which measures that view shows.
+- `sheet` is the number. A sheet keeps its database id when it is renumbered, so never work an id out from the number.
+- `type`, when present, is `section`, `detail` or `rcp` (reflected ceiling plan). The sheet is drawn as a front elevation, a sketch or a plan.
+- A stroke with `tool: 'scale'` is a kept measurement: a note on the drawing, not a part.
+- A sheet with `rect.ref` is a live copy: it shows another sheet's lines. Read the original, and don't build them twice.
+- `rect.scaled` is how far a drawing has been rescaled. Parts built before that keep their old size: say so.
+- `definition` is what the person said it is, and `defined_by` how they said it. `seen` says which measures that view shows.
 - A sheet **not defined yet**: ask what it is. Don't guess a view and build from it.
 - An elevation gives width and height only (a side elevation: depth and height), so take the third measure from the parts a stroke `touches`, from another sheet, or from the words.
 - A `circle` is usually a wheel, disc or ball; a `line` a rod; a `box` a board.
@@ -42,6 +47,7 @@ This is a collaboration, a few steps at a time. Build what the sheets show, ask 
 4. Check it and get the SQL, naming the sheets you read:
    ```sh
    node "03 Projects/Drawing on Vellum/tools/check_ops.js" ops.json reply.json <board_id> A,B
+   # numbers as they are now, e.g. A1,A1.1
    ```
    Fix anything `REFUSED`. Look at each `WARNING` (a part with nothing holding it up). Then run the printed SQL.
    Asked to "save as v2" (or a new version): accept instead. Any open proposals become the version before; the new version is one `rev`, with `delete` operations for the parts it replaces, then the new parts. Nothing is removed from the log. Replay each version with `js/model.js` before saving.
@@ -69,4 +75,4 @@ This is a collaboration, a few steps at a time. Build what the sheets show, ask 
 
 Also `{"op": "modify", "id", "set": {fields}}` and `{"op": "delete", "id"}`.
 
-Colours: `wood`, `darkwood`, `metal`, `black`, `red`, `green`, `blue`, `yellow`, `white`, `glass`. Lengths are inches; x is width, y depth (front to back), z up. New ids are unused. On each operation add `"sheet"` (the letter) and `"strokes": [ids]` (the `stroke` values it came from), so the page fades what you built.
+Colours: `wood`, `darkwood`, `metal`, `black`, `red`, `green`, `blue`, `yellow`, `white`, `glass`. Lengths are inches; x is width, y depth (front to back), z up. New ids are unused. On each operation add `"sheet"` (the number) and `"strokes": [ids]` (the `stroke` values it came from), so the page fades what you built.

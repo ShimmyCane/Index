@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Drawing on Vellum</title>
-  <link rel="stylesheet" href="css/vellum.css?b=1.3.0">
-  <link rel="stylesheet" href="css/insert.css?b=1.3.0">
-  <link rel="stylesheet" href="css/detail.css?b=1.3.0">
-  <link rel="stylesheet" href="css/splat.css?b=1.3.0">
-  <link rel="stylesheet" href="css/table.css?b=1.3.0">
+  <link rel="stylesheet" href="css/vellum.css?b=1.4.0">
+  <link rel="stylesheet" href="css/insert.css?b=1.4.0">
+  <link rel="stylesheet" href="css/detail.css?b=1.4.0">
+  <link rel="stylesheet" href="css/splat.css?b=1.4.0">
+  <link rel="stylesheet" href="css/table.css?b=1.4.0">
 </head>
 <body>
   <header>
@@ -51,7 +51,7 @@
   </div>
 
   <div id="flipBar" class="topBar" role="toolbar" aria-label="The back of the sheet" hidden><b>The back: shading only</b><span id="shades" role="group" aria-label="Colour of the shading"></span><button type="button" id="flipDone" class="go">Flip back</button></div>
-  <div id="liftBar" class="topBar" role="toolbar" aria-label="Lift the layers" hidden><label for="liftBy">Lift</label><input id="liftBy" type="range" min="0" max="100" step="1"><small>Tap a layer to work on it</small><button type="button" id="liftDone" class="go">Lay flat</button></div>
+  <div id="liftBar" class="topBar" role="toolbar" aria-label="Lift the layers" hidden><b id="liftName"></b><label for="liftBy">Lift</label><input id="liftBy" type="range" min="0" max="100" step="1"><small>Tap a sheet to work on it, or drag it up or down</small><button type="button" id="liftSort" hidden>By number</button><button type="button" id="liftDone" class="go">Lay flat</button></div>
   <div id="testBar" class="topBar" role="region" aria-label="Test" hidden>
     <div class="testHead"><b id="testName"></b><span id="testSays"></span><button type="button" id="testFold" aria-expanded="true">Options ▾</button><button type="button" id="testOff">Remove</button></div>
     <div id="testSet"></div>
@@ -59,6 +59,7 @@
   </div>
 
   <div id="toolRows">
+    <button type="button" id="advOpen" aria-expanded="false" aria-controls="advRow" title="More: redo, and every tool in one row">⋯<small>More</small></button>
   <nav id="tools" aria-label="Drawing tools">
     <button type="button" data-tool="pencil" title="Pencil (P)">✏️<small>Pencil</small></button>
     <button type="button" data-tool="hand" title="Move (H)">✋<small>Move</small></button>
@@ -69,6 +70,7 @@
     <button type="button" id="fit" title="Show every sheet. Again: the whole table (F)">⤢<small>Fit</small></button>
   </nav>
   <nav id="myTools" aria-label="My own tools"></nav>
+  <nav id="advRow" aria-label="More: redo and every tool" hidden></nav>
   </div>
   <div id="chest" role="dialog" aria-label="Toolchest" hidden></div>
   <div id="insertMenu" role="menu" aria-label="Insert" hidden>
@@ -76,6 +78,7 @@
     <button type="button" id="insertPaste" role="menuitem">📋 Paste</button>
     <button type="button" id="insertDetail" role="menuitem">📐 Sketch detail</button>
     <button type="button" id="insertSplat" role="menuitem">🌀 Splat</button>
+    <button type="button" id="insertUnder" role="menuitem">🧾 Underlay (a picture under this sheet)</button>
   </div>
   <input type="file" id="insertFile" accept="image/*" multiple hidden>
   <div id="pickBar" role="toolbar" aria-label="The picture you picked" hidden>
@@ -88,9 +91,18 @@
     <button type="button" id="pickBack">To back</button>
     <button type="button" id="pickFront">To front</button>
     <button type="button" id="pickTurn" hidden>Turn</button>
+    <button type="button" id="pickUnder" title="Move the picture to its own sheet under this one">Underlay</button>
     <button type="button" id="pickRemove">Remove</button>
     <button type="button" id="pickDone" class="go">Done</button>
   </div>
+  <button type="button" id="measureOk" class="measureOk" hidden title="Keep this measurement in the drawing" aria-label="Keep this measurement in the drawing">✓</button>
+  <button type="button" id="measureScale" class="measureOk" hidden title="Rescale: type what this length should be" aria-label="Rescale: type what this length should be">⇲</button>
+  <form id="scaleBar" class="topBar" aria-label="Rescale the sheet" hidden>
+    <b>This measures <span id="scaleNow"></span></b>
+    <label for="scaleTo">It should be</label><input id="scaleTo" type="text" autocomplete="off" placeholder="10'-0&quot;">
+    <label class="check" id="scaleMoreRow"><input id="scaleMore" type="checkbox" checked> <span id="scaleMoreName"></span></label>
+    <button type="submit" class="go">Rescale</button><button type="button" id="scaleOff">Cancel</button>
+  </form>
   <button type="button" id="pickHandle" title="Drag to resize the picture" aria-label="Drag to resize the picture" hidden>◢</button>
 
   <aside id="side">
@@ -115,6 +127,7 @@
         <select id="layBase"></select>
         <div class="row"><button id="layOver" type="button">Lay over</button><button id="liftOff" type="button">Lift off</button></div>
         <ul id="sheetList" class="sheets"></ul>
+        <div id="stackBox" hidden><h4>See a stack</h4><div id="stackList" class="row"></div><small class="quiet">Or say “show me the A stack”.</small></div>
         <div class="row"><button id="archiveSheet" type="button">Archive sheet</button><button id="deleteSheet" type="button">Delete sheet…</button></div>
         <div id="archivedSheetsBox" hidden><h4>Archived</h4><ul id="archivedSheets" class="list"></ul></div>
       </div>
@@ -122,18 +135,25 @@
     <section class="panel" data-collapsed="false">
       <button class="panelHead" type="button" aria-expanded="true">📄 <span id="sheetName">Sheet</span><i>▾</i></button>
       <div class="panelBody">
+        <label for="number">Number</label>
+        <input id="number" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" placeholder="A1.1">
         <label for="rename">Name</label>
-        <input id="rename" type="text" maxlength="60" autocomplete="off" placeholder="Name this sheet">
-        <label for="define">This sheet is (say it, type it, or pick)</label>
+        <input id="rename" type="text" maxlength="60" autocomplete="off" placeholder="Name this sheet (optional)">
+        <label for="define">What kind of drawing (not shown in the title)</label>
         <select id="define">
           <option value="">not defined yet</option>
           <option value="top">Plan (seen from above)</option>
           <option value="front">Front elevation</option>
           <option value="side">Side elevation</option>
+          <option value="section">Section</option>
+          <option value="detail">Detail</option>
+          <option value="rcp">Reflected ceiling plan (RCP)</option>
           <option value="sketch">Sketch (ideas only)</option>
           <option value="track">Skating track (an animation follows it)</option>
         </select>
         <p id="defHow" class="quiet small"></p>
+        <p id="scaledNote" class="quiet small"></p>
+        <div class="row"><button id="liveCopy" type="button" title="A second sheet that shows this one as you draw it">⧉ Live copy (underlay)</button></div>
         <label class="check"><input id="underlay" type="checkbox"> Show the model under this drawing</label>
         <label for="paper">Paper</label>
         <select id="paper"><option value="vellum">Vellum</option><option value="mylar">Mylar</option><option value="trace">Trace</option></select>
@@ -236,38 +256,39 @@
   <div id="toast" role="status" hidden></div>
   <div id="errors" hidden><div><strong>Problems</strong><button id="closeErrors" type="button">Clear</button></div><ul id="errorList"></ul></div>
 
-  <script src="vendor/three/three.min.js?b=1.3.0"></script>
-  <script src="js/model.js?b=1.3.0"></script>
-  <script src="js/derive.js?b=1.3.0"></script>
-  <script src="js/ink.js?b=1.3.0"></script>
-  <script src="js/paint.js?b=1.3.0"></script>
-  <script src="js/tools.js?b=1.3.0"></script>
-  <script src="js/marks.js?b=1.3.0"></script>
-  <script src="js/view3d.js?b=1.3.0"></script>
-  <script src="js/store.js?b=1.3.0"></script>
-  <script src="js/voice.js?b=1.3.0"></script>
-  <script src="js/cloud.js?b=1.3.0"></script>
-  <script src="js/projects.js?b=1.3.0"></script>
-  <script src="js/board.js?b=1.3.0"></script>
-  <script src="js/versions.js?b=1.3.0"></script>
-  <script src="js/remove.js?b=1.3.0"></script>
-  <script src="js/overlay.js?b=1.3.0"></script>
-  <script src="js/frame.js?b=1.3.0"></script>
-  <script src="js/autosave.js?b=1.3.0"></script>
-  <script src="js/export3d.js?b=1.3.0"></script>
-  <script src="js/max.js?b=1.3.0"></script>
-  <script src="js/anim_modes.js?b=1.3.0"></script>
-  <script src="js/anim.js?b=1.3.0"></script>
-  <script src="js/detail.js?b=1.3.0"></script>
-  <script src="js/splat.js?b=1.3.0"></script>
-  <script src="js/insert.js?b=1.3.0"></script>
-  <script src="js/look.js?b=1.3.0"></script>
-  <script src="js/table.js?b=1.3.0"></script>
-  <script src="js/layers.js?b=1.3.0"></script>
-  <script src="js/chest.js?b=1.3.0"></script>
-  <script src="js/rain.js?b=1.3.0"></script>
-  <script src="js/sag.js?b=1.3.0"></script>
-  <script src="js/bench.js?b=1.3.0"></script>
-  <script src="js/app.js?b=1.3.0"></script>
+  <script src="vendor/three/three.min.js?b=1.4.0"></script>
+  <script src="js/model.js?b=1.4.0"></script>
+  <script src="js/derive.js?b=1.4.0"></script>
+  <script src="js/numbers.js?b=1.4.0"></script>
+  <script src="js/ink.js?b=1.4.0"></script>
+  <script src="js/paint.js?b=1.4.0"></script>
+  <script src="js/tools.js?b=1.4.0"></script>
+  <script src="js/marks.js?b=1.4.0"></script>
+  <script src="js/view3d.js?b=1.4.0"></script>
+  <script src="js/store.js?b=1.4.0"></script>
+  <script src="js/voice.js?b=1.4.0"></script>
+  <script src="js/cloud.js?b=1.4.0"></script>
+  <script src="js/projects.js?b=1.4.0"></script>
+  <script src="js/board.js?b=1.4.0"></script>
+  <script src="js/versions.js?b=1.4.0"></script>
+  <script src="js/remove.js?b=1.4.0"></script>
+  <script src="js/overlay.js?b=1.4.0"></script>
+  <script src="js/frame.js?b=1.4.0"></script>
+  <script src="js/autosave.js?b=1.4.0"></script>
+  <script src="js/export3d.js?b=1.4.0"></script>
+  <script src="js/max.js?b=1.4.0"></script>
+  <script src="js/anim_modes.js?b=1.4.0"></script>
+  <script src="js/anim.js?b=1.4.0"></script>
+  <script src="js/detail.js?b=1.4.0"></script>
+  <script src="js/splat.js?b=1.4.0"></script>
+  <script src="js/insert.js?b=1.4.0"></script>
+  <script src="js/look.js?b=1.4.0"></script>
+  <script src="js/table.js?b=1.4.0"></script>
+  <script src="js/layers.js?b=1.4.0"></script>
+  <script src="js/chest.js?b=1.4.0"></script>
+  <script src="js/rain.js?b=1.4.0"></script>
+  <script src="js/sag.js?b=1.4.0"></script>
+  <script src="js/bench.js?b=1.4.0"></script>
+  <script src="js/app.js?b=1.4.0"></script>
 </body>
 </html>

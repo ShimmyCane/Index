@@ -23,6 +23,15 @@
     }
     return out;
   }
+  // Measured wrong: every inch on the sheet becomes f inches, so it looks the same and measures anew.
+  // rect.scaled keeps how far it has been rescaled, in percent.
+  function rescale(s, f) {
+    const at = (p) => [r3(p[0] * f), r3(p[1] * f)];
+    s.rect = mapRect(s.rect, at, f);
+    s.rect.scaled = Math.round((s.rect.scaled || 100) * f * 10) / 10;
+    s.strokes = (s.strokes || []).map((k) => Object.assign({}, k, { pts: k.pts.map((p) => at(p).concat(p.slice(2))) }));
+    if (s.win) s.win = { u0: s.win.u0 * f, v0: s.win.v0 * f, w: s.win.w * f, h: s.win.h * f };
+  }
   // A sheet was given its origin (V.reframe moved the window and the lines): the rest follows.
   function follow(s, before) {
     const du = s.win.u0 - before.u0, dv = s.win.v0 - before.v0;
@@ -87,6 +96,6 @@
     return `${s.rect.paper || ''}|${s.kind === 'view' ? '' : age(s, revision)}|${b.length}:${b.reduce((n, q) => n + q.pts.length, 0)}|${(w.g || []).length}|${(s.strokes || []).reduce((n, q) => n + q.pts.length, 0)}|${t ? JSON.stringify(Object.assign({}, t, { result: t.result && [t.result.pct, t.result.n, t.result.at] })) : ''}`;
   }
 
-  V.marks = { GHOSTS, COLOURS, any, back, wear, mapRect, follow, carryRect, age, worn, dust, shade, settled, rubBack, mirror, mergeRect, key };
+  V.marks = { GHOSTS, COLOURS, any, back, wear, mapRect, rescale, follow, carryRect, age, worn, dust, shade, settled, rubBack, mirror, mergeRect, key };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

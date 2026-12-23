@@ -42,7 +42,7 @@
     };
   }
   // Lettered sheets in letter order, then the views.
-  const byName = (sheets) => sheets.slice().sort((a, b) => (a.letter ? 0 : 1) - (b.letter ? 0 : 1) || (a.letter && b.letter ? V.letterIndex(a.letter) - V.letterIndex(b.letter) : 0));
+  const byName = (sheets) => sheets.slice().sort((a, b) => (a.letter ? 0 : 1) - (b.letter ? 0 : 1) || (a.letter && b.letter ? (V.numbers ? V.numbers.compare(a.letter, b.letter) : V.letterIndex(a.letter) - V.letterIndex(b.letter)) : 0));
   function move(s, to) {
     const rect = Object.assign({}, s.rect, to);
     if (['x', 'y', 'z'].every((k) => (rect[k] || 0) === (s.rect[k] || 0))) return false;

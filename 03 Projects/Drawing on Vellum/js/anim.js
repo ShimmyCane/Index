@@ -81,7 +81,7 @@
   function trackMark(c, sheet, box) {
     const path = joinStrokes(sheet.strokes), k = box.w / sheet.win.w;
     if (!path || path.length < 3) return;
-    const at = (p) => [box.x + (p[0] - sheet.win.u0) * k, box.y + (p[1] - sheet.win.v0) * k], a = at(path[0]), size = clamp(box.w * 0.02, 4, 16);
+    const at = (p) => [box.x + (p[0] - sheet.win.u0) * k, box.y + (p[1] - sheet.win.v0) * k], a = at(path[0]), size = Math.max(1.5, box.w * 0.02);
     const b = at(path.find((p) => { const q = at(p); return Math.hypot(q[0] - a[0], q[1] - a[1]) > size * 2; }) || path[path.length - 1]), turn = Math.atan2(b[1] - a[1], b[0] - a[0]);
     c.save();
     c.translate(a[0], a[1]);
@@ -298,10 +298,10 @@
         metal: new THREE.MeshStandardMaterial({ color: 0xe4ebf0, roughness: 0.25, metalness: 0.35 }),
       };
 
-      const panel = make('div', { id: 'animPanel', hidden: true });
-      const trackSel = make('select', { id: 'animTrack' });
+      const panel = make('div', { className: 'animPanel', hidden: true });      // several may be open at once: classes, not ids
+      const trackSel = make('select', { className: 'animTrack' });
       trackSel.setAttribute('aria-label', 'Track');
-      const worded = (id, sign, word, label, cls) => { const b = button('', label, cls); b.id = id; b.append(sign, make('span', { className: 'word', textContent: ` ${word}` })); return b; };      // the word goes in a small frame
+      const worded = (id, sign, word, label, cls) => { const b = button('', label, cls); b.classList.add(id); b.append(sign, make('span', { className: 'word', textContent: ` ${word}` })); return b; };      // the word goes in a small frame
       const playB = worded('animPlay', '▶', 'Play', 'Play');
       const pauseB = worded('animPause', '⏸', 'Pause', 'Pause');
       const stopB = worded('animStop', '■', 'Stop', 'Back to the start and stop');
@@ -309,15 +309,15 @@
       const zoomIn = button('＋', 'Zoom in on the ice', 'zoom');
       const zoomOut = button('−', 'Zoom out from the ice', 'zoom');
       const followB = worded('animFollow', '◎', 'Follow', 'Keep the view on the skater, close up');
-      const versionBox = make('div', { id: 'animVersions', className: 'row' });
+      const versionBox = make('div', { className: 'row animVersions' });
       versionBox.setAttribute('role', 'group');
       versionBox.setAttribute('aria-label', 'Which versions to show');
-      const stage = make('div', { id: 'animStage' });
+      const stage = make('div', { className: 'animStage' });
       stage.append(canvas);
-      const slider = make('input', { id: 'animSlider', type: 'range', min: 0, max: 1000, value: 0 });
+      const slider = make('input', { className: 'animSlider', type: 'range', min: 0, max: 1000, value: 0 });
       slider.setAttribute('aria-label', 'Where in the lap');
-      const lap = make('p', { id: 'animLap', className: 'quiet small' });
-      const note = make('p', { id: 'animNote', className: 'small', textContent: NOTE });
+      const lap = make('p', { className: 'quiet small animLap' });
+      const note = make('p', { className: 'small animNote', textContent: NOTE });
       panel.append(make('div', { className: 'animTop' }, [trackSel, playB, pauseB, stopB, zoomOut, zoomIn, followB, closeB]), versionBox, stage, slider, lap, note);
       doc.body.append(panel);
 
@@ -529,7 +529,7 @@
         spotNow = at;
         panel.hidden = !at || !!at.under;
         if (!at) return;
-        panel.className = at.full ? 'full' : `quick${at.use ? '' : ' idle'}${at.w / at.scale < 330 ? ' slim' : ''}${at.w / at.scale < 640 ? ' narrow' : ''}`;
+        panel.className = 'animPanel ' + (at.full ? 'full' : `quick${at.use ? '' : ' idle'}${at.w / at.scale < 330 ? ' slim' : ''}${at.w / at.scale < 640 ? ' narrow' : ''}`);
         const css = at.full ? { left: '0px', top: `${at.top}px`, width: '', height: '', opacity: '' } : { left: `${at.x}px`, top: `${at.y}px`, width: `${at.w}px`, height: `${at.h}px`, opacity: String(at.opacity) };
         Object.assign(panel.style, css);
         panel.style.setProperty('--k', String(at.full ? 1 : at.scale));
@@ -616,6 +616,12 @@
         tell.closed();
       },
       isOpen: () => open,
+      // Frees the picture and its memory. The page calls it once the animation has been closed.
+      dispose() {
+        open = playing = false;
+        if (raf) { cancelAnimationFrame(raf); raf = null; }
+        if (built) { built.panel.remove(); built.renderer.dispose(); built.renderer.forceContextLoss(); built = null; }
+      },
       view: () => viewId,
       track: () => (open && mode === 'skate' ? track : null),
       canvas: () => (built ? built.canvas : null),

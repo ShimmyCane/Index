@@ -1,7 +1,7 @@
 # Drawing on Vellum
 
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
-**Purpose:** A test bench for inventing together: you draw and talk on lettered sheets, an AI proposes the 3-D model, you accept what is right.
+**Purpose:** A test bench for inventing together: you draw and talk on numbered sheets, an AI proposes the 3-D model, you accept what is right.
 **Status:** test build v1.1.0 (2026-12-23). Database **applied** (Architecture project).
 **Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.8.md` (animations on the board, track sheets); before it `convo/convo v0.7.md` (the picks from `ideas/index.html`). **History:** `version log.md`.
 
@@ -9,7 +9,7 @@
 
 1. Open the page. A new invention has one blank sheet, **A**, and a 3-D view.
 2. Draw with the Pencil. Press **🎙 Talk** and say what it is: *"this is a plan"*, *"this is an elevation"*, *"sheet B is a side view"*. Typing in the box or picking from the list does the same.
-3. **＋ Sheet** adds the next letter. Draw and name more sheets.
+3. **＋ Sheet** adds the next number. Draw and name more sheets.
 4. **1 · Copy for AI**, paste into a Claude chat, copy the JSON it sends back.
 5. **2 · Paste the reply**, **3 · Show as proposals**. Proposed parts show red. **Accept**, **Refine** or **Keep as sketch**.
 6. Draw on the next round of sheets, or change one, and go again.
@@ -24,7 +24,7 @@ The header picks the project; **🗂️ Projects** names, renames and adds them.
 
 Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap, and a tap brings one forward. ▾ folds a sheet to its name (a folded sheet is not painted or loaded). ◑ makes it see-through, like trace over the sheet below. **📚 Sheets** lists them all, with Fold others, Unfold all, Stagger and Spread. Order, fold, see-through and view angle are kept in `sheet.rect`.
 
-**Lay over** puts a sheet on another at the same scale with the same origin, locked together (`rect.on`); **Lift off** separates them.
+**Lay over** puts any sheet on any other at the same scale with the same origin, locked together (`rect.on`); **Lift off** separates them. **⧉ Live copy** makes a sheet that shows another as it is drawn (`rect.ref`), to lay under others while you keep working on the original.
 
 **⤢** (upper right of the sheet in use) maximizes it, with everything laid over it, up to 24 times the whole-sheet size; ✕ Close or Escape returns to the same board view (`js/max.js`).
 
@@ -33,7 +33,7 @@ Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap,
 ## The table and the tools
 
 - **The table** has edges that grow when a sheet nears them and draw back after. The surface is a setting (`prefs.table`). **Fit** shows the sheets; pressed again, the whole table. While the view is still, the table is one kept picture (`V.table.draw`), so drawing stays quick on a sharp screen.
-- **Tools** lie on it: tap one to pick it up, tap its place to put it back. 🧰 opens the chest. Five own buttons (`prefs.mine`, keys 1 to 5).
+- **Tools** lie on it: tap one to pick it up, tap its place to put it back. 🧰 opens the chest. Your own buttons (`prefs.mine`): five beside the usual tools, up to ten in full screen (keys 1 to 9, then 0). **⋯ More**, a tab above the tools, pulls up Redo and every tool.
 - A line remembers its tool (`stroke.tool`; none = the red pencil). The triangle and the French curve draw with the pen last held. The shield cuts a line and keeps the first piece's id.
 
 ## The two sides of a sheet, and its past
@@ -44,8 +44,20 @@ Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap,
 | `wear` | `e` rubbed out, `m` moved, `g` ghosts of lines | Grows with real use; the brush clears `g` |
 | `back` | Shading: colour, width, points in inches, as seen from the front | Never among the strokes, never sent to the AI |
 | `test` | On a test film only: `rain` or `sag`, its settings and result | The film is a `sketch` sheet laid on the drawing (`rect.on`), without a letter |
+| `type` | `section`, `detail` or `rcp` | A tag: drawn and built as a front elevation, a sketch and a plan. Never in the title |
+| `tier` | Place in a number stack, after a drag | Cleared by **By number** and by renumbering |
+| `ref` | A live copy: the id of the sheet it shows | Shows that sheet's lines, pictures and shading, plus its own |
+| `scaled` | How far it has been rescaled, percent | Shown in the Sheet panel |
 
 ⇋ flips a sheet (shading only on the back). ☰ lifts a stack apart to choose a layer. When a sheet's origin moves, `V.marks.follow` moves pictures, shading, ghosts and the Keep dry mark with the lines.
+
+## Sheet numbers and stacks
+
+A sheet's number is kept in `letter`: one or two capitals, then figures with dots (`A`, `A1`, `A1.2`). It is edited in the Sheet panel and is unique in a project; the sheet keeps its id. V0.12 does not understand figured numbers: look at renumbered sheets there, but add new ones here (a sheet added there could, with numbers like `A0.1`, take another sheet's id). `js/numbers.js` sorts them, finds a stack and reads "show me the A1 stack". A stack is every sheet under a number (`A1` takes `A1`, `A1.0`, `A1.1`, not `A10`). It is shown lifted: sheets of one elevation (same first figure, or laid on one another) stand close and see through; the next elevation stands further off. Drag one up or down to reorder.
+
+**Rescale:** measure with the scale, tap ⇲, type what the length should be. Strokes, pictures, shading, the window and any live copies are multiplied, for the sheet, what lies with it and, if ticked, the rest of its elevation. Parts already built keep their size.
+
+**Kept measurements** are strokes with `tool: 'scale'` and two points, painted as a dimension. They are not sent to the AI and not read by the sag test.
 
 ## Tests on a drawing
 
@@ -101,7 +113,7 @@ A version is a revision of the operation log, so nothing is copied and older ver
 Drag turns it. Two fingers slide and pinch; on a desktop Shift, the middle or the right button slides, and Ctrl or the wheel zooms (after Make 3D's viewer). ⌖ goes back to the middle. The angle and slide are kept in `rect.cam`. ⤓ saves the version shown as **DXF** (3-D faces, a layer for each part name, inches), **GLB** (glTF 2.0, metres, y up, with colours) or **JSON** (the parts) (`js/export3d.js`).
 
 ### Animation
-🎬 on a 3-D view plays in that view's own frame. The panel (`#animPanel`) is put over the frame on every paint, as the live 3-D view is, so it moves and scales with the board. Its controls show only while the view is in use; otherwise the touch goes to the board. If a sheet lies over the view, the board paints the animation under it. Off the screen it waits. ⤢ on the view shows it full screen with every control; Close goes back, still playing. One animation at a time.
+🎬 on a 3-D view plays in that view's own frame. The panel (`.animPanel`, one for each) is put over the frame on every paint, as the live 3-D view is, so it moves and scales with the board. Its controls show only while the view is in use; otherwise the touch goes to the board. If a sheet lies over the view, the board paints the animation under it. Off the screen it waits. ⤢ on the view shows it full screen with every control; Close goes back, still playing. Up to three views play at once, each on its own track; a fourth is refused until one is ended.
 
 **Skating track** is a plan with a mark: `kind` stays `top` and `rect.track` is true (kept as false when undone). Only these sheets are offered as paths, after the built-in figure 8. A 3-D view keeps its choice in `rect.path`. A track is not part of the model, so it is not sent to the AI. The lap time and the pushes follow the track's length; a drawing under 300" across is enlarged.
 
@@ -112,7 +124,7 @@ Drag turns it. Two fingers slide and pinch; on a desktop Shift, the middle or th
 - **◑** sets the opacity (`rect.fade`, `rect.see`). **🔓** appears when the sheet in use lies over another, and locks it there. A 3-D view can be laid over a drawing, or a drawing over it; the Pencil draws through it. A 3-D view keeps its own perspective, so it lines up by eye, not by inches.
 
 ### Pictures on a sheet
-**🖼️ Insert** (or paste, or drop a file on a sheet) puts a picture on the sheet in use, under the lines, so you can trace it.
+**🖼️ Insert** (or paste, or drop a file on a sheet) puts a picture on the sheet in use, under the lines, so you can trace it. **Insert → Underlay** (or **Underlay** on a picked picture) puts it on a sheet of its own instead, with the sheet in use laid over it.
 
 | What | From | Kept as |
 |---|---|---|
@@ -161,15 +173,16 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `index.html`, `css/vellum.css` | The page |
 | `js/model.js` | Parts, operations, the two examples |
 | `js/derive.js`, `js/paint.js`, `js/view3d.js` | Flat views, painting, the 3-D view (three.js r160 in `vendor/`) |
-| `js/ink.js` | Letters, spoken definitions, reading strokes, the package, checking a reply |
+| `js/ink.js` | Numbers, spoken definitions, reading strokes, the package, checking a reply |
 | `js/voice.js`, `js/store.js`, `js/cloud.js`, `js/app.js` | Recording, device storage, database, the page's behaviour |
 | `js/projects.js`, `js/board.js`, `js/overlay.js`, `js/remove.js` | Projects; the roll of sheets; layers; archive and delete |
 | `js/frame.js`, `js/autosave.js`, `js/export3d.js` | Panel size, window and opacity; the save light and timing; DXF, GLB and JSON files |
 | `js/versions.js`, `js/max.js` | Versions and pins on the 3-D views, the notes list; maximize |
 | `js/anim.js`, `js/anim_modes.js` | The animation in a 3-D view: skating on a track; birds and pedals |
 | `js/tools.js`, `js/marks.js`, `js/look.js` | What each tool does; a sheet's back and wear; how paper looks |
-| `js/table.js`, `js/chest.js`, `css/table.css` | The table and what lies on it; the toolchest and five own buttons |
-| `js/layers.js` | Flip, shade, lift |
+| `js/table.js`, `js/chest.js`, `css/table.css` | The table and what lies on it; the toolchest and your own buttons (five, ten in full screen) |
+| `js/layers.js` | Flip, shade, lift; number stacks and dragging in them |
+| `js/numbers.js` | Sheet numbers and number stacks (pure) |
 | `js/rain.js`, `js/sag.js`, `js/bench.js` | The two tests, and the film that shows them |
 | `js/insert.js`, `js/detail.js`, `js/splat.js` (and their `css/`) | Pictures on a sheet; the sketch library and its painter (from Quick Detail); the splat viewer (Spark in `vendor/spark/`, loaded only when used) |
 | `splats/` | The splat list, how to add one, and a made-up sample |
@@ -193,6 +206,9 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 ## Later
 
 Sections and hidden lines; curves and bends; moving a part with the Pencil; options (A, B, C of a design); STL export.
+
+- **CAD shelf** (proposed in `convo/convo v0.9.md`, waiting for a yes): select, move, copy, paste, group; colours and line weights; text, dimensions, hatches. Without scene history or animation.
+- **Viewport into another project:** open another project from a sheet, pick a sheet, then bind it (a copy) or keep it linked (an X-ref). Lets detail projects of their own (for example CMU parapet iterations), a development sheet of loose details and block underlays be picked from.
 
 ## Lessons to apply
 

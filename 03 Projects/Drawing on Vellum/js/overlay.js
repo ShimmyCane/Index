@@ -87,6 +87,18 @@
     for (const q of order) q.rect = Object.assign({}, q.rect, { z: z++ });
     return order;
   }
+  // The layers of one stack in a new order, bottom first. The new bottom sheet is the base; the rest lie on it.
+  function reorder(sheets, ids) {
+    const all = ids.map((id) => sheets.find((s) => s.id === id)).filter(Boolean);
+    if (all.length < 2) return [];
+    const base = all[0], from = Math.min(...all.map((s) => s.rect.z || 0));
+    all.forEach((s, i) => {
+      const rect = Object.assign({}, s.rect, { see: i > 0, z: from + i });
+      if (i) rect.on = base.id; else delete rect.on;
+      s.rect = rect;
+    });
+    return all;
+  }
   const differ = (a, b) => MEASURED.has(a.kind) && MEASURED.has(b.kind) && a.kind !== b.kind;
   // What a layer's title adds: what it lies on, and a warning if the two look from different sides.
   function note(sheets, s) {
@@ -95,6 +107,6 @@
     return ` · on ${b.letter || b.name}${differ(s, b) ? ' (views differ)' : ''}`;
   }
 
-  V.overlay = { base, stack, settle, target, lay, lift, raise, differ, note };
+  V.overlay = { base, stack, settle, target, lay, lift, reorder, raise, differ, note };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

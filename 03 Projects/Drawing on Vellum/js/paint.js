@@ -15,7 +15,7 @@
     const path = (pts) => pts.forEach((p, i) => { const q = P(p); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
     const marked = opt.marked || new Set();
     const far = opt.level === 'card';
-    const font = clamp(box.w * 0.022, 9, 34);
+    const font = Math.max(9, box.w * 0.022);          // text on the paper grows with the sheet; not drawn smaller than 9 px
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const p of prims) {
@@ -82,12 +82,39 @@
     ctx.setLineDash([]);
   }
 
+  // A dimension: a line between two screen points, a tick at each end, and its length in a tag above the middle.
+  // f is the size of the sheet on the screen against the design size, so everything grows and shrinks with the view.
+  // Returns the tag's box on the page, so a ✓ can sit beside it. Used by a reading and by a kept dimension.
+  function paintDim(ctx, a, b, text, f) {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 1) return null;
+    const n = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len], tick = 9 * f, tf = Math.max(f, 0.625);      // the text is not drawn smaller than 10 px
+    ctx.save();
+    ctx.strokeStyle = '#8a5a12'; ctx.lineWidth = Math.max(0.6, 2.5 * f); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+    for (const q of [a, b]) { ctx.moveTo(q[0] - n[0] * tick, q[1] - n[1] * tick); ctx.lineTo(q[0] + n[0] * tick, q[1] + n[1] * tick); }
+    ctx.stroke();
+    ctx.font = `700 ${16 * tf}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(text).width + 18 * tf, h = 28 * tf, x = (a[0] + b[0]) / 2 - w / 2, y = (a[1] + b[1]) / 2 - 26 * tf - h / 2;
+    ctx.fillStyle = '#ffe3a8'; ctx.strokeStyle = '#2d2a26'; ctx.lineWidth = Math.max(0.6, 1.5 * f);
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 8 * tf); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2d2a26'; ctx.fillText(text, x + w / 2, y + h / 2 + tf);
+    ctx.restore();
+    return { x, y, w, h };
+  }
+
   function paintStrokes(ctx, strokes, win, box) {
     const k = box.w / win.w;
     const base = clamp(box.w * 0.0036, 1.2, 4);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const s of strokes) {
+      if (s.tool === 'scale' && s.pts.length > 1) {          // a kept measurement: a dimension, not a line
+        const P = (p) => [box.x + (p[0] - win.u0) * k, box.y + (p[1] - win.v0) * k];
+        const p0 = s.pts[0], p1 = s.pts[s.pts.length - 1];
+        paintDim(ctx, P(p0), P(p1), V.formatLength(Math.hypot(p1[0] - p0[0], p1[1] - p0[1])), k / V.designK);
+        continue;
+      }
       const t = V.tools && V.tools.lineOf(s);          // drawn with a tool from the table; without one, the red pencil
       if (t) { toolLine(ctx, s, t, win, box, base); continue; }
       ctx.strokeStyle = s.built ? 'rgba(194,70,31,0.25)' : RED;
@@ -122,5 +149,6 @@
     ctx.globalAlpha = keep; ctx.lineCap = 'round';
   }
 
-  Object.assign(V, { paintDrawing, paintStrokes, PAPER, INK, RED });
+  V.designK = 20;                                   // screen pixels per inch at which the sizes of dimensions, tags and tests are drawn: a laptop's fit
+  Object.assign(V, { paintDrawing, paintStrokes, paintDim, PAPER, INK, RED });
 })(window);

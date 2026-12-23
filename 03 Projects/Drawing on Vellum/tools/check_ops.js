@@ -1,5 +1,5 @@
 // Checks an AI's proposed operations against the model and prints the SQL that saves them as proposals.
-// Run: node tools/check_ops.js ops.json reply.json <invention id> <sheet letters read, e.g. A,B> [--round name]
+// Run: node tools/check_ops.js ops.json reply.json <invention id> <sheet numbers read, e.g. A,B or A1,A1.1> [--round name]
 //   ops.json    the rows of vl_ops for that invention (id, seq, status, rev, author, sheet_id, op)
 //   reply.json  { "reply": "...", "operations": [ ... ] }
 // It writes nothing and never marks anything accepted: that is the person's button.
@@ -15,7 +15,7 @@ function quote(text) {
   return `$${tag}$${text}$${tag}$`;
 }
 
-// letters: the sheets this reply answers. An operation's "sheet" says which one it came from.
+// letters: the numbers of the sheets this reply answers. An operation's "sheet" says which one it came from.
 function build(entries, replyText, invention, letters, round) {
   const model = V.withProposals(entries).model;
   const r = V.readReply(model, replyText);
@@ -24,12 +24,14 @@ function build(entries, replyText, invention, letters, round) {
   const warn = V.floating(after).filter((id) => !was.has(id)).map((id) => `nothing is holding up ${id}`);
   let seq = entries.reduce((m, e) => Math.max(m, e.seq), 0);
   const batch = round || `ai-${Date.now().toString(36)}`;
-  const id = (letter) => `${invention}-${letter}`;                        // how the page names its sheets
-  const rows = r.ops.map((op, i) => `  (${quote(`${batch}-${i + 1}`)}, ${quote(invention)}, ${++seq}, 'proposed', ${quote(batch)}, 'ai', ${quote(id(letters.includes(op.sheet) ? op.sheet : letters[0]))}, ${quote(JSON.stringify(op))}::jsonb)`);
+  // A sheet keeps its id when it is renumbered, so it is found by its number, not named from it.
+  const here = `board_id = ${quote(invention)} and rect->>'deleted' is distinct from 'true'`;
+  const id = (letter) => `(select id from public.vl_sheets where ${here} and letter = ${quote(letter)} limit 1)`;
+  const rows = r.ops.map((op, i) => `  (${quote(`${batch}-${i + 1}`)}, ${quote(invention)}, ${++seq}, 'proposed', ${quote(batch)}, 'ai', ${id(letters.includes(op.sheet) ? op.sheet : letters[0])}, ${quote(JSON.stringify(op))}::jsonb)`);
   const reply = [r.reply, ...r.refused.map((x) => `Could not build ${x}.`), ...warn.map((x) => `Check: ${x}.`)].filter(Boolean).join(' ');
   const sql = [
     rows.length ? `insert into public.vl_ops (id, model_id, seq, status, batch, author, sheet_id, op) values\n${rows.join(',\n')};` : '',
-    `update public.vl_sheets set status = 'read', reply = ${quote(reply)}, updated_at = now() where id in (${letters.map((l) => quote(id(l))).join(', ')});`,
+    `update public.vl_sheets set status = 'read', reply = ${quote(reply)}, updated_at = now() where ${here} and letter in (${letters.map(quote).join(', ')});`,
   ].filter(Boolean).join('\n');
   return { ops: r.ops, refused: r.refused, warnings: warn, sql };
 }

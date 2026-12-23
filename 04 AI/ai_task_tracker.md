@@ -4,7 +4,8 @@ Open work across the nursery. Project to-do lists stay in each project (`03 Proj
 
 ## Waiting on Jimmy
 
-- [ ] **Drawing on Vellum:** look at the three new figures in Rabbit Skates (M, N, O), then say whether to merge 1.3.0 (animation in the 3-D view's frame, track sheets) and answer convo v0.8. Also try the table, tools and tests on the iPad (convo v0.7). Later: wind; earthquake with the 3-D model. Convo v0.4 and v0.5 are still open.
+- [ ] **Drawing on Vellum:** try 1.4.0 on the iPad (stacks by number, rescale, underlay, ten tools in full screen) and answer convo v0.9 (which CAD tools first). Later: wind; earthquake with the 3-D model. Convo v0.4, v0.5, v0.7 and v0.8 are still open.
+- [ ] **Drawing on Vellum, future (asked 2026-12-23, not started):** a viewport into another project to pick a sheet, then bind it or keep it linked (X-ref). With it: detail projects with iterations (CMU parapet), a development sheet of loose details, block underlays.
 - [ ] **Supabase, Architecture:** dashboard, Authentication, then Sign In / Providers, then Email. Turn off "allow new users to sign up". Save.
 - [ ] **Supabase, Family:** same setting as above (Authentication, Sign In / Providers, Email). Turn off "allow new users to sign up". Save.
 - [ ] **Supabase, both projects:** Authentication, then Attack protection or Password security. Turn on leaked-password protection. Save.

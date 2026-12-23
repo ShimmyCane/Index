@@ -1,5 +1,5 @@
 /* Drawing on Vellum: paper and ink (studio track). Targets at least 48 px for the iPad. */
-:root { --ink: #2d2a26; --paper: #ebf5f3; --card: #fffdf7; --line: #2d2a26; --red: #c2461f; --side: 320px; color-scheme: light; }
+:root { --ink: #2d2a26; --paper: #eaf5f4; --card: #fffdf7; --line: #2d2a26; --red: #c2461f; --side: 320px; color-scheme: light; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; overscroll-behavior: none; }
@@ -21,7 +21,22 @@ button:disabled { opacity: 0.4; cursor: default; }
 #live3d { position: fixed; z-index: 1; overflow: hidden; }
 #live3d canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 #toolRows { position: fixed; left: 10px; bottom: 10px; z-index: 3; display: flex; flex-wrap: wrap-reverse; gap: 8px 22px; max-width: calc(100% - 90px); pointer-events: none; }
-#tools, #myTools { display: flex; gap: 6px; pointer-events: auto; }
+#tools, #myTools, #advRow { display: flex; gap: 6px; pointer-events: auto; }
+#advRow { flex-wrap: wrap; }
+#advRow[hidden] { display: none; }
+#advRow button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 52px; min-height: 56px; padding: 0 6px; box-shadow: 0 3px 0 var(--line); }
+#advRow button[aria-pressed="true"] { background: #ffe3a8; }
+#advRow small { font-size: 11px; }
+/* ⋯ More is a tab on top of the tools, so no row gets longer: it pulls up one more. */
+#advOpen { position: absolute; left: 0; bottom: calc(100% + 6px); display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 76px; min-height: 48px; padding: 0 8px; box-shadow: 0 3px 0 var(--line); pointer-events: auto; }
+#advOpen small { font-size: 12px; }
+#advOpen[aria-expanded="true"] { background: #ffe3a8; }
+body.maxed #advOpen { position: static; order: 4; }      /* in full screen it joins the row, so it never lies on the drawing */
+#measureScale { position: fixed; z-index: 3; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 22px; font-weight: 700; background: #ffe3a8; box-shadow: 0 3px 0 var(--line); }
+#scaleBar input[type="text"] { width: 120px; min-height: 48px; }
+#scaleBar button, #liftBar button { min-height: 48px; }
+#stackList button { min-height: 48px; }
+#measureOk { position: fixed; z-index: 3; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 22px; font-weight: 700; background: #e3f1e4; color: #1f5a35; box-shadow: 0 3px 0 var(--line); }
 #tools button, #myTools button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 52px; min-height: 56px; padding: 0 6px; box-shadow: 0 3px 0 var(--line); }
 #tools button[aria-pressed="true"], #myTools button[aria-pressed="true"] { background: #ffe3a8; }
 #talk[aria-pressed="true"] { background: #f6c3b4; }
@@ -122,27 +137,27 @@ body.maxed #toolRows, body.maxed:not(.panel-closed) #toolRows { bottom: 10px; }
 #drawer .notesHead { margin: 14px 0 4px; font-size: 16px; }
 /* the animation (js/anim.js): in its 3-D view on the board (quick), or the whole screen with that view maximized (full); 🎬 sits left of ⤢ */
 #animOpen { position: fixed; z-index: 2; width: 48px; height: 48px; padding: 0; font-size: 22px; line-height: 1; }
-#animPanel { position: fixed; overflow: hidden; }
-#animPanel.full { right: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--paper); }
+.animPanel { position: fixed; overflow: hidden; }
+.animPanel.full { right: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--paper); }
 /* In the view: the picture fills the frame; one short strip of controls along the bottom, only while the view is in use. */
-#animPanel.quick { z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; pointer-events: none; }
-#animPanel.quick #animStage { position: absolute; inset: 0; min-height: 0; border: 0; border-radius: 0; }
-#animPanel.quick #animSlider, #animPanel.quick .animTop { position: relative; z-index: 1; pointer-events: auto; flex: none; width: calc(100% / var(--k) - 16px); max-width: 520px; transform: scale(var(--k)); transform-origin: center bottom; }
-#animPanel.quick #animSlider { min-height: 30px; height: 30px; margin: 0 0 calc(52px * (var(--k) - 1) + 2px); }
-#animPanel.quick .animTop { flex-wrap: nowrap; justify-content: center; margin-bottom: 6px; }
-#animPanel.quick .animTop button { width: 48px; min-width: 48px; min-height: 48px; padding: 0; font-size: 18px; }
-#animPanel.quick #animTrack { flex: 0 1 220px; min-width: 0; }
-#animPanel.quick .word, #animPanel.quick .zoom, #animPanel.quick #animStop, #animPanel.quick #animVersions, #animPanel.quick p, #animPanel.quick[data-playing="true"] #animPlay, #animPanel.quick[data-playing="false"] #animPause { display: none; }
-#animPanel.quick.idle #animSlider, #animPanel.quick.idle .animTop, #animPanel.quick.slim #animFollow { display: none; }
-#animPanel.quick.narrow { align-items: flex-start; }
-#animPanel.quick.narrow #animSlider, #animPanel.quick.narrow .animTop { width: calc(100% / var(--k) - 66px); margin-left: 8px; transform-origin: left bottom; }      /* clear of the ◢ corner */
-#animPanel.full[data-playing="true"] #animPlay, #animPanel.full[data-playing="false"] #animPause { opacity: .45; }
-#animFollow[aria-pressed="true"] { background: #ffe3a8; }
-#animPanel[hidden] { display: none; }
-#animPanel .animTop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-#animTrack { min-height: 48px; }
-#animStage { flex: 1; min-height: 200px; position: relative; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; background: #eaf4f8; }
-#animStage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-#animSlider { width: 100%; min-height: 36px; }
-#animPanel p { margin: 0; }
-@media print { #animOpen, #animPanel { display: none !important; } }
+.animPanel.quick { z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; pointer-events: none; }
+.animPanel.quick .animStage { position: absolute; inset: 0; min-height: 0; border: 0; border-radius: 0; }
+.animPanel.quick .animSlider, .animPanel.quick .animTop { position: relative; z-index: 1; pointer-events: auto; flex: none; width: calc(100% / var(--k) - 16px); max-width: 520px; transform: scale(var(--k)); transform-origin: center bottom; }
+.animPanel.quick .animSlider { min-height: 30px; height: 30px; margin: 0 0 calc(52px * (var(--k) - 1) + 2px); }
+.animPanel.quick .animTop { flex-wrap: nowrap; justify-content: center; margin-bottom: 6px; }
+.animPanel.quick .animTop button { width: 48px; min-width: 48px; min-height: 48px; padding: 0; font-size: 18px; }
+.animPanel.quick .animTrack { flex: 0 1 220px; min-width: 0; }
+.animPanel.quick .word, .animPanel.quick .zoom, .animPanel.quick .animStop, .animPanel.quick .animVersions, .animPanel.quick p, .animPanel.quick[data-playing="true"] .animPlay, .animPanel.quick[data-playing="false"] .animPause { display: none; }
+.animPanel.quick.idle .animSlider, .animPanel.quick.idle .animTop, .animPanel.quick.slim .animFollow { display: none; }
+.animPanel.quick.narrow { align-items: flex-start; }
+.animPanel.quick.narrow .animSlider, .animPanel.quick.narrow .animTop { width: calc(100% / var(--k) - 66px); margin-left: 8px; transform-origin: left bottom; }      /* clear of the ◢ corner */
+.animPanel.full[data-playing="true"] .animPlay, .animPanel.full[data-playing="false"] .animPause { opacity: .45; }
+.animFollow[aria-pressed="true"] { background: #ffe3a8; }
+.animPanel[hidden] { display: none; }
+.animPanel .animTop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.animTrack { min-height: 48px; }
+.animStage { flex: 1; min-height: 200px; position: relative; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; background: #eaf4f8; }
+.animStage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.animSlider { width: 100%; min-height: 36px; }
+.animPanel p { margin: 0; }
+@media print { #animOpen, .animPanel { display: none !important; } }
