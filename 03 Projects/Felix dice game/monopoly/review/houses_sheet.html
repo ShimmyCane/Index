@@ -1,0 +1,79 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Felix houses and hotels</title>
+<style>
+ html,body{margin:0;background:#fbf6ea;font-family:"Patrick Hand","Quicksand",sans-serif;color:#2d3a2e}
+ #wrap{position:relative;width:1600px;height:1180px}
+ canvas{position:absolute;left:0;top:0;width:1600px;height:1180px}
+ .lbl{position:absolute;width:190px;text-align:center;font-size:17px;line-height:1.25}
+ .lbl b{display:block;font-size:22px}
+ .head{position:absolute;left:40px;top:18px;width:1520px;font-size:20px;line-height:1.35}
+ .head h1{margin:0 0 6px;font-size:30px}
+ .rowname{position:absolute;left:12px;font-size:20px;font-weight:bold;width:150px}
+</style></head><body>
+<div id="wrap"><canvas id="c"></canvas><div id="labels"></div><div class="head"><h1>Felix Monopoly: houses and hotels</h1>Each colour group has its own house, in its own colours, with its own activity pieces (homework paper, books, notebooks, blocks, toothbrush, letters and train, bath, story). A hotel is three of those houses stacked, with a flag on top. Bottom row: four houses on one property, then the hotel. The houses turn a little, so four on one property do not look copied.</div></div>
+<script src="../../vendor/three.min.js"></script>
+<script src="../js/models3d.js"></script>
+<script>
+const M = window.FelixModels, T = window.THREE;
+const W = 1600, H = 1180, COLS = 8, CELL_W = 180, CELL_H = 228, X0 = 60, Y0 = 250;
+const renderer = new T.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: false });
+renderer.setPixelRatio(2);
+renderer.setSize(W, H, false);
+renderer.setClearColor(0xfbf6ea, 1);
+renderer.setScissorTest(true);
+const THEME = { A: 'homework: paper stack', B: 'reading: books', C: 'writing: notebooks', D: 'piano: blocks',
+  E: 'teeth: toothbrush', F: 'play: letters and train', G: 'bath: tub and duck', H: 'story: book' };
+const labels = document.getElementById('labels');
+const cells = [];   // { x, y, model, title, sub }
+function addLabel(x, y, title, sub) {
+  const d = document.createElement('div'); d.className = 'lbl';
+  d.style.left = x + 'px'; d.style.top = y + 'px';
+  d.innerHTML = '<b>' + title + '</b>' + sub; labels.appendChild(d);
+}
+const groups = Object.keys(THEME);
+// Row 1: one house per colour group
+groups.forEach((g, i) => cells.push({ x: X0 + i * CELL_W, y: Y0, model: M.house(g, 1), title: 'House ' + g, sub: THEME[g] }));
+// Row 2: one hotel per colour group (three houses stacked, flag on top)
+groups.forEach((g, i) => cells.push({ x: X0 + i * CELL_W, y: Y0 + CELL_H + 40, model: M.hotel(g), title: 'Hotel ' + g, sub: THEME[g] }));
+// Row 3: group A on one property: 1, 2, 3, 4 houses, then the hotel (the houses turn a little so they do not look copied)
+[1, 2, 3, 4].forEach((n, i) => {
+  const grp = new T.Group();
+  for (let k = 0; k < n; k++) { const h = M.house('A', k + 1); h.position.x = (k - (n - 1) / 2) * 0.0; grp.add(h); }
+  cells.push({ x: X0 + i * CELL_W, y: Y0 + 2 * (CELL_H + 40), model: M.house('A', 1), title: n + (n === 1 ? ' house' : ' houses'), sub: 'one property, group A' , _n: n});
+});
+cells.push({ x: X0 + 4 * CELL_W, y: Y0 + 2 * (CELL_H + 40), model: M.hotel('A'), title: 'Hotel', sub: 'one property, group A' });
+
+const scenes = cells.map(c => {
+  const scene = new T.Scene();
+  scene.background = new T.Color(0xfffdf7);
+  scene.add(new T.AmbientLight(0xffffff, 0.75));
+  const sun = new T.DirectionalLight(0xffffff, 0.9); sun.position.set(1.5, 2.5, 3); scene.add(sun);
+  let model = c.model;
+  if (c._n) {                       // stack of n houses: lay them out in one object so the framing fits
+    model = new T.Group();
+    for (let k = 0; k < c._n; k++) { const h = M.house('A', k + 1); h.position.x = (k - (c._n - 1) / 2) * 0.3; model.add(h); }
+  }
+  scene.add(model);
+  const box = new T.Box3().setFromObject(model), size = box.getSize(new T.Vector3()), mid = box.getCenter(new T.Vector3());
+  const cam = new T.PerspectiveCamera(30, CELL_W / CELL_H, 0.05, 50);
+  const dist = Math.max(size.y * 1.1, size.x * 1.25, 1.2) / (2 * Math.tan(T.MathUtils.degToRad(15))) * 0.92;
+  cam.position.set(mid.x + dist * 0.55, mid.y + dist * 0.42, mid.z + dist * 0.9);
+  cam.lookAt(mid.x, mid.y, mid.z);
+  addLabel(c.x - 5, c.y + CELL_H - 62, c.title, c.sub);
+  return { scene, cam, c };
+});
+function draw() {
+  renderer.setScissor(0, 0, W, H); renderer.setViewport(0, 0, W, H);
+  renderer.clear();
+  scenes.forEach(s => {
+    const y = H - (s.c.y + CELL_H - 62);  // canvas y is from the bottom; the caption sits below the model
+    const vx = s.c.x, vy = H - (s.c.y + CELL_H - 62) - 0;
+    const vh = CELL_H - 62, vw = CELL_W;
+    const yBottom = H - (s.c.y + vh);
+    renderer.setViewport(vx, yBottom, vw, vh);
+    renderer.setScissor(vx, yBottom, vw, vh);
+    renderer.render(s.scene, s.cam);
+  });
+}
+draw();
+document.title = 'ready';
+</script></body></html>

@@ -11,8 +11,7 @@
   // Rotation that brings each number's face to the front (opposite faces add to 7).
   var FACE_ROT = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
 
-  var container = null, cubeEl = null, threeDice = null, soundFlag = true;
-  var lastX = -18, lastY = 24;
+  var dice = [], soundFlag = true;          // one entry per die: { roll(face), rest() }
 
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function clampFace(n) { n = Math.round(Number(n)); return (n >= 1 && n <= 6) ? n : 1; }
@@ -37,9 +36,9 @@
     return f;
   }
 
-  function buildCssCube() {
+  function buildCssCube(host) {
     var W = CUBE.W, H = CUBE.H, D = CUBE.D;
-    cubeEl = document.createElement("div");
+    var cubeEl = document.createElement("div");
     cubeEl.className = "cube";
     cubeEl.style.width = W + "px";
     cubeEl.style.height = H + "px";
@@ -49,16 +48,19 @@
     cubeEl.appendChild(faceEl(4, "rotateY(-90deg) translateZ(" + (W / 2) + "px)", D, H));
     cubeEl.appendChild(faceEl(2, "rotateX(90deg) translateZ(" + (H / 2) + "px)", W, D));
     cubeEl.appendChild(faceEl(5, "rotateX(-90deg) translateZ(" + (H / 2) + "px)", W, D));
-    container.appendChild(cubeEl);
+    host.appendChild(cubeEl);
     cubeEl.style.transform = "rotateZ(-4deg) rotateX(-18deg) rotateY(24deg)";
+    return {
+      roll: function (n) { return cssRoll(cubeEl, n); },
+      rest: function () {}
+    };
   }
 
-  function cssRoll(n) {
+  function cssRoll(cubeEl, n) {
     var base = FACE_ROT[n] || [0, 0];
     var spinX = 360 * (2 + Math.floor(Math.random() * 2));
     var spinY = 360 * (2 + Math.floor(Math.random() * 2));
-    lastX = base[0] + spinX; lastY = base[1] + spinY;
-    cubeEl.style.transform = "rotateZ(-4deg) rotateX(" + lastX + "deg) rotateY(" + lastY + "deg)";
+    cubeEl.style.transform = "rotateZ(-4deg) rotateX(" + (base[0] + spinX) + "deg) rotateY(" + (base[1] + spinY) + "deg)";
     return wait(1150);
   }
 
@@ -249,21 +251,32 @@
   }
 
   // ---- public API ----
-  function init(containerEl) {
-    container = containerEl;
-    threeDice = startThreeDice(container);
-    if (!threeDice) buildCssCube();
+  // init(containerEl, count): one die per host, side by side (1 or 2; default 1).
+  // Each die uses three.js when WebGL is there, otherwise the CSS cube.
+  function init(containerEl, count) {
+    var n = Math.max(1, Math.min(2, Math.round(Number(count)) || 1));
+    dice = [];
+    for (var i = 0; i < n; i++) {
+      var host = document.createElement("div");
+      host.className = "die-host";
+      containerEl.appendChild(host);
+      dice.push(startThreeDice(host) || buildCssCube(host));
+    }
   }
 
-  // Tumble to show face (1..6). Resolves when the die is at rest on that face.
+  // Tumble die 1 to show face (1..6). Resolves when the die is at rest on that face.
   function roll(face) {
-    var n = clampFace(face);
-    if (threeDice) return threeDice.roll(n);
-    return cssRoll(n);
+    if (!dice.length) return Promise.resolve();
+    return dice[0].roll(clampFace(face));
   }
 
-  function rest() { if (threeDice) threeDice.rest(); }
+  // Tumble every die at once: faces[i] is the face of die i. Resolves when all are at rest.
+  function rollMany(faces) {
+    return Promise.all(dice.map(function (d, i) { return d.roll(clampFace(faces[i])); }));
+  }
+
+  function rest() { dice.forEach(function (d) { d.rest(); }); }
   function setSound(on) { soundFlag = !!on; }
 
-  window.FelixDice3D = { init: init, roll: roll, rest: rest, setSound: setSound };
+  window.FelixDice3D = { init: init, roll: roll, rollMany: rollMany, rest: rest, setSound: setSound };
 })();
