@@ -29,7 +29,7 @@ test('the French curve takes the shake out of a line and keeps its ends', () => 
   const bend = (p) => p.slice(1, -1).reduce((m, q, i) => m + Math.abs(p[i][1] - 2 * q[1] + p[i + 2][1]), 0);
   assert.ok(bend(fair) < bend(shaky) / 8);
 });
-test('the erasing shield rubs out only what is touched; the first piece keeps the name of the line', () => {
+test('a cut rubs out only what is touched (the shield’s openings use it); the first piece keeps the name of the line', () => {
   const { list, cut } = T.cut([line('a', [0, 0], [10, 0]), line('b', [0, 5], [10, 5])], [5, 0], 1);
   assert.deepStrictEqual([cut, list.map((s) => s.id)], [1, ['a', 'a~1', 'b']]);
   near(list[0].pts[1][0], 4, 0.4); near(list[1].pts[0][0], 6, 0.4);

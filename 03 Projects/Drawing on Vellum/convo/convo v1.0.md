@@ -53,3 +53,38 @@ A detail sheet shows inside its bubble when you zoom in.
 2. **The bubble's label.** It reads `🔍 F1.2`. Should it also say the detail's name?
    - Number only, as now (suggested)
    - Number and name
+
+## Later the same day: a shorter bar, the shield, tutorial mode, shortcuts
+
+> The more tool should not exist instead all the tools should be folded into the toolbox and really we just need pencil move. Erase talk and back [...] back is [written] a stroke and that doesn't seem right fit is pretty useful too.
+
+> I don't know what a ra[e]sing shield does. I would like it to be an actual object that I can drop down there I can rotate and then I can use the eraser button to just erase the portion that is shielded. [...] sag and rain [...] should be removed off of the sheet panel same with shade the back those should just be accessible from the menu in the setting button. There should be tutorial mode [...]
+
+> For the versions panel say 3-D versions since that specifically for tracking the 3-D model
+
+> For the sheets panel, I would like you to introduce indents to suggest how things are going to be stacked
+
+> Give me a popup or panel that allows me to click on the command and then assign a shortcut by pressing the key on the keyboard, and then saving this as a profile [...] synced to the database, and it will set as the default profile whenever I load it for the first time, but in the future, a local device will remember their own [...]
+
+> You don't need my approval for database edits
+
+| You asked | What is there now |
+|---|---|
+| A shorter bar | Pencil, Move, Erase, Talk, **Undo** (it used to say "Stroke"), Fit, 🧰 Tools. Insert and Redo are in Tools. The ⋯ More tab is gone |
+| A real erasing shield | 🧰 → Erasers → **Erasing shield** lays a plate on the sheet. Drag, ↻ turn, ◢ size, ✕ remove. **Erase** then works only through its openings |
+| Rain, Sag, Shade the back in settings | **⚙️ → The sheet in use**. A turned-over sheet keeps a ⇋ button to turn it back |
+| Tutorial mode | **⚙️ → ⓘ Tutorial mode**. Tap an ⓘ; nothing is pressed. A pill turns it off |
+| 3-D versions | The panel's name |
+| Indented sheet list | Under what it lies on, else under the number above it (A1.2 under A1), else under the sheet its bubble is on |
+| Keyboard shortcuts | **⚙️ → ⌨️ Keyboard shortcuts**, or **?**. Tap a command, press a key. **Save to database** to give a new device the same set |
+
+## How I read you
+
+- An **erasing shield** is the drafting tool: the metal protects, the openings let the eraser through. So "erase the portion that is shielded" is what shows through the openings.
+- "Back is [written] a stroke" is the button label, which said "Stroke".
+- A new device takes the database's keys **once**, the first time it can (signed in, and no key changed on it yet).
+
+## Questions
+
+3. **The shield.** Did you want the openings (as built), or everything under the plate rubbed out?
+4. **Shortcuts to start with.** New ones: T text, D dimension, L lens, S shield, N new sheet, C toolchest, M full screen, R talk, [ and ] sheets. Change any in the panel.

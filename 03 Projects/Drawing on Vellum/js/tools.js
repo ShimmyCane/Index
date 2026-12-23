@@ -19,7 +19,7 @@
     curve: { name: 'French curve', short: 'Curve', group: 'Guides', does: 'smooth', say: 'Smooths the line you draw' },
     scale: { name: 'Scale', short: 'Scale', group: 'Guides', does: 'measure', say: 'Drag to measure' },
     rubber: { name: 'White eraser', short: 'Eraser', group: 'Erasers', does: 'erase', say: 'The Erase button: whole lines' },
-    shield: { name: 'Erasing shield', short: 'Shield', group: 'Erasers', does: 'cut', say: 'Rubs out only what you touch' },
+    shield: { name: 'Erasing shield', short: 'Shield', group: 'Erasers', does: 'shield', say: 'Lay it down, then erase through its openings' },
     brush: { name: 'Dusting brush', short: 'Brush', group: 'Erasers', does: 'dust', say: 'Sweeps away the ghosts of old lines' },
     select: { name: 'Select', short: 'Select', group: 'CAD', does: 'select', say: 'Pick, move, copy and group', noHand: 1 },
     cpen: { name: 'Colour pen', short: 'Colour', group: 'CAD', does: 'draw', ink: '#14171a', w: 1, even: 1, say: 'Eight colours, four weights' },
@@ -70,21 +70,24 @@
     }
     return best;
   }
-  // Rubs out only the part of each line within r of p. The first piece keeps the line's id, so another device's whole
-  // copy does not come back beside it. Returns { list, cut: how many lines were touched }.
-  function cut(strokes, p, r) {
+  // Rubs out only the part of each line within r of p (and, with `only`, that only(q) lets through: the shield's
+  // openings, stepped finely enough for them). The first piece keeps the line's id, so another device's whole copy does
+  // not come back beside it. Returns { list, cut: how many lines were touched }.
+  function cut(strokes, p, r, only, step) {
     let touched = 0;
+    const away = (q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < r && (!only || only(q));
     const list = strokes.flatMap((s) => {
       if (s.tool === 'note' || s.tool === 'dim' || s.tool === 'hatch' || distance(p, s.pts) >= r) return [s];      // words, dimensions and hatches go whole
-      touched++;
       const fine = [];                              // long pieces are split first, so only the touched part goes
       s.pts.forEach((b, i) => {
         const a = s.pts[i - 1];
-        if (a) { const n = Math.min(400, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (r / 3))); for (let k = 1; k < n; k++) fine.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n].concat(b.slice(2)).concat({ made: 1 })); }
+        if (a) { const n = Math.min(400, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / Math.min(r / 3, step || r))); for (let k = 1; k < n; k++) fine.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n].concat(b.slice(2)).concat({ made: 1 })); }
         fine.push(b.slice());
       });
+      if (only && !fine.some(away)) return [s];
+      touched++;
       const runs = [[]];
-      for (const q of fine) if (Math.hypot(q[0] - p[0], q[1] - p[1]) < r) { if (runs[runs.length - 1].length) runs.push([]); } else runs[runs.length - 1].push(q);
+      for (const q of fine) if (away(q)) { if (runs[runs.length - 1].length) runs.push([]); } else runs[runs.length - 1].push(q);
       const made = (q) => typeof q[q.length - 1] === 'object', plain = (q) => (made(q) ? q.slice(0, -1) : q);
       const pieces = runs.filter((k) => k.length > 1).map((k) => k.filter((q, i) => !made(q) || !i || i === k.length - 1).map(plain));      // the added points go again
       let n = 0;

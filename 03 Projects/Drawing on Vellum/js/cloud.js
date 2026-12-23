@@ -78,6 +78,9 @@
       listEntries: () => all(`/rest/v1/vl_ops?model_id=eq.${cfg.model}&select=id,seq,status,rev,batch,author,sheet_id,note,op&order=seq,id`),
       pushNote: (note) => upsert('vl_notes', [note], 'ignore'),
       listNotes: () => all('/rest/v1/vl_notes?select=id,sheet_id,body,status,created_at&order=created_at.desc,id'),
+      // Keyboard shortcut profiles (js/keys.js). A new default is marked by its default_at; rows are not deleted.
+      listKeyProfiles: () => all('/rest/v1/vl_key_profiles?select=id,name,keys,default_at,updated_at&order=id'),
+      saveKeyProfile: (row) => upsert('vl_key_profiles', [row]),
       // A picture or recording from the private bucket, as a Blob (the same session and refresh as the rest).
       getMedia: async (path) => (await send(`/storage/v1/object/authenticated/${cfg.bucket}/${path}`)).blob(),
       // The detail library, read only: never written to sketch_details.

@@ -74,7 +74,7 @@
     }
   }
   // The Sheets panel. act: { go, fold, see }.
-  function list(ul, sheets, activeId, name, act) {
+  function list(ul, sheets, activeId, name, act, arrange) {      // arrange(sorted): [{ item, depth }], how they stack
     const el = (tag, props, ...kids) => { const e = root.document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };
     const button = (text, label, pressed, run) => {
       const b = el('button', { type: 'button', textContent: text, title: label });
@@ -83,9 +83,12 @@
       b.addEventListener('click', run);
       return b;
     };
-    ul.replaceChildren(...byName(sheets).map((s) => {
-      const li = el('li', { className: s.id === activeId ? 'on' : '' });
+    const rows = arrange ? arrange(byName(sheets)) : byName(sheets).map((item) => ({ item, depth: 0 }));
+    ul.replaceChildren(...rows.map(({ item: s, depth }) => {
+      const li = el('li', { className: [s.id === activeId ? 'on' : '', depth ? 'kid' : ''].filter(Boolean).join(' ') });
       li.dataset.id = s.id;
+      li.dataset.depth = depth;
+      if (depth) li.style.paddingLeft = `${Math.min(depth, 4) * 16 - 14}px`;
       li.append(
         button(name(s), `Go to ${name(s)}`, null, () => act.go(s)),
         button(s.rect.folded ? '▸' : '▾', `${s.rect.folded ? 'Unfold' : 'Fold'} ${name(s)}`, !!s.rect.folded, () => act.fold(s)),

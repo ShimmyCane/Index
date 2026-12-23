@@ -71,3 +71,9 @@ Known on main before 1.2.0: `tests/smoke.js` fails its Copy-for-AI check; `tests
 - Asked for: detail sheets that show inside a section's call-out bubbles when zoomed in, linked and stacked. **Lens**; `js/lens.js`, `rect.lenses`. He draws a detail in place (same inches) on a small sheet, so in place is the main case.
 - Open: where a line drawn inside an open lens should go (convo v1.0).
 
+## Shorter bar, shield, tutorial, shortcuts (1.5.0, same day)
+- **His words:** only pencil, move, erase, talk, back and fit on the bar, everything else in the toolbox; the shield should be an object he lays down and rotates; rain, sag and shade-the-back only in settings; an ⓘ tutorial mode "so I can be reminded what each does"; the 3-D model's list is "3-D versions"; the sheet list indented as things stack; a panel to set keyboard shortcuts, saved as profiles.
+- **Database edits need no approval** (said 2026-12-23). Still additive by habit, tested rolled back first, and said plainly afterwards.
+- New: `js/shield.js`, `js/help.js` (every ⓘ's words; a new button needs a line), `js/keys.js` (every command; a new one needs a line and a case in `command()`), table `vl_key_profiles`.
+- To check with him: the shield's meaning (openings only, as built).
+

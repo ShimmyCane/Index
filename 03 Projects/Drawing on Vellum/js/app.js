@@ -25,6 +25,9 @@
   let layers = null, bench = null, chest = null;  // flip and lift (js/layers.js), tests (js/bench.js), tools (js/chest.js)
   let table = null, lead = '', measured = null, measureTag = null;   // the table's edges now; the pencil or pen last picked, for the guides; what the scale reads, and where its tag is
   let cad = null;                                 // select, colour pen, text, dimension and hatch (js/cadui.js)
+  let shield = null;                              // the erasing shield, lying on a sheet (js/shield.js)
+  let keys = null;                                // keyboard shortcuts and their profiles (js/keys.js)
+  let help = null;                                // tutorial mode (js/help.js)
   // past: what was done to the lines, as { sheet, changes } (js/cad.js), so Undo puts back what was erased or moved too.
   const past = [], undone = [], edits = new Map();     // edits: how often a sheet's lines changed in place, for its pictures
 
@@ -598,7 +601,7 @@
     bar.hidden = !max;
     if (max) {
       const all = maxStack().filter((s) => !s.rect.test), on = maxSheet(), name = title;
-      $('#maxFlip').hidden = !canFlip(on);
+      $('#maxFlip').hidden = !layers.backUp(on);      // turning a sheet over is in ⚙️; this is the way back
       $('#maxFlip').setAttribute('aria-pressed', String(layers.backUp(on)));
       $('#maxLift').hidden = maxStack().length < 2;
       $('#maxName').textContent = name(on);
@@ -633,8 +636,8 @@
   const canFlip = (s) => isDrawing(s) && !s.rect.test && !s.partial;
   // Which buttons there is room for, the first ones first.
   function chipsOf(s, r) {
-    if (layers.backUp(s)) return ['flip'];
-    const want = ['fade', O.base(shownSheets(), s) || under(s) ? 'lock' : '', canUnder(s) ? 'under' : '', isDrawing(s) ? 'inside' : '', canFlip(s) ? 'flip' : '', O.stack(shownSheets(), s).length > 1 ? 'lift' : ''].filter(Boolean);
+    if (layers.backUp(s)) return ['flip'];             // turning a sheet over is in ⚙️; this is the way back
+    const want = ['fade', O.base(shownSheets(), s) || under(s) ? 'lock' : '', canUnder(s) ? 'under' : '', isDrawing(s) ? 'inside' : '', O.stack(shownSheets(), s).length > 1 ? 'lift' : ''].filter(Boolean);
     return want.slice(0, Math.max(0, Math.floor((r.w - 210) / 50)));
   }
   function chips(s, at) {
@@ -1186,6 +1189,7 @@
     reading(ctx);
     if (ins && layers.any()) ins.unpick();
     if (ins) ins.overlay(ctx);                       // the picked picture: its outline, corner handle and bar
+    if (shield && !layers.any()) shield.paint(ctx);
     if (cad) { cad.paint(ctx); cad.place(); }
     place3d(live3d);
     bench.place();
@@ -1422,7 +1426,10 @@
       layers.down(s, x, y, does === 'erase' || does === 'cut');
       return;
     }
-    if (does === 'erase' || does === 'cut' || does === 'dust') { undone.length = 0; gesture = { kind: does, id: e.pointerId, s, gone: [], trail: [], before: (s.strokes || []).slice() }; rubOut(e, gesture); return; }
+    if (does === 'erase' || does === 'dust') {
+      const through = does === 'erase' && !!shield.mask(s);      // with the shield down, only its openings rub out
+      undone.length = 0; gesture = { kind: through ? 'cut' : does, through, id: e.pointerId, s, gone: [], trail: [], before: (s.strokes || []).slice() }; rubOut(e, gesture); return;
+    }
     if (does === 'measure') { const p = toInches(s, screenRect(s), x, y); measured = { id: s.id, a: p, b: p }; gesture = { kind: 'measure', id: e.pointerId, s }; draw(); return; }
     if (!s.strokes.length) s.made_at = V.revision(state.entries);
     const take = V.voice.current(), with_ = V.tools.TOOLS[tool] && V.tools.TOOLS[tool].ink ? tool : lead;
@@ -1462,15 +1469,18 @@
     if (stroke) stroke.s.strokes = stroke.s.strokes.filter((x) => x !== stroke.ink);
     stroke = null;
   }
-  // Rubbing out: whole lines with the eraser, only what is touched with the shield, old ghosts with the brush.
+  // Rubbing out: whole lines with the eraser, only what shows through the shield's openings, old ghosts with the brush.
   function rubOut(e, g) {
     const [x, y] = at(e), s = g.s, r = screenRect(s), p = toInches(s, r, x, y), per = s.win.w / r.body.w;
     if (g.kind === 'dust') { if (V.marks.dust(s, p, 26 * per)) { touch(s); draw(); } return; }
     if (lensOver(s, p, 0.85)) return;                  // what is under a lens cannot be seen, so it is not rubbed out
     if (g.kind === 'cut') {
-      const { list, cut } = V.tools.cut(s.strokes, p, 7 * per);
-      if (!cut) return;
-      s.strokes = list; g.trail.push(p);
+      const m = shield.mask(s);
+      if (!m) return;                              // taken off half way through
+      const { list, cut } = V.tools.cut(s.strokes, p, 10 * per, m.through, m.step);
+      const whole = m.through(p) ? list.filter((q) => V.cad.isItem(q) && V.cad.near(q, p) < 10 * per) : [];      // words go whole
+      if (!cut && !whole.length) return;
+      s.strokes = list.filter((q) => !whole.includes(q)); g.trail.push(p);
     } else {
       const away = (q) => (V.cad.isItem(q) ? V.cad.near(q, p) : V.tools.distance(p, q.pts));
       let hits = s.strokes.filter((q) => away(q) < 10 * per);
@@ -1490,10 +1500,12 @@
     if (g.before) jot(g.s, V.cad.diff(g.before, g.s.strokes));
     const gone = g.kind === 'cut' && g.trail.length ? [{ pts: g.trail }] : (g.gone || []).filter((q) => !V.cad.isItem(q));
     if (gone.length) { V.marks.worn(g.s, { erased: gone }); touch(g.s); draw(); }      // rubbing out leaves a ghost
+    if (g.through && !g.trail.length) shield.missed();
   }
 
   function startPinch() {
     if (cad) cad.cancel();
+    if (shield) shield.up();
     if (ins) ins.settle();
     if (gesture && gesture.kind === 'sheet' && gesture.moved) touch(gesture.s);
     endGesture(true);
@@ -1532,6 +1544,7 @@
     }
     const test = h && !h.bar && !layers.any() && bench.current();
     if (test && O.stack(shownSheets(), h.sheet).includes(test) && bench.down(toInches(h.sheet, h.rect, x, y))) { gesture = { kind: 'dry', id: e.pointerId, s: h.sheet }; return; }
+    if (!layers.any() && shield.down(e, x, y)) { gesture = null; return; }      // the plate or its handles (js/shield.js)
     const draws = e.pointerType === 'pen' || (e.pointerType === 'mouse' && e.button === 0) || (e.pointerType === 'touch' && prefs.fingerDraw && !penSeen);
     if (cad.picking() && !inside && !(e.shiftKey && e.pointerType === 'mouse')) {      // select, text, dimension, hatch (js/cadui.js)
       if (ins) ins.unpick();
@@ -1552,6 +1565,7 @@
     const [x, y] = at(e);
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [x, y]);
     chest.follow(e, true);
+    if (shield.move(e, x, y)) return;
     if (cad.move(e, x, y)) return;
     if (ins && ins.move(e, [x, y])) return;
     if (stroke && e.pointerId === stroke.id) { (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(addPoint); return; }
@@ -1596,6 +1610,7 @@
     pointers.delete(e.pointerId);
     chest.follow(e, true);
     if (stroke && e.pointerId === stroke.id) { endStroke(); return; }
+    if (shield.up(e)) return;
     if (cad.up(e, ...at(e))) return;
     if (ins && ins.lift(e)) return;
     const g = gesture;
@@ -1621,7 +1636,7 @@
     }
     if (!g.moved && e.type === 'pointerup' && !g.h && !max) {         // a tap on the table picks up what lies there
       const b = [state.view.x + g.from[0] / state.view.z, state.view.y + g.from[1] / state.view.z], got = state.view.z >= 0.09 && V.table.touch(table, b, 14 / state.view.z);
-      if (got === 'chest') chest.show(true); else if (got) { pick(got); if (tool !== 'pencil' || got === 'red') toast(`${V.tools.TOOLS[got].name}. ${V.tools.TOOLS[got].say}.`); }
+      if (got === 'chest') chest.show(true); else if (got) { pick(got); if (got !== 'shield' && (tool !== 'pencil' || got === 'red')) toast(`${V.tools.TOOLS[got].name}. ${V.tools.TOOLS[got].say}.`); }
       if (got) return;
     }
     if (!g.moved && g.h && !g.h.bar && e.type === 'pointerup' && isDrawing(g.h.sheet) && bench.current() && O.stack(shownSheets(), g.h.sheet).includes(bench.current()) && bench.tap(toInches(g.h.sheet, g.h.rect, g.from[0], g.from[1]))) return;
@@ -1986,7 +2001,8 @@
     $('#talk').setAttribute('aria-pressed', String(on));
     $('#heard').replaceChildren(...((s && s.speech) || []).map((w) => el('li', null, w.text)));
     $('#takes').replaceChildren(...((s && s.takes) || []).map((k, i) => button(`▶ Recording ${i + 1} (${Math.round(k.ms / 1000)} s)`, () => play(k.id))));
-    B.list($('#sheetList'), papers(), state.active, (s) => title(s) + O.note(shownSheets(), s), sheetActions);
+    B.list($('#sheetList'), papers(), state.active, (s) => title(s) + O.note(shownSheets(), s), sheetActions,
+      (sorted) => N.tree(sorted, (s) => O.base(shownSheets(), s), (s) => (s.rect.lenses || []).map((l) => sheetById(l.on)).find((h) => h && sorted.includes(h))));
     renderStacks();
     renderOverlay();
     $('#sheetCount').textContent = ` (${papers().length})`;
@@ -2094,8 +2110,37 @@
     if (cad) cad.toolChanged();
     draw();
   }
+  // What a keyboard shortcut does (js/keys.js names them).
+  function command(id) {
+    const [kind, what] = id.split(':');
+    if (kind === 'tool') { if (what === 'pencil' || what === 'hand' || what === 'erase') setTool(what); else pick(what); return; }
+    if (kind === 'own') { const mine = V.tools.own(prefs.mine)[what - 1]; if (mine) pick(mine); return; }
+    if (max && ['next', 'prev', 'panel', 'newsheet', 'settings', 'fold'].includes(what)) { toast('Leave full screen first.'); return; }
+    const s = inUse(), zoom = (by) => { const b = size(); zoomAt(b.w / 2, b.h / 2, state.view.z * by); };
+    const go = (n) => { const list = B.byName(papers()), i = list.findIndex((q) => q.id === state.active), to = list[(Math.max(i, 0) + n + list.length) % list.length]; if (to) sheetActions.go(to); };
+    const act = {
+      talk: () => record().catch(fail), undo: undoStroke, redo: redoLast, fit: fitAll, zoomin: () => zoom(1.25), zoomout: () => zoom(0.8),
+      full: () => (max ? unmax() : maximize(active())), next: () => go(1), prev: () => go(-1), panel: () => $('#panelToggle').click(),
+      newsheet: () => $('#addSheet').click(), chest: () => chest.show(!chest.isOpen()), insert: () => { chest.show(false); $('#insertOpen').click(); },
+      settings: () => $('#gear').click(), keys: () => { $('#drawer').hidden = true; chest.show(false); keys.show(true); },
+      help: () => { help.set(!help.on()); $('#tutorial').checked = help.on(); },
+      fold: () => { if (s) fold(s); }, see: () => { if (s) sheetActions.see(s); }, lift: () => { if (canLift()) liftSheets(); },
+      flip: () => { if (s && canFlip(s)) flipSheet(); }, rain: () => addTest('rain'), sag: () => addTest('sag'),
+    }[what];
+    if (act) act();
+  }
+  // The key for each button on the bar, where it can be read.
+  function titles() {
+    for (const [q, id, says] of [['[data-tool="pencil"]', 'tool:pencil', 'Pencil'], ['[data-tool="hand"]', 'tool:hand', 'Move'], ['[data-tool="erase"]', 'tool:erase', 'Erase'], ['#talk', 'do:talk', 'Record while you draw'],
+      ['#undoStroke', 'do:undo', 'Undo the last change'], ['#redoStroke', 'do:redo', 'Put back what Undo took back'], ['#fit', 'do:fit', 'Show every sheet. Again: the whole table'], ['#chestOpen', 'do:chest', 'The toolchest: every tool, Insert and Redo']]) {
+      const k = keys.label(id);
+      $(q).title = k ? `${says} (${k})` : says;
+    }
+    chest.refresh();
+  }
   // A tool from the table, the toolchest or my own buttons. Picked again, it goes back and the red pencil comes up.
   function pick(id) {
+    if (V.tools.TOOLS[id].does === 'shield') { shield.toggle(); return; }      // not held: laid on the sheet
     const t = V.tools.TOOLS[id], to = t.does === 'pencil' ? 'pencil' : t.does === 'erase' ? 'erase' : id;
     setTool(to === tool ? 'pencil' : to);
   }
@@ -2316,7 +2361,7 @@
     $('#talk').addEventListener('click', () => record().catch(fail));
     $('#fit').addEventListener('click', fitAll);
     $('#paper').addEventListener('change', (e) => setPaper(e.target.value));
-    $('#flipSheet').addEventListener('click', flipSheet);
+    $('#flipSheet').addEventListener('click', () => { $('#drawer').hidden = true; flipSheet(); });
     $('#liftSheets').addEventListener('click', liftSheets);
     $('#liftSort').addEventListener('click', sortStack);
     $('#number').addEventListener('change', (e) => renumber(e.target.value));
@@ -2325,8 +2370,8 @@
     $('#measureScale').addEventListener('click', askScale);
     $('#scaleBar').addEventListener('submit', applyScale);
     $('#scaleOff').addEventListener('click', closeScale);
-    $('#testRain').addEventListener('click', () => addTest('rain'));
-    $('#testSag').addEventListener('click', () => addTest('sag'));
+    $('#testRain').addEventListener('click', () => { $('#drawer').hidden = true; addTest('rain'); });
+    $('#testSag').addEventListener('click', () => { $('#drawer').hidden = true; addTest('sag'); });
     $('#surfaces').replaceChildren(...Object.entries(V.table.SURFACES).map(([id, [name, colour]]) => button(name, () => { prefs.table = id; surfaces(); save(); draw(); }, { 'data-surface': id, style: `background:${colour}` })));
     surfaces();
     $('#archiveSheet').addEventListener('click', () => archiveSheet(active(), true).catch(fail));
@@ -2373,6 +2418,7 @@
         account();
         await refresh();
         await syncProjects();
+        await keys.start();                     // a new device takes the database’s shortcuts, once
       } catch (err) { fail(err); }
     });
     $('#signOut').addEventListener('click', () => { cloud.signOut(); remoteNotes = null; account(); status(); noteList(); });
@@ -2410,16 +2456,9 @@
       if (e.key === 'Escape' && inside) { inside = null; draw(); return; }
       if (e.key === 'Escape') { if (max && $('#drawer').hidden && $('#confirm').hidden) unmax(); $('#drawer').hidden = true; }
       if (/^(input|textarea|select)$/i.test(e.target.tagName)) return;
-      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); redoLast(); return; }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoStroke(); return; }
-      if (cad.key(e)) return;
-      if (e.key === 'p') setTool('pencil');
-      if (e.key === 'h') setTool('hand');
-      if (e.key === 'e') setTool('erase');
-      if (e.key === 'v' && !e.ctrlKey && !e.metaKey) pick('select');
-      if (e.key === 'f') fitAll();
-      const mine = /^\d$/.test(e.key) ? V.tools.own(prefs.mine)[(Number(e.key) || 10) - 1] : null;      // 1 to 9, then 0
-      if (mine && !e.ctrlKey && !e.metaKey && !e.altKey) pick(mine);
+      if (!$('#confirm').hidden || !$('#exportBox').hidden || [...document.querySelectorAll('.dl-backdrop, .splat-dialog')].some((d) => getComputedStyle(d).display !== 'none')) return;
+      if (cad.key(e)) return;                                   // arrows, Delete, Ctrl+D and Ctrl+G on picked lines come first
+      keys.handle(e);
     });
     for (const b of document.querySelectorAll('[data-do]')) b.addEventListener('click', () => {
       const s = inUse();
@@ -2548,8 +2587,8 @@
       remove: (t) => { V.wipe(t); after(t); },
     });
     chest = V.createChest({
-      own: () => V.tools.own(prefs.mine), roomy: () => !!max && !!maxSheet() && isDrawing(maxSheet()), keep: (ids) => { prefs.mine = V.tools.own(ids); save(); }, held: inHand, pick, toast,
-      sheet: () => { const s = inUse(); return s && canFlip(s) ? s : null; }, paper: setPaper, test: addTest, flip: flipSheet, lift: liftSheets, canLift,
+      own: () => V.tools.own(prefs.mine), roomy: () => !!max && !!maxSheet() && isDrawing(maxSheet()), keep: (ids) => { prefs.mine = V.tools.own(ids); save(); }, held: inHand, shieldDown: () => !!shield && shield.isDown(), keyFor: (i) => (keys ? keys.label(`own:${i + 1}`) : ''), pick, toast,
+      sheet: () => { const s = inUse(); return s && canFlip(s) ? s : null; }, paper: setPaper, lift: liftSheets, canLift,
     });
     cad = V.createCad({
       tool: () => tool, setTool, style: () => prefs.cad || {}, keepStyle: (o) => { prefs.cad = o; save(); }, inUse, sheet: (id) => shownSheets().find((s) => s.id === id),
@@ -2569,7 +2608,28 @@
         stack: (id) => { const h = sheetById(id); if (h && h.letter) showStack(h.letter); },
       },
     });
+    shield = V.createShield({
+      sheet: (id) => shownSheets().find((s) => s.id === id), inUse, usable: (s) => isDrawing(s) && !s.partial && !s.rect.folded && viewRev === null && !layers.backUp(s),
+      screenRect, toInches, same: (a, b) => O.stack(shownSheets(), a).some((q) => q.id === b.id), at: (x, y) => { const h = hit(x, y); return h && h.sheet; },
+      erasing: () => tool === 'erase', size, toast, changed: () => chest.refresh(), draw,
+    });
+    // Tutorial mode (js/help.js): what is drawn on the board has no element of its own, so its places are given here.
+    help = V.createHelp({
+      get: () => !!prefs.help, set: (on) => { if (!!prefs.help !== on) { prefs.help = on; save(); } },
+      extra: () => {
+        const out = [], s = inUse(), top = board.offsetTop, held = shield.handles();
+        if (s && !max && !layers.any()) {
+          const r = screenRect(s);
+          if (!tinyOf(r)) out.push({ x: r.x + Math.min(70, r.w / 2), y: r.y + top + r.bar / 2, name: 'The sheet’s top bar', text: 'Drag it to move the sheet. ▼ rolls the sheet up. Tap a sheet twice to zoom to it.' });
+        }
+        if (held) out.push({ x: held.mid[0], y: held.mid[1] + top, name: 'Erasing shield', text: V.help.TOOLS.shield });
+        return out;
+      },
+    });
+    $('#tutorial').addEventListener('change', (e) => { help.set(e.target.checked); if (e.target.checked) $('#drawer').hidden = true; });
+    keys = V.createKeys({ get: () => prefs.keys, set: (d) => { prefs.keys = d; V.store.put('prefs', prefs).catch(fail); }, run: command, cloud, toast, fail, uid, changed: titles });
     wire();
+    $('#keysOpen').addEventListener('click', () => { $('#drawer').hidden = true; keys.show(true); });
     // What js/insert.js (pictures), js/detail.js (the sketch library) and js/splat.js (3-D splats) need from this page.
     const geo = {
       sheets: shownSheets, inUse, addSheet, underSheet, layUnder, together, screenRect, toInches, hit, cloud, touch, draw, toast, fail,
@@ -2590,7 +2650,11 @@
     loadNotes().catch(fail);
     loadVersionLog();
     // for the browser tests
-    window.vellum = { showStack, openSheet, showBubble, renumber, liveCopy, askScale, reorderLayers, anim: (id) => (id ? anims.get(id) : [...anims.values()][0]), anims: () => anims, measureTag: () => measureTag, addView, openAnim, newTrack, layers, bench, chest, addTest, pick, setTool, tool: () => tool, table: () => table, inUse, hit, fitAll, inserts: ins, askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
+    $('#tutorial').checked = !!prefs.help;
+    if (prefs.help) help.set(true);
+    titles();
+    keys.start();
+    window.vellum = { showStack, openSheet, showBubble, renumber, liveCopy, askScale, reorderLayers, anim: (id) => (id ? anims.get(id) : [...anims.values()][0]), anims: () => anims, measureTag: () => measureTag, addView, openAnim, newTrack, layers, bench, chest, shield, help, keys, command, addTest, pick, setTool, tool: () => tool, table: () => table, inUse, hit, fitAll, inserts: ins, askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
   }
   start().catch(fail);
 })();

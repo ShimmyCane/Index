@@ -71,8 +71,21 @@
         "supabase/test_001_vl.sql",
         "supabase/verify_001_vl.sql"
       ]
+    },
+    {
+      "name": "vl_key_profiles",
+      "intent": "Keyboard shortcut profiles: name and the keys that differ from the standard ones; the newest default_at is what a new device starts with; owner only, no deletes from the app.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-23",
+      "rows": 0,
+      "files": [
+        "supabase/002_vl_key_profiles.sql",
+        "supabase/test_002_vl_key_profiles.sql",
+        "supabase/verify_002_vl_key_profiles.sql"
+      ]
     }
   ],
   "functions": [],
-  "notes": "Applied 2026-12-22 as migration vl_drawing_on_vellum, after a rolled-back security test on the live project. Five tables with row-level security, no anon grants, private storage bucket vl-media. Owner only through public.platform_is_owner(). The page also reads sketch_details (Quick Detail's saved sketches, same project, owner only) and never writes to it. Picture files are in vl-media at <sheet id>/<picture id>, beside the recordings."
+  "notes": "Applied 2026-12-22 as migration vl_drawing_on_vellum, after a rolled-back security test on the live project. Five tables with row-level security, no anon grants, private storage bucket vl-media. Owner only through public.platform_is_owner(). The page also reads sketch_details (Quick Detail's saved sketches, same project, owner only) and never writes to it. Picture files are in vl-media at <sheet id>/<picture id>, beside the recordings. 2026-12-23: vl_key_profiles added as migration vl_key_profiles (002), after the same kind of rolled-back test."
 }

@@ -56,3 +56,10 @@
 - **What is hidden must not be erased.** A lens covers lines; the eraser now leaves them alone.
 - **`node --check` does not catch a clashing name** used before it is made. Only the browser test did ("Cannot access before initialization").
 
+## 2026-12-23 (1.5.0, shield, tutorial, shortcuts)
+- **A tool that lies on the paper also catches the other hand's gesture.** A rub that began on the shield's metal dragged the plate. Ask the pointer type: the Pencil rubs, a finger moves.
+- **Save a setting at once.** A 300 ms delayed save lost a changed shortcut on a quick reload.
+- **Help text is a list, not scattered attributes.** One `TIPS` table finds what is showing, and a test catches an id that no longer exists.
+- **A test that looks only at the page misses covering.** The "turn off" pill sat over the side panel on a phone; a screenshot showed it.
+
+- **Nine older browser tests keep their own stand-in database.** A new table must be added to each, and they now read every numbered SQL script.

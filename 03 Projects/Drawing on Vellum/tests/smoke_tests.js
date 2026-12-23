@@ -5,7 +5,7 @@ const { fakeDatabase, device, places, draw, show, inUse, signIn, layout, run, SI
 const shot = shooter(process.argv[2]);
 const says = (p) => p.textContent('#testSays');
 const test = (p) => p.evaluate(() => { const t = window.vellum.state.sheets.find((s) => s.rect.test); return t && JSON.parse(JSON.stringify({ id: t.id, letter: t.letter, kind: t.kind, name: t.name, strokes: t.strokes.length, rect: t.rect })); });
-const pickKind = async (p, kind) => { await p.click('#chestOpen'); if (!(await p.isVisible(`[data-test="${kind}"]`))) await p.click('[data-drawer="Tests"]'); await p.click(`#chest [data-test="${kind}"]`); };
+const pickKind = async (p, kind) => { await p.click('#gear'); await p.click(kind === 'rain' ? '#testRain' : '#testSag'); };      // tests are in ⚙️
 
 run(async (browser) => {
   await Promise.all(Object.entries(SIZES).map(async ([size, [w, h]]) => {

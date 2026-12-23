@@ -129,7 +129,9 @@ run(async (browser) => {
     assert.strictEqual(await p.$$eval('#myTools [data-own]', (l) => l.length), 10);
     assert.deepStrictEqual(await layout(p, '#myTools'), []);
     await p.keyboard.press('0');
-    assert.strictEqual(await ev(() => window.vellum.tool()), 'shield', 'the 0 key is the tenth');
+    assert.strictEqual(await ev(() => window.vellum.shield.isDown()), true, 'the 0 key is the tenth: the shield goes down');
+    await p.keyboard.press('0');
+    assert.strictEqual(await ev(() => window.vellum.shield.isDown()), false);
     await p.keyboard.press('2');
     assert.strictEqual(await ev(() => window.vellum.tool()), 'hb');
     await shot(d, `${size}-5-full`);

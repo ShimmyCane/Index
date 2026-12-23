@@ -37,7 +37,7 @@
       const slots = Array.from({ length: count }, (_, i) => {
         const id = mine[i], t = TOOLS[id];
         if (!t) return el('button', { type: 'button', class: 'slot empty', title: 'Choose a tool for this button', 'aria-label': 'Empty button. Choose a tool', click: () => show(true) }, '＋');
-        return el('button', { type: 'button', class: 'slot', 'data-own': id, 'aria-pressed': String(held === id), title: `${t.name}: ${t.say} (${(i + 1) % 10})`, click: () => geo.pick(id) }, picture(id, 44, 24), el('small', null, t.short));
+        return el('button', { type: 'button', class: 'slot', 'data-own': id, 'aria-pressed': String(held === id), title: `${t.name}: ${t.say}${geo.keyFor(i) ? ` (${geo.keyFor(i)})` : ''}`, click: () => geo.pick(id) }, picture(id, 44, 24), el('small', null, t.short));
       });
       bar.replaceChildren(...slots);
       if (at) { const b = bar.querySelector(`[data-own="${at}"]`); if (b) b.focus(); }
@@ -52,26 +52,25 @@
     const card = (id) => {
       const t = TOOLS[id], on = geo.own().includes(id), fixed = t.does === 'pencil' || t.does === 'erase';
       return el('div', { class: 'card' },
-        el('button', { type: 'button', 'data-pick': id, 'aria-pressed': String(geo.held() === id), click: () => { geo.pick(id); show(false); } }, picture(id, 118, 38), el('b', null, t.name), el('small', null, t.say)),
+        el('button', { type: 'button', 'data-pick': id, 'aria-pressed': String(geo.held() === id || (id === 'shield' && geo.shieldDown())), click: () => { geo.pick(id); show(false); } }, picture(id, 118, 38), el('b', null, t.name), el('small', null, t.say)),
         fixed ? el('span', { class: 'fixed' }, 'Always there') : el('button', { type: 'button', class: 'keep', 'data-keep': id, 'aria-pressed': String(on), click: () => keep(id) }, on ? '✓ In full screen' : '＋ Full screen'));
     };
     const act = (name, say, attrs, run) => el('div', { class: 'card' }, el('button', Object.assign({ type: 'button', click: run }, attrs), el('b', null, name), el('small', null, say)));
     function sheets() {
       const s = geo.sheet(), now = s && V.look.paperOf(s);
       return Object.entries(V.look.PAPERS).map(([id, p]) => act(p.name, p.say, { 'data-paper': id, 'aria-pressed': String(now === id), disabled: !s, style: `--sheet: rgb(${p.fill})`, class: 'sheetCard' }, () => { geo.paper(id); fill(); }))
-        .concat(act('Flip it over', 'Shade the back', { 'data-act': 'flip', disabled: !s }, () => { show(false); geo.flip(); }), act('Lift the layers', 'See the stack in depth', { 'data-act': 'lift', disabled: !geo.canLift() }, () => { show(false); geo.lift(); }));
+        .concat(act('Lift the layers', 'See the stack in depth', { 'data-act': 'lift', disabled: !geo.canLift() }, () => { show(false); geo.lift(); }));
     }
-    const tests = () => [act('🌧 Rain', 'Where does water get in?', { 'data-test': 'rain', disabled: !geo.sheet() }, () => { show(false); geo.test('rain'); }), act('⚖️ Sag', 'How far does a model strip bend?', { 'data-test': 'sag', disabled: !geo.sheet() }, () => { show(false); geo.test('sag'); })];
     function fill() {
       buttons();
       if (!hand.hidden) { if (geo.held()) dress(geo.held()); else hand.hidden = true; }
       if (box.hidden) return;
-      const inside = { Sheets: sheets, Tests: tests };
+      const inside = { Sheets: sheets };
       const drawer = (name) => el('section', { class: 'drawerBox' },
         el('button', { type: 'button', class: 'front', 'data-drawer': name, 'aria-expanded': String(open === name), click: () => { open = open === name ? '' : name; fill(); const b = box.querySelector(`[data-drawer="${name}"]`); if (b) b.focus(); } }, el('span', null, name), el('i', { 'aria-hidden': 'true' })),
         open === name && el('div', { class: 'tray' }, ...(inside[name] ? inside[name]() : Object.keys(TOOLS).filter((id) => TOOLS[id].group === name).map(card))));
       const top = box.scrollTop;
-      box.replaceChildren(el('div', { class: 'lid' }, el('strong', null, 'Toolchest'), el('button', { type: 'button', id: 'chestClose', click: () => show(false) }, 'Close')), acts, ...GROUPS.concat('Sheets', 'Tests').map(drawer));
+      box.replaceChildren(el('div', { class: 'lid' }, el('strong', null, 'Toolchest'), el('button', { type: 'button', id: 'chestClose', click: () => show(false) }, 'Close')), acts, ...GROUPS.concat('Sheets').map(drawer));
       acts.hidden = false;
       box.scrollTop = top;
     }

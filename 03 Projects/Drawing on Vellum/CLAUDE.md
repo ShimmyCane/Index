@@ -3,7 +3,7 @@
 - **Schematic:** `schematic.md` (design, how to test, files)
 - **Brief:** `vision.md` (the owner's own words; do not rewrite)
 - **Convo:** `convo/` (Q&A rounds, never compacted)
-- **Database:** `database.json` (script in `supabase/`; applied 2026-12-22)
+- **Database:** `database.json` (scripts in `supabase/`; applied 2026-12-22 and, for shortcut profiles, 2026-12-23)
 - **Building the model from sheets:** `AI_BUILD.md` ("build my Vellum sheets", or a pasted **Copy for AI** block)
 - **Tests:** `node tests/test_*.js` and `node tests/smoke*.js <screenshot dir>`, one file at a time
 - **V0.12:** `v0.12/` is a frozen copy of 0.12.0 on the same saved data. Never edit it. Newer builds only add fields to a sheet; `node tests/smoke_v012.js` checks both ways.

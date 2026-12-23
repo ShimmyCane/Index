@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="css/detail.css?b=1.5.0">
   <link rel="stylesheet" href="css/splat.css?b=1.5.0">
   <link rel="stylesheet" href="css/table.css?b=1.5.0">
+  <link rel="stylesheet" href="css/help.css?b=1.5.0">
+  <link rel="stylesheet" href="css/keys.css?b=1.5.0">
 </head>
 <body>
   <header>
@@ -32,7 +34,7 @@
   <button id="animOpen" type="button" title="Animate this 3-D view" aria-label="Animate this 3-D view" hidden>🎬</button>
   <button id="insideOpen" class="chip" type="button" data-do="inside" title="Move the drawing inside its frame" aria-label="Move the drawing inside its frame" hidden>✥</button>
   <button id="lockOpen" class="chip" type="button" data-do="lock" hidden>🔓</button>
-  <button id="flipOpen" class="chip" type="button" data-do="flip" title="Flip it over and shade the back" aria-label="Flip it over and shade the back" hidden>⇋</button>
+  <button id="flipOpen" class="chip" type="button" data-do="flip" title="Turn it back to the front" aria-label="Turn it back to the front" hidden>⇋</button>
   <button id="liftOpen" class="chip" type="button" data-do="lift" title="Lift the layers" aria-label="Lift the layers" hidden>☰</button>
   <button id="underOpen" class="chip" type="button" data-do="under" title="Show the model under this drawing" aria-label="Show the model under this drawing" hidden>🧊</button>
   <button id="fadeOpen" class="chip" type="button" data-do="fade" title="Opacity" aria-label="Opacity of this sheet" hidden>◑</button>
@@ -44,7 +46,7 @@
     <span id="maxLayers" role="group" aria-label="Which layer to draw on"></span>
     <button type="button" class="maxTool" data-do="under" id="maxUnder" title="Show the model under this drawing" aria-label="Show the model under this drawing">🧊</button>
     <button type="button" class="maxTool" data-do="inside" id="maxInside" title="Move the drawing inside its frame" aria-label="Move the drawing inside its frame">✥</button>
-    <button type="button" class="maxTool" data-do="flip" id="maxFlip" title="Flip it over and shade the back" aria-label="Flip it over and shade the back">⇋</button>
+    <button type="button" class="maxTool" data-do="flip" id="maxFlip" title="Turn it back to the front" aria-label="Turn it back to the front">⇋</button>
     <button type="button" class="maxTool" data-do="lift" id="maxLift" title="Lift the layers" aria-label="Lift the layers">☰</button>
     <button type="button" class="maxTool" data-do="fade" id="maxFade" title="Opacity" aria-label="Opacity of this sheet">◑</button>
     <button id="maxClose" type="button" class="go" title="Back to the board (Esc)">✕ Close</button>
@@ -123,7 +125,7 @@
   <button type="button" id="pickHandle" title="Drag to resize the picture" aria-label="Drag to resize the picture" hidden>◢</button>
 
   <aside id="side">
-    <section class="panel" data-collapsed="true">
+    <section class="panel" data-help="projects" data-collapsed="true">
       <button class="panelHead" type="button" aria-expanded="false">🗂️ <span>Projects</span><i>▾</i></button>
       <div class="panelBody">
         <label for="projectName">This project’s name</label>
@@ -134,7 +136,7 @@
         <div id="archivedProjectsBox" hidden><h4>Archived</h4><ul id="archivedProjects" class="list"></ul></div>
       </div>
     </section>
-    <section class="panel" data-collapsed="true">
+    <section class="panel" data-help="sheets" data-collapsed="true">
       <button class="panelHead" type="button" aria-expanded="false">📚 <span>Sheets<span id="sheetCount"></span></span><i>▾</i></button>
       <div class="panelBody">
         <div class="row"><button id="addView" type="button">＋ 3-D view</button></div>
@@ -149,7 +151,7 @@
         <div id="archivedSheetsBox" hidden><h4>Archived</h4><ul id="archivedSheets" class="list"></ul></div>
       </div>
     </section>
-    <section class="panel" data-collapsed="false">
+    <section class="panel" data-help="sheet" data-collapsed="false">
       <button class="panelHead" type="button" aria-expanded="true">📄 <span id="sheetName">Sheet</span><i>▾</i></button>
       <div class="panelBody">
         <label for="number">Number</label>
@@ -174,8 +176,7 @@
         <label class="check"><input id="underlay" type="checkbox"> Show the model under this drawing</label>
         <label for="paper">Paper</label>
         <select id="paper"><option value="vellum">Vellum</option><option value="mylar">Mylar</option><option value="trace">Trace</option></select>
-        <div class="row"><button id="flipSheet" type="button">⇋ Shade the back</button><button id="liftSheets" type="button">☰ Lift the layers</button></div>
-        <div class="row"><button id="testRain" type="button">🌧 Rain test</button><button id="testSag" type="button">⚖️ Sag test</button></div>
+        <div class="row"><button id="liftSheets" type="button">☰ Lift the layers</button></div>
         <label for="grid">Grid: one square is</label>
         <select id="grid">
           <option value="">Automatic</option><option value="1">1"</option><option value="2">2"</option><option value="6">6"</option><option value="12">1'</option><option value="24">2'</option><option value="60">5'</option><option value="120">10'</option><option value="240">20'</option><option value="600">50'</option><option value="1200">100'</option><option value="custom">Custom…</option>
@@ -188,7 +189,7 @@
         <div id="takes" class="row"></div>
       </div>
     </section>
-    <section class="panel" data-collapsed="false">
+    <section class="panel" data-help="together" data-collapsed="false">
       <button class="panelHead" type="button" aria-expanded="true">🤝 <span>Work together</span><i>▾</i></button>
       <div class="panelBody">
         <div class="row"><button id="copy" type="button" class="go">1 · Copy for AI</button></div>
@@ -201,14 +202,14 @@
         <button id="send" type="button">Send to the database</button>
       </div>
     </section>
-    <section class="panel" data-collapsed="false">
+    <section class="panel" data-help="proposals" data-collapsed="false">
       <button class="panelHead" type="button" aria-expanded="true">🧱 <span>Proposals<span id="propCount"></span></span><i>▾</i></button>
       <div class="panelBody">
         <ul id="proposals" class="list"></ul>
         <button id="acceptAll" type="button" class="go" hidden>Accept all</button>
       </div>
     </section>
-    <section class="panel" data-collapsed="false">
+    <section class="panel" data-help="versions" data-collapsed="false">
       <button class="panelHead" type="button" aria-expanded="true">🕘 <span>3-D versions</span><i>▾</i></button>
       <div class="panelBody">
         <ul id="revisions" class="list"></ul>
@@ -235,6 +236,11 @@
       <p id="checkResult"></p>
     </div>
     <label class="tick"><input id="finger" type="checkbox"> Draw with a finger (when there is no Pencil)</label>
+    <label class="tick"><input id="tutorial" type="checkbox"> ⓘ Tutorial mode: tap an ⓘ to learn what something does</label>
+    <p class="row"><button id="keysOpen" type="button">⌨️ Keyboard shortcuts</button></p>
+    <h3 class="notesHead">📄 The sheet in use</h3>
+    <p class="row"><button id="flipSheet" type="button">⇋ Shade the back</button><button id="testRain" type="button">🌧 Rain test</button><button id="testSag" type="button">⚖️ Sag test</button></p>
+    <p class="quiet small">Shade the back turns the sheet over to colour behind the lines. Rain shows where water would get in. Sag shows how far a strip would bend.</p>
     <h3 class="notesHead">🪵 The table</h3>
     <div class="row pair" id="surfaces" role="group" aria-label="What the table is covered with"></div>
     <h3 class="notesHead">📝 Notes<span id="noteCount"></span></h3>
@@ -270,6 +276,18 @@
       <button id="exportClose" type="button">Cancel</button>
     </div>
   </div>
+  <div id="keysBox" role="dialog" aria-modal="true" aria-labelledby="keysHead" hidden>
+    <div id="keysCard">
+      <div class="row keysTop"><strong id="keysHead">⌨️ Keyboard shortcuts</strong><button id="keysClose" type="button">Close</button></div>
+      <div class="row"><label for="keysUse">Profile on this device</label><select id="keysUse"></select><input id="keysName" type="text" maxlength="60" autocomplete="off" aria-label="The profile’s name"><button id="keysNew" type="button">＋ New</button><button id="keysDrop" type="button">Delete</button></div>
+      <p class="quiet small">Tap a command, then press its key. Esc cancels; Backspace takes the key away.</p>
+      <div id="keysList"></div>
+      <p class="quiet small">Always: Esc puts things down. With lines picked: arrows move them, Delete removes, Ctrl+D duplicates, Ctrl+G groups; Ctrl+C and Ctrl+V copy and paste.</p>
+      <div class="row"><button id="keysStandard" type="button">Back to the standard keys</button></div>
+      <div class="row"><button id="keysSave" type="button" class="go">Save to database</button><label class="tick"><input id="keysDefault" type="checkbox" checked> A new device starts with this one</label><button id="keysGet" type="button">Get from database</button></div>
+      <p id="keysSays" role="status"></p>
+    </div>
+  </div>
   <div id="toast" role="status" hidden></div>
   <div id="errors" hidden><div><strong>Problems</strong><button id="closeErrors" type="button">Clear</button></div><ul id="errorList"></ul></div>
 
@@ -282,6 +300,7 @@
   <script src="js/tools.js?b=1.5.0"></script>
   <script src="js/cad.js?b=1.5.0"></script>
   <script src="js/lens.js?b=1.5.0"></script>
+  <script src="js/shield.js?b=1.5.0"></script>
   <script src="js/marks.js?b=1.5.0"></script>
   <script src="js/view3d.js?b=1.5.0"></script>
   <script src="js/store.js?b=1.5.0"></script>
@@ -309,6 +328,8 @@
   <script src="js/rain.js?b=1.5.0"></script>
   <script src="js/sag.js?b=1.5.0"></script>
   <script src="js/bench.js?b=1.5.0"></script>
+  <script src="js/help.js?b=1.5.0"></script>
+  <script src="js/keys.js?b=1.5.0"></script>
   <script src="js/app.js?b=1.5.0"></script>
 </body>
 </html>

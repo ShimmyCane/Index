@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const root = path.join(__dirname, '..');
 const PAGE = 'file://' + encodeURI(path.join(root, 'index.html'));
 const shots = process.argv[2];
-const sql = fs.readFileSync(path.join(root, 'supabase/001_vl.sql'), 'utf8');
+const sql = fs.readdirSync(path.join(root, 'supabase')).filter((f) => /^\d.*\.sql$/.test(f)).map((f) => fs.readFileSync(path.join(root, 'supabase', f), 'utf8')).join('\n');
 const columns = Object.fromEntries([...sql.matchAll(/create table if not exists public\.(vl_\w+) \(([\s\S]*?)\n\);/g)]
   .map(([, t, body]) => [t, new Set(body.split('\n').map((l) => l.trim().split(' ')[0]).filter((w) => w && w !== 'constraint'))]));
 const SHEET = 'blank-A';
@@ -21,7 +21,7 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers
 const SNIP = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAASwAAADICAIAAADdvUsCAAAC5ElEQVR42u3dQQ2DABBEUbTUAp4qDk/V0ROhGuiBHZiXfAWzeeddjv0rabDFBBKEEoSSIJQglAShBKEkCCUIJUEoQSgJQglCSRBKEEqCUIJQEoQShJIglCCUBKEEoSQIJQglQShBKAlCCUJJEEoQSoJQglAShBKEkiCUIJQEoQShpBsh/KyrFBWEEoQQCkIIJQghFIQQShBCKAghlCCEUBBCKEEIoSCEUIIQQkEIoQQhhIIQQglCCAUhhBKEEApCCCUIIczrtb2NACGEF2E7m9EghHAAHpAQQphlj0YIIQzihyKEEEbwQxFCCCP4oQghhCkCOYQQv6AghJBADiGEsFtguUMICeQQQggJ7HYIIYEcQgghgd0OISSQQwghJLDbIYQQQgghhAR2O4SQQA4hhBBCCCEkkEMIIYQQQggJ5BBCCCGEEEICOYQQQgghhBBCCCGEkMAuhxBCCCGEEEIIIYQQQgghhAT2OoQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgL7HELIIYEQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQsghgRBCCCGEEEIIIYQQQgghhBwSCCGEEEIIIYQQQgghh/4TQgghhBBCyOGzTwYhhBBCCCGHxQIhhBBCCCHksFsghBwSCCGEEEIIIYcEQgghh70CIeSQQAgh5LBbIIQcEgghhBx2C4SQQwIhhJDDboEQoogfhBAWO3QCCDVG0ewQaoyiqSGEcIyieSGEcEajMSGEcACk0SCE8CKcRoAQQkEIoQQhhIIQQglCCAUhhBKEEApCCCUIIRSEEEoQQigIIZQghFAQQihBCKEghFCCEEJBCKEEIYSCMAyhJAglCCVBKEEoQWgFCUIJQkkQShBKglCCUBKEEoSSIJQglAShBKEkCCUIJUEoQSgJQglCSRBKEEqCUIJQEoQShJIglCCUBKEEoSQIJQglQShBKAlCCUJJf/cDp3kDrFwDZaAAAAAASUVORK5CYII=', 'base64');
 
 function fakeDatabase(sketches = []) {
-  const db = { vl_boards: new Map(), vl_models: new Map(), vl_sheets: new Map(), vl_ops: new Map(), vl_notes: new Map(), sketch_details: new Map() };
+  const db = { vl_boards: new Map(), vl_models: new Map(), vl_sheets: new Map(), vl_ops: new Map(), vl_notes: new Map(), vl_key_profiles: new Map(), sketch_details: new Map() };
   for (const row of sketches) db.sketch_details.set(row.id, row);
   const state = { db, files: new Map(), posts: new Map(), reads: [], problems: [], delayNext: false, started: null };
   state.handle = async (route) => {

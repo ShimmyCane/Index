@@ -5,13 +5,13 @@ const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
 const PAGE = 'file://' + encodeURI(path.join(root, 'index.html'));
-const sql = fs.readFileSync(path.join(root, 'supabase/001_vl.sql'), 'utf8');
+const sql = fs.readdirSync(path.join(root, 'supabase')).filter((f) => /^\d.*\.sql$/.test(f)).sort().map((f) => fs.readFileSync(path.join(root, 'supabase', f), 'utf8')).join('\n');
 const columns = Object.fromEntries([...sql.matchAll(/create table if not exists public\.(vl_\w+) \(([\s\S]*?)\n\);/g)]
   .map(([, t, body]) => [t, new Set(body.split('\n').map((l) => l.trim().split(' ')[0]).filter((w) => w && w !== 'constraint'))]));
 
 // Refuses a column the real tables do not have.
 function fakeDatabase() {
-  const db = { vl_boards: new Map(), vl_models: new Map(), vl_sheets: new Map(), vl_ops: new Map(), vl_notes: new Map() }, problems = [];
+  const db = { vl_boards: new Map(), vl_models: new Map(), vl_sheets: new Map(), vl_ops: new Map(), vl_notes: new Map(), vl_key_profiles: new Map() }, problems = [];
   async function handle(route) {
     const req = route.request(), url = new URL(req.url());
     const json = (status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: body === undefined ? '' : JSON.stringify(body) });
