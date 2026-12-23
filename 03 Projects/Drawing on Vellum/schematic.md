@@ -2,8 +2,8 @@
 
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
 **Purpose:** A test bench for inventing together: you draw and talk on lettered sheets, an AI proposes the 3-D model, you accept what is right.
-**Status:** test build v0.6.0 (2026-12-22). On the live site. Database **applied** (Architecture project).
-**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.4.md`. **History:** `version log.md`.
+**Status:** test build v1.1.0 (2026-12-23). Database **applied** (Architecture project).
+**Brief:** `vision.md` (your words). **Latest round:** `convo/convo v0.7.md` (the picks from `ideas/index.html`, and what was built). **History:** `version log.md`.
 
 ## Try it
 
@@ -29,6 +29,29 @@ Any number of sheets and 3-D views. Drag a sheet by its title; they may overlap,
 **⤢** (upper right of the sheet in use) maximizes it, with everything laid over it, up to 24 times the whole-sheet size; ✕ Close or Escape returns to the same board view (`js/max.js`).
 
 **Archive** hides and can be restored. **Delete** asks first, then clears the drawing, words and recordings for good; the model's operation log stays.
+
+## The table and the tools
+
+- **The table** has edges that grow when a sheet nears them and draw back after. The surface is a setting (`prefs.table`). **Fit** shows the sheets; pressed again, the whole table. While the view is still, the table is one kept picture (`V.table.draw`), so drawing stays quick on a sharp screen.
+- **Tools** lie on it: tap one to pick it up, tap its place to put it back. 🧰 opens the chest. Five own buttons (`prefs.mine`, keys 1 to 5).
+- A line remembers its tool (`stroke.tool`; none = the red pencil). The triangle and the French curve draw with the pen last held. The shield cuts a line and keeps the first piece's id.
+
+## The two sides of a sheet, and its past
+
+| In `sheet.rect` | What | Rule |
+|---|---|---|
+| `paper` | `mylar` or `trace`; none = vellum | Changes the look only |
+| `wear` | `e` rubbed out, `m` moved, `g` ghosts of lines | Grows with real use; the brush clears `g` |
+| `back` | Shading: colour, width, points in inches, as seen from the front | Never among the strokes, never sent to the AI |
+| `test` | On a test film only: `rain` or `sag`, its settings and result | The film is a `sketch` sheet laid on the drawing (`rect.on`), without a letter |
+
+⇋ flips a sheet (shading only on the back). ☰ lifts a stack apart to choose a layer. When a sheet's origin moves, `V.marks.follow` moves pictures, shading, ghosts and the Keep dry mark with the lines.
+
+## Tests on a drawing
+
+- One film per stack. Touches pass through it to the drawing, and a changed drawing starts the test again. It goes when its drawing goes.
+- **Rain** (`js/rain.js`): the lines become a grid of solid cells; drops fall, run, drip and pool. Small gaps count as holes for water but not when telling the dry side from the wet. The slant wanders and gusts come at uneven times. Left out: suction, materials, sealant.
+- **Sag** (`js/sag.js`): a strip 0.5" wide, held at both ends or one, under its own weight and a load, by the usual beam formula. Low and high stiffness give two answers. No trusted figure (museum board, foam board) means no answer. Sources: `research/05_materials/`.
 
 ## The one rule that makes two-way work
 
@@ -83,6 +106,17 @@ Drag turns it. Two fingers slide and pinch; on a desktop Shift, the middle or th
 - **🧊** shows the model under a plan or an elevation (`rect.model`). It is off until asked for, except in the two examples. In ✥, **Model only** moves the model under the lines: the lines stay on the screen and take the inches of the model now under them, so what the AI reads stays true.
 - **◑** sets the opacity (`rect.fade`, `rect.see`). **🔓** appears when the sheet in use lies over another, and locks it there. A 3-D view can be laid over a drawing, or a drawing over it; the Pencil draws through it. A 3-D view keeps its own perspective, so it lines up by eye, not by inches.
 
+### Pictures on a sheet
+**🖼️ Insert** (or paste, or drop a file on a sheet) puts a picture on the sheet in use, under the lines, so you can trace it.
+
+| What | From | Kept as |
+|---|---|---|
+| **Photo or snip** | Ctrl+V or Cmd+V on a PC; the photo library or camera on a phone or iPad | JPEG or PNG, at most 2000 px a side. Location data in the photo is dropped |
+| **Sketch detail** | Your saved sketches (`sketch_details`, read only, signed in) at true size, or pictures from the public Detail Library site | Its lines, so it stays sharp |
+| **Splat** | `splats/list.js` in this repo, a file on the device, or an https link | One still picture from the angle you choose. **Turn** opens the splat again |
+
+Tap a picture with **Move** to pick it: drag, ◢ to resize, type its width, set opacity, order, Remove. A detail keeps its true size. **Done** goes back to drawing. The list is `rect.pics`; files are `pic:<id>` on the device and `<sheet>/<id>` in the private bucket, so no database change was needed. A splat's own file stays on the device it came from.
+
 ### Notes
 The notes list is in ⚙️ settings, under the note box, with the done ones behind a tick box. The side panels hold the sheets and the views only.
 
@@ -103,6 +137,14 @@ A picture made from an older model says "updating…". A sheet drawn on an older
 
 For each sheet with something on it: letter, what it is and how you said it, what that view shows, the note, each sentence with the strokes drawn within 5 seconds of it, and each stroke read as a line, circle, box or freehand with sizes in inches and the parts it touches. Once, for the board: the parts so far. It reads words, not sound.
 
+## V0.12
+
+⚙️ → **Open V0.12** opens `v0.12/`, a full copy of build 0.12.0 on the same saved projects. So a newer build may **add** fields to a sheet, and never rename, remove or give a new meaning to one V0.12 uses. V0.12 does not show pictures, but keeps them. A sheet with pictures that is deleted in V0.12 leaves its picture files in the private bucket.
+
+## Ideas and research
+
+`ideas/index.html` holds twelve working sketches (table, sheets, overlays, the back of a sheet, tools, toolchest, and tests for rain, gravity, materials, wind and earthquake). Picked and built in 1.1.0: 1 to 8 and 10. Not wanted: 9, will it tip. Later: 11, wind; 12, earthquake, with the 3-D model on a shake table. `research/README.md` is the index to the notes behind them.
+
 ## Database (applied 2026-12-22)
 
 Architecture project, owner only through `public.platform_is_owner()`, `anon` revoked, the operation log cannot be deleted by the app. `vl_boards`, `vl_models`, `vl_sheets`, `vl_ops`, `vl_notes` and a private bucket `vl-media`. See `database.json` and `supabase/`. The page saves to the device first; offline or signed out is not an error.
@@ -119,13 +161,21 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `js/projects.js`, `js/board.js`, `js/overlay.js`, `js/remove.js` | Projects; the roll of sheets; layers; archive and delete |
 | `js/frame.js`, `js/autosave.js`, `js/export3d.js` | Panel size, window and opacity; the save light and timing; DXF, GLB and JSON files |
 | `js/versions.js`, `js/max.js` | Versions and pins on the 3-D views, the notes list; maximize |
+| `js/anim.js` | The model moving on a drawn track |
+| `js/tools.js`, `js/marks.js`, `js/look.js` | What each tool does; a sheet's back and wear; how paper looks |
+| `js/table.js`, `js/chest.js`, `css/table.css` | The table and what lies on it; the toolchest and five own buttons |
+| `js/layers.js` | Flip, shade, lift |
+| `js/rain.js`, `js/sag.js`, `js/bench.js` | The two tests, and the film that shows them |
+| `js/insert.js`, `js/detail.js`, `js/splat.js` (and their `css/`) | Pictures on a sheet; the sketch library and its painter (from Quick Detail); the splat viewer (Spark in `vendor/spark/`, loaded only when used) |
+| `splats/` | The splat list, how to add one, and a made-up sample |
+| `v0.12/`, `ideas/`, `research/` | The first version; sketches to pick from; notes |
 | `tools/check_ops.js`, `AI_BUILD.md` | How a Claude session writes proposals |
-| `tests/test_core.js`, `tests/smoke.js` | Logic tests (Node) and browser check (Playwright) |
+| `tests/test_*.js`, `tests/smoke*.js` | Logic tests (Node) and browser checks (Playwright). `tests/page.js` is shared by the newer ones |
 
 ## Tests and limits
 
 - [x] Logic tests (`tests/test_*.js`).
-- [x] Browser checks (`tests/smoke*.js`) at laptop, iPad and phone sizes with pen and touch events, stand-ins for speech and the database, no errors. 70 sheets paint in about 1 ms headless.
+- [x] Browser checks (`tests/smoke*.js`) at laptop, iPad and phone sizes with pen and touch events, stand-ins for speech and the database, no errors. 70 sheets paint in about 1 ms of script headless. A line of 40 points on a sharp screen takes as long as in V0.12.
 - [x] The security test passed on the live database, rolled back, before the script was applied.
 - [ ] A real iPad and Apple Pencil. [ ] Live speech recognition. [ ] A real sign-in and database.
 
@@ -137,7 +187,7 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 
 ## Later
 
-Sections and hidden lines; curves and bends; moving a part with the Pencil; options (A, B, C of a design); reference pictures on a sheet; STL export.
+Sections and hidden lines; curves and bends; moving a part with the Pencil; options (A, B, C of a design); STL export.
 
 ## Lessons to apply
 

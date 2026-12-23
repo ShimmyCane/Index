@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V = window.VL;
-  const BUILD = '0.12.0';
+  const BUILD = '1.1.0';
   const B = V.board, F = V.frame, { BAR } = B;     // panels on the board, in board units (js/board.js, js/frame.js)
   const LOD = { card: 240, live: 1000 };          // on-screen widths where the detail changes
   const $ = (s) => document.querySelector(s);
@@ -11,6 +11,7 @@
   const nowIso = () => new Date().toISOString();
 
   const board = $('#board'), ctx = board.getContext('2d');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   let dpr = 1;
   const state = { sheets: [], entries: [], view: { x: -40, y: -40, z: 0.8 }, active: '' };
   const prefs = { invention: 'blank', fingerDraw: false, notes: [], projects: [] };   // shared by every project; invention is the open one
@@ -19,12 +20,22 @@
   let inside = null, modelOnly = false, quietUntil = 0;              // the sheet whose drawing is being moved in its frame; deleting without asking until then
   const versions = new Map(), stills = new Map();   // past models, and pictures of the 3-D views held on one
   const cache = new Map();                        // sheet id -> { card, preview } pictures
-  let cloud, view3d, anim = null;
+  let cloud, view3d, anim = null, ins = null;     // ins: pictures on a sheet (js/insert.js)
+  let layers = null, bench = null, chest = null;  // flip and lift (js/layers.js), tests (js/bench.js), tools (js/chest.js)
+  let table = null, lead = '', measured = null;   // the table's edges now; the pencil or pen last picked, for the guides; what the scale reads
 
   // ---------- data ----------------------------------------------------------
   const sheetById = (id) => state.sheets.find((s) => s.id === id);
-  const active = () => { const s = sheetById(state.active); return s && !V.sheetHidden(s) ? s : undefined; };
-  const shownSheets = () => V.shownSheets(state.sheets);          // not archived, not deleted
+  const active = () => { const s = sheetById(state.active); return s && !V.sheetHidden(s) ? drawingOf(s) : undefined; };
+  // Not archived, not deleted. A test is there only while the drawing it lies on is.
+  const shownSheets = () => { const all = V.shownSheets(state.sheets); return all.some((s) => s.rect.test) ? all.filter((s) => !s.rect.test || all.some((b) => b.id === s.rect.on)) : all; };
+  const papers = () => shownSheets().filter((s) => !s.rect.test);      // without the tests, which are worked from their own bar
+  // A test is a film over a drawing: whatever is done to it is done to the drawing.
+  function drawingOf(s) {
+    if (!s.rect.test) return s;
+    const all = O.stack(shownSheets(), s).filter((q) => !q.rect.test);
+    return all.find((q) => q.id === state.active) || all.filter(isDrawing).pop() || all[0] || s;
+  }
   const isDrawing = (s) => s.kind !== 'view';
   const KINDS = { sheet: 'not defined yet', front: 'Front elevation', side: 'Side elevation', top: 'Plan', sketch: 'Sketch', view: '3-D view' };
   // A name of your own keeps what the sheet is beside it: "Boot (side elevation)".
@@ -59,7 +70,9 @@
   const modelKey = () => `${viewRev}|${state.entries.map((e) => `${e.id}:${e.status[0]}${e.rev ?? ''}`).join(',')}`;
   let mkey = '';
   const partsKey = (s) => (held(s) ? `v${worldOf(s).sig}` : `m${mkey}`);
-  const contentKey = (s) => `${s.rect.see ? F.paper(s.rect) : 1}|${B.dims(s).w}x${B.dims(s).h}|${s.rect.model ? 1 : 0}|${s.rect.grid || 0}|${s.kind === 'view' ? JSON.stringify([s.rect.cam || null, s.rect.ver ?? null]) : ''}|${held(s) ? worldOf(s).sig : mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w, s.win.h]}`;
+  const contentKey = (s) => `${s.rect.see ? F.paper(s.rect) : 1}|${B.dims(s).w}x${B.dims(s).h}|${s.rect.model ? 1 : 0}|${s.rect.grid || 0}|${s.kind === 'view' ? JSON.stringify([s.rect.cam || null, s.rect.ver ?? null]) : ''}|${held(s) ? worldOf(s).sig : mkey}|${(s.strokes || []).length}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w, s.win.h]}|${ins ? ins.key(s) : ''}|${V.marks.key(s, V.revision(state.entries))}${s.rect.test ? testKey(O.stack(shownSheets(), s).filter((q) => !q.rect.test)) : ''}`;
+  // What a test depends on: the lines, the pictures and the model of the drawings under it, wherever their frame is.
+  const testKey = (list) => String(V.look.seedOf(JSON.stringify(list.map((s) => [s.id, (s.strokes || []).map((k) => [k.id, k.pts.length, k.pts[0]]), (s.rect.pics || []).filter((p) => p.kind === 'detail').map((p) => [p.id, p.u, p.v, p.w]), s.rect.model && canUnder(s) ? [s.kind, current().model.parts] : 0]))));
 
   function newSheet(kind, x, y, id, letter) {
     const s = { id, letter: letter || null, kind, name: KINDS[kind], def: null, rect: { x, y }, strokes: [], speech: [], takes: [], note: '', made_at: null, status: 'draft', reply: '', dirty: true };
@@ -91,6 +104,7 @@
     fit([s]);
     touch(s);
     panels();
+    return s;
   }
   // ---------- the roll: folding, see-through, order, more views (js/board.js) --
   function place(s, to) {
@@ -129,7 +143,7 @@
   // The "lay over" picker for the sheet in use: the sheets it could go on, the one under it first.
   function renderOverlay() {
     const s = active(), pick = $('#layBase');
-    const could = s ? B.ordered(shownSheets()).reverse().filter((b) => O.target(shownSheets(), s, b) === b) : [];
+    const could = s ? B.ordered(papers()).reverse().filter((b) => O.target(shownSheets(), s, b) === b) : [];
     could.sort((x, y) => (x.kind === 'view') - (y.kind === 'view'));      // drawings first, then 3-D views
     could.sort((x, y) => B.overlaps(s, y) - B.overlaps(s, x));
     const keep = s && pick.dataset.sheet === s.id ? pick.value : '';      // a choice made for this sheet
@@ -150,9 +164,9 @@
   };
   function foldOthers() {
     const keep = active() ? O.stack(shownSheets(), active()) : [];
-    for (const s of shownSheets()) if (!keep.includes(s) && !s.rect.folded) fold(s);
+    for (const s of papers()) if (!keep.includes(s) && !s.rect.folded) fold(s);
   }
-  function unfoldAll() { for (const s of shownSheets()) if (s.rect.folded) fold(s); }
+  function unfoldAll() { for (const s of papers()) if (s.rect.folded) fold(s); }
   function arrange(how) {
     const moved = how(shownSheets().filter((s) => !O.base(shownSheets(), s)));   // a stack is arranged as one
     new Set(moved.concat(O.settle(shownSheets()))).forEach(touch);
@@ -162,7 +176,7 @@
   function addView(ver) {
     const [x, y] = B.freeSpot(shownSheets());
     const s = newSheet('view', x, y, `${prefs.invention}-${uid('view')}`);
-    const turn = shownSheets().filter((q) => q.kind === 'view').length;
+    const turn = papers().filter((q) => q.kind === 'view').length;
     s.rect.z = B.nextZ(shownSheets());
     s.rect.cam = { theta: ANGLE.theta + turn * 1.57, phi: ANGLE.phi };
     if (Number.isInteger(ver)) Object.assign(s.rect, { ver, pin: true });
@@ -188,19 +202,19 @@
   // What a sheet is, whether said, typed or picked. The latest one wins.
   function define(s, kind, how) {
     if (!s || s.kind === 'view' || s.partial) return;
-    const layers = O.stack(shownSheets(), s);
-    if (layers.length > 1 && !loaded(layers)) return;
+    const stack = O.stack(shownSheets(), s), toOrigin = (q) => { const before = Object.assign({}, q.win); V.reframe(q, kind); V.marks.follow(q, before); };      // pictures, shading and tests go with the lines
+    if (stack.length > 1 && !loaded(stack)) return;
     s.def = kind === 'sheet' ? null : { how };
     if (s.kind !== kind) {
       s.kind = kind;
       if (!s.rect.named) s.name = KINDS[kind];
       if (kind !== 'sketch' && kind !== 'sheet') {
         const model = current().model;
-        if (layers.length > 1) {                     // shift them all alike, so their lines still match
-          if (s === layers[0] && layers.some((q) => q.strokes.length)) layers.forEach((q) => V.reframe(q, kind));
-        } else if (s.strokes.length) V.reframe(s, kind); else { delete s.rect.hand; s.win = V.defaultWindow(model, s); }
+        if (stack.length > 1) {                      // shift them all alike, so their lines still match
+          if (s === stack[0] && stack.some(V.marks.any)) stack.forEach(toOrigin);
+        } else if (V.marks.any(s)) toOrigin(s); else { delete s.rect.hand; s.win = V.defaultWindow(model, s); }
         if (s.rect.model) s.win = V.growWindow(model, s);
-        if (layers.length > 1) { O.settle(shownSheets()); layers.forEach((q) => { cache.delete(q.id); touch(q); }); }
+        if (stack.length > 1) { O.settle(shownSheets()); stack.forEach((q) => { cache.delete(q.id); touch(q); }); }
       }
       cache.delete(s.id);
     }
@@ -280,13 +294,14 @@
       else if (remote && remote.sheets.length) Object.assign(state, remote);
       else { firstBoard(which); if (remote && remote.entries.length) state.entries = remote.entries; }
       for (const s of state.sheets) delete s.fetching;
-      if (!active()) state.active = (shownSheets()[0] || {}).id || '';
+      if (!active()) state.active = (papers()[0] || {}).id || '';
       viewRev = null; stroke = null; gesture = null; queue = []; cache.clear();
+      measured = null; table = null; layers.reset(); bench.stop();
       if (view3d) view3d.forget();
       cloud.use(which, nameOf(which));
       renderProjects();
       changed();
-      if (!saved) fit(shownSheets());
+      if (!saved && size().w >= 700) fitBox(V.table.want(shownSheets())); else if (!saved) fit(shownSheets());      // a first look at the whole table, where there is room
       if (!saved && !remote && !V.isExample(which)) toast('Draw on sheet A, then say or type what it is: “this is a plan”.');
       opened = true;
     });
@@ -388,7 +403,7 @@
   // ---------- archive and delete (js/remove.js) ------------------------------
   const entryOf = (id) => prefs.projects.find((p) => p.id === id);
   const isGone = (id) => !!(entryOf(id) || {}).deleted;
-  const forget = (takes) => Promise.all(takes.map((t) => V.store.del(`audio:${t}`).catch(fail)));
+  const forget = (takes) => Promise.all(takes.flatMap((t) => ['audio', 'pic', 'splat'].map((k) => V.store.del(`${k}:${t}`).catch(fail))));
   function ask(text, run, quiet) {                 // quiet: also offer not to be asked again for a minute
     $('#confirmText').textContent = text;
     $('#confirmQuiet').hidden = !quiet;
@@ -399,7 +414,7 @@
   }
   function after(s) {                                // a sheet has left the roll, or come back
     cache.delete(s.id);
-    if (!active()) state.active = (shownSheets()[0] || {}).id || '';
+    if (!active()) state.active = (papers()[0] || {}).id || '';
     touch(s); panels(); draw();
     if (cloud.signedIn()) autosave();
   }
@@ -415,7 +430,9 @@
     const what = s.letter ? `sheet ${title(s)}` : s.name;
     const run = async () => {
       if (V.voice.current()) await record();
+      const films = s.rect.on ? [] : state.sheets.filter((q) => q.rect.test && q.rect.on === s.id);
       await forget(V.wipe(s));                     // the database row says which were uploaded
+      for (const q of films) { V.wipe(q); cache.delete(q.id); touch(q); }
       after(s);
       const left = Math.ceil((quietUntil - Date.now()) / 1000);
       if (left > 0) toast(`Deleted ${what}. No warning for ${left} more seconds.`);
@@ -511,10 +528,12 @@
   let max = null;                                  // { id, view, size }: the board as it was
   const maxStack = () => { const s = max && shownSheets().find((q) => q.id === max.id); return s ? O.stack(shownSheets(), s) : []; };
   // The sheet being drawn on: the chosen one of the stack, else the top one.
-  const maxSheet = () => { const all = maxStack(); return all.find((s) => s.id === state.active) || B.ordered(all).pop(); };
+  const maxSheet = () => { const all = maxStack().filter((s) => !s.rect.test); return all.find((s) => s.id === state.active) || B.ordered(all).pop(); };
   const zoomLimit = (z) => (max ? V.max.clamp(z, V.max.fit(maxSheet().rect, size()).z) : Math.min(Math.max(z, 0.05), 8));
   function settleInput() {                          // nothing half done is carried across
     if (stroke) endStroke();
+    if (ins) ins.settle();
+    endGesture();
     gesture = null;
     pointers.clear();
   }
@@ -549,7 +568,10 @@
     const bar = $('#maxBar'), open = $('#maxOpen');
     bar.hidden = !max;
     if (max) {
-      const all = maxStack(), on = maxSheet(), name = title;
+      const all = maxStack().filter((s) => !s.rect.test), on = maxSheet(), name = title;
+      $('#maxFlip').hidden = !canFlip(on);
+      $('#maxFlip').setAttribute('aria-pressed', String(layers.backUp(on)));
+      $('#maxLift').hidden = maxStack().length < 2;
       $('#maxName').textContent = name(on);
       $('#maxUnder').hidden = !canUnder(on);
       $('#maxUnder').setAttribute('aria-pressed', String(!!on.rect.model));
@@ -571,21 +593,24 @@
     const animX = onView ? at[0] - 50 * k * slot : 0;
     animBtn.hidden = !onView || animX < 4;
     if (!animBtn.hidden) Object.assign(animBtn.style, { left: `${animX}px`, top: `${at[1] + board.offsetTop}px`, transform: `scale(${k})`, transformOrigin: 'top left' });
-    chips(at ? s : null, at);
+    chips(at && !layers.raised() ? s : null, at);
+    if (layers.raised()) open.hidden = animBtn.hidden = true;
   }
   // ---------- the buttons on the sheet in use: see-through, lock, move inside, stretch --
   // What it could be locked over: the panel it covers most.
-  const under = (s) => B.ordered(shownSheets()).reverse().filter((b) => O.target(shownSheets(), s, b) === b && B.overlaps(s, b))
+  const under = (s) => B.ordered(papers()).reverse().filter((b) => O.target(shownSheets(), s, b) === b && B.overlaps(s, b))
     .sort((a, b) => Math.hypot(a.rect.x - s.rect.x, a.rect.y - s.rect.y) - Math.hypot(b.rect.x - s.rect.x, b.rect.y - s.rect.y))[0];
   const canUnder = (s) => ['front', 'side', 'top'].includes(s.kind) && !s.partial;
+  const canFlip = (s) => isDrawing(s) && !s.rect.test && !s.partial;
   // Which buttons there is room for, the first ones first.
   function chipsOf(s, r) {
-    const want = ['fade', O.base(shownSheets(), s) || under(s) ? 'lock' : '', canUnder(s) ? 'under' : '', isDrawing(s) ? 'inside' : ''].filter(Boolean);
+    if (layers.backUp(s)) return ['flip'];
+    const want = ['fade', O.base(shownSheets(), s) || under(s) ? 'lock' : '', canUnder(s) ? 'under' : '', isDrawing(s) ? 'inside' : '', canFlip(s) ? 'flip' : '', O.stack(shownSheets(), s).length > 1 ? 'lift' : ''].filter(Boolean);
     return want.slice(0, Math.max(0, Math.floor((r.w - 210) / 50)));
   }
   function chips(s, at) {
     const v = size(), r = s && screenRect(s), have = s ? chipsOf(s, r) : [], k = r ? scaleOf(r) : 1, tiny = r ? tinyOf(r) : true;
-    for (const key of ['fade', 'lock', 'under', 'inside']) {
+    for (const key of ['fade', 'lock', 'under', 'inside', 'flip', 'lift']) {
       const chip = $(`#${key}Open`), i = have.indexOf(key), x = at && at[0] - 50 * k * (i + 1);
       chip.hidden = tiny || i < 0 || x < Math.max(r.x, 4);
       if (!chip.hidden) Object.assign(chip.style, { left: `${x}px`, top: `${at[1] + board.offsetTop}px`, transform: `scale(${k})`, transformOrigin: 'top left' });
@@ -597,10 +622,11 @@
       chip.setAttribute('aria-label', says);
       chip.setAttribute('aria-pressed', String(!!on));
     }
+    $('#flipOpen').setAttribute('aria-pressed', String(layers.backUp(s)));
     $('#insideOpen').setAttribute('aria-pressed', String(!!s && inside === s.id));
     $('#underOpen').setAttribute('aria-pressed', String(!!s && !!s.rect.model));
     const grip = $('#grip'), corner = s && !r.folded && r.w >= (s.kind === 'view' ? 290 : 120) && [r.x + r.w, r.body.y + r.body.h];
-    grip.hidden = !corner || corner[0] < 48 || corner[1] < 48 || corner[0] > v.w || corner[1] > v.h || max;
+    grip.hidden = !corner || corner[0] < 48 || corner[1] < 48 || corner[0] > v.w || corner[1] > v.h || max || layers.any();
     if (!grip.hidden) Object.assign(grip.style, { left: `${corner[0] - 48}px`, top: `${corner[1] - 48 + board.offsetTop}px` });
     // While the drawing is being moved in its frame
     const on = inside && (max ? maxSheet() : active()), bar = $('#insideBar');
@@ -643,21 +669,21 @@
   function insideChip(s) {
     if (!isDrawing(s) || !loaded(O.stack(shownSheets(), s))) return;
     settleInput();
+    if (layers.backUp(s)) layers.flip(s, false);
     inside = inside === s.id ? null : s.id;
     modelOnly = false;
     raise(s); draw();
   }
   // Turning the model on also opens the ✥ bar, ready to place it under the lines already drawn.
   function showUnder(s, on) {
-    const layers = O.stack(shownSheets(), s);
-    if (!canUnder(s) || !loaded(layers)) { panels(); return; }
+    if (!canUnder(s) || !loaded(O.stack(shownSheets(), s))) { panels(); return; }
     settleInput();
     s.rect = Object.assign({}, s.rect, { model: on });
     if (!on) { delete s.rect.model; if (inside === s.id) inside = null; } else {
       const model = current().model, win = V.growWindow(model, { kind: s.kind, win: s.win, rect: B.dims(s) });      // all of it in sight, placed by hand or not
       for (const q of together(s)) { q.win = Object.assign({}, win); cache.delete(q.id); touch(q); }
       if (!model.parts.length) toast('Nothing is built yet, so there is no model to show.');
-      else { inside = s.id; modelOnly = together(s).some((q) => (q.strokes || []).length); }
+      else { inside = s.id; modelOnly = together(s).some(V.marks.any); }
     }
     cache.delete(s.id);
     raise(s); touch(s); panels(); draw();
@@ -667,22 +693,23 @@
   function moveInside(from, du, dv, k, about) {
     for (const [q, win] of from) {
       q.win = F.shift(win, du, dv, k, about);
-      if (from.strokes) q.strokes = F.carry(from.strokes.get(q), win, q.win);
+      if (from.strokes) { q.strokes = F.carry(from.strokes.get(q), win, q.win); q.rect = V.marks.carryRect(from.rects.get(q), win, q.win); }
       if (!q.rect.hand) q.rect = Object.assign({}, q.rect, { hand: true });
     }
     draw();
   }
   function windowsOf(s) {
     const all = together(s), from = new Map(all.map((q) => [q, Object.assign({}, q.win)]));
-    if (inside && modelOnly) from.strokes = new Map(all.map((q) => [q, q.strokes || []]));
+    if (inside && modelOnly) { from.strokes = new Map(all.map((q) => [q, q.strokes || []])); from.rects = new Map(all.map((q) => [q, q.rect])); }
     return from;
   }
   function centre(s) {
     const all = together(s), d = B.dims(s), boxes = [];
     for (const q of all) {
       q.rect = Object.assign({}, q.rect); delete q.rect.hand;
-      const marks = (q.strokes || []).flatMap((x) => x.pts);
+      const marks = (q.strokes || []).concat(V.marks.back(q)).flatMap((x) => x.pts);
       if (current().model.parts.length && q.rect.model && canUnder(q)) boxes.push(V.defaultWindow(current().model, q));
+      for (const p of q.rect.pics || []) boxes.push({ u0: p.u, v0: p.v, w: p.w, h: p.h });
       if (marks.length) { const us = marks.map((p) => p[0]), vs = marks.map((p) => p[1]), at = [us, vs].map((n) => n.reduce((m, x) => [Math.min(m[0], x), Math.max(m[1], x)], [Infinity, -Infinity])); boxes.push({ u0: at[0][0], v0: at[1][0], w: at[0][1] - at[0][0], h: at[1][1] - at[1][0] }); }
     }
     const win = F.cover(boxes.length ? boxes : [V.defaultWindow(current().model, s)], d.w / d.h);
@@ -724,13 +751,22 @@
   // The fold control at the right of a title: at least 44 px for a finger, reaching above a thin title.
   // A tiny sheet has none (use the Sheets panel); a folded one unfolds from its control or a second tap.
   const foldable = (r) => r.w >= 96 && r.bar >= 12;
+  // Bottom first, as they are painted: a test lies over its whole stack, and a sheet being turned over is on top.
+  function inOrder(list) {
+    const all = B.ordered(list), tests = all.filter((s) => s.rect.test), out = all.filter((s) => !s.rect.test);
+    for (const t of tests) { const under = O.stack(shownSheets(), t).filter((q) => !q.rect.test); out.splice(Math.max(...under.map((q) => out.indexOf(q))) + 1, 0, t); }
+    const turned = out.find((s) => layers.turnOf(s));
+    return turned ? out.filter((s) => s !== turned).concat(turned) : out;
+  }
   function hit(x, y) {
+    if (layers.raised()) { const s = layers.layerAt(x, y); return s ? { sheet: s, rect: screenRect(s), bar: false, layer: true } : null; }
     if (max) {                                       // only the maximized sheet: no titles, no carrying, no folding
       const s = maxSheet(), r = s && screenRect(s);
       return r && x >= r.x && x <= r.x + r.w && y >= r.body.y && y <= r.body.y + r.h ? { sheet: s, rect: r, bar: false } : null;
     }
-    const list = B.ordered(shownSheets()).reverse();           // the top sheet first
+    const list = inOrder(shownSheets()).reverse();             // the top sheet first
     for (let s of list) {
+      if (s.rect.test) s = drawingOf(s);
       const r = screenRect(s), base = r.y + r.bar;
       if (foldable(r) && x >= r.x + r.w - 44 && x <= r.x + r.w && y >= Math.min(r.y, base - 44) && y <= base) return { sheet: s, rect: r, bar: true, control: true };
       const on = active();                            // a 3-D view laid over the drawing in use lets the Pencil through
@@ -742,24 +778,36 @@
   const toInches = (s, r, x, y) => [s.win.u0 + (x - r.body.x) * s.win.w / r.body.w, s.win.v0 + (y - r.body.y) * s.win.w / r.body.w];
   function fit(list) {
     if (max) { state.view = V.max.fit(maxSheet().rect, size()); changed(false); return; }
-    if (!list.length) return;
-    const { x0, y0, x1, y1 } = B.bounds(list);
+    if (list.length) fitBox(B.bounds(list));
+  }
+  function fitBox({ x0, y0, x1, y1 }) {
     const v = size();
     const z = Math.min((v.w - 24) / (x1 - x0), (v.h - 100) / (y1 - y0));
     state.view = { z, x: x0 - (v.w / z - (x1 - x0)) / 2, y: y0 - (v.h / z - (y1 - y0)) / 2 + 22 / z }; // the tools sit along the bottom
     changed(false);
   }
 
+  // The Fit button: every sheet; pressed again, the whole table.
+  function fitAll() {
+    const was = JSON.stringify(state.view);
+    fit(shownSheets());
+    if (!max && JSON.stringify(state.view) === was) fitBox(V.table.want(shownSheets()));
+  }
+
   // ---------- painting ------------------------------------------------------
   // Paints a sheet's body (not its title) into box, at the given level of detail.
-  function paintBody(c, s, box, lv, opaque) {
+  // opaque: a stored picture, on plain paper. behind: seen from the back (the caller has turned the page over).
+  function paintBody(c, s, box, lv, opaque, behind) {
     if (!s.win) return;
+    const strong = opaque ? 1 : F.paper(s.rect), film = !!s.rect.test;         // tracing paper: what lies under shows
     c.save();
-    c.beginPath(); c.rect(box.x, box.y, box.w, box.h); c.clip();
-    c.fillStyle = V.PAPER;
-    c.globalAlpha = opaque ? 1 : F.paper(s.rect);          // tracing paper: what lies under shows
-    c.fillRect(box.x, box.y, box.w, box.h);
-    c.globalAlpha = opaque ? 1 : F.ink(s.rect);
+    if (opaque || s.kind === 'view') {
+      c.beginPath(); c.rect(box.x, box.y, box.w, box.h); c.clip();
+      c.fillStyle = V.PAPER;
+      c.globalAlpha = strong;
+      c.fillRect(box.x, box.y, box.w, box.h);
+    } else V.look.lay(c, s, box, film ? 0.16 : strong, V.revision(state.entries));      // with its texture, inside its torn edge
+    c.globalAlpha = opaque || film ? 1 : F.ink(s.rect);
     const w = worldOf(s);
     if (lv === 'paper') { /* the live 3-D goes on top */ }
     else if (s.kind === 'view') {
@@ -767,13 +815,20 @@
         c.drawImage(stillOf(s, w, box.w * (c === ctx ? dpr : 1), opaque), box.x, box.y, box.w, box.h);
       } else { c.fillStyle = V.INK; c.font = '14px system-ui'; c.fillText('3-D is not available in this browser.', box.x + 12, box.y + 24); }
     } else {
+      if (!behind) V.look.shading(c, s, box);         // the back shows through a little
+      const ink = c.globalAlpha;
+      if (ins) ins.paint(c, s, box, opaque);          // pictures go under the grid and the lines, so a drawing can be traced over
+      c.globalAlpha = ink;
+      V.look.ghosts(c, s, box);
       const under = !!s.rect.model;                  // the model shows under a drawing only when asked for
-      let lines = V.derive(under ? w.model : V.emptyModel(), s);              // a layer leaves the grid and axis names to the sheet below
+      let lines = film ? [] : V.derive(under ? w.model : V.emptyModel(), s);              // a layer leaves the grid and axis names to the sheet below
       if (O.base(shownSheets(), s)) lines = lines.filter((p) => p.k !== 'grid' && p.k !== 'label');
       V.paintDrawing(c, lines, s.win, box, { level: lv, marked: w.marked });
       if (under && w.ghostIds.size) V.paintDrawing(c, V.derive(w.ghost, s).filter((p) => w.ghostIds.has(p.id)), s.win, box, { level: lv, ghost: true });
       V.paintStrokes(c, s.strokes || [], s.win, box);
-      if (s.kind === 'sheet' && !(s.strokes || []).length && lv !== 'card' && !s.rect.see) hint(c, box, ['Draw here.', 'Then say “this is a plan” or “this is an elevation”.']);
+      if (film) bench.paint(c, s, box, lv, c === ctx && !opaque);
+      if (behind) { V.look.veil(c, s, box, 0.62, V.revision(state.entries)); c.globalAlpha = 1; V.look.shading(c, s, box, true); }
+      if (s.kind === 'sheet' && !behind && !V.marks.back(s).length && !(s.strokes || []).length && !(s.rect.pics || []).length && lv !== 'card' && !s.rect.see) hint(c, box, ['Draw here.', 'Then say “this is a plan” or “this is an elevation”.']);
     }
     if (s.kind === 'view' && !w.model.parts.length && lv !== 'card' && lv !== 'paper') hint(c, box, ['Nothing built yet.']);
     c.restore();
@@ -837,25 +892,32 @@
     const v = size(), z = state.view.z;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingQuality = 'high';
-    ctx.fillStyle = '#e9e2d3';
-    ctx.fillRect(0, 0, v.w, v.h);
-    // dot grid on the board
-    const step = 80 * z > 18 ? 80 * z : 320 * z;
-    ctx.fillStyle = '#c9c0ac';
-    for (let x = ((-state.view.x * z) % step + step) % step; x < v.w; x += step) for (let y = ((-state.view.y * z) % step + step) % step; y < v.h; y += step) ctx.fillRect(x - 1, y - 1, 2, 2);
+    layers.step();
+    const edges = V.table.want(shownSheets());         // the table grows as a sheet comes near its edge, and draws back
+    if (!table) table = edges; else if (V.table.ease(table, edges, calm.matches ? 1 : 0.2)) draw();
+    V.table.draw(ctx, table, v, state.view, prefs.table, !!max, max ? '' : inHand(), dpr);
     let live3d = null;
     const seen = new Set(), near = new Set(), bars = [];
     const carried = gesture && gesture.kind === 'inside' ? O.stack(shownSheets(), gesture.s) : [];
     if (turnedId !== state.active) turnedId = null;
     const used = active(), usedStack = !max && used && !used.rect.deleted && !used.rect.archived ? O.stack(shownSheets(), used) : [];
-    for (const s of B.ordered(max ? maxStack() : shownSheets())) {      // bottom first
+    const aloft = gesture && gesture.kind === 'sheet' && gesture.moved ? O.stack(shownSheets(), gesture.s) : [];      // carried: a deeper shadow
+    const mainStack = max ? maxStack() : usedStack;
+    for (const s of inOrder(max ? maxStack() : shownSheets())) {        // bottom first
       const r = screenRect(s);
       if (!onScreen(r)) continue;
       seen.add(s.id);
-      const lv = max || carried.includes(s) ? 'live' : level(s, r);         // maximized is always drawn from the lines, so it stays crisp
+      if (layers.inStack(s)) { near.add(s.id); if (s.partial) fetchSheet(s); continue; }      // painted last, standing apart
+      const film = !!s.rect.test, turn = film ? null : layers.turnOf(s);
+      const lv = max || turn || carried.includes(s) || (film && mainStack.includes(s)) ? 'live' : level(s, r);         // maximized is always drawn from the lines, so it stays crisp
       if (lv !== 'card') near.add(s.id);
       const on = s.id === (max ? maxSheet().id : state.active);
-      if (!s.rect.see && !max) { ctx.fillStyle = 'rgba(45,42,38,0.18)'; ctx.fillRect(r.x + 4, r.y + 5, r.w, r.bar + r.h); }
+      if (turn) { ctx.save(); ctx.translate(r.x + r.w / 2, 0); ctx.scale(turn.sx, 1); ctx.translate(-r.x - r.w / 2, 0); }
+      if (!max && !film) {                          // every sheet has a small shadow; lifted, a deeper one
+        const over = O.base(shownSheets(), s), many = over ? 0 : O.stack(shownSheets(), s).filter((q) => !q.rect.test).length - 1;
+        if (!over || turn) V.look.shadow(ctx, r.x, r.y, r.w, r.bar + r.h, z, turn ? 1 + 6 * (1 - turn.sx) : aloft.includes(s) ? 6 : 0.7 + many * 0.5);
+        if (many && !r.folded) V.look.pile(ctx, r.x, r.y, r.w, r.bar + r.h, z, many);
+      }
       let note = '';
       if (s.partial && lv === 'live' && !r.folded) fetchSheet(s);
       if (r.folded) { /* only its name: nothing is painted, built or fetched */ }
@@ -872,6 +934,10 @@
           live3d = { s, r };
           if (liveId !== s.id) wake();
           paintBody(ctx, s, r.body, Date.now() > restAt ? 'live' : 'paper');       // left alone, it is a picture too
+        } else if (turn && turn.back) {              // the page turned over: left is right
+          ctx.save(); ctx.translate(2 * r.body.x + r.body.w, 0); ctx.scale(-1, 1);
+          paintBody(ctx, s, r.body, 'live', false, true);
+          ctx.restore();
         } else paintBody(ctx, s, r.body, 'live');
       } else {
         const held = cache.get(s.id) || {}, have = held[lv], stand = have || held.card;
@@ -882,19 +948,20 @@
           if (!queue.some((q) => q.id === s.id && q.lv === lv)) queue.push({ id: s.id, lv });
         }
       }
+      if (film) continue;                            // it has no title of its own: see the bar at the top
       if (s.kind === 'view' && !r.folded && r.w >= 180 && (max || !B.covered(shownSheets(), s))) bars.push(barOf(s, r));
       if (max) {                                     // no title bar: the bar at the top names the sheet
-        ctx.strokeStyle = '#2d2a26';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(r.x, r.body.y, r.w, r.h);
+        if (s.kind === 'view') { ctx.strokeStyle = '#2d2a26'; ctx.lineWidth = 1.5; ctx.strokeRect(r.x, r.body.y, r.w, r.h); }
+        if (turn) ctx.restore();
         continue;
       }
       // title bar
       ctx.fillStyle = on ? '#2d2a26' : '#f4efe2';
       ctx.fillRect(r.x, r.y, r.w, r.bar);
       ctx.strokeStyle = '#2d2a26';
-      ctx.lineWidth = on ? 3 : 1.5;
-      ctx.strokeRect(r.x, r.y, r.w, r.bar + r.h);
+      ctx.lineWidth = on ? 2.5 : 1;
+      if (s.kind === 'view' || r.folded || s.partial) ctx.strokeRect(r.x, r.y, r.w, r.bar + r.h);
+      else { ctx.strokeRect(r.x, r.y, r.w, r.bar); if (on) V.look.rim(ctx, s, r.body, '#2d2a26', 2.5, V.revision(state.entries), !!(turn && turn.back)); }
       const font = Math.min(Math.max(15 * z, 9), 18);
       const mid = r.y + r.bar / 2, control = foldable(r) ? Math.min(Math.max(r.bar * 1.3, 22), 44) : 0;
       ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
@@ -917,7 +984,8 @@
         ctx.font = `600 ${font}px system-ui, sans-serif`;
         ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
       }
-      ctx.fillText(named(s) + O.note(shownSheets(), s) + tag + stale, left, mid);
+      const film1 = O.stack(shownSheets(), s).find((q) => q.rect.test);
+      ctx.fillText((turn && turn.back ? 'the back' : named(s)) + O.note(shownSheets(), s) + (film1 ? ` · ${film1.name.toLowerCase()}` : '') + tag + stale, left, mid);
       if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - control - room - 8 * z, mid); ctx.textAlign = 'left'; }
       ctx.restore();
       if (control) {
@@ -929,8 +997,14 @@
       }
       ctx.textBaseline = 'alphabetic';
       if (inside === s.id) { ctx.strokeStyle = '#e0962e'; ctx.lineWidth = 5; ctx.strokeRect(r.x + 3, r.body.y + 3, r.w - 6, r.h - 6); }
+      if (turn) ctx.restore();
     }
+    if (layers.raised()) { layers.paint(ctx); live3d = null; }
+    reading(ctx);
+    if (ins && layers.any()) ins.unpick();
+    if (ins) ins.overlay(ctx);                       // the picked picture: its outline, corner handle and bar
     place3d(live3d);
+    bench.place();
     maxControls();
     V.versions.bars($('#viewbars'), bars);
     B.trim(cache, shownSheets(), seen, near);
@@ -938,6 +1012,22 @@
     queue = queue.filter((q) => seen.has(q.id));
     paintMs = performance.now() - began;
     build();
+  }
+  // What the scale reads: a line with its length, until the next touch.
+  function reading(c) {
+    const m = measured, s = m && inUse();
+    if (!m || !s || s.id !== m.id || layers.any()) return;
+    const r = screenRect(s), k = r.body.w / s.win.w, P = (p) => [r.body.x + (p[0] - s.win.u0) * k, r.body.y + (p[1] - s.win.v0) * k], a = P(m.a), b = P(m.b), len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 4) return;
+    const n = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len], text = V.formatLength(Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]));
+    c.save();
+    c.strokeStyle = '#8a5a12'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]);
+    for (const q of [a, b]) { c.moveTo(q[0] - n[0] * 9, q[1] - n[1] * 9); c.lineTo(q[0] + n[0] * 9, q[1] + n[1] * 9); }
+    c.stroke();
+    c.font = '700 16px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const w = c.measureText(text).width + 18, x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2 - 26;
+    c.fillStyle = '#ffe3a8'; c.lineWidth = 1.5; c.strokeStyle = '#2d2a26'; c.beginPath(); c.roundRect(x - w / 2, y - 14, w, 28, 8); c.fill(); c.stroke(); c.fillStyle = '#2d2a26'; c.fillText(text, x, y + 1);
+    c.restore();
   }
   // The one live 3-D view sits over the active 3-D sheet. Twenty seconds after the last touch it rests: the board
   // shows its picture and the live one gives its memory back. The next touch wakes it.
@@ -1084,22 +1174,40 @@
   function startStroke(e, h) {
     const s = h.sheet;
     if (state.active !== s.id) { state.active = s.id; panels(); }
-    if (tool === 'erase') { gesture = { kind: 'erase', id: e.pointerId, s }; erase(e, s); return; }
+    const [x, y] = at(e), does = doing();
+    if (layers.backUp(s)) {                          // on the back there is only shading, so no line can be harmed
+      gesture = { kind: 'back', id: e.pointerId, s };
+      layers.down(s, x, y, does === 'erase' || does === 'cut');
+      return;
+    }
+    if (does === 'erase' || does === 'cut' || does === 'dust') { gesture = { kind: does, id: e.pointerId, s, gone: [], trail: [] }; rubOut(e, gesture); return; }
+    if (does === 'measure') { const p = toInches(s, screenRect(s), x, y); measured = { id: s.id, a: p, b: p }; gesture = { kind: 'measure', id: e.pointerId, s }; draw(); return; }
     if (!s.strokes.length) s.made_at = V.revision(state.entries);
-    const take = V.voice.current();
-    stroke = { id: e.pointerId, s, ink: { id: uid('st'), pts: [], t: take ? take.ms() : null, take: take ? take.id : null } };
+    const take = V.voice.current(), with_ = V.tools.TOOLS[tool] && V.tools.TOOLS[tool].ink ? tool : lead;
+    stroke = { id: e.pointerId, s, does, from: [x, y], ink: { id: uid('st'), pts: [], t: take ? take.ms() : null, take: take ? take.id : null } };
+    if (with_) stroke.ink.tool = with_;               // none for the red pencil, as it always was
     addPoint(e);
   }
+  // What the tool in the hand does: draw, straight, smooth, erase, cut, dust or measure (js/tools.js).
+  const doing = () => (tool === 'erase' ? 'erase' : V.tools.known(tool) ? V.tools.TOOLS[tool].does : 'draw');
+  const inHand = () => (tool === 'pencil' ? 'red' : tool === 'erase' ? 'rubber' : tool === 'hand' ? '' : tool);
+  const grainOf = (s) => (screenRect(s).body.w / s.win.w > 100 ? 1000 : 100);        // zoomed right in, a finer grain of inches
   function addPoint(e) {
     const [x, y] = at(e), r = screenRect(stroke.s), p = toInches(stroke.s, r, x, y);
-    const fine = r.body.w / stroke.s.win.w > 100 ? 1000 : 100;        // zoomed right in, a finer grain of inches
-    stroke.ink.pts.push([Math.round(p[0] * fine) / fine, Math.round(p[1] * fine) / fine, e.pointerType === 'pen' ? Math.round(e.pressure * 100) / 100 : 0.5]);
-    if (stroke.ink.pts.length === 2) stroke.s.strokes.push(stroke.ink);
+    const fine = grainOf(stroke.s), near = (q) => [Math.round(q[0] * fine) / fine, Math.round(q[1] * fine) / fine].concat(q.slice(2));
+    const next = [p[0], p[1], e.pointerType === 'pen' ? Math.round(e.pressure * 100) / 100 : 0.5], pts = stroke.ink.pts;
+    if (stroke.does === 'straight' && pts.length) { if (!stroke.in && Math.hypot(x - stroke.from[0], y - stroke.from[1]) < 3) return; stroke.ink.pts = V.tools.straight(pts[0], next).map(near); } else pts.push(near(next));
+    if (stroke.ink.pts.length >= 2 && !stroke.in) { stroke.in = true; stroke.s.strokes.push(stroke.ink); }
     draw();
   }
   function endStroke() {
     if (!stroke) return;
-    if (stroke.ink.pts.length >= 2) { stroke.s.status = 'draft'; touch(stroke.s); panels(); }
+    const { s, ink, does } = stroke, r = screenRect(s), k = r.body.w / s.win.w, p0 = ink.pts[0];
+    if (p0 && ink.pts.every((q) => Math.hypot(q[0] - p0[0], q[1] - p0[1]) * k < 5) && bench.tap(p0)) { dropStroke(); draw(); return; }      // a tap picks a line for the test
+    if (ink.pts.length >= 2) {
+      if (does === 'smooth') { const f = grainOf(s); ink.pts = V.tools.smooth(ink.pts).map((q) => [Math.round(q[0] * f) / f, Math.round(q[1] * f) / f, q[2]]); }
+      s.status = 'draft'; touch(s); panels();
+    }
     stroke = null;
     draw();
   }
@@ -1107,19 +1215,36 @@
     if (stroke) stroke.s.strokes = stroke.s.strokes.filter((x) => x !== stroke.ink);
     stroke = null;
   }
-  function erase(e, s) {
-    const [x, y] = at(e), r = screenRect(s), p = toInches(s, r, x, y), near = 10 * s.win.w / r.body.w;
-    const hits = (q) => q.pts.some((a, i) => {
-      const b = q.pts[i + 1] || a, dx = b[0] - a[0], dy = b[1] - a[1];
-      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
-      return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) < near;
-    });
-    const left = s.strokes.filter((q) => !hits(q));
-    if (left.length !== s.strokes.length) { s.strokes = left; touch(s); draw(); panels(); }
+  // Rubbing out: whole lines with the eraser, only what is touched with the shield, old ghosts with the brush.
+  function rubOut(e, g) {
+    const [x, y] = at(e), s = g.s, r = screenRect(s), p = toInches(s, r, x, y), per = s.win.w / r.body.w;
+    if (g.kind === 'dust') { if (V.marks.dust(s, p, 26 * per)) { touch(s); draw(); } return; }
+    if (g.kind === 'cut') {
+      const { list, cut } = V.tools.cut(s.strokes, p, 7 * per);
+      if (!cut) return;
+      s.strokes = list; g.trail.push(p);
+    } else {
+      const left = s.strokes.filter((q) => V.tools.distance(p, q.pts) >= 10 * per);
+      if (left.length === s.strokes.length) return;
+      g.gone.push(...s.strokes.filter((q) => !left.includes(q)));
+      s.strokes = left;
+    }
+    touch(s); draw(); panels();
+  }
+  // The end of a gesture that changes a sheet. drop: a second finger came down, so a mark just begun goes again.
+  function endGesture(drop) {
+    const g = gesture;
+    if (!g) return;
+    if (g.kind === 'back') layers.up(drop);
+    if (g.kind === 'dry' && bench.dragging()) bench.up();
+    const gone = g.kind === 'cut' && g.trail.length ? [{ pts: g.trail }] : g.gone || [];
+    if (gone.length) { V.marks.worn(g.s, { erased: gone }); touch(g.s); draw(); }      // rubbing out leaves a ghost
   }
 
   function startPinch() {
+    if (ins) ins.settle();
     if (gesture && gesture.kind === 'sheet' && gesture.moved) touch(gesture.s);
+    endGesture(true);
     const [a, b] = [...pointers.values()];
     dropStroke();
     const s = inside && inUse();
@@ -1146,7 +1271,12 @@
       pointers.set(e.pointerId, [x, y]);
       if (pointers.size === 2) { startPinch(); return; }
     }
-    if (e.pointerType === 'pen') gesture = null;
+    if (e.pointerType === 'pen') { endGesture(true); gesture = null; }
+    if (measured) { measured = null; draw(); }
+    if (layers.raised()) { gesture = { kind: 'pan', id: e.pointerId, from: [x, y], v: Object.assign({}, state.view), h, moved: false }; return; }
+    const test = h && !h.bar && !layers.any() && bench.current();
+    if (test && O.stack(shownSheets(), h.sheet).includes(test) && bench.down(toInches(h.sheet, h.rect, x, y))) { gesture = { kind: 'dry', id: e.pointerId, s: h.sheet }; return; }
+    if (ins && !(h && layers.backUp(h.sheet)) && ins.down(e, [x, y], h)) return;      // a picture being moved or picked (js/insert.js)
     const draws = e.pointerType === 'pen' || (e.pointerType === 'mouse' && e.button === 0) || (e.pointerType === 'touch' && prefs.fingerDraw && !penSeen);
     if (h && h.bar && h.sheet.rect.lock) return;   // locked: it does not move
     if (h && h.bar) { gesture = { kind: 'sheet', id: e.pointerId, s: h.sheet, from: [x, y], rect: Object.assign({}, h.sheet.rect), control: h.control, moved: false }; return; }
@@ -1162,6 +1292,8 @@
   board.addEventListener('pointermove', (e) => {
     const [x, y] = at(e);
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [x, y]);
+    chest.follow(e, true);
+    if (ins && ins.move(e, [x, y])) return;
     if (stroke && e.pointerId === stroke.id) { (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(addPoint); return; }
     const g = gesture;
     if (!g) return;
@@ -1184,7 +1316,10 @@
       state.view = { z, x: g.v.x + g.c[0] / g.v.z - c[0] / z, y: g.v.y + g.c[1] / g.v.z - c[1] / z };
       draw();
     } else if (g.id === e.pointerId) {
-      if (g.kind === 'erase') { erase(e, g.s); return; }
+      if (g.kind === 'erase' || g.kind === 'cut' || g.kind === 'dust') { rubOut(e, g); return; }
+      if (g.kind === 'back') { layers.move(x, y); return; }
+      if (g.kind === 'dry') { bench.move(toInches(g.s, screenRect(g.s), x, y)); return; }
+      if (g.kind === 'measure') { measured.b = V.tools.straight(measured.a, toInches(g.s, screenRect(g.s), x, y))[1]; draw(); return; }
       if (Math.hypot(x - g.from[0], y - g.from[1]) > 6) g.moved = true;
       if (!g.moved) return;
       if (g.kind === 'pan') { state.view = { z: g.v.z, x: g.v.x - (x - g.from[0]) / g.v.z, y: g.v.y - (y - g.from[1]) / g.v.z }; draw(); }
@@ -1198,7 +1333,9 @@
   });
   function lift(e) {
     pointers.delete(e.pointerId);
+    chest.follow(e, true);
     if (stroke && e.pointerId === stroke.id) { endStroke(); return; }
+    if (ins && ins.lift(e)) return;
     const g = gesture;
     if (!g) return;
     if (g.kind === 'inside') {
@@ -1210,8 +1347,21 @@
     }
     if (g.kind === 'pinch') { if (pointers.size < 2) { gesture = null; save(); } return; }
     if (g.id !== e.pointerId) return;
+    endGesture();
     gesture = null;
-    if (g.kind === 'sheet' && g.moved) { raise(g.s); O.stack(shownSheets(), g.s).forEach(touch); draw(); return; }
+    if (['erase', 'cut', 'dust', 'back', 'dry', 'measure'].includes(g.kind)) return;
+    if (g.kind === 'sheet' && g.moved) { raise(g.s); O.stack(shownSheets(), g.s).forEach((q) => { if (isDrawing(q) && !q.rect.test) V.marks.worn(q, { moved: 1 }); touch(q); }); draw(); return; }
+    if (!g.moved && e.type === 'pointerup' && layers.raised()) {      // a tap on a lifted layer takes it up; the stack lies down again
+      if (g.h) { state.active = drawingOf(g.h.sheet).id; panels(); }
+      layers.flat();
+      return;
+    }
+    if (!g.moved && e.type === 'pointerup' && !g.h && !max) {         // a tap on the table picks up what lies there
+      const b = [state.view.x + g.from[0] / state.view.z, state.view.y + g.from[1] / state.view.z], got = state.view.z >= 0.09 && V.table.touch(table, b, 14 / state.view.z);
+      if (got === 'chest') chest.show(true); else if (got) { pick(got); if (tool !== 'pencil' || got === 'red') toast(`${V.tools.TOOLS[got].name}. ${V.tools.TOOLS[got].say}.`); }
+      if (got) return;
+    }
+    if (!g.moved && g.h && !g.h.bar && e.type === 'pointerup' && isDrawing(g.h.sheet) && bench.current() && O.stack(shownSheets(), g.h.sheet).includes(bench.current()) && bench.tap(toInches(g.h.sheet, g.h.rect, g.from[0], g.from[1]))) return;
     if (g.kind === 'sheet' && g.control) { if (e.type === 'pointerup') fold(g.s); return; }
     const s = g.kind === 'sheet' ? g.s : g.h && g.h.sheet;
     if (!g.moved && s && e.type === 'pointerup') {          // a tap chooses a sheet; a second tap fills the screen with it
@@ -1228,6 +1378,7 @@
   }
   board.addEventListener('pointerup', lift);
   board.addEventListener('pointercancel', lift);
+  board.addEventListener('pointerleave', () => chest.drop());
   board.addEventListener('contextmenu', (e) => e.preventDefault());
   let wheelTimer = 0;
   board.addEventListener('wheel', (e) => {
@@ -1277,7 +1428,7 @@
     s.speech = add(s.speech, full.speech, (x) => `${x.take}|${x.t}|${x.text}`);
     s.takes = add(s.takes, full.takes, (x) => x.id);
     s.note = s.note || full.note || '';
-    s.rect = V.mergeFlags(s.rect, full.rect);                // archived elsewhere since we last looked
+    s.rect = Object.assign(V.mergeFlags(s.rect, full.rect), V.pics.mergeRect(s.rect, full.rect), V.marks.mergeRect(s.rect, full.rect));   // archived elsewhere since we last looked; pictures from both sides
     s.reply = full.reply || s.reply;
     if (!s.def && full.def) Object.assign(s, { kind: full.kind, name: full.name, def: full.def, win: full.win });
     if (Date.parse(full.updated_at) > Date.parse(s.updated)) s.status = full.status;
@@ -1314,7 +1465,7 @@
     // A deleted sheet: remove its recordings, then send a row with nothing in it but the mark.
     for (const s of st.sheets.filter((x) => x.dirty && V.sheetDeleted(x))) {
       const full = await cloud.getSheet(s.id);
-      const takes = [...new Set((s.purge || []).concat(((full && full.takes) || []).map((k) => k.id)))];
+      const takes = [...new Set((s.purge || []).concat(((full && full.takes) || []).map((k) => k.id), V.pictureFiles(full && full.rect)))];
       const left = [];
       for (const t of takes) if (!(await dropAudio(s.id, t))) left.push(t);
       await forget(takes);
@@ -1334,6 +1485,7 @@
     }
     for (const s of st.sheets.filter((x) => x.dirty && !x.partial && !V.sheetDeleted(x))) {
       const before = s.updated;
+      if (ins) await ins.sync(s, cloud);             // pictures: uploads, and bucket files of removed ones (before the row goes)
       const r = row(s, st);
       await cloud.pushSheet(r);
       for (const k of s.takes.filter((x) => !x.sent)) {
@@ -1541,7 +1693,9 @@
     const drawing = !!s && isDrawing(s) && !s.partial;
     $('#sheetName').textContent = !s ? 'No sheet' : s.letter ? `Sheet ${title(s)}` : s.name;
     if (s && document.activeElement !== note) note.value = s.note || '';
-    for (const id of ['#note', '#define', '#grid']) $(id).disabled = !drawing;
+    for (const id of ['#note', '#define', '#grid', '#paper', '#flipSheet', '#testRain', '#testSag']) $(id).disabled = !drawing;
+    if (drawing) $('#paper').value = V.look.paperOf(s);
+    $('#liftSheets').disabled = !canLift();
     const label = $('#rename');
     label.disabled = !s || !!s.partial;
     if (document.activeElement !== label) label.value = s ? s.name : '';
@@ -1561,11 +1715,11 @@
     $('#talk').setAttribute('aria-pressed', String(on));
     $('#heard').replaceChildren(...((s && s.speech) || []).map((w) => el('li', null, w.text)));
     $('#takes').replaceChildren(...((s && s.takes) || []).map((k, i) => button(`▶ Recording ${i + 1} (${Math.round(k.ms / 1000)} s)`, () => play(k.id))));
-    B.list($('#sheetList'), shownSheets(), state.active, (s) => title(s) + O.note(shownSheets(), s), sheetActions);
+    B.list($('#sheetList'), papers(), state.active, (s) => title(s) + O.note(shownSheets(), s), sheetActions);
     renderOverlay();
-    $('#sheetCount').textContent = ` (${shownSheets().length})`;
+    $('#sheetCount').textContent = ` (${papers().length})`;
     $('#archiveSheet').disabled = $('#deleteSheet').disabled = !s;
-    const away = state.sheets.filter((q) => V.sheetArchived(q));
+    const away = state.sheets.filter((q) => V.sheetArchived(q) && !q.rect.test);
     $('#archivedSheetsBox').hidden = !away.length;
     $('#archivedSheets').replaceChildren(...B.byName(away).map((q) => el('li', null, el('span', null, title(q)), el('div', { class: 'row' },
       button('Restore', () => archiveSheet(q, false).catch(fail), { 'data-restore': q.id }),
@@ -1599,6 +1753,7 @@
     $('#allVersions').hidden = rev < 5;
     $('#allVersions').textContent = allVersions ? 'Show the last 5' : `Show all (${rev + 1})`;
     noteList();
+    if (chest) chest.refresh();
     $('#back').hidden = viewRev === null;
     $('#undoModel').disabled = !rev;
   }
@@ -1606,11 +1761,56 @@
   // ---------- controls ---------------------------------------------------------
   function setTool(t) {
     tool = t;
+    if (t === 'pencil') lead = ''; else if (V.tools.known(t) && V.tools.TOOLS[t].ink) lead = t;      // what the triangle and the curve draw with
+    if (measured) measured = null;
     for (const b of document.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === t));
+    chest.refresh();
+    draw();
+  }
+  // A tool from the table, the toolchest or my five buttons. Picked again, it goes back and the red pencil comes up.
+  function pick(id) {
+    const t = V.tools.TOOLS[id], to = t.does === 'pencil' ? 'pencil' : t.does === 'erase' ? 'erase' : id;
+    setTool(to === tool ? 'pencil' : to);
+  }
+  const canLift = () => { const s = inUse(); return !!s && O.stack(shownSheets(), s).length > 1; };
+  function setPaper(type) {
+    const s = inUse();
+    if (!s || !canFlip(s)) return;
+    s.rect = Object.assign({}, s.rect, { paper: type });
+    touch(s); panels(); draw();
+  }
+  function flipSheet() {
+    const s = inUse();
+    if (!s) return;
+    settleInput(); inside = null;
+    if (s.rect.folded) fold(s);
+    layers.flip(s);
+    if (s.id !== state.active) state.active = s.id;
+  }
+  function liftSheets() { const s = inUse(); if (s) { settleInput(); inside = null; if (s.rect.folded) fold(s); layers.lift(s); } }
+  // A test laid over the drawing in use. One at a time: another kind takes its place.
+  function addTest(kind) {
+    const s = inUse();
+    if (!s || !canFlip(s)) { toast('Choose a drawing first, then lay a test over it.'); return null; }
+    if (!loaded(O.stack(shownSheets(), s))) return null;
+    settleInput(); layers.reset(); inside = null;
+    if (s.rect.folded) fold(s);
+    let t = O.stack(shownSheets(), s).find((q) => q.rect.test);
+    bench.stop();
+    if (!t) {
+      t = newSheet('sketch', s.rect.x, s.rect.y, `${prefs.invention}-${uid('test')}`);
+      t.win = Object.assign({}, s.win);
+      state.sheets.push(t);
+      O.lay(shownSheets().concat(t).filter((q, i, all) => all.indexOf(q) === i), t, s);
+    }
+    t.name = bench.NAMES[kind];
+    t.rect = Object.assign({}, t.rect, { named: true, test: bench.FRESH[kind]() });
+    cache.delete(t.id); touch(t); panels(); draw();
+    return t;
   }
   function wire() {
     for (const b of document.querySelectorAll('[data-tool]')) b.addEventListener('click', () => setTool(b.dataset.tool));
-    $('#undoStroke').addEventListener('click', () => { const s = active(); if (s && s.strokes.length) { s.strokes.pop(); touch(s); draw(); panels(); } });
+    $('#undoStroke').addEventListener('click', () => { const on = inUse(); if (layers.backUp(on)) { layers.undo(on); return; } if (ins && ins.undoRemove()) return; const s = active(); if (s && s.strokes.length) { s.strokes.pop(); touch(s); draw(); panels(); } });
     $('#addSheet').addEventListener('click', addSheet);
     $('#addView').addEventListener('click', () => addView());
     $('#foldOthers').addEventListener('click', foldOthers);
@@ -1656,7 +1856,14 @@
     $('#underlay').addEventListener('change', (e) => { const s = active(); if (s) showUnder(s, e.target.checked); });
     for (const b of document.querySelectorAll('[data-moves]')) b.addEventListener('click', () => { modelOnly = b.dataset.moves === 'model'; draw(); });
     $('#talk').addEventListener('click', () => record().catch(fail));
-    $('#fit').addEventListener('click', () => fit(shownSheets()));
+    $('#fit').addEventListener('click', fitAll);
+    $('#paper').addEventListener('change', (e) => setPaper(e.target.value));
+    $('#flipSheet').addEventListener('click', flipSheet);
+    $('#liftSheets').addEventListener('click', liftSheets);
+    $('#testRain').addEventListener('click', () => addTest('rain'));
+    $('#testSag').addEventListener('click', () => addTest('sag'));
+    $('#surfaces').replaceChildren(...Object.entries(V.table.SURFACES).map(([id, [name, colour]]) => button(name, () => { prefs.table = id; surfaces(); save(); draw(); }, { 'data-surface': id, style: `background:${colour}` })));
+    surfaces();
     $('#archiveSheet').addEventListener('click', () => archiveSheet(active(), true).catch(fail));
     $('#deleteSheet').addEventListener('click', () => askDeleteSheet(active()));
     $('#archiveProject').addEventListener('click', () => archiveProject(prefs.invention, true).catch(fail));
@@ -1730,19 +1937,23 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !$('#exportBox').hidden) { $('#exportBox').hidden = true; return; }
+      if (e.key === 'Escape' && chest.isOpen()) { chest.show(false); return; }
+      if (e.key === 'Escape' && layers.any()) { layers.flat(); layers.flip(inUse(), false); return; }
       if (e.key === 'Escape' && inside) { inside = null; draw(); return; }
       if (e.key === 'Escape') { if (max && $('#drawer').hidden && $('#confirm').hidden) unmax(); $('#drawer').hidden = true; }
       if (/^(input|textarea|select)$/i.test(e.target.tagName)) return;
       if (e.key === 'p') setTool('pencil');
       if (e.key === 'h') setTool('hand');
       if (e.key === 'e') setTool('erase');
-      if (e.key === 'f') fit(shownSheets());
+      if (e.key === 'f') fitAll();
+      const mine = V.tools.own(prefs.mine)[Number(e.key) - 1];
+      if (mine && !e.ctrlKey && !e.metaKey && !e.altKey) pick(mine);
     });
     for (const b of document.querySelectorAll('[data-do]')) b.addEventListener('click', () => {
       const s = inUse();
       if (!s) return;
       if (b.dataset.do !== 'fade') $('#fadeBox').hidden = true;
-      if (b.dataset.do === 'fade') fadeChip(s, b); else if (b.dataset.do === 'lock') lockChip(s); else if (b.dataset.do === 'under') showUnder(s, !s.rect.model); else insideChip(s);
+      if (b.dataset.do === 'flip') flipSheet(); else if (b.dataset.do === 'lift') liftSheets(); else if (b.dataset.do === 'fade') fadeChip(s, b); else if (b.dataset.do === 'lock') lockChip(s); else if (b.dataset.do === 'under') showUnder(s, !s.rect.model); else insideChip(s);
     });
     $('#fade').addEventListener('input', (e) => {
       const s = inUse();
@@ -1793,11 +2004,33 @@
     $('#maxClose').addEventListener('click', unmax);
     window.addEventListener('resize', () => { resize(); if (max && maxSheet()) state.view = V.max.fit(maxSheet().rect, size()); });
   }
+  function surfaces() { for (const b of document.querySelectorAll('[data-surface]')) b.setAttribute('aria-pressed', String(b.dataset.surface === V.table.surfaceOf(prefs.table))); }
   function account() {
     const on = cloud.signedIn();
     $('#signIn').hidden = on;
     $('#signedIn').hidden = !on;
     $('#finger').checked = prefs.fingerDraw;
+  }
+  // ---------- what a test sees of the drawings under it ----------------------------
+  const solidOf = (s) => (s.rect.model && canUnder(s) ? V.derive(current().model, s).filter((p) => p.k === 'poly') : []);
+  function testExtent(list) {
+    const us = [], vs = [], add = (p) => { us.push(p[0]); vs.push(p[1]); };
+    for (const s of list) {
+      (s.strokes || []).forEach((k) => k.pts.forEach(add));
+      solidOf(s).forEach((p) => p.pts.forEach(add));
+      for (const p of s.rect.pics || []) if (p.kind === 'detail') { add([p.u, p.v]); add([p.u + p.w, p.v + p.h]); }
+    }
+    return us.length ? [us, vs].map((n) => n.reduce((m, x) => [Math.min(m[0], x), Math.max(m[1], x)], [Infinity, -Infinity])).reduce((a, b) => [a[0], b[0], a[1], b[1]]) : null;
+  }
+  // Everything drawn, in black on nothing: what stops the water. thick: how wide a line is, in pixels.
+  function testSolids(list, c, win, box, thick) {
+    const k = box.w / win.w, path = (pts) => pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](box.x + (p[0] - win.u0) * k, box.y + (p[1] - win.v0) * k));
+    c.strokeStyle = c.fillStyle = '#000'; c.lineWidth = thick; c.lineCap = c.lineJoin = 'round';
+    for (const s of list) {
+      for (const q of s.strokes || []) { c.beginPath(); path(q.pts); c.stroke(); }
+      for (const p of solidOf(s)) { c.beginPath(); path(p.pts); c.closePath(); for (const h of p.holes || []) { path(h); c.closePath(); } c.fill('evenodd'); c.stroke(); }
+      if (ins) ins.paint(c, Object.assign({}, s, { win }), box, true, 'detail');
+    }
   }
   let shown = null;                              // the board's size last time, so its middle stays put
   function resize() {
@@ -1830,15 +2063,42 @@
     }
     document.body.classList.toggle('panel-closed', window.innerWidth < 900);
     $('#build').textContent = $('#build2').textContent = `v${BUILD}`;
+    layers = V.createLayers({
+      inUse, sheet: (id) => shownSheets().find((s) => s.id === id), stack: (s) => inOrder(O.stack(shownSheets(), s)), canFlip, loaded, size, title, paintBody, screenRect, toInches, touch, draw, uid, toast,
+      revision: () => V.revision(state.entries),
+    });
+    bench = V.createBench({
+      inUse, stack: (s) => inOrder(O.stack(shownSheets(), s)), screenRect, size, top: () => board.offsetTop, draw, touch, toast,
+      changedKey: testKey, extent: testExtent, solids: testSolids,
+      hidden: (t) => !!t.rect.folded || layers.any(), busy: () => !!stroke || !!(gesture && ['erase', 'cut', 'inside', 'pinch'].includes(gesture.kind)) || !!ins && ins.busy && ins.busy(),
+      remove: (t) => { V.wipe(t); after(t); },
+    });
+    chest = V.createChest({
+      own: () => V.tools.own(prefs.mine), keep: (ids) => { prefs.mine = V.tools.own(ids); save(); }, held: inHand, pick, toast,
+      sheet: () => { const s = inUse(); return s && canFlip(s) ? s : null; }, paper: setPaper, test: addTest, flip: flipSheet, lift: liftSheets, canLift,
+    });
     wire();
+    // What js/insert.js (pictures), js/detail.js (the sketch library) and js/splat.js (3-D splats) need from this page.
+    const geo = {
+      sheets: shownSheets, inUse, addSheet, together, screenRect, toInches, hit, cloud, touch, draw, toast, fail,
+      tool: () => tool, signedIn: () => cloud.signedIn(), boardTop: () => board.offsetTop, boardSize: size,
+      unfold: (s) => { if (s.rect.folded) fold(s); },
+      redraw: (s) => { if (s) cache.delete(s.id); draw(); },
+    };
+    ins = V.createInserts(geo);
+    ins.attach({
+      library: V.createLibrary ? V.createLibrary({ cloud, signedIn: () => cloud.signedIn(), insertDetail: ins.insertDetail, insertPicture: ins.insertPicture, toast }) : null,
+      splats: V.createSplats ? V.createSplats({ insertStill: ins.insertStill, updateStill: ins.updateStill, toast, store: V.store }) : null,
+    });
     setTool('pencil');
     resize();
     await open(prefs.invention);
+    ins.tidy();
     syncProjects();
     loadNotes().catch(fail);
     loadVersionLog();
     // for the browser tests
-    window.vellum = { askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
+    window.vellum = { layers, bench, chest, addTest, pick, setTool, tool: () => tool, table: () => table, inUse, hit, fitAll, inserts: ins, askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
   }
   start().catch(fail);
 })();

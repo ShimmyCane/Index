@@ -17,3 +17,21 @@
 - **A new kind of item changes old defaults.** Letting 3-D views be overlaid put one first in the "lay over" list; the older overlay test caught it.
 - **Read the notes again just before merging.** Two more had come in while the first seven were being built, and one changed how a feature just built should behave.
 - **Move the model under the drawing by re-reading the drawing.** An offset stored beside the strokes would make every size and touched part wrong for the AI. Giving the strokes new inches keeps one truth.
+
+## 2026-12-22 (1.1.0)
+- **Chain the privacy scan to the commit with `&&`.** Run as separate lines, the scan said BLOCK and the commit went ahead. It had not been pushed, so it was redone.
+- **One written contract before parallel builders.** The record's shape, the function names and who may touch which file, in one page. Three builders then worked in one folder without a conflict.
+- **A list copied before an upload is stale after it.** Writing it back undid whatever moved, came or went meanwhile. Change one item by its id instead.
+- **An old version that shares the data limits the new one.** Test both ways: the new field survives a visit to the old page, and a sheet made there opens in the new one.
+- **Sketch an idea so that it answers a touch.** A rain sketch that really runs showed that a drip groove alone still leaks 22% under the frame; the upturn stops it. A picture would have hidden that.
+- **Write the unit in the contract, then test one builder's number against the other's.** The library said a detail was 10 inches wide and the sheet made it 40: one builder multiplied real inches by the scale, and its own test expected the mistake.
+- **Test a dialog inside the real page.** Two windows used a `<header>` element and picked up the page's fixed header. Each had passed in a page of its own.
+
+## 2026-12-23 (1.1.0, the picks)
+- **Time the frame, not the script.** The page reported 0.6 ms a paint while each frame took 40 ms on a sharp screen: canvas work is done after the script returns. Read one pixel back to time it, at `deviceScaleFactor` 2, against the version before.
+- **What does not change should be a picture.** Enlarged patterns and gradients over the whole screen cost 25 ms a frame; the same table kept as a picture costs 2.
+- **An old test that fails may be the first to see it.** "Two strokes within 5 seconds" failed because drawing had become slow. Raising the 5 seconds would have hidden it.
+- **Moving an origin moves everything measured from it.** Defining a sheet moved its lines and left its photos. Put all that is measured from the origin in one function.
+- **Two answers need two rules.** For water a small gap is a hole; for telling inside from outside it must be closed. One grid for both gave wrong answers for one or the other.
+- **No figure, no answer.** Two boards had no stiffness worth trusting, so they are listed and disabled, not guessed.
+- **Check that things overlap, not that one is lower than another.** A layout check that assumed the gear sits at the foot of the page failed when it moved up a row, with nothing touching.
