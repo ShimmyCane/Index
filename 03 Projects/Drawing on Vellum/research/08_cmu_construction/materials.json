@@ -1,0 +1,219 @@
+{
+ "_meta": {
+  "units": "inches unless the entry says otherwise",
+  "confirmed_means": "a person or agent opened the source page and read the value there",
+  "note": "No page could be opened on 2026-12-24 (network). Every entry is confirmed: false. See notes.md."
+ },
+ "items": [
+  {
+   "id": "cmu_4",
+   "name": "4 in unit",
+   "nominal_in": {
+    "width": 4,
+    "height": 8,
+    "length": 16
+   },
+   "actual_in": {
+    "width": 3.625,
+    "height": 7.625,
+    "length": 15.625
+   },
+   "source": "https://angelusblock.com/resources/cmu-basics/dimensions-and-sizes/",
+   "support": "stated in search summary",
+   "confirmed": false
+  },
+  {
+   "id": "cmu_6",
+   "name": "6 in unit",
+   "nominal_in": {
+    "width": 6,
+    "height": 8,
+    "length": 16
+   },
+   "actual_in": {
+    "width": 5.625,
+    "height": 7.625,
+    "length": 15.625
+   },
+   "source": "https://www.cmha.org/resource/tek-05-12/",
+   "support": "actual = nominal - 3/8 in (arithmetic from the stated rule); not seen listed",
+   "confirmed": false
+  },
+  {
+   "id": "cmu_8",
+   "name": "8 in unit",
+   "nominal_in": {
+    "width": 8,
+    "height": 8,
+    "length": 16
+   },
+   "actual_in": {
+    "width": 7.625,
+    "height": 7.625,
+    "length": 15.625
+   },
+   "source": "https://angelusblock.com/resources/cmu-basics/dimensions-and-sizes/",
+   "support": "stated in search summary (Angelus precision table)",
+   "confirmed": false
+  },
+  {
+   "id": "cmu_10",
+   "name": "10 in unit",
+   "nominal_in": {
+    "width": 10,
+    "height": 8,
+    "length": 16
+   },
+   "actual_in": {
+    "width": 9.625,
+    "height": 7.625,
+    "length": 15.625
+   },
+   "source": "https://www.cmha.org/resource/tek-05-12/",
+   "support": "actual = nominal - 3/8 in (arithmetic from the stated rule); not seen listed",
+   "confirmed": false
+  },
+  {
+   "id": "cmu_12",
+   "name": "12 in unit",
+   "nominal_in": {
+    "width": 12,
+    "height": 8,
+    "length": 16
+   },
+   "actual_in": {
+    "width": 11.625,
+    "height": 7.625,
+    "length": 15.625
+   },
+   "source": "https://www.cmha.org/resource/tek-05-12/",
+   "support": "actual = nominal - 3/8 in (arithmetic from the stated rule); not seen listed",
+   "confirmed": false
+  },
+  {
+   "id": "cmu_8_half",
+   "name": "8 in half unit",
+   "nominal_in": {
+    "width": 8,
+    "height": 8,
+    "length": 8
+   },
+   "actual_in": {
+    "width": 7.625,
+    "height": 7.625,
+    "length": 7.625
+   },
+   "source": "https://www.cmha.org/resource/tek-05-12/",
+   "support": "actual = nominal - 3/8 in (arithmetic from the stated rule); not seen listed",
+   "confirmed": false
+  },
+  {
+   "id": "mortar_joint",
+   "name": "Mortar joint",
+   "value": 0.375,
+   "unit": "in",
+   "source": "https://www.cmha.org/resource/tek-05-12/",
+   "support": "stated in search summary",
+   "confirmed": false
+  },
+  {
+   "id": "course_height",
+   "name": "One course (unit + joint)",
+   "value": 8,
+   "unit": "in",
+   "source": "https://www.cmha.org/resource/tek-05-12/",
+   "support": "stated: 8 in module",
+   "confirmed": false
+  },
+  {
+   "id": "length_module",
+   "name": "One unit length (unit + joint)",
+   "value": 16,
+   "unit": "in",
+   "source": "https://www.cmha.org/resource/tek-05-12/",
+   "support": "unit + joint arithmetic",
+   "confirmed": false
+  },
+  {
+   "id": "unit_tolerance",
+   "name": "Unit dimension tolerance, plus or minus",
+   "value": 0.125,
+   "unit": "in",
+   "source": "https://angelusblock.com/resources/cmu-basics/dimensions-and-sizes/",
+   "support": "stated in search summary",
+   "confirmed": false
+  },
+  {
+   "id": "running_bond_min_offset",
+   "name": "Running bond: least head joint offset, fraction of unit length",
+   "value": 0.25,
+   "unit": "ratio",
+   "source": "https://www.cmha.org/resource/tek-14-06/",
+   "support": "stated in search summary",
+   "confirmed": false
+  },
+  {
+   "id": "weep_spacing_max",
+   "name": "Weep holes, greatest spacing (guide value)",
+   "value": 32,
+   "unit": "in",
+   "source": "https://www.cmha.org/resource/tek-19-05a/",
+   "support": "stated in search summary",
+   "confirmed": false
+  },
+  {
+   "id": "cavity_width_min",
+   "name": "Cavity width, low end of usual range",
+   "value": 2,
+   "unit": "in",
+   "source": "https://www.cmha.org/resource/tek-19-05a/",
+   "support": "stated in search summary",
+   "confirmed": false
+  },
+  {
+   "id": "cavity_width_max",
+   "name": "Cavity width, high end of usual range",
+   "value": 4.5,
+   "unit": "in",
+   "source": "https://www.cmha.org/resource/tek-19-05a/",
+   "support": "stated in search summary",
+   "confirmed": false
+  },
+  {
+   "id": "clear_airspace_min",
+   "name": "Clear air space when rigid insulation is in the cavity",
+   "value": 1,
+   "unit": "in",
+   "source": "https://www.cmha.org/resource/tek-19-05a/",
+   "support": "stated in search summary",
+   "confirmed": false
+  },
+  {
+   "id": "lintel_bearing_min",
+   "name": "Lintel bearing each end (usual minimum)",
+   "value": 4,
+   "unit": "in",
+   "source": "https://www.cmha.org/resource/tek-17-01d/",
+   "support": "assumed in a TEK design example; engineer decides",
+   "confirmed": false
+  },
+  {
+   "id": "coping_drip_projection",
+   "name": "Flashing drip past wall face at coping",
+   "value": 0.5,
+   "unit": "in",
+   "source": "https://imiweb.org/?p=38150",
+   "support": "stated for one detail sheet",
+   "confirmed": false
+  },
+  {
+   "id": "plan_cut_height",
+   "name": "Floor plan cut above finished floor (convention)",
+   "value": 48,
+   "unit": "in",
+   "source": "https://en.wikipedia.com/wiki/Floorplan",
+   "support": "stated in search summary; other sources use 54 in",
+   "confirmed": false
+  }
+ ]
+}

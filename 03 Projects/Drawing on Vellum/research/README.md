@@ -10,6 +10,8 @@ Gathered 2026-12-22 by Haiku agents, one topic each; the worked numbers were com
 | `04_seismic/` | A building's own rhythm, soft storeys, bracing, isolators | Shake a frame, or the 3-D model |
 | `05_materials/` | Weight, stiffness, movement, hatches; `materials.json` holds 19 materials | A part's colour becomes a real material |
 | `06_hand_drafting/` | Vellum, Mylar, trace, pin bars, leads, erasing, the back of the sheet | The table, the sheets and the toolchest |
+| `07_wood_construction/` | Lumber sizes, framing, sheets, layers, what a cut shows (2026-12-24) | `tools/stud_wall.js`; planning in `../planning/wood/` |
+| `08_cmu_construction/` | Block sizes, coursing, lintels, joints, moisture, what a cut shows (2026-12-24) | `tools/cmu_wall.js`; planning in `../planning/cmu/` |
 
 Working sketches of all of these: `../ideas/index.html`.
 
