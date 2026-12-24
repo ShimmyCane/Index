@@ -1,6 +1,6 @@
 # Felix skittles: brief
 
-Status: MVP 0.1.1 (2026-12-24; iPhone sound fix). `03 Projects/Felix skittles/index.html`: Candy Composer. Drawn crackers only so far; no photo of real candy and no iPad yet.
+Status: MVP 0.1.2 (2026-12-24; iPhone sound fix, and copy for checking). `03 Projects/Felix skittles/index.html`: Candy Composer. Drawn crackers only so far; no photo of real candy and no iPad yet.
 
 ## What it is
 
