@@ -2,7 +2,7 @@
 
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
 **Purpose:** A test bench for inventing together: you draw and talk on numbered sheets, an AI proposes the 3-D model, you accept what is right.
-**Status:** test build v1.6.0 (2026-12-24). Database **applied** (Architecture project).
+**Status:** test build v1.7.0 (2026-12-24). Database **applied** (Architecture project).
 **Brief:** `vision.md` (your words). **Latest round:** `convo/convo v1.0.md` (CAD tools, lenses, the shield, tutorial, keyboard shortcuts); before it `convo/convo v0.9.md` (stacks, underlays, rescale). **History:** `version log.md`.
 
 ## Try it
@@ -70,6 +70,23 @@ A detail sheet keeps its bubbles in `rect.lenses`: `[{on, u, v, rx, ry, fit}]`, 
 - A number stack takes the details linked to its sheets, whatever their numbers.
 - A rescale, a new origin or a move of the model under the section keeps the bubble, and a detail drawn in place, with its lines.
 - Under an open lens the eraser does nothing, and a line drawn there brings a message.
+
+## Print sets (a PDF on the table)
+
+**📑 Import PDF** (Sheet panel, 🖼️ Insert, or drop the file on the table) makes solid stacks. A PDF over 10 pages becomes stacks of 10. Flip with ◀ ▶, the slider or PageUp and PageDown. Drawing on a page lays trace over it; that trace shows only with its page.
+
+- **✂ Snip:** drag a box around a detail and it goes on the table on its own, as sharp as the page was kept. A red dashed box on the page shows where it came from. Stay snipping for more, then **Done**.
+- **⧉ Pull page** puts a copy of the whole page on a sheet of its own, under your lines.
+- **Scale list:** how long a line on that page really is. Lines already traced stay where they are.
+
+| What | Where |
+|---|---|
+| A stack | `rect.set = { name, at, pages: [{ id, w, h, k }] }` on a `sketch` sheet. `w`, `h` are paper inches; `k` is model inches per paper inch |
+| A snip | A one-page set, plus `rect.snip = { from, leaf, box }` (the box is in parts of the page) |
+| A page | Three JPEGs: `pic:<id>-t` (320 px long side), `pic:<id>-s` (1200 px), `pic:<id>` (up to 4500 px, at most 200 dpi); on the device and in the private bucket at `<sheet>/<id>` |
+| A trace | An ordinary sheet with `rect.on` = the set and `rect.leaf` = the page, numbered C1, C2… after set C |
+
+**Staying quick:** each picture is drawn from the smallest of the three that is sharp enough on screen. Two are read at a time, newest first; the longest unused are dropped past about 200 MB; prints keep no canvas of their own; and on a table of over 60 sheets, canvases out of view are dropped. The PDF is read in pieces and not kept. Prints and the marks on them are not sent to the AI to be built. pdf.js (`vendor/pdfjs/`) is loaded only on import, with `isEvalSupported: false`. Fonts a PDF does not carry may print wrongly. V0.12 shows a set as an empty sketch with every trace stacked on it. Rules and page code: `js/prints.js`.
 
 ## The two sides of a sheet, and its past
 
@@ -236,6 +253,7 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `tools/cmu_wall.js`, `tools/stud_wall.js` | A CMU or wood stud wall as operations, with openings |
 | `tools/look.js`, `tools/test_all.sh`, `tools/bump_version.js` | Pictures of a model; every test; the before-merge steps |
 | `research/`, `planning/` | Notes on construction; planning folders for wood and CMU |
+| `js/prints.js`, `vendor/pdfjs/` | PDF print sets: import, flip, trace, snip, pull a page |
 | `js/lens.js` | Where a detail shows in its bubble (pure) |
 | `js/shield.js` | The erasing shield on a sheet |
 | `js/help.js`, `css/help.css` | Tutorial mode and every ⓘ's words |

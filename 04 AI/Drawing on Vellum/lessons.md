@@ -71,3 +71,12 @@
 - **A filled cut in 3-D needs no new geometry.** Clip with a plane and paint the inside faces flat and dark.
 - **One function for "which way does this sheet look".** Painting, hit tests and the AI's reading all take `viewOf(sheet)`, so a turned-round elevation is right everywhere.
 - **Script the steps done every time:** version and tint, all tests, pictures of a model, walls from a few numbers.
+
+## 2026-12-24 (1.7.0, PDF print sets)
+- **Make the window follow from the page.** A print's window is worked out from the page and its scale, never stored by hand, so trace on any page stays put through flipping and resizing.
+- **Hide by rule, in one place.** Traces of other pages are filtered in the list of shown sheets, so painting, touch, stacks and the Sheets panel all agree.
+- **Draw on the solid thing and get the trace.** Asking for a button press first would lose the first line.
+- **Turn off script evaluation in pdf.js 3.11** (CVE-2024-4367).
+- **A snip is a one-page set.** It then gets trace, scale, saving, deleting and light drawing for free.
+- **Three picture sizes, chosen by screen pixels.** Draw prints straight from the decoded picture, with no canvas cache. 123 prints painted in about 9 ms in headless Chromium (not measured on an iPad).
+- **Read a big PDF through `PDFDataRangeTransport`** over `file.slice`, not one `arrayBuffer()`.

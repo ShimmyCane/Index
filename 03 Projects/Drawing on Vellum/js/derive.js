@@ -224,7 +224,7 @@
     const f = viewOf(sheet);
     if (!f) return [];
     const win = sheet.win, out = [{ k: 'grid', step: (sheet.rect && sheet.rect.grid) || gridStep(win.w) }];
-    if (sheet.kind === 'sheet') out.push({ k: 'guide', v: win.v0 + win.h * 0.86, text: 'ground line, for elevations' });
+    if (sheet.kind === 'sheet' && !(sheet.rect && sheet.rect.leaf)) out.push({ k: 'guide', v: win.v0 + win.h * 0.86, text: 'ground line, for elevations' });
     if (free(sheet.kind)) return out;
     out.push({ k: 'label', text: [AXES_SAID[sheet.kind], cutSaid(sheet)].filter(Boolean).join(' · ') });
     if (sheet.kind === 'top') out.push({ k: 'cross', at: [0, 0] });

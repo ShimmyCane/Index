@@ -1,6 +1,6 @@
 # Drawing on Vellum: AI brief
 
-**Started:** 2026-12-22. **Status:** test build v1.6.0 (v0.12.0 kept as V0.12). Database applied to the Architecture project.
+**Started:** 2026-12-22. **Status:** test build v1.7.0 (v0.12.0 kept as V0.12). Database applied to the Architecture project.
 
 ## What it is
 A test bench for inventing together. Numbered sheets (A, B, C…, or A1, A1.1), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.
@@ -82,3 +82,7 @@ Known on main before 1.2.0: `tests/smoke.js` fails its Copy-for-AI check; `tests
 - Plan cuts, sections, view depth and a 3-D cut (`rect.cut`). Proposals show in solid colours unless ticked red.
 - The owner wants scripts where possible, and construction folders for wood and CMU to fill in together: `research/07_*`, `research/08_*`, `planning/wood`, `planning/cmu`.
 - Next to consider: placing a section by drawing its cut line on a plan.
+
+## 1.7.0 (2026-12-24)
+- A PDF becomes a print set: solid pages, flipped as JPEGs, trace per page, pages pulled out as underlays. The owner wants the app to stay light.
+- Added in the same version: PDFs over 10 pages split into stacks of 10; ✂ Snip lifts single details; three picture sizes keep a full table quick. Untried: a real 100 MB set on an iPad.

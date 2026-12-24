@@ -164,7 +164,7 @@
     return out;
   }
   const UNITS = 'inches, x width, y depth (front to back), z up';
-  const hasSomething = (s) => s.kind !== 'view' && !(s.rect && s.rect.track) && (        // a skating track is not part of the model
+  const hasSomething = (s) => s.kind !== 'view' && !(s.rect && (s.rect.track || s.rect.leaf || s.rect.set)) && (    // a skating track, a print and the marks on it are not part of the model
     (s.strokes || []).some((x) => !x.built && x.tool !== 'scale') || (s.note || '').trim() || (s.speech || []).length || ((s.rect && s.rect.pics) || []).length > 0);
   // The pictures on a sheet, in the same inches as its strokes (up is +, as in readStroke). Corners in model inches.
   function readPictures(sheet) {
