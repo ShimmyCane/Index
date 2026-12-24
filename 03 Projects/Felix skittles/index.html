@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skittle Piano</title>
-<link rel="stylesheet" href="css/app.css?v=0.3.1">
+<link rel="stylesheet" href="css/app.css?v=0.4.0">
 </head>
 <body>
 <main>
@@ -23,16 +23,21 @@
   </div>
   <div class="row" id="liveRow" hidden>
     <button class="btn play" id="snap" type="button" disabled>📸 Snap</button>
+    <button class="btn" id="turn" type="button">↻ Turn</button>
     <button class="btn" id="liveClose" type="button">✖ Close</button>
   </div>
   <video id="video" class="offscreen" playsinline muted aria-hidden="true"></video>
   <p id="msg" role="status"></p>
   <div id="strip" class="strip" aria-label="Your tune"></div>
+  <input id="scroll" type="range" min="0" max="100" value="0" aria-label="Move along the tune" hidden>
   <div id="piano" class="piano" aria-label="Piano keyboard"></div>
   <div class="row">
     <button class="btn play" id="play" type="button">▶ Play</button>
     <button class="btn" id="undo" type="button" disabled>↶ Undo</button>
+  </div>
+  <div class="row sliders">
     <label class="tempo"><span aria-hidden="true">🐢</span><input id="tempo" type="range" min="60" max="220" step="5" aria-label="Speed"><span aria-hidden="true">🐇</span></label>
+    <label class="tempo"><span aria-hidden="true">🎵</span><input id="times" type="range" min="1" max="8" step="1" aria-label="Song length: times through"><span id="timesText">×1</span></label>
   </div>
 </main>
 
@@ -95,6 +100,7 @@
     <ul id="noteList" class="notes"></ul>
   </details>
   <details class="group"><summary>Version <span id="version"></span></summary>
+    <p>0.4.0 (2026-12-24): wider camera with Turn; more colours and notes in Surprise me: colours; Song length and a slider along the tune.</p>
     <p>0.3.1 (2026-12-24): blue Skittles are read too (A).</p>
     <p>0.3.0 (2026-12-24): choose what to read: Skittles, M&amp;M's, or Surprise me (colours or shapes).</p>
     <p>0.2.0 (2026-12-24): live camera with Snap; better at orange, purple, yellow and touching candy.</p>
@@ -110,11 +116,11 @@
 </aside>
 <div id="errorsPanel" class="errorsPanel" hidden></div>
 
-<script src="vendor/salamander/piano_samples.js?v=0.3.1"></script>
-<script src="js/core.js?v=0.3.1"></script>
-<script src="js/samples.js?v=0.3.1"></script>
-<script src="js/sound.js?v=0.3.1"></script>
-<script src="js/app.js?v=0.3.1"></script>
-<script src="js/notes.js?v=0.3.1"></script>
+<script src="vendor/salamander/piano_samples.js?v=0.4.0"></script>
+<script src="js/core.js?v=0.4.0"></script>
+<script src="js/samples.js?v=0.4.0"></script>
+<script src="js/sound.js?v=0.4.0"></script>
+<script src="js/app.js?v=0.4.0"></script>
+<script src="js/notes.js?v=0.4.0"></script>
 </body>
 </html>

@@ -40,6 +40,10 @@ Not checked: real candy, real cracker, real light, iPad, sound by ear, printing 
 
 Reported: sound works on PC, not on iPhone. The likely cause is the silent switch (not testable here); also found: a first tap on a piano key was silent under the iPhone's wake rule (reproduced in a simulation). Fixed both; ⚙️ has a Test button that shows the engine's state. Not yet confirmed on the iPhone.
 
+## 0.4.0 (2026-12-24): wider camera, more notes, longer songs
+
+Song length repeats the picture 1 to 8 times. Open question for Jimmy: should longer songs instead join several pictures?
+
 ## 0.3.1 (2026-12-24): blue Skittles
 
 Some packs have blue; Skittles mode reads it as A. First picture of real candy (white tray): 2 blues had been skipped.

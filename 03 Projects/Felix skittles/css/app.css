@@ -1,4 +1,4 @@
-:root { --ink: #2f2d3d; --paper: #f6f8ec; --card: #fffdf7; --mint: #bfe8d2; --sun: #ffe9a8; }
+:root { --ink: #2f2d3d; --paper: #f4f8ee; --card: #fffdf7; --mint: #bfe8d2; --sun: #ffe9a8; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; color: var(--ink); background: var(--paper) radial-gradient(#f3e2c4 2px, transparent 2.5px) 0 0 / 28px 28px;
@@ -33,10 +33,17 @@ h1 { font-size: 1.5rem; margin: 4px 0 8px; }
 .beat.now { background: var(--sun); transform: translateY(-3px); }
 .piano { position: relative; display: flex; height: 120px; margin: 6px auto; max-width: 760px; }
 .white { flex: 1; position: relative; border: 2px solid var(--ink); border-radius: 0 0 8px 8px; background: #fff; padding: 0; cursor: pointer; touch-action: manipulation; }
-.black { position: absolute; top: 0; width: 4.3%; height: 54%; background: var(--ink); border: 0; border-radius: 0 0 6px 6px; z-index: 1; padding: 0; cursor: pointer; }
+.black { position: absolute; top: 0; width: 4%; height: 54%; background: var(--ink); border: 0; border-radius: 0 0 6px 6px; z-index: 1; padding: 0; cursor: pointer; }
 .white i { position: absolute; left: 14%; right: 14%; bottom: 6px; height: 16px; border-radius: 8px; border: 2px solid var(--ink); }
 .white i.used { height: 34px; }
 .white b { position: absolute; left: 0; right: 0; bottom: 42px; font-size: 13px; line-height: 1; }
+#scroll { width: min(760px, 100%); display: block; margin: 0 auto; }
+#timesText { font-size: 1rem; min-width: 2.2em; }
+body.live #stage { max-height: 62vh; }
+.sliders { flex-wrap: nowrap; }
+.sliders .tempo { flex: 1 1 0; min-width: 0; max-width: 300px; gap: 4px; }
+.sliders input { width: 100%; min-width: 0; }
+@media (max-width: 520px) { main > .row.sliders { padding-right: 76px; justify-content: flex-start; } }
 .tempo { display: flex; align-items: center; gap: 8px; min-height: 52px; font-size: 1.5rem; }
 input[type=range] { width: 180px; height: 48px; accent-color: var(--ink); }
 .picker { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(440px, calc(100vw - 16px)); z-index: 50;

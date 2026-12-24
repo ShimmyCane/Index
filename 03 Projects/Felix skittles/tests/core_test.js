@@ -50,4 +50,8 @@ check('shapes: five things of any colour', up.candies.length, 5);
 check('shapes: higher up is a higher note', midis.slice().sort((a, b) => a - b), midis);
 check('shapes: middle of the stairs is middle C', midis[2], 60);
 check('control: shapes finds nothing on an empty cracker', F.read(paint([]), W, H, 'shapes').candies, []);
+RGB.lime = [143, 212, 20]; RGB.teal = [16, 169, 160]; RGB.pink = [239, 79, 156];
+const nine = ['red', 'orange', 'yellow', 'lime', 'green', 'teal', 'blue', 'purple', 'pink'].map((c, i) => [c, 90 + i * 90, 240]);
+const f9 = F.read(paint(nine), W, H, 'colour');
+check('surprise colours: nine colours climb the scale', F.arrange(f9.candies, f9.d, { mode: 'colour' }).beats.map(b => b[0].name), ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5']);
 console.log(n + ' checks passed');

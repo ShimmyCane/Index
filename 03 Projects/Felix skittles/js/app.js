@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var F = window.FSK, S = window.FSKSamples, A = window.FSKSound;
-  var VERSION = '0.3.1', KEY = 'fsk_settings', TUNE = 'fsk_tune';
-  var DEFAULTS = { tempo: 110, volume: 80, low: 1, mode: 'skittles', showErrors: false };
+  var VERSION = '0.4.0', KEY = 'fsk_settings', TUNE = 'fsk_tune';
+  var DEFAULTS = { tempo: 110, volume: 80, low: 1, mode: 'skittles', times: 1, showErrors: false };
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('stage'), g = canvas.getContext('2d'), errors = [];
 
@@ -23,7 +23,13 @@
   var state = { picture: document.createElement('canvas'), candies: [], d: S.d, lineY: null, sample: -1 };
   var past = [], playing = false, playToken = 0, timers = [], beatNow = -1, picking = null;
 
-  function arrangement() { return F.arrange(state.candies, state.d, { low: !!+settings.low, lineY: state.lineY }); }
+  function arrangement() { return F.arrange(state.candies, state.d, { low: !!+settings.low, lineY: state.lineY, mode: settings.mode }); }
+  // The song is the picture read through `times` times.
+  function song(a) {
+    var out = [], n = Math.max(1, +settings.times || 1);
+    for (var i = 0; i < n; i++) out = out.concat(a.beats);
+    return out;
+  }
   function say(text) { $('msg').textContent = text; }
   function saveTune() {
     keep(TUNE, { candies: state.candies, d: state.d, lineY: state.lineY, sample: state.sample, aspect: state.picture.height / state.picture.width });
@@ -101,7 +107,7 @@
     if (!cam) {
       canvas.width = w; canvas.height = h;
       g.drawImage(state.picture, 0, 0);
-      drawMarks(a, state.d, w, beatNow);
+      drawMarks(a, state.d, w, beatNow < 0 ? -1 : beatNow % a.beats.length);
     }
     var low = !cam && (!!+settings.low || settings.mode === 'shapes') && state.candies.length > 0;
     $('handle').hidden = !low;
@@ -111,8 +117,8 @@
     $('play').textContent = playing ? '■ Stop' : '▶ Play';
   }
   function renderStrip(a) {
-    var strip = $('strip'); strip.textContent = '';
-    a.beats.forEach(function (notes, i) {
+    var strip = $('strip'), at = strip.scrollLeft; strip.textContent = '';
+    song(a).forEach(function (notes, i) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'beat' + (i === beatNow ? ' now' : '');
       b.setAttribute('aria-label', 'Beat ' + (i + 1) + ': ' + notes.map(function (n) { return n.name; }).join(' and '));
@@ -125,7 +131,34 @@
     });
     var now = strip.querySelector('.now');
     if (now) strip.scrollLeft = now.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + now.clientWidth / 2;
+    else strip.scrollLeft = at;
+    showScroll();
   }
+
+  // A slider under the tune, for when it is longer than the screen.
+  function showScroll() {
+    var strip = $('strip'), room = strip.scrollWidth - strip.clientWidth;
+    $('scroll').hidden = room <= 2;
+    if (room > 2) { $('scroll').max = room; $('scroll').value = strip.scrollLeft; }
+  }
+  $('scroll').addEventListener('input', function () { $('strip').scrollLeft = +this.value; });
+  $('strip').addEventListener('scroll', function () { $('scroll').value = this.scrollLeft; });
+  window.addEventListener('resize', showScroll);
+  $('times').addEventListener('input', function () {
+    settings.times = +this.value; keep(KEY, settings); $('timesText').textContent = '×' + settings.times;
+    stop(); render();
+  });
+
+  // The camera picture, turned by quarter turns, drawn onto a canvas of the matching shape.
+  var turn = 0;
+  function drawVideo(to, video, w, h) {
+    var c = to.getContext('2d'), side = turn % 180 !== 0;
+    if (to.width !== w || to.height !== h) { to.width = w; to.height = h; }
+    c.save(); c.translate(w / 2, h / 2); c.rotate(turn * Math.PI / 180);
+    c.drawImage(video, -(side ? h : w) / 2, -(side ? w : h) / 2, side ? h : w, side ? w : h);
+    c.restore();
+  }
+  $('turn').addEventListener('click', function () { turn = (turn + 90) % 360; if (cam) { cam.shot = null; $('snap').disabled = true; } });
 
   // ---- live camera: show the video, read it a few times a second, Snap keeps the frame that was read
   var cam = null, camTry = 0;
@@ -135,13 +168,13 @@
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { say('No camera here. Use Photo instead.'); return; }
     var mine = ++camTry;
     say('Opening the camera…');
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, aspectRatio: { ideal: 16 / 9 } }, audio: false })
       .then(function (stream) {
         if (mine !== camTry) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
         var video = $('video');
         video.srcObject = stream;
         cam = { stream: stream, frame: document.createElement('canvas'), shot: null, found: null, timer: 0, raf: 0 };
-        $('liveRow').hidden = false; $('snap').disabled = true;
+        $('liveRow').hidden = false; $('snap').disabled = true; document.body.classList.add('live');
         render();
         video.play().catch(function (e) { logError('Video did not start: ' + e.message); });
         drawLive(); readLive();
@@ -153,9 +186,8 @@
     var video = $('video');
     if (video.videoWidth && cam.shot) {
       var w = cam.shot.width, h = cam.shot.height;
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      g.drawImage(video, 0, 0, w, h);
-      drawMarks(F.arrange(cam.found.candies, cam.found.d || 0.075, { low: !!+settings.low }), cam.found.d, w, -1);
+      drawVideo(canvas, video, w, h);
+      drawMarks(F.arrange(cam.found.candies, cam.found.d || 0.075, { low: !!+settings.low, mode: settings.mode }), cam.found.d, w, -1);
     }
     cam.raf = requestAnimationFrame(drawLive);
   }
@@ -164,14 +196,14 @@
     var video = $('video');
     if (video.videoWidth) {
       var k = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight)), f = cam.frame;
-      f.width = Math.round(video.videoWidth * k); f.height = Math.round(video.videoHeight * k);
-      f.getContext('2d').drawImage(video, 0, 0, f.width, f.height);
+      var vw = Math.round(video.videoWidth * k), vh = Math.round(video.videoHeight * k), side = turn % 180 !== 0;
+      drawVideo(f, video, side ? vh : vw, side ? vw : vh);
       cam.found = read(f);
       var shot = cam.shot || document.createElement('canvas');
       shot.width = f.width; shot.height = f.height; shot.getContext('2d').drawImage(f, 0, 0); cam.shot = shot;
       $('snap').disabled = false;
       var n = cam.found.candies.length;
-      say(n ? 'Seeing ' + n + ' things. When the rings look right, press Snap.' : 'Looking…');
+      say(n ? 'Seeing ' + n + ' things. When the rings look right, press Snap.' : 'Looking… Turn your phone sideways for a wider view.');
     }
     cam.timer = setTimeout(readLive, 350);
   }
@@ -180,7 +212,7 @@
     if (!cam) return;
     cancelAnimationFrame(cam.raf); clearTimeout(cam.timer);
     cam.stream.getTracks().forEach(function (t) { t.stop(); });
-    cam = null; $('video').srcObject = null; $('liveRow').hidden = true;
+    cam = null; $('video').srcObject = null; $('liveRow').hidden = true; document.body.classList.remove('live');
   }
   function closeLive() { stopLive(); render(); say(''); }
   $('live').addEventListener('click', startLive);
@@ -193,23 +225,22 @@
   window.addEventListener('pagehide', stopLive);
   document.addEventListener('visibilitychange', function () { if (document.hidden && cam) closeLive(); });
 
-  // ---- piano: two octaves, C3 to B4
+  // ---- piano: C3 to D5
   var keys = {}, STEPS = { 0: 'C', 2: 'D', 4: 'E', 5: 'F', 7: 'G', 9: 'A', 11: 'B' };
   function buildPiano() {
     var box = $('piano'), whites = 0;
-    for (var m = 48; m <= 72; m++) {
+    for (var m = 48; m <= 74; m++) {
       (function (m) {
         var step = m % 12, k = document.createElement('button'), name = STEPS[step];
         k.type = 'button'; k.tabIndex = -1;
         if (name) {
           k.className = 'white'; k.setAttribute('aria-label', name + (Math.floor(m / 12) - 1));
-          var colour = F.COLOURS.filter(function (c) { return c.step === step; })[0];
-          if (colour) { var i = document.createElement('i'); i.style.background = colour.ui; k.appendChild(i); }
+          k.appendChild(document.createElement('i'));   // buildColours gives it this mode's colour
           if (m === 60) { var t = document.createElement('b'); t.textContent = 'C'; k.appendChild(t); }
           whites++;
         } else {
           k.className = 'black'; k.setAttribute('aria-label', 'black key');
-          k.style.left = 'calc(' + (whites / 15 * 100) + '% - 2.3%)';
+          k.style.left = 'calc(' + (whites / 16 * 100) + '% - 2.3%)';
         }
         k.addEventListener('pointerdown', function () { sound([{ midi: m }]); });
         keys[m] = k; box.appendChild(k);
@@ -242,12 +273,12 @@
     playing = true; var token = ++playToken; render();
     A.start().then(function () {
       if (token !== playToken) return;
-      var gap = 60 / settings.tempo, t0 = A.now() + 0.1;
-      a.beats.forEach(function (notes, i) {
+      var gap = 60 / settings.tempo, t0 = A.now() + 0.1, all = song(a);
+      all.forEach(function (notes, i) {
         notes.forEach(function (n) { A.note(n.midi, t0 + i * gap); });
         timers.push(setTimeout(function () { beatNow = i; render(); }, (0.1 + i * gap) * 1000));
       });
-      timers.push(setTimeout(function () { stop(); render(); }, (0.1 + a.beats.length * gap + 0.5) * 1000));
+      timers.push(setTimeout(function () { stop(); render(); }, (0.1 + all.length * gap + 0.5) * 1000));
     }).catch(function (e) { stop(); render(); say('No sound here.'); logError(e.message); });
   }
 
@@ -290,8 +321,9 @@
     $('pickColours').textContent = ''; $('colourKey').textContent = '';
     mode.colours.forEach(function (id) {
       var c = F.BY_ID[id], b = document.createElement('button');
-      b.type = 'button'; b.className = 'pick'; b.style.background = c.ui; b.textContent = shapes ? '+' : c.note;
-      b.setAttribute('aria-label', shapes ? 'add here' : c.id + ', ' + c.note);
+      var letter = F.LETTER[F.stepOf(id, settings.mode) % 12];
+      b.type = 'button'; b.className = 'pick'; b.style.background = c.ui; b.textContent = shapes ? '+' : letter;
+      b.setAttribute('aria-label', shapes ? 'add here' : c.id + ', ' + letter);
       b.addEventListener('click', function () {
         if (!picking) return;
         stop(); remember();
@@ -306,7 +338,7 @@
       if (shapes) return;
       var li = document.createElement('li'), dot = document.createElement('span');
       dot.style.background = c.ui; li.appendChild(dot);
-      li.appendChild(document.createTextNode(c.id + ' = ' + c.note + ' (' + c.solfa + ')'));
+      li.appendChild(document.createTextNode(c.id + ' = ' + letter + (F.stepOf(id, settings.mode) >= 12 ? ' (high)' : '')));
       $('colourKey').appendChild(li);
     });
     $('readingRule').textContent = shapes ? 'Left to right is the order. Higher up is a higher note; the dashed line is middle C. Colour does not matter.'
@@ -314,8 +346,8 @@
     $('lowSetting').hidden = shapes;
     // The dots on the keys show this mode's colours.
     Object.keys(keys).forEach(function (m) {
-      var dot = keys[m].querySelector('i'), step = +m === 72 ? 12 : m % 12;
-      var id = shapes ? 'any' : mode.colours.filter(function (c) { return F.BY_ID[c].step === step; })[0];
+      var dot = keys[m].querySelector('i'), step = +m >= 72 ? m - 60 : m % 12;
+      var id = shapes ? 'any' : mode.colours.filter(function (c) { return F.stepOf(c, settings.mode) === step; })[0];
       if (dot) { dot.style.visibility = id ? '' : 'hidden'; if (id) dot.style.background = F.BY_ID[id].ui; }
     });
   }
@@ -381,6 +413,7 @@
       seg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', String(b.dataset.v === v)); });
     });
     $('showErrors').checked = !!settings.showErrors;
+    $('times').value = settings.times; $('timesText').textContent = '×' + settings.times;
     $('tempo').value = settings.tempo; $('volume').value = settings.volume;
     if (!F.MODES[settings.mode]) settings.mode = 'skittles';
     $('mode').value = settings.mode;

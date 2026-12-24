@@ -10,16 +10,26 @@
     { id: 'purple', note: 'A', solfa: 'La',  step: 9, ui: '#bd97e0', candy: '#5f2869' },
     { id: 'blue',   note: 'A', solfa: 'La',  step: 9,  ui: '#7fb2ee', candy: '#1f6fd0' },
     { id: 'brown',  note: 'C', solfa: 'high Do', step: 12, ui: '#c79a78', candy: '#4a2a1a' },
+    { id: 'lime',   note: 'F', solfa: 'Fa',  step: 5,  ui: '#c5e063', candy: '#8fd414' },
+    { id: 'teal',   note: 'A', solfa: 'La',  step: 9,  ui: '#6fd6cf', candy: '#10a9a0' },
+    { id: 'pink',   note: 'D', solfa: 'high Re', step: 14, ui: '#f7a6cd', candy: '#ef4f9c' },
     { id: 'any',    note: '?', solfa: '',    step: 0,  ui: '#a9c4e0', candy: '#3a6ea5' }
   ];
   // What is being read. 'shapes' ignores colour: the height of each thing is its note.
   var MODES = {
     skittles: { name: 'Skittles', colours: ['red', 'orange', 'yellow', 'green', 'blue', 'purple'] },
     mms: { name: "M&M's", colours: ['red', 'orange', 'yellow', 'green', 'blue', 'brown'] },
-    colour: { name: 'Surprise me: colours', colours: ['red', 'orange', 'yellow', 'green', 'blue', 'purple'] },
+    colour: { name: 'Surprise me: colours', colours: ['red', 'orange', 'yellow', 'lime', 'green', 'teal', 'blue', 'purple', 'pink'],
+      // with this many colours, the rainbow climbs the whole scale: blue is B and purple the high C
+      steps: { teal: 9, blue: 11, purple: 12 } },
     shapes: { name: 'Surprise me: shapes', colours: ['any'] }
   };
-  var PENTA = [0, 2, 4, 7, 9], LETTER = { 0: 'C', 2: 'D', 4: 'E', 7: 'G', 9: 'A' };
+  var PENTA = [0, 2, 4, 7, 9], LETTER = { 0: 'C', 2: 'D', 4: 'E', 5: 'F', 7: 'G', 9: 'A', 11: 'B' };
+  // Steps above middle C for a colour in this mode.
+  function stepOf(id, mode) {
+    var over = mode && MODES[mode].steps;
+    return over && id in over ? over[id] : BY_ID[id].step;
+  }
   var BY_ID = {}, INDEX = {};
   COLOURS.forEach(function (c, i) { BY_ID[c.id] = c; INDEX[c.id] = i; });
 
@@ -43,6 +53,12 @@
   // The hue limits come from real photos: orange reads quite red on a phone, and purple candy can look maroon.
   function colourOf(r, g, b, warm, mode) {
     var c = hsv(r, g, b), h = c.h, s = c.s, v = c.v;
+    if (mode === 'colour') {   // the in-between colours, each its own note
+      if (h >= 62 && h < 90) return s > 0.45 && v > 0.35 ? 'lime' : null;
+      if (h >= 160 && h < 195) return s > 0.45 && v > 0.25 ? 'teal' : null;
+      if (h >= 250 && h < 305) return s > 0.3 && v > 0.12 ? 'purple' : null;
+      if (h >= 305 && h < 345 && v >= 0.6) return s > 0.35 ? 'pink' : null;
+    }
     if (h >= 170 && h < 250) return s > 0.45 && v > 0.2 ? 'blue' : null;
     if (mode === 'mms') {   // no purple M&M: what is dark and warm is brown
       if ((h < 40 || h >= 345) && v < 0.42) return s > 0.3 && v > 0.08 ? 'brown' : null;
@@ -255,7 +271,7 @@
         midi = 60 + 12 * Math.floor(n / 5) + PENTA[((n % 5) + 5) % 5]; isLow = midi < 60;
       } else {
         isLow = low && c.colour !== 'red' && c.y - lineY > 0.85 * d;
-        midi = 60 + k.step - (isLow ? 12 : 0);
+        midi = 60 + stepOf(c.colour, opts.mode) - (isLow ? 12 : 0);
       }
       var letter = LETTER[midi % 12];
       col.notes.push({ candy: c, colour: c.colour, low: isLow, midi: midi, letter: letter, mark: isLow ? '▾' : midi >= 72 ? '▴' : '', name: letter + (Math.floor(midi / 12) - 1) });
@@ -263,7 +279,7 @@
     return { lineY: lineY, beats: cols.map(function (c) { return c.notes.sort(function (a, b) { return a.midi - b.midi; }); }) };
   }
 
-  var api = { COLOURS: COLOURS, BY_ID: BY_ID, hsv: hsv, colourOf: colourOf, warmLimit: warmLimit, findCandies: findCandies, findShapes: findShapes, read: read, MODES: MODES, middleLine: middleLine, arrange: arrange };
+  var api = { COLOURS: COLOURS, BY_ID: BY_ID, hsv: hsv, colourOf: colourOf, warmLimit: warmLimit, findCandies: findCandies, findShapes: findShapes, read: read, MODES: MODES, stepOf: stepOf, LETTER: LETTER, middleLine: middleLine, arrange: arrange };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FSK = api;
 })(this);
