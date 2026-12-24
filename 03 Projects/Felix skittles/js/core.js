@@ -51,10 +51,12 @@
   }
 
   // RGBA pixels in; candies out. x, y and d (diameter) are all in units of the picture's width.
-  function findCandies(data, w, h) {
+  // pick: a learned colour chooser (js/model.js). Where it answers undefined, the fixed rules decide.
+  function findCandies(data, w, h, pick) {
     var warm = warmLimit(data), size = w * h, lab = new Uint8Array(size), i, p;
     for (i = 0, p = 0; i < size; i++, p += 4) {
-      var id = colourOf(data[p], data[p + 1], data[p + 2], warm);
+      var id = pick ? pick(data[p], data[p + 1], data[p + 2]) : undefined;
+      if (id === undefined) id = colourOf(data[p], data[p + 1], data[p + 2], warm);
       if (id) lab[i] = INDEX[id] + 1;
     }
     var seen = new Uint8Array(size), stack = new Int32Array(size), blobs = [];

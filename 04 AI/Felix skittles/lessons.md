@@ -5,3 +5,4 @@
 - 2026-12-24: Packing audio samples as base64 in a classic script lets recorded sound work from file://, without fetch.
 - 2026-12-24: Sound worked on a PC and not on an iPhone. Claim the `playback` audio session and wake the engine on finger-up, click and key. Rhythm Sticks had solved this already: before using sound, microphone or camera, grep `04 AI/Graduated/*/lessons.md`, not only the pool.
 - 2026-12-24: Headless Chromium lets sound start far more freely than an iPhone. To test the first tap, simulate the rule: start the engine suspended and allow `resume()` only inside a finger-up, click or key event.
+- 2026-12-24: A colour model learned from a few pictures reads worse than fixed rules under a light it has not seen (17/24 against 23/24). Balance each picture against something always in it (the cracker), let the rules decide anything unfamiliar, and score each photo without itself.

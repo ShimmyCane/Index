@@ -46,6 +46,7 @@ One page: 📷 Photo and 🎨 Try one (three drawn crackers), the picture with e
 - `js/core.js`: colour reader and note rules, no page code (`node tests/core_test.js`).
 - `js/samples.js`: drawn crackers. `js/sound.js`: piano. `js/app.js`: the page. `js/notes.js`: notes box.
 - `vendor/salamander/`: 12 piano notes (CC BY 3.0).
+- `tools/learn.js` + `js/model.js`: learn candy colours from photos (`tools/README.md`). Not used by the page yet; waiting for real photos.
 - Plain HTML, CSS and classic scripts; opens from a double-click and on GitHub Pages.
 
 ## Not built yet

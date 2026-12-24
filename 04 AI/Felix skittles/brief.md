@@ -40,6 +40,10 @@ Not checked: real candy, real cracker, real light, iPad, sound by ear, printing 
 
 Reported: sound works on PC, not on iPhone. The likely cause is the silent switch (not testable here); also found: a first tap on a piano key was silent under the iPhone's wake rule (reproduced in a simulation). Fixed both; ⚙️ has a Test button that shows the engine's state. Not yet confirmed on the iPhone.
 
+## Learning from photos (2026-12-24)
+
+Jimmy will send photos of real Skittles to improve photo reading. Built: `tools/learn.js` (read, check, learn, score) and `js/model.js`. On drawn stand-ins only: learned 24/24, fixed rules 23/24, each photo scored without itself. Next: get about 5 photos, label them, see where the rules fail, then decide what the page should use. Photos never go in the repo.
+
 ## Research (2026-12-24)
 
 `03 Projects/Felix skittles/research/`: what others do, our music repos to borrow from, sound libraries, ideas. A separate synthesizer project is wanted later (`research/synthesizer/later synth project.md`); not started.
