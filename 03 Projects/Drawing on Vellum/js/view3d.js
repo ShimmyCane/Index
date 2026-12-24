@@ -41,6 +41,7 @@
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true }); }
     catch (e) { return null; }
+    renderer.localClippingEnabled = true;
     const scene = new THREE.Scene();
     const sheet = new THREE.Color(COLOR.paper);
     scene.background = sheet;
@@ -79,22 +80,31 @@
 
     const build = V.partMesh;
 
-    // proposed: the ids that are only proposals, drawn in red.
+    // proposed: the ids that are only proposals. look: { red: draw them in red, cut: hide all above this height }.
     // key: the same key means the same parts, so nothing is built again.
     let made = null;
-    function set(parts, proposed, key) {
+    function set(parts, proposed, key, look) {
       if (key && key === made) { aim(parts); return; }
       made = key || null;
       for (const m of holder.children.slice()) { holder.remove(m); m.geometry.dispose(); m.material.dispose(); }
+      // The height is model z, which is up (y) in the scene.
+      const cut = look && Number.isFinite(look.cut) ? [new THREE.Plane(new THREE.Vector3(0, -1, 0), look.cut)] : null;
       for (const part of parts) {
-        const red = proposed && proposed.has(part.id);
+        const only = !!(proposed && proposed.has(part.id)), red = only && !!(look && look.red);
         const glass = part.color === 'glass';
         const mesh = build(part);
-        mesh.material = new THREE.MeshLambertMaterial({ color: red ? COLOR.proposed : COLOR[part.color], transparent: glass || red, opacity: glass ? 0.45 : red ? 0.75 : 1, depthWrite: !glass });
-        mesh.userData = { of: part.id, proposed: red };
+        mesh.material = new THREE.MeshLambertMaterial({ color: red ? COLOR.proposed : COLOR[part.color], transparent: glass || red, opacity: glass ? 0.45 : red ? 0.75 : 1, depthWrite: !glass, clippingPlanes: cut });
+        mesh.userData = { of: part.id, proposed: only, red };
         holder.add(mesh);
+        if (cut && !glass) {      // the inside faces, seen through the cut, painted flat and dark: the solid looks filled
+          const fill = new THREE.Mesh(mesh.geometry.clone(), new THREE.MeshBasicMaterial({ color: new THREE.Color(red ? COLOR.proposed : COLOR[part.color]).multiplyScalar(0.45), side: THREE.BackSide, clippingPlanes: cut }));
+          fill.position.copy(mesh.position);
+          fill.quaternion.copy(mesh.quaternion);
+          fill.userData = { fill: true };
+          holder.add(fill);
+        }
         if (part.shape === 'ball' || part.shape === 'ring') continue;
-        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 35), new THREE.LineBasicMaterial({ color: red ? COLOR.proposed : COLOR.ink, transparent: true, opacity: 0.5 }));
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 35), new THREE.LineBasicMaterial({ color: red ? COLOR.proposed : COLOR.ink, transparent: true, opacity: 0.5, clippingPlanes: cut }));
         edges.position.copy(mesh.position);
         edges.quaternion.copy(mesh.quaternion);
         holder.add(edges);
@@ -179,6 +189,6 @@
     for (const type of ['pointerdown', 'pointermove', 'wheel']) {
       canvas.addEventListener(type, (e) => { if (api.locked) { e.stopImmediatePropagation(); if (type === 'wheel') e.preventDefault(); } }, { capture: true, passive: type !== 'wheel' });
     }
-    return Object.assign(api, { set, size, draw, snapshot, clear, triangles, forget: () => { cam.span = 0; }, camera: cam, meshes: () => holder.children.filter((c) => c.isMesh) });
+    return Object.assign(api, { set, size, draw, snapshot, clear, triangles, forget: () => { cam.span = 0; }, camera: cam, meshes: () => holder.children.filter((c) => c.isMesh && !c.userData.fill) });
   };
 })(window);

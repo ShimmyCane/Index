@@ -1,6 +1,6 @@
 # Drawing on Vellum: AI brief
 
-**Started:** 2026-12-22. **Status:** test build v1.5.0 (v0.12.0 kept as V0.12). Database applied to the Architecture project.
+**Started:** 2026-12-22. **Status:** test build v1.6.0 (v0.12.0 kept as V0.12). Database applied to the Architecture project.
 
 ## What it is
 A test bench for inventing together. Numbered sheets (A, B, C…, or A1, A1.1), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.
@@ -77,3 +77,8 @@ Known on main before 1.2.0: `tests/smoke.js` fails its Copy-for-AI check; `tests
 - New: `js/shield.js`, `js/help.js` (every ⓘ's words; a new button needs a line), `js/keys.js` (every command; a new one needs a line and a case in `command()`), table `vl_key_profiles`.
 - To check with him: the shield's meaning (openings only, as built).
 
+
+## 1.6.0 (2026-12-24)
+- Plan cuts, sections, view depth and a 3-D cut (`rect.cut`). Proposals show in solid colours unless ticked red.
+- The owner wants scripts where possible, and construction folders for wood and CMU to fill in together: `research/07_*`, `research/08_*`, `planning/wood`, `planning/cmu`.
+- Next to consider: placing a section by drawing its cut line on a plan.

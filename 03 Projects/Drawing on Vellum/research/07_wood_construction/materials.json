@@ -1,0 +1,397 @@
+[
+  {
+    "id": "lumber_1x2",
+    "name": "1x2 (nominal)",
+    "group": "lumber",
+    "thickness_in": 0.75,
+    "width_in": 1.5,
+    "source": "https://woodlandmills.ca/dimensional-lumber-actual-sizes-explained",
+    "confirmed": false,
+    "note": "one search summary only"
+  },
+  {
+    "id": "lumber_1x3",
+    "name": "1x3 (nominal)",
+    "group": "lumber",
+    "thickness_in": 0.75,
+    "width_in": 2.5,
+    "source": "https://woodlandmills.ca/dimensional-lumber-actual-sizes-explained",
+    "confirmed": false,
+    "note": "one search summary only"
+  },
+  {
+    "id": "lumber_1x4",
+    "name": "1x4 (nominal)",
+    "group": "lumber",
+    "thickness_in": 0.75,
+    "width_in": 3.5,
+    "source": "https://woodlandmills.ca/dimensional-lumber-actual-sizes-explained",
+    "confirmed": false,
+    "note": "follows the usual convention; not seen in a source"
+  },
+  {
+    "id": "lumber_2x2",
+    "name": "2x2 (nominal)",
+    "group": "lumber",
+    "thickness_in": 1.5,
+    "width_in": 1.5,
+    "source": "https://woodlandmills.ca/dimensional-lumber-actual-sizes-explained",
+    "confirmed": false,
+    "note": "follows the usual convention; not seen in a source"
+  },
+  {
+    "id": "lumber_2x3",
+    "name": "2x3 (nominal)",
+    "group": "lumber",
+    "thickness_in": 1.5,
+    "width_in": 2.5,
+    "source": "https://woodlandmills.ca/dimensional-lumber-actual-sizes-explained",
+    "confirmed": false,
+    "note": "follows the usual convention; not seen in a source"
+  },
+  {
+    "id": "lumber_2x4",
+    "name": "2x4 (nominal)",
+    "group": "lumber",
+    "thickness_in": 1.5,
+    "width_in": 3.5,
+    "source": [
+      "https://woodlandmills.ca/dimensional-lumber-actual-sizes-explained",
+      "https://www.lowes.com/n/how-to/nominal-actual-lumber-sizes"
+    ],
+    "confirmed": true
+  },
+  {
+    "id": "lumber_2x6",
+    "name": "2x6 (nominal)",
+    "group": "lumber",
+    "thickness_in": 1.5,
+    "width_in": 5.5,
+    "source": [
+      "https://woodlandmills.ca/dimensional-lumber-actual-sizes-explained",
+      "https://web.mst.edu/jthomas/classes/5260/concept/04/11/index.html"
+    ],
+    "confirmed": true
+  },
+  {
+    "id": "lumber_2x8",
+    "name": "2x8 (nominal)",
+    "group": "lumber",
+    "thickness_in": 1.5,
+    "width_in": 7.25,
+    "source": [
+      "https://woodlandmills.ca/dimensional-lumber-actual-sizes-explained",
+      "https://web.mst.edu/jthomas/classes/5260/concept/04/11/index.html"
+    ],
+    "confirmed": true
+  },
+  {
+    "id": "lumber_2x10",
+    "name": "2x10 (nominal)",
+    "group": "lumber",
+    "thickness_in": 1.5,
+    "width_in": 9.25,
+    "source": [
+      "https://woodlandmills.ca/dimensional-lumber-actual-sizes-explained",
+      "https://web.mst.edu/jthomas/classes/5260/concept/04/11/index.html"
+    ],
+    "confirmed": true
+  },
+  {
+    "id": "lumber_2x12",
+    "name": "2x12 (nominal)",
+    "group": "lumber",
+    "thickness_in": 1.5,
+    "width_in": 11.25,
+    "source": [
+      "https://woodlandmills.ca/dimensional-lumber-actual-sizes-explained",
+      "https://web.mst.edu/jthomas/classes/5260/concept/04/11/index.html"
+    ],
+    "confirmed": true
+  },
+  {
+    "id": "lumber_4x4",
+    "name": "4x4 (nominal)",
+    "group": "lumber",
+    "thickness_in": 3.5,
+    "width_in": 3.5,
+    "source": [
+      "https://woodlandmills.ca/dimensional-lumber-actual-sizes-explained",
+      "https://web.mst.edu/jthomas/classes/5260/concept/04/11/index.html"
+    ],
+    "confirmed": true
+  },
+  {
+    "id": "lumber_6x6",
+    "name": "6x6 (nominal)",
+    "group": "lumber",
+    "thickness_in": 5.5,
+    "width_in": 5.5,
+    "source": "https://web.mst.edu/jthomas/classes/5260/concept/04/11/index.html",
+    "confirmed": false,
+    "note": "timber sizes follow different rules; check PS 20"
+  },
+  {
+    "id": "precut_stud_8ft",
+    "name": "Precut stud for a nominal 8ft wall",
+    "group": "stud_length",
+    "length_in": 92.625,
+    "source": [
+      "https://www.jlconline.com/how-to/framing/precut-stud-lengths_o",
+      "https://www.lowes.com/pd/2-in-x-4-in-x-92-5-8-in-Hemlock-Fir-Kiln-dried-Stud/5015832107"
+    ],
+    "confirmed": true,
+    "note": "regional lengths differ"
+  },
+  {
+    "id": "precut_stud_9ft",
+    "name": "Precut stud for a nominal 9ft wall",
+    "group": "stud_length",
+    "length_in": 104.625,
+    "source": [
+      "https://www.jlconline.com/how-to/framing/precut-stud-lengths_o",
+      "https://www.lowes.com/pd/2-in-x-4-in-x-9-ft-Purple-Stud-Southern-Yellow-Pine-Pre-Cut-Stud-Common-1-5-in-x-3-5-in-Actual/1000028887"
+    ],
+    "confirmed": true,
+    "note": "regional lengths differ"
+  },
+  {
+    "id": "stud_spacing",
+    "name": "Stud spacing, on centre",
+    "group": "spacing",
+    "options_in": [
+      16,
+      24
+    ],
+    "source": [
+      "https://www.jlconline.com/how-to/framing/wall-framing/wall-framing-field-guide",
+      "https://apawood.org/converting-to-advanced-framing"
+    ],
+    "confirmed": true,
+    "note": "which one is allowed depends on loads and code"
+  },
+  {
+    "id": "joist_spacing",
+    "name": "Joist and rafter spacing, on centre",
+    "group": "spacing",
+    "options_in": [
+      12,
+      16,
+      19.2,
+      24
+    ],
+    "source": [
+      "https://www.finehomebuilding.com/project-guides/framing/installing-floor-joists",
+      "https://www.jlconline.com/how-to/framing/dimensional-lumber-floors/dimensional-lumber-floors-field-guide"
+    ],
+    "confirmed": true,
+    "note": "a choice list, not a span table"
+  },
+  {
+    "id": "sheathing_sheet",
+    "name": "Wood structural panel, common sheet",
+    "group": "sheet",
+    "width_in": 48,
+    "length_in": 96,
+    "source": [
+      "https://www.apawood.org/buildertips/pages/M300.html",
+      "https://www.apawood.org/n335"
+    ],
+    "confirmed": true,
+    "note": "some panels are sized for spacing, slightly under"
+  },
+  {
+    "id": "sheathing_gap",
+    "name": "Gap at panel edges and ends",
+    "group": "sheet",
+    "gap_in": 0.125,
+    "source": [
+      "https://www.apawood.org/buildertips/pages/M300.html",
+      "https://tolko.com/wp-content/uploads/2019/04/APA-Prevent-Buckling-with-Proper-Spacing.pdf"
+    ],
+    "confirmed": true
+  },
+  {
+    "id": "sheathing_15_32",
+    "name": "15/32 performance category",
+    "group": "sheet_thickness",
+    "thickness_in": 0.46875,
+    "source": "https://www.apawood.org/guides-tools-training/technical-document-library/specification-guides/apa-rated-sheathing/",
+    "confirmed": false,
+    "note": "one search summary only"
+  },
+  {
+    "id": "sheathing_19_32",
+    "name": "19/32 performance category",
+    "group": "sheet_thickness",
+    "thickness_in": 0.59375,
+    "source": "https://www.apawood.org/guides-tools-training/technical-document-library/specification-guides/apa-rated-sheathing/",
+    "confirmed": false,
+    "note": "one search summary only"
+  },
+  {
+    "id": "sheathing_23_32",
+    "name": "23/32 performance category",
+    "group": "sheet_thickness",
+    "thickness_in": 0.71875,
+    "source": "https://www.apawood.org/guides-tools-training/technical-document-library/specification-guides/apa-rated-sheathing/",
+    "confirmed": false,
+    "note": "one search summary only"
+  },
+  {
+    "id": "gypsum_1_2",
+    "name": "1/2 in gypsum board",
+    "group": "gypsum",
+    "thickness_in": 0.5,
+    "source": [
+      "https://www.globalspec.com/learnmore/building_construction/building_supplies/wallboard_wallcoverings",
+      "https://inspectapedia.com/interiors/Gypsum-Board-Type-Codes-USGA-2017.pdf"
+    ],
+    "confirmed": true
+  },
+  {
+    "id": "gypsum_5_8",
+    "name": "5/8 in gypsum board",
+    "group": "gypsum",
+    "thickness_in": 0.625,
+    "source": [
+      "https://www.globalspec.com/learnmore/building_construction/building_supplies/wallboard_wallcoverings",
+      "https://inspectapedia.com/interiors/Gypsum-Board-Type-Codes-USGA-2017.pdf"
+    ],
+    "confirmed": true
+  },
+  {
+    "id": "gypsum_sheet",
+    "name": "Gypsum board, common sheets",
+    "group": "gypsum",
+    "width_in": 48,
+    "length_options_in": [
+      96,
+      144
+    ],
+    "source": "https://www.globalspec.com/learnmore/building_construction/building_supplies/wallboard_wallcoverings",
+    "confirmed": false,
+    "note": "one search summary only; 4x8 and 4x12"
+  },
+  {
+    "id": "ijoist_depth",
+    "name": "I-joist depths (residential)",
+    "group": "engineered",
+    "depth_options_in": [
+      9.5,
+      11.875,
+      14,
+      16
+    ],
+    "source": [
+      "https://www.scribd.com/document/521954813/APA-PR-L259-RFPI-IJ",
+      "https://wiki.opensourceecology.org/images/e/e7/IJoist.pdf"
+    ],
+    "confirmed": true,
+    "note": "flange widths differ by maker"
+  },
+  {
+    "id": "lvl_width",
+    "name": "LVL thickness, common",
+    "group": "engineered",
+    "thickness_in": 1.75,
+    "source": [
+      "https://www.jlconline.com/how-to/framing/lvl-dimensions_o/",
+      "https://www.roseburg.com/wp-content/uploads/2021/01/EWP_LVL_floor_Spans_071414-2.pdf"
+    ],
+    "confirmed": true,
+    "note": "other thicknesses exist"
+  },
+  {
+    "id": "nail_common_8d",
+    "name": "8d common nail",
+    "group": "fastener",
+    "length_in": 2.5,
+    "diameter_in": null,
+    "source": [
+      "https://uop.edu.jo/PDF%20File/uop%20uop%20[Architecture_Ebook]_Residential_Structural_Design_Guide_2000_-_PDR-20490_Part186.pdf",
+      "https://www.engineeringtoolbox.com/amp/nails-sizes-d_2047.html"
+    ],
+    "confirmed": true,
+    "note": "diameter sources differ"
+  },
+  {
+    "id": "nail_common_10d",
+    "name": "10d common nail",
+    "group": "fastener",
+    "length_in": 3,
+    "diameter_in": 0.148,
+    "source": [
+      "https://uop.edu.jo/PDF%20File/uop%20uop%20[Architecture_Ebook]_Residential_Structural_Design_Guide_2000_-_PDR-20490_Part186.pdf",
+      "https://www.engineeringtoolbox.com/amp/nails-sizes-d_2047.html"
+    ],
+    "confirmed": true
+  },
+  {
+    "id": "nail_common_16d",
+    "name": "16d common nail",
+    "group": "fastener",
+    "length_in": 3.5,
+    "diameter_in": null,
+    "source": [
+      "https://uop.edu.jo/PDF%20File/uop%20uop%20[Architecture_Ebook]_Residential_Structural_Design_Guide_2000_-_PDR-20490_Part186.pdf",
+      "https://www.engineeringtoolbox.com/amp/nails-sizes-d_2047.html"
+    ],
+    "confirmed": true,
+    "note": "diameter sources differ"
+  },
+  {
+    "id": "nail_sinker_8d",
+    "name": "8d sinker nail",
+    "group": "fastener",
+    "length_in": 2.375,
+    "diameter_in": 0.113,
+    "source": "https://uop.edu.jo/PDF%20File/uop%20uop%20[Architecture_Ebook]_Residential_Structural_Design_Guide_2000_-_PDR-20490_Part186.pdf",
+    "confirmed": false,
+    "note": "one source"
+  },
+  {
+    "id": "nail_sinker_10d",
+    "name": "10d sinker nail",
+    "group": "fastener",
+    "length_in": 2.875,
+    "diameter_in": 0.12,
+    "source": "https://uop.edu.jo/PDF%20File/uop%20uop%20[Architecture_Ebook]_Residential_Structural_Design_Guide_2000_-_PDR-20490_Part186.pdf",
+    "confirmed": false,
+    "note": "one source"
+  },
+  {
+    "id": "nail_sinker_16d",
+    "name": "16d sinker nail",
+    "group": "fastener",
+    "length_in": 3.25,
+    "diameter_in": 0.148,
+    "source": "https://uop.edu.jo/PDF%20File/uop%20uop%20[Architecture_Ebook]_Residential_Structural_Design_Guide_2000_-_PDR-20490_Part186.pdf",
+    "confirmed": false,
+    "note": "one source"
+  },
+  {
+    "id": "sill_anchor_bolt",
+    "name": "Sill plate anchor bolt, model code minimum",
+    "group": "anchorage",
+    "diameter_in": 0.5,
+    "max_spacing_in": 72,
+    "embedment_in": 7,
+    "max_end_distance_in": 12,
+    "source": [
+      "https://awc.org/faq/what-are-the-requirements-for-anchorage-of-wood-sill-plates-and-wood-wall-sole-plates-in-the-irc/",
+      "https://www.KnoxCounty.org/codes/pdfs/construction_info/FoundationAnchorage.pdf"
+    ],
+    "confirmed": false,
+    "note": "code value; varies by edition, place and seismic category. Sources agree but check your code"
+  },
+  {
+    "id": "fireblock_interval",
+    "name": "Fireblocking, longest horizontal interval",
+    "group": "fire",
+    "max_spacing_in": 120,
+    "source": "https://herriman.gov/uploads/files/3472/Fireblocking.pdf",
+    "confirmed": false,
+    "note": "code value; also needed at floor and ceiling lines; check your code"
+  }
+]

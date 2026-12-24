@@ -2,7 +2,7 @@
 
 **Track:** B. Studio design, iPad and Apple Pencil first (paper and ink)
 **Purpose:** A test bench for inventing together: you draw and talk on numbered sheets, an AI proposes the 3-D model, you accept what is right.
-**Status:** test build v1.5.0 (2026-12-23). Database **applied** (Architecture project).
+**Status:** test build v1.6.0 (2026-12-24). Database **applied** (Architecture project).
 **Brief:** `vision.md` (your words). **Latest round:** `convo/convo v1.0.md` (CAD tools, lenses, the shield, tutorial, keyboard shortcuts); before it `convo/convo v0.9.md` (stacks, underlays, rescale). **History:** `version log.md`.
 
 ## Try it
@@ -13,7 +13,7 @@ Not sure what a button does? **⚙️ → ⓘ Tutorial mode**. On a keyboard, **
 2. Draw with the Pencil. Press **🎙 Talk** and say what it is: *"this is a plan"*, *"this is an elevation"*, *"sheet B is a side view"*. Typing in the box or picking from the list does the same.
 3. **＋ Sheet** adds the next number. Draw and name more sheets.
 4. **1 · Copy for AI**, paste into a Claude chat, copy the JSON it sends back.
-5. **2 · Paste the reply**, **3 · Show as proposals**. Proposed parts show red. **Accept**, **Refine** or **Keep as sketch**.
+5. **2 · Paste the reply**, **3 · Show as proposals**. Proposed parts show in their own colours (**Show proposals in red** marks them). **Accept**, **Refine** or **Keep as sketch**.
 6. Draw on the next round of sheets, or change one, and go again.
 
 Signed in (⚙️), steps 4 and 5 can instead be **Send to the database**, then ask Claude to "build my Vellum sheets", then **⟳ Refresh** (`AI_BUILD.md`).
@@ -140,7 +140,19 @@ Inches, Z up. `toSheet` and `toModel` in `js/derive.js` are the only conversions
 
 A part is one of: **box** (board), **rod**, **disc** (wheel), **ring** (rim), **cone**, **ball**, in ten colours. Operations are `add`, `modify`, `delete`; the model is the log replayed. A revision is one accept; undo steps back one. The check refuses a part with bad sizes, and the database checker warns when nothing holds a part up.
 
-Flat views are the outline of each part, nearest last, with overall width and height. Hidden lines and sections are not drawn.
+Flat views are the outline of each part, nearest last, with overall width and height. Hidden lines are not drawn.
+
+### Cuts, sections and view depth
+
+`rect.cut = { pos, depth, flip }`, all optional, on a plan, an elevation or a 3-D view. Model inches.
+
+| Field | Plan | Elevation or section | 3-D view |
+|---|---|---|---|
+| `pos` | Cut height above ground | Where the plane is (north or east of the origin) | Everything above is hidden |
+| `depth` | How far down is still seen | How far past the plane (no plane: from the nearest thing above ground) | not used |
+| `flip` | not used | Look south or east, mirrored | not used |
+
+What the plane goes through is drawn darker with a heavy line (`shapesFor` in `js/derive.js`). Each part is convex, and a ring is cut as 32 short pieces. In 3-D the insides are painted dark, so a solid looks filled. A live copy keeps its own cut. The AI's package carries `cut`, and reads strokes against what the sheet shows. V0.12 ignores `cut` and shows the whole model.
 
 ### Versions
 
@@ -221,6 +233,9 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `js/layers.js` | Flip, shade, lift; number stacks and dragging in them |
 | `js/numbers.js` | Sheet numbers and number stacks (pure) |
 | `js/cad.js`, `js/cadui.js` | CAD rules (pure); the CAD bar and handling |
+| `tools/cmu_wall.js`, `tools/stud_wall.js` | A CMU or wood stud wall as operations, with openings |
+| `tools/look.js`, `tools/test_all.sh`, `tools/bump_version.js` | Pictures of a model; every test; the before-merge steps |
+| `research/`, `planning/` | Notes on construction; planning folders for wood and CMU |
 | `js/lens.js` | Where a detail shows in its bubble (pure) |
 | `js/shield.js` | The erasing shield on a sheet |
 | `js/help.js`, `css/help.css` | Tutorial mode and every ⓘ's words |
@@ -248,7 +263,7 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 
 ## Later
 
-Sections and hidden lines; curves and bends; moving a part with the Pencil; options (A, B, C of a design); STL export.
+Hidden lines; a cut line drawn on the plan to place a section; curves and bends; moving a part with the Pencil; options (A, B, C of a design); STL export.
 
 - **Viewport into another project:** open another project from a sheet, pick a sheet, then bind it (a copy) or keep it linked (an X-ref). Lets detail projects of their own (for example CMU parapet iterations), a development sheet of loose details and block underlays be picked from.
 

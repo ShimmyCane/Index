@@ -53,6 +53,7 @@
         path(p.pts); ctx.closePath();
         for (const h of p.holes || []) { path(h); ctx.closePath(); }
         if (!ghost) { ctx.fillStyle = red ? 'rgba(222,90,50,0.55)' : FILL[p.color]; ctx.fill('evenodd'); }
+        if (!ghost && p.cut) { ctx.fillStyle = 'rgba(45,42,38,0.38)'; ctx.fill('evenodd'); }      // cut through: darker, with a heavy line
         ctx.stroke();
       } else if (p.k === 'line') {
         ctx.beginPath(); path(p.pts); ctx.stroke();
