@@ -14,7 +14,7 @@
   ];
   // What is being read. 'shapes' ignores colour: the height of each thing is its note.
   var MODES = {
-    skittles: { name: 'Skittles', colours: ['red', 'orange', 'yellow', 'green', 'purple'] },
+    skittles: { name: 'Skittles', colours: ['red', 'orange', 'yellow', 'green', 'blue', 'purple'] },
     mms: { name: "M&M's", colours: ['red', 'orange', 'yellow', 'green', 'blue', 'brown'] },
     colour: { name: 'Surprise me: colours', colours: ['red', 'orange', 'yellow', 'green', 'blue', 'purple'] },
     shapes: { name: 'Surprise me: shapes', colours: ['any'] }
@@ -43,9 +43,7 @@
   // The hue limits come from real photos: orange reads quite red on a phone, and purple candy can look maroon.
   function colourOf(r, g, b, warm, mode) {
     var c = hsv(r, g, b), h = c.h, s = c.s, v = c.v;
-    if (mode === 'mms' || mode === 'colour') {
-      if (h >= 170 && h < 250) return s > 0.45 && v > 0.2 ? 'blue' : null;
-    }
+    if (h >= 170 && h < 250) return s > 0.45 && v > 0.2 ? 'blue' : null;
     if (mode === 'mms') {   // no purple M&M: what is dark and warm is brown
       if ((h < 40 || h >= 345) && v < 0.42) return s > 0.3 && v > 0.08 ? 'brown' : null;
       if (h >= 250 && h < 335) return null;

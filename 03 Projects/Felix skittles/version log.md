@@ -2,6 +2,7 @@
 
 | Version | Date | Tint | What changed |
 |---|---|---|---|
+| 0.3.1 | 2026-12-24 | paper #f6f8ec | Skittles mode reads blue (A). |
 | 0.3.0 | 2026-12-24 | paper #f9f7ec | ⚙️ What am I reading?: Skittles, M&M's (blue = A, brown = high C), Surprise me: colours, Surprise me: shapes (height is the note). |
 | 0.2.0 | 2026-12-24 | paper #fff8ec | Live camera with rings and Snap. Reader tuned on photos: orange, dark purple, yellow on tan, screen stripes and touching candy (34 to 57 of 65 on six pictures). |
 | 0.1.3 | 2026-12-24 | paper #fff6e8 | Copy and Save now send only the photo with its rings; the reading is no longer added. |

@@ -40,6 +40,10 @@ Not checked: real candy, real cracker, real light, iPad, sound by ear, printing 
 
 Reported: sound works on PC, not on iPhone. The likely cause is the silent switch (not testable here); also found: a first tap on a piano key was silent under the iPhone's wake rule (reproduced in a simulation). Fixed both; ⚙️ has a Test button that shows the engine's state. Not yet confirmed on the iPhone.
 
+## 0.3.1 (2026-12-24): blue Skittles
+
+Some packs have blue; Skittles mode reads it as A. First picture of real candy (white tray): 2 blues had been skipped.
+
 ## 0.3.0 (2026-12-24): reading modes
 
 Skittles, M&M's, Surprise me (colours or shapes). Jimmy suggests spacing things out so edges are clear; the page says so. Shapes: 9/9 on the one spaced picture, poor on piles (expected). M&M's and brown have no real photo yet.

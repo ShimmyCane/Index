@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var F = window.FSK, S = window.FSKSamples, A = window.FSKSound;
-  var VERSION = '0.3.0', KEY = 'fsk_settings', TUNE = 'fsk_tune';
+  var VERSION = '0.3.1', KEY = 'fsk_settings', TUNE = 'fsk_tune';
   var DEFAULTS = { tempo: 110, volume: 80, low: 1, mode: 'skittles', showErrors: false };
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('stage'), g = canvas.getContext('2d'), errors = [];
