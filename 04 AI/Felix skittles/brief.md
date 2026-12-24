@@ -1,6 +1,6 @@
 # Felix skittles: brief
 
-Status: MVP 0.1.0 (2026-12-24). `03 Projects/Felix skittles/index.html`: Candy Composer. Drawn crackers only so far; no photo of real candy and no iPad yet.
+Status: MVP 0.1.1 (2026-12-24; iPhone sound fix). `03 Projects/Felix skittles/index.html`: Candy Composer. Drawn crackers only so far; no photo of real candy and no iPad yet.
 
 ## What it is
 
@@ -35,6 +35,10 @@ W1, W7, W12, W21, F1, F2, F3, F9, F12, P1, P2, P3, P14, P15, H1, H6, H8, H9, L17
 | H1 | live page | not checked before merge |
 
 Not checked: real candy, real cracker, real light, iPad, sound by ear, printing on paper.
+
+## 0.1.1 (2026-12-24): no sound on iPhone
+
+Reported: sound works on PC, not on iPhone. The likely cause is the silent switch (not testable here); also found: a first tap on a piano key was silent under the iPhone's wake rule (reproduced in a simulation). Fixed both; ⚙️ has a Test button that shows the engine's state. Not yet confirmed on the iPhone.
 
 ## Research (2026-12-24)
 
