@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var F = window.FSK, S = window.FSKSamples, A = window.FSKSound;
-  var VERSION = '0.1.1', KEY = 'fsk_settings', TUNE = 'fsk_tune';
+  var VERSION = '0.1.2', KEY = 'fsk_settings', TUNE = 'fsk_tune';
   var DEFAULTS = { tempo: 110, volume: 80, low: 1, showErrors: false };
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('stage'), g = canvas.getContext('2d'), errors = [];
@@ -175,6 +175,68 @@
       timers.push(setTimeout(function () { stop(); render(); }, (0.1 + a.beats.length * gap + 0.5) * 1000));
     }).catch(function (e) { stop(); render(); say('No sound here.'); logError(e.message); });
   }
+
+  // ---- for checking: the picture with its rings, and the reading in words, to paste back into a chat
+  function reportText() {
+    var a = arrangement(), w = state.picture.width, h = state.picture.height, candy = [];
+    a.beats.forEach(function (notes, i) {
+      notes.forEach(function (n) {
+        candy.push('#' + (i + 1) + ' ' + n.colour + ' (' + Math.round(n.candy.x * 100) + '%, ' + Math.round(n.candy.y * 100) + '%) ' + n.name);
+      });
+    });
+    return [
+      'Skittle Piano ' + VERSION + ' · ' + (state.sample < 0 ? 'photo' : 'drawn cracker ' + (state.sample + 1)) + ' · ' + state.candies.length + ' candy · picture ' + w + '×' + h,
+      'Notes, left to right: ' + (a.beats.length ? a.beats.map(function (notes) { return notes.map(function (n) { return n.name; }).join('+'); }).join('  ') : 'none'),
+      'Middle C line at ' + Math.round(a.lineY * 100) + '% down. Candy width ' + Math.round(state.d * 100) + '% of the picture. Low notes ' + (+settings.low ? 'on' : 'off') + '. Reader: fixed colour rules.',
+      'Candy, in order (colour, x, y, note): ' + (candy.length ? candy.join('; ') : 'none') + '.'
+    ].join('\n');
+  }
+  function wrapLines(g, text, maxW) {
+    var out = [], line = '';
+    text.split(' ').forEach(function (word) {
+      var next = line ? line + ' ' + word : word;
+      if (line && g.measureText(next).width > maxW) { out.push(line); line = word; } else line = next;
+    });
+    if (line) out.push(line);
+    return out;
+  }
+  // The rings are already drawn on the canvas, so the picture is that canvas with the reading underneath.
+  function compiled() {
+    var src = canvas, w = src.width, size = Math.max(14, Math.round(w / 42)), pad = Math.round(size * 0.9), step = size * 1.4;
+    var out = document.createElement('canvas'), g = out.getContext('2d');
+    g.font = '600 ' + size + 'px system-ui, sans-serif';
+    var lines = [];
+    reportText().split('\n').forEach(function (l) { lines = lines.concat(wrapLines(g, l, w - 2 * pad)); });
+    out.width = w; out.height = src.height + Math.round(pad * 2 + lines.length * step);
+    g = out.getContext('2d');
+    g.fillStyle = '#fffdf7'; g.fillRect(0, 0, out.width, out.height);
+    g.drawImage(src, 0, 0);
+    g.fillStyle = '#2f2d3d'; g.textBaseline = 'top'; g.font = '600 ' + size + 'px system-ui, sans-serif';
+    lines.forEach(function (l, i) { g.fillText(l, pad, src.height + pad + i * step); });
+    return out;
+  }
+  function stamp() { return new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'); }
+  function saveFile(pic) {
+    var a = document.createElement('a');
+    a.href = pic.toDataURL('image/png'); a.download = 'skittle-piano-' + stamp() + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    say('Saved the picture. Send the file in the chat.');
+  }
+  // Copy inside the tap itself (iPhone needs that): the picture is made in a promise, not before the tap.
+  function copyPicture() {
+    var pic = compiled(), report = reportText();
+    if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)) { saveFile(pic); return; }
+    function picture() { return new Promise(function (ok, no) { pic.toBlob(function (b) { b ? ok(b) : no(new Error('picture was not made')); }, 'image/png'); }); }
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': picture(), 'text/plain': Promise.resolve(new Blob([report], { type: 'text/plain' })) })])
+      .then(function () { say('Copied the picture and the reading. Paste them into the chat.'); }, function (e) {
+        logError('Copy with the reading failed: ' + e.message);
+        return navigator.clipboard.write([new ClipboardItem({ 'image/png': picture() })])
+          .then(function () { say('Copied the picture. Paste it into the chat.'); });
+      })
+      .catch(function (e) { logError('Copy failed: ' + e.message); say('Could not copy here. Use Save picture instead.'); });
+  }
+  $('copyPicture').addEventListener('click', copyPicture);
+  $('savePicture').addEventListener('click', function () { saveFile(compiled()); });
 
   // ---- fixing and adding candy
   function openPicker(index, at) {
