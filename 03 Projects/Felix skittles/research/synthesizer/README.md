@@ -6,7 +6,7 @@ Open `listen.html` (double-click is enough) and tap a candy. It compares three s
 
 | Folder | What | Licence | Size |
 |---|---|---|---|
-| `vendor/salamander/` | Real grand piano, 12 notes across three octaves, packed into one script | CC BY 3.0, Alexander Holm (keep the credit) | about 3 MB |
+| `../../vendor/salamander/` (used by the app) | Real grand piano, 12 notes across three octaves, packed into one script | CC BY 3.0, Alexander Holm (keep the credit) | about 3 MB |
 | `vendor/tone/` | [Tone.js](https://github.com/Tonejs/Tone.js) 15.1.22: synths, effects, timing | MIT | 340 KB |
 | `vendor/zzfx/` | [ZzFX](https://github.com/KilledByAPixel/ZzFX) 1.4.0 micro: tiny sound effects (kept for later, not used by `listen.html`) | MIT | 2 KB |
 

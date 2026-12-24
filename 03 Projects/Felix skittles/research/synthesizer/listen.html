@@ -41,11 +41,11 @@ a{color:var(--ink)}
 <small>More music: <a href="https://shimmycane.github.io/Athena-s-Piano-Companion/">Athena's Musical Companion</a> · <a href="https://shimmycane.github.io/Rhythm-Sticks/">Rhythm Sticks</a> · <a href="https://shimmycane.github.io/Felix-Gear-Wars/">Felix Gear Wars</a></small>
 </main>
 <script src="vendor/tone/Tone.js"></script>
-<script src="vendor/salamander/piano_samples.js"></script>
+<script src="../../vendor/salamander/piano_samples.js"></script>
 <script>
 (function () {
   'use strict';
-  var CANDY = [['C', 'Do', 0, '#f2685e'], ['D', 'Re', 2, '#f9a04a'], ['E', 'Mi', 4, '#f7d74a'], ['G', 'Sol', 7, '#7cc766'], ['A', 'La', 9, '#bd97e0']];
+  var CANDY = [['C', 'Do', 0, '#f57b71'], ['D', 'Re', 2, '#f9a04a'], ['E', 'Mi', 4, '#f7d74a'], ['G', 'Sol', 7, '#7cc766'], ['A', 'La', 9, '#bd97e0']];
   var PC = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
   var pick = { sound: 'piano', octave: '4' }, ctx = null, out = null, meter = null, synth = null, ready = null, buffers = {};
   var status = document.getElementById('status');

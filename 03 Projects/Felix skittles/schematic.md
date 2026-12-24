@@ -4,7 +4,7 @@ Track: A. Family play (kids' game, iPad first).
 
 Purpose: Felix arranges Skittles on a graham cracker, takes a photo, and the page plays them on a piano.
 
-Status: idea (2026-12-24). Nothing built yet. Waiting on `convo/convo v0.1.md` and `v0.2.md`.
+Status: MVP 0.1.0 (2026-12-24, `index.html`): Candy Composer. Checked headless with drawn crackers only; not yet with a photo of real candy or on an iPad.
 
 ## The musical language
 
@@ -31,25 +31,26 @@ C major pentatonic, so almost any arrangement sounds musical.
 - **B. Listen and Rebuild:** the page plays a short tune; Felix rebuilds it with candy.
 - **C. Musical Translation:** the page shows notes or a short phrase; Felix lays it out in candy.
 
-## Reading rule
+## Reading rule (convo v0.2)
 
-- **Decided (convo v0.2):** colour sets the pitch.
-- Working assumption (to confirm, v0.2 question 1): left to right is the order; height does not change the note; candies one above another play together.
-- If height is later given a job, it has to be measured against the cracker's edges, not against the other candies.
+- Colour sets the pitch. Left to right is the order; candy one above another plays together (one beat per column).
+- Red is always middle C (C4). The other colours play just above it (D4, E4, G4, A4).
+- A candy clearly under the middle C line plays just below (D3, E3, G3, A3). The line sits at the height of the red candy (of all candy if there is no red), can be dragged (C↕), and low notes can be switched off in ⚙️.
 
-## Main page (proposed)
+## Main page (built)
 
-One page: the photo with each candy found ringed, the piano keyboard, Play, tempo and Undo. Tap a ring to change its colour. The game switch and everything else go in ⚙️.
+One page: 📷 Photo and 🎨 Try one (three drawn crackers), the picture with each candy ringed and labelled, the tune as a strip of beats, a two-octave keyboard, Play, Undo and speed. Tapping a candy changes its colour or takes it away; tapping an empty spot adds one. ⚙️ holds low notes, sound, How to read this, More music, Show errors, Notes for improvement, Version and About. The last tune is saved on the device and redrawn as a cracker (the photo is not kept).
 
-## Technical plan (proposed)
+## Code
 
-- Plain HTML, CSS and classic scripts, no build step; opens from a double-click and on GitHub Pages.
-- Photo through the file picker (take or choose), which works offline. A live camera view can come later.
-- The photo is read on the device and never leaves it.
-- Detection and note mapping kept apart from the screen, so they can be tested without a browser.
-- Test library of synthetic arrangements (drawn candies, cracker texture, uneven light) before real photos.
-- Sound: Web Audio API; piano source in convo v0.1 question 5. Suggested: the 12 recorded notes in `research/synthesizer/vendor/salamander/` (CC BY 3.0, keep the credit on the page), copied into the app at the first build.
-- Storage on the device, keys prefixed `fsk_`.
+- `js/core.js`: colour reader and note rules, no page code (`node tests/core_test.js`).
+- `js/samples.js`: drawn crackers. `js/sound.js`: piano. `js/app.js`: the page. `js/notes.js`: notes box.
+- `vendor/salamander/`: 12 piano notes (CC BY 3.0).
+- Plain HTML, CSS and classic scripts; opens from a double-click and on GitHub Pages.
+
+## Not built yet
+
+Games B (Listen and Rebuild) and C (Musical Translation); a live camera view; colour calibration; printable sheets (`research/ideas.md`); family database.
 
 ## Links to our other music apps (proposed)
 
@@ -57,15 +58,15 @@ A "More music" row in ⚙️: Athena's Musical Companion, Rhythm Sticks, Felix G
 
 ## Research
 
-`research/README.md` (101, 2026-12-24). Similar toys often use height for pitch; we use colour (convo v0.2). Printable sheets (cracker card, candy music sheet) are in `research/ideas.md`, not yet in scope.
+`research/README.md` (101, 2026-12-24). Others are for ideas, not rules to follow.
 
 ## Database plan
 
-None for the first build (convo v0.1 question 7).
+None: everything stays on the device.
 
 ## Feedback plan
 
-Notes for improvement box in ⚙️ (`/feedback-notes`), saved on the device.
+Notes for improvement box in ⚙️, saved on the device (`fsk_notes`).
 
 ## Controls plan
 
@@ -73,13 +74,13 @@ No movement or aiming, so `game_controls.md` does not apply.
 
 ## Palette
 
-Pastel background, bold 2.5 to 3.5 px borders, offset shadows. The candy colours are the only strong colours.
+Pastel background, bold 3 px borders, offset shadows. The candy colours are the only strong colours.
 
-## Risks to test early
+## Risks still open
 
-- A graham cracker is tan, close to the orange and yellow candies.
-- Warm indoor light pulls red, orange and yellow together.
-- Shine on a candy can read as a gap or a second candy.
+- A real graham cracker is tan, close to orange and yellow candy; the reader measures the tan and asks candy to be more vivid. Only tried on drawn pictures.
+- Warm indoor light can pull red, orange and yellow together.
+- A phone photo at an angle can make a row slope enough to read as low notes.
 
 ## Lessons to apply
 

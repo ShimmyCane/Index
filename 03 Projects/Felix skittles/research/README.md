@@ -6,7 +6,7 @@ Depth: 101. Date: 2026-12-24.
 |---|---|
 | `what others do/` | Candy and block instruments; playful and colour-coded music sheets |
 | `our music repos/` | Our own apps that sing or make tones, and what to borrow |
-| `synthesizer/` | Sound files ready to use, a page to hear them, and notes for a later synth project |
+| `synthesizer/` | Sound libraries, a page to hear three sounds, and notes for a later synth project (the piano notes moved to `../vendor/salamander/`, used by the app) |
 | `ideas.md` | Ideas that came out of it |
 
 ## Short answer
