@@ -4,8 +4,8 @@
 //        [--along x|y] [--at 0,0] [--opening from_left,width,head,sill ...]      (width and head are the rough opening)
 // Studs and plates are 1 1/2 in thick. It draws a layout; header and stud sizes are not designed or checked.
 'use strict';
-const V = require('../js/model.js');
-require('../js/derive.js');
+const V = require('../js/core/model.js');
+require('../js/core/views.js');
 
 const T = 1.5;
 
@@ -58,7 +58,7 @@ module.exports = { wall };
 
 if (require.main === module) {
   const args = process.argv.slice(2), got = { openings: [] };
-  const length = (t) => { const n = V.parseLength(t); if (n === null) throw new Error(`"${t}" is not a length`); return n; };
+  const length = (t) => { const n = V.units.parse(t); if (n === null) throw new Error(`"${t}" is not a length`); return n; };
   const inches = (t) => Number(t.replace(/"$/, ''));
   try {
     for (let i = 0; i < args.length; i += 2) {

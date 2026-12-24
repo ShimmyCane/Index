@@ -5,8 +5,8 @@
 // It writes nothing and never marks anything accepted: that is the person's button.
 'use strict';
 const fs = require('fs');
-const V = require('../js/model.js');
-require('../js/derive.js');
+const V = require('../js/core/model.js');
+require('../js/core/views.js');
 require('../js/ink.js');
 
 function quote(text) {

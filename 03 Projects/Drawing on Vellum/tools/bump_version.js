@@ -14,8 +14,8 @@ function edit(file, from, to) {
   if (!from.test(text)) { console.error(`${file}: nothing to change for ${from}`); process.exit(1); }
   fs.writeFileSync(full, text.replace(from, to));
 }
-edit('js/app.js', /const BUILD = '[^']*';/, `const BUILD = '${version}';`);
+edit('js/core/build.js', /V.BUILD = '[^']*';/, `V.BUILD = '${version}';`);
 edit('index.html', /\?b=\d+\.\d+\.\d+/g, `?b=${version}`);
-edit('css/vellum.css', /--paper: #[0-9a-f]{6};/i, `--paper: ${tint};`);
+edit('css/base.css', /--paper: #[0-9a-f]{6};/i, `--paper: ${tint};`);
 edit('version log.md', /\|---\|---\|---\|---\|\n/, `|---|---|---|---|\n| ${version} | ${date} | \`${tint}\` | ${what} |\n`);
 console.log(`Now ${version}. Check: grep -o "b=[0-9.]*" index.html | sort | uniq -c`);
