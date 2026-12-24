@@ -82,3 +82,17 @@ Known on main before 1.2.0: `tests/smoke.js` fails its Copy-for-AI check; `tests
 - Plan cuts, sections, view depth and a 3-D cut (`rect.cut`). Proposals show in solid colours unless ticked red.
 - The owner wants scripts where possible, and construction folders for wood and CMU to fill in together: `research/07_*`, `research/08_*`, `planning/wood`, `planning/cmu`.
 - Next to consider: placing a section by drawing its cut line on a plan.
+
+## Missing commands, from a tracing test (2026-12-24)
+The owner asked for a section detail to be traced from a picture underlay with the existing tools, and for missing commands to be named. Logged at their request; nothing is built.
+
+| Missing | Stand-in used in the trace |
+|---|---|
+| Rectangle, circle, arc, polyline | Points written directly to the database: not repeatable by hand |
+| Leader with a bend (shoulder), attached to its text | Separate lines with filled triangles; they do not move with the words |
+| Multi-line text (the text box is one line) | One Text item per line, grouped by label |
+| Text size, justification, underline | Size set in the data; underline drawn as a line |
+| Hatch scale, angle, line weight | Scale set in the data; the line weight follows the scale |
+| Section hatch for concrete block (`cmu` draws block coursing) | `rigid` |
+| Loose-fill insulation and fine grout hatches | `concrete` dots, in two colours |
+| Solid fill under a plain name | `steel` |

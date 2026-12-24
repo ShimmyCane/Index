@@ -71,3 +71,7 @@
 - **A filled cut in 3-D needs no new geometry.** Clip with a plane and paint the inside faces flat and dark.
 - **One function for "which way does this sheet look".** Painting, hit tests and the AI's reading all take `viewOf(sheet)`, so a turned-round elevation is right everywhere.
 - **Script the steps done every time:** version and tint, all tests, pictures of a model, walls from a few numbers.
+
+## 2026-12-24 (tracing a detail from a picture)
+- **Scale from a known height first.** Measure the course pitch in the picture's pixels, then place the picture and every point from that one number. A second known width checks it.
+- **Render with the app's own painter before saving.** Loading `cad.js`, `detail.js` and `paint.js` into a blank Playwright page shows exactly what the sheet will draw.
