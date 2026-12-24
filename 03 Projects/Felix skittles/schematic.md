@@ -4,7 +4,7 @@ Track: A. Family play (kids' game, iPad first).
 
 Purpose: Felix arranges Skittles on a graham cracker, takes a photo, and the page plays them on a piano.
 
-Status: MVP 0.1.2 (2026-12-24, `index.html`): Candy Composer. Checked headless with drawn crackers only; not yet with a photo of real candy or on an iPad.
+Status: 0.2.0 (2026-12-24, `index.html`), with a live camera view: Candy Composer. Checked headless with drawn crackers only; not yet with a photo of real candy or on an iPad.
 
 ## The musical language
 
@@ -51,7 +51,7 @@ One page: 📷 Photo and 🎨 Try one (three drawn crackers), the picture with e
 
 ## Not built yet
 
-Games B (Listen and Rebuild) and C (Musical Translation); a live camera view; colour calibration; printable sheets (`research/ideas.md`); family database.
+Games B (Listen and Rebuild) and C (Musical Translation); colour calibration or a sensitivity slider; printable sheets (`research/ideas.md`); family database.
 
 ## Links to our other music apps (proposed)
 

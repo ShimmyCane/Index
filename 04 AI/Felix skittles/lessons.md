@@ -7,3 +7,4 @@
 - 2026-12-24: Headless Chromium lets sound start far more freely than an iPhone. To test the first tap, simulate the rule: start the engine suspended and allow `resume()` only inside a finger-up, click or key event.
 - 2026-12-24: A colour model learned from a few pictures reads worse than fixed rules under a light it has not seen (17/24 against 23/24). Balance each picture against something always in it (the cracker), let the rules decide anything unfamiliar, and score each photo without itself.
 - 2026-12-24: Copying a picture to the clipboard: build the picture inside the tap, pass the image as a promise in the same ClipboardItem as the text, fall back to image only, and always offer Save as a file, because a clipboard refusal is silent on a phone.
+- 2026-12-24: Guessed colour limits failed on real pictures (34/65). Label a few real photos, print each candy's hue, saturation and brightness, and set the limits from those (57/65).

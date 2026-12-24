@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var F = window.FSK, S = window.FSKSamples, A = window.FSKSound;
-  var VERSION = '0.1.3', KEY = 'fsk_settings', TUNE = 'fsk_tune';
+  var VERSION = '0.2.0', KEY = 'fsk_settings', TUNE = 'fsk_tune';
   var DEFAULTS = { tempo: 110, volume: 80, low: 1, showErrors: false };
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('stage'), g = canvas.getContext('2d'), errors = [];
@@ -35,7 +35,7 @@
   function changed() { saveTune(); render(); }
   function undo() {
     if (!past.length) return;
-    stop(); closePicker();
+    stop(); stopLive(); closePicker();
     Object.assign(state, past.pop());
     changed(); say('Undone.');
   }
@@ -51,6 +51,13 @@
     var data = picture.getContext('2d').getImageData(0, 0, picture.width, picture.height).data;
     return F.findCandies(data, picture.width, picture.height);
   }
+  // A picture and its reading become the tune.
+  function adopt(picture, found) {
+    state.picture = picture; state.candies = found.candies; state.d = found.d || 0.075; state.lineY = null; state.sample = -1;
+    changed();
+    say(found.candies.length ? 'Found ' + found.candies.length + '. Tap one to fix it, or tap an empty spot to add one.'
+      : 'No candy found. Try more light and get closer, or tap the picture to add candy.');
+  }
   function loadPhoto(file) {
     var url = URL.createObjectURL(file), img = new Image();
     say('Looking for candy…');
@@ -59,34 +66,25 @@
       c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      stop(); closePicker(); remember();
-      var found = read(c);
-      state.picture = c; state.candies = found.candies; state.d = found.d || 0.075; state.lineY = null; state.sample = -1;
-      changed();
-      say(found.candies.length ? 'Found ' + found.candies.length + '. Tap one to fix it, or tap an empty spot to add one.'
-        : 'No candy found. Try more light and get closer, or tap the picture to add candy.');
+      stop(); stopLive(); closePicker(); remember();
+      adopt(c, read(c));
     };
     img.onerror = function () { URL.revokeObjectURL(url); say('That picture could not be opened.'); logError('Picture not opened: ' + file.type); };
     img.src = url;
   }
 
   // ---- drawing
-  function ringRadius() { return Math.max(18, state.d * canvas.width / 2 * 1.12); }
-  function render() {
-    var a = arrangement(), w = state.picture.width, h = state.picture.height;
-    canvas.width = w; canvas.height = h;
-    g.drawImage(state.picture, 0, 0);
-    var low = !!+settings.low && state.candies.length > 0;
-    if (low) {
+  function ringRadius(d) { return Math.max(18, (d || state.d) * canvas.width / 2 * 1.12); }
+  // The middle C line and a ringed, lettered circle on every candy.
+  function drawMarks(a, d, w, lit) {
+    if (+settings.low && a.beats.length) {
       g.save(); g.strokeStyle = '#2f2d3d'; g.lineWidth = 3; g.setLineDash([14, 12]);
       g.beginPath(); g.moveTo(0, a.lineY * w); g.lineTo(w, a.lineY * w); g.stroke(); g.restore();
     }
-    $('handle').hidden = !low;
-    if (low) $('handle').style.top = (Math.min(1, Math.max(0, a.lineY * w / h)) * 100) + '%';
-    var r = ringRadius();
+    var r = ringRadius(d);
     a.beats.forEach(function (notes, i) {
       notes.forEach(function (n) {
-        var x = n.candy.x * w, y = n.candy.y * w, on = i === beatNow;
+        var x = n.candy.x * w, y = n.candy.y * w, on = i === lit;
         g.lineWidth = on ? 14 : 8; g.strokeStyle = on ? '#fff' : '#2f2d3d'; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
         g.lineWidth = 4; g.strokeStyle = F.BY_ID[n.colour].ui; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
         var br = Math.max(15, r * 0.55), bx = x + r * 0.75, by = y - r * 0.85;
@@ -97,6 +95,17 @@
         g.fillText(F.BY_ID[n.colour].note + (n.low ? '▾' : ''), bx, by + 1);
       });
     });
+  }
+  function render() {
+    var a = arrangement(), w = state.picture.width, h = state.picture.height;
+    if (!cam) {
+      canvas.width = w; canvas.height = h;
+      g.drawImage(state.picture, 0, 0);
+      drawMarks(a, state.d, w, beatNow);
+    }
+    var low = !cam && !!+settings.low && state.candies.length > 0;
+    $('handle').hidden = !low;
+    if (low) $('handle').style.top = (Math.min(1, Math.max(0, a.lineY * w / h)) * 100) + '%';
     renderStrip(a); renderPiano(a);
     $('undo').disabled = !past.length;
     $('play').textContent = playing ? '■ Stop' : '▶ Play';
@@ -117,6 +126,72 @@
     var now = strip.querySelector('.now');
     if (now) strip.scrollLeft = now.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + now.clientWidth / 2;
   }
+
+  // ---- live camera: show the video, read it a few times a second, Snap keeps the frame that was read
+  var cam = null, camTry = 0;
+  function startLive() {
+    if (cam) return;
+    stop(); closePicker();
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { say('No camera here. Use Photo instead.'); return; }
+    var mine = ++camTry;
+    say('Opening the camera…');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
+      .then(function (stream) {
+        if (mine !== camTry) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+        var video = $('video');
+        video.srcObject = stream;
+        cam = { stream: stream, frame: document.createElement('canvas'), shot: null, found: null, timer: 0, raf: 0 };
+        $('liveRow').hidden = false; $('snap').disabled = true;
+        render();
+        video.play().catch(function (e) { logError('Video did not start: ' + e.message); });
+        drawLive(); readLive();
+      })
+      .catch(function (e) { say('The camera did not open. Allow it, or use Photo.'); logError('Camera: ' + e.name + ' ' + e.message); });
+  }
+  function drawLive() {
+    if (!cam) return;
+    var video = $('video');
+    if (video.videoWidth && cam.shot) {
+      var w = cam.shot.width, h = cam.shot.height;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      g.drawImage(video, 0, 0, w, h);
+      drawMarks(F.arrange(cam.found.candies, cam.found.d || 0.075, { low: !!+settings.low }), cam.found.d, w, -1);
+    }
+    cam.raf = requestAnimationFrame(drawLive);
+  }
+  function readLive() {
+    if (!cam) return;
+    var video = $('video');
+    if (video.videoWidth) {
+      var k = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight)), f = cam.frame;
+      f.width = Math.round(video.videoWidth * k); f.height = Math.round(video.videoHeight * k);
+      f.getContext('2d').drawImage(video, 0, 0, f.width, f.height);
+      cam.found = read(f);
+      var shot = cam.shot || document.createElement('canvas');
+      shot.width = f.width; shot.height = f.height; shot.getContext('2d').drawImage(f, 0, 0); cam.shot = shot;
+      $('snap').disabled = false;
+      var n = cam.found.candies.length;
+      say(n ? 'Seeing ' + n + ' candy. When the rings look right, press Snap.' : 'Looking for candy…');
+    }
+    cam.timer = setTimeout(readLive, 350);
+  }
+  function stopLive() {
+    camTry++;
+    if (!cam) return;
+    cancelAnimationFrame(cam.raf); clearTimeout(cam.timer);
+    cam.stream.getTracks().forEach(function (t) { t.stop(); });
+    cam = null; $('video').srcObject = null; $('liveRow').hidden = true;
+  }
+  function closeLive() { stopLive(); render(); say(''); }
+  $('live').addEventListener('click', startLive);
+  $('liveClose').addEventListener('click', closeLive);
+  $('snap').addEventListener('click', function () {
+    if (!cam || !cam.shot) return;
+    var picture = cam.shot, found = cam.found;
+    stop(); stopLive(); remember(); adopt(picture, found);
+  });
+  window.addEventListener('pagehide', stopLive);
+  document.addEventListener('visibilitychange', function () { if (document.hidden && cam) closeLive(); });
 
   // ---- piano: two octaves, C3 to B4
   var keys = {}, STEPS = { 0: 'C', 2: 'D', 4: 'E', 5: 'F', 7: 'G', 9: 'A', 11: 'B' };
@@ -234,6 +309,7 @@
   });
   $('pickClose').addEventListener('click', closePicker);
   canvas.addEventListener('click', function (e) {
+    if (cam) return;
     var box = canvas.getBoundingClientRect(), k = canvas.width / (box.width - 6);   // 3 px border each side
     var x = (e.clientX - box.left - 3) * k, y = (e.clientY - box.top - 3) * k, w = canvas.width;
     var best = -1, dist = Math.max(ringRadius(), 24 * k);
@@ -269,7 +345,7 @@
   // ---- buttons and ⚙️
   $('file').addEventListener('change', function () { if (this.files[0]) loadPhoto(this.files[0]); this.value = ''; });
   $('try').addEventListener('click', function () {
-    stop(); closePicker(); remember();
+    stop(); stopLive(); closePicker(); remember();
     loadSample((state.sample + 1) % S.list.length);
     changed(); say(S.list[state.sample].name + '. Press Play.');
   });
