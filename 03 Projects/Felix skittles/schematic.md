@@ -4,7 +4,7 @@ Track: A. Family play (kids' game, iPad first).
 
 Purpose: Felix arranges Skittles on a graham cracker, takes a photo, and the page plays them on a piano.
 
-Status: idea (2026-12-24). Nothing built yet. Waiting on `convo/convo v0.1.md`.
+Status: idea (2026-12-24). Nothing built yet. Waiting on `convo/convo v0.1.md` and `v0.2.md`.
 
 ## The musical language
 
@@ -31,11 +31,11 @@ C major pentatonic, so almost any arrangement sounds musical.
 - **B. Listen and Rebuild:** the page plays a short tune; Felix rebuilds it with candy.
 - **C. Musical Translation:** the page shows notes or a short phrase; Felix lays it out in candy.
 
-## Reading rule (proposed, open in convo v0.1 questions 1 to 3)
+## Reading rule
 
-- Colour is the note. Left to right is time. Height on the cracker is the octave (low, middle, high).
-- Candies one above another play together.
-- Height is measured against the cracker (a frame to line it up in, or corners to drag on the photo), not against the other candies.
+- **Decided (convo v0.2):** colour sets the pitch.
+- Working assumption (to confirm, v0.2 question 1): left to right is the order; height does not change the note; candies one above another play together.
+- If height is later given a job, it has to be measured against the cracker's edges, not against the other candies.
 
 ## Main page (proposed)
 
@@ -57,7 +57,7 @@ A "More music" row in ⚙️: Athena's Musical Companion, Rhythm Sticks, Felix G
 
 ## Research
 
-`research/README.md` (101, 2026-12-24). The left-to-right and up-for-pitch rule is common in similar toys. Printable sheets (cracker card, candy music sheet) are in `research/ideas.md`, not yet in scope.
+`research/README.md` (101, 2026-12-24). Similar toys often use height for pitch; we use colour (convo v0.2). Printable sheets (cracker card, candy music sheet) are in `research/ideas.md`, not yet in scope.
 
 ## Database plan
 
@@ -98,7 +98,7 @@ Chosen from `04 AI/lessons_index/` (family play track). `smoke-test` checks each
 - P1 One gear, lower right.
 - P2 Errors opt-in, at the bottom, behind ⚙️.
 - P3 Hidden is not removed.
-- P14 Pointer events for dragging the cracker corners.
+- P14 Pointer events for anything dragged on the photo.
 - P15 Targets at least 48 px; `touch-action: manipulation`.
 - H1 GitHub Pages for the page Felix uses on the iPad.
 - H6 Classic scripts, so the page opens from `file://`.

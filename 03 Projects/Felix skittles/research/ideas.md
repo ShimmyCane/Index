@@ -1,6 +1,6 @@
 # Ideas from the research
 
-1. **Cracker card:** a printable grid, 3 heights by 8 beats, to lay under or beside the cracker. It also helps the camera find the edges.
+1. **Cracker card:** a printable row of 8 beat spots to lay under or beside the cracker.
 2. **Candy music sheet:** after Felix composes, the page draws his tune as a sheet of coloured dots he can print and keep.
 3. **Sing it, then eat it:** end a round by singing the tune back, then eat it.
 4. **Stick for a long note:** a pretzel stick after a candy holds the note.
