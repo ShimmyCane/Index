@@ -47,3 +47,19 @@
 - **When a label can be edited, stop building ids from it.** The page named a sheet `<project>-<letter>`, and so did the tool that saves an AI's reply. After renumbering it would have marked another sheet. Look sheets up by number.
 - **One more button can push a toolbar off a phone.** Three layouts failed before a tab above the rows worked. Run the layout checks at phone width for every added control.
 - **Measure what the tools cover before fitting full screen.** A second row of tools lay over the 3-D view's own buttons. Fit the drawing above the rows' real height.
+
+## 2026-12-23 (1.5.0, CAD tools and lenses)
+- **Look at his data before designing.** One read showed he had already drawn a detail in place inside its bubble. That settled what a lens does.
+- **A bar at the bottom covers the drawing.** A tap meant for the sheet hit **Done**. The CAD bar went to the top.
+- **With a selection, a style change is for the selection only.** It had changed the pen too, and later lines came out green.
+- **A bubble on a section is crossed by its lines.** Filling the closed area round a tap found half of it. Look for the drawn loop first.
+- **What is hidden must not be erased.** A lens covers lines; the eraser now leaves them alone.
+- **`node --check` does not catch a clashing name** used before it is made. Only the browser test did ("Cannot access before initialization").
+
+## 2026-12-23 (1.5.0, shield, tutorial, shortcuts)
+- **A tool that lies on the paper also catches the other hand's gesture.** A rub that began on the shield's metal dragged the plate. Ask the pointer type: the Pencil rubs, a finger moves.
+- **Save a setting at once.** A 300 ms delayed save lost a changed shortcut on a quick reload.
+- **Help text is a list, not scattered attributes.** One `TIPS` table finds what is showing, and a test catches an id that no longer exists.
+- **A test that looks only at the page misses covering.** The "turn off" pill sat over the side panel on a phone; a screenshot showed it.
+
+- **Nine older browser tests keep their own stand-in database.** A new table must be added to each, and they now read every numbered SQL script.

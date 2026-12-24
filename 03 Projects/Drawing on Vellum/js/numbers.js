@@ -59,6 +59,23 @@
     const moved = list.filter(has).sort((a, b) => a.rect.tier - b.rect.tier);
     return list.map((s) => (has(s) ? moved.shift() : s));
   }
+  // The Sheets list as things stack: each under what it lies on, else under the nearest number above it (A1.2 under A1,
+  // A1 under A), else under the sheet its bubble is on. Given in the order wanted; returns [{ item, depth }].
+  function tree(items, over, bubbled) {
+    const stem = (no) => { const x = parse(no), n = x ? x.n.slice() : null; if (!x) return null; while (n.length && !n[n.length - 1]) n.pop(); return { l: x.l, n }; };
+    const byNo = new Map();
+    for (const s of items) { const x = stem(s.letter); if (x && !byNo.has(x.l + x.n.join('.'))) byNo.set(x.l + x.n.join('.'), s); }
+    const above = (s) => {
+      const x = stem(s.letter);
+      while (x && x.n.length) { x.n.pop(); const p = byNo.get(x.l + x.n.join('.')); if (p && p !== s) return p; }
+      return null;
+    };
+    const kids = new Map(), roots = [], out = [], seen = new Set();
+    for (const s of items) { const p = over(s) || above(s) || bubbled(s); if (p && p !== s && items.includes(p)) kids.set(p, (kids.get(p) || []).concat(s)); else roots.push(s); }
+    const walk = (s, depth) => { if (seen.has(s)) return; seen.add(s); out.push({ item: s, depth }); (kids.get(s) || []).forEach((k) => walk(k, depth + 1)); };
+    roots.concat(items).forEach((s) => walk(s, 0));      // anything that goes round in a ring still shows
+    return out;
+  }
   // "Show me the A stack", "I want to see the A1 stack", "A one stack". The number asked for, or null.
   function ask(text) {
     const digits = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
@@ -69,6 +86,6 @@
     return m ? clean(m[1]) : null;
   }
 
-  V.numbers = { parse, clean, compare, inStack, level, stacks, next, order, ask };
+  V.numbers = { parse, clean, compare, inStack, level, stacks, next, order, tree, ask };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

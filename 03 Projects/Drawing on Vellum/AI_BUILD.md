@@ -28,6 +28,8 @@ This is a collaboration, a few steps at a time. Build what the sheets show, ask 
 - A sheet **not defined yet**: ask what it is. Don't guess a view and build from it.
 - An elevation gives width and height only (a side elevation: depth and height), so take the third measure from the parts a stroke `touches`, from another sheet, or from the words.
 - A `circle` is usually a wheel, disc or ball; a `line` a rod; a `box` a board.
+- `annotations` are words, dimensions and hatches. A dimension's `length` is what was measured, in inches; use it over a size read from a line. A hatch names the material.
+- A sheet with `rect.lenses` is the detail of a bubble on the sheet `on`. With `fit` false it is at the same inches as that section: don't build the same thing twice.
 - `drawn_with`, when present, names the pen (a 0.70 pen is what is cut through; a 2H pencil is a light guide). Without it the line is the red pencil. Shading and tests are not in the package.
 - `said` ties words to the strokes drawn within 5 seconds. You read the words; you cannot hear the recording.
 

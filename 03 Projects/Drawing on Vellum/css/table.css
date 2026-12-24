@@ -1,10 +1,14 @@
-/* The table: my own five tools, the toolchest, the tool in the hand, and the bars for the back, the lift and the tests.
+/* The table: the toolchest, my own tools in full screen, the tool in the hand, and the bars for the back, the lift and the tests.
    (js/chest.js, js/bench.js) */
 @media (min-width: 900px) { body:not(.panel-closed):not(.maxed) #toolRows { max-width: calc(100% - var(--side) - 24px); } }
 #myTools .slot canvas { pointer-events: none; }
 #myTools .slot { min-width: 58px; }
 #myTools .empty { border-style: dashed; font-size: 20px; }
 #chestOpen[aria-expanded="true"] { background: #ffe3a8; }
+#chestOpen canvas { width: 40px; height: auto; pointer-events: none; }
+#chestActs { display: flex; gap: 8px; }
+#chestActs[hidden] { display: none; }
+#chestActs button { flex: 1; min-height: 52px; }
 #testLayer { position: fixed; z-index: 1; pointer-events: none; }
 #inHand { position: fixed; left: 0; top: 0; z-index: 2; width: 152px; height: 99.2px; margin: -49.6px 0 0 -6.4px; transform-origin: 6.4px 49.6px; pointer-events: none; transition: opacity .15s; }
 #inHand[data-down="true"] { opacity: .45; }
@@ -50,7 +54,7 @@
 #surfaces button { flex: 1; min-width: 96px; border-width: 2px; }
 @media (max-width: 899px) { .topBar { left: 50%; max-width: calc(100% - 12px); } #chest { max-height: calc(100% - 300px); bottom: 146px; } }
 @media (max-width: 640px) { body:not(.maxed) .topBar { top: 118px; } .maxed .topBar { top: 118px; } #maxBar { flex-wrap: wrap; } }
-/* A phone: seven tools in one full row, my own above it, the gear at the end of that second row. */
+/* A phone: seven buttons in one full row, the gear above its end. In full screen my own tools are a second row. */
 @media (max-width: 500px) {
   #toolRows { left: 5px; gap: 6px; max-width: calc(100% - 8px); }
   #tools, #myTools { flex-wrap: wrap; }
@@ -65,7 +69,7 @@
   .testHead b { margin-right: auto; }
   #testSet label { flex: 1 1 44%; } #testSet select { width: 100%; max-width: none; } #testSet > button { flex: 1 1 100%; }
 }
-/* A narrow phone keeps the same two rows. */
+/* A narrow phone keeps the same rows. */
 @media (max-width: 389px) {
   #toolRows { left: 3px; max-width: calc(100% - 6px); }
   #tools, #myTools { gap: 2px; }
@@ -77,5 +81,24 @@
   #myTools { max-width: calc(100vw - 52px); }
   .panel-closed #gear { width: 44px; right: 3px; }
 }
+/* On the board there is one row of buttons, so the chest sits just above it. */
+body:not(.maxed) #chest { bottom: 80px; max-height: calc(100% - 160px); }
 /* A message never covers the bars at the top. */
 body:has(.topBar:not([hidden])) #toast, body:has(#maxBar:not([hidden])) #toast { top: auto; bottom: 160px; }
+
+/* The CAD tools' bar: at the top like the others, over the title of the sheet rather than over the drawing. */
+#cadBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; max-width: min(900px, calc(100% - var(--side) - 24px)); }
+.panel-closed #cadBar, .maxed #cadBar { max-width: min(900px, calc(100% - 12px)); }
+@media (max-width: 899px) { #cadBar, .panel-closed #cadBar { width: calc(100% - 12px); max-width: calc(100% - 12px); } }
+#cadBar[hidden], #cadBar [hidden] { display: none; }
+#cadName { white-space: nowrap; }
+#cadSays { flex-basis: 100%; text-align: center; font-size: 12px; }
+.cadRow, #cadWords { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 0; }
+#cadWords { flex: 1; }
+.cadRow label { margin: 0; }
+#cadBar button, #cadBar select { min-height: 48px; min-width: 48px; width: auto; padding: 0 10px; }
+#cadColours button { width: 48px; padding: 0; border-radius: 50%; background: var(--ink2); }
+#cadColours button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--line); }
+#cadWeights button::after { content: ""; display: block; width: 30px; height: var(--w); margin: 0 auto; border-radius: 4px; background: var(--ink); }
+#cadModes button[aria-pressed="true"], #cadWeights button[aria-pressed="true"], #cadBar [data-cad="style"][aria-expanded="true"] { background: #ffe3a8; }
+#cadText { flex: 1; min-width: 160px; min-height: 48px; font-size: 16px; }

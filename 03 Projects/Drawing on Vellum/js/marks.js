@@ -29,7 +29,7 @@
     const at = (p) => [r3(p[0] * f), r3(p[1] * f)];
     s.rect = mapRect(s.rect, at, f);
     s.rect.scaled = Math.round((s.rect.scaled || 100) * f * 10) / 10;
-    s.strokes = (s.strokes || []).map((k) => Object.assign({}, k, { pts: k.pts.map((p) => at(p).concat(p.slice(2))) }));
+    s.strokes = (s.strokes || []).map((k) => Object.assign({}, k, { pts: k.pts.map((p) => at(p).concat(p.slice(2))) }, k.h ? { h: r3(k.h * f) } : null, k.box ? { box: r3(k.box * f) } : null));      // h, box: the size of words
     if (s.win) s.win = { u0: s.win.u0 * f, v0: s.win.v0 * f, w: s.win.w * f, h: s.win.h * f };
   }
   // A sheet was given its origin (V.reframe moved the window and the lines): the rest follows.

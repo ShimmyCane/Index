@@ -52,7 +52,7 @@
 
   // A sheet's strokes, joined into one path: each next stroke is the one whose end is nearest the last point.
   function joinStrokes(strokes) {
-    const runs = (strokes || []).filter((s) => s && s.pts && s.pts.length > 1).map((s) => s.pts.map((p) => [p[0], p[1]]));
+    const runs = (strokes || []).filter((s) => s && s.pts && s.pts.length > 1 && !['scale', 'note', 'dim', 'hatch'].includes(s.tool)).map((s) => s.pts.map((p) => [p[0], p[1]]));
     if (!runs.length) return null;
     const used = runs.map(() => false);
     used[0] = true;

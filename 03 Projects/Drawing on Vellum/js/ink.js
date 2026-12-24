@@ -121,9 +121,31 @@
     return { kind, letter: named ? named[1].toUpperCase() : null, words: hit[0].replace(/^[.,;!?]\s*/, '') };
   }
 
+  // Words, dimensions and hatches added with the CAD tools (js/cad.js). They describe the drawing; they are not lines of it.
+  const ADDED = ['note', 'dim', 'hatch'];
+  function readAnnotations(sheet) {
+    const f = V.VIEWS[sheet.kind] || V.VIEWS.front, [x, y] = f.axes;
+    const at = (p) => { const m = V.toModel(f, p[0], p[1]); return { [x]: r1(m[x]), [y]: r1(m[y]) }; };
+    return (sheet.strokes || []).filter((s) => !s.built && ADDED.includes(s.tool)).map((s) => {
+      const p = s.pts;
+      if (s.tool === 'note') return { id: s.id, kind: 'text', says: s.text, about: at(p[0]) };
+      if (s.tool === 'hatch') {
+        const all = p.map(at), span = (k) => r1(Math.max(...all.map((q) => q[k])) - Math.min(...all.map((q) => q[k])));
+        return { id: s.id, kind: 'hatch', material: s.pattern, middle: at([p.reduce((n, q) => n + q[0], 0) / p.length, p.reduce((n, q) => n + q[1], 0) / p.length]), size: { [x]: span(x), [y]: span(y) } };
+      }
+      if (s.mode === 'angular') {
+        const [v, a, b, way] = p, turn = (q) => Math.atan2(q[1] - v[1], q[0] - v[0]), round = (n) => (n + 4 * Math.PI) % (2 * Math.PI);
+        const sweep = round(turn(b) - turn(a)), degrees = (round(turn(way) - turn(a)) <= sweep ? sweep : 2 * Math.PI - sweep) * 180 / Math.PI;
+        return { id: s.id, kind: 'dimension', degrees: r1(degrees), corner: at(v), from: at(a), to: at(b) };
+      }
+      const long = s.mode === 'ortho' ? Math.abs(s.orient === 'v' ? p[1][1] - p[0][1] : p[1][0] - p[0][0]) : dist(p[0], p[1]);
+      return { id: s.id, kind: 'dimension', reads: V.formatLength(long), length: r1(long), from: at(p[0]), to: at(p[1]) };
+    });
+  }
+
   // What one sheet says, without the model. Words are tied to the strokes drawn within 5 seconds of them.
   function sheetData(model, sheet) {
-    const strokes = (sheet.strokes || []).filter((s) => !s.built && s.tool !== 'scale');      // a kept measurement is not part of the model
+    const strokes = (sheet.strokes || []).filter((s) => !s.built && s.tool !== 'scale' && !ADDED.includes(s.tool));      // a kept measurement is not part of the model
     const said = (sheet.speech || []).map((w) => ({
       said: w.text,
       while_drawing: strokes.filter((s) => s.take === w.take && s.t != null && Math.abs(s.t - w.t) < 5000).map((s) => s.id),
@@ -137,6 +159,8 @@
       strokes: strokes.map((s) => readStroke(model, sheet, s)),
     };
     if (pictures.length) out.pictures = pictures;
+    const added = readAnnotations(sheet);
+    if (added.length) out.annotations = added;
     return out;
   }
   const UNITS = 'inches, x width, y depth (front to back), z up';

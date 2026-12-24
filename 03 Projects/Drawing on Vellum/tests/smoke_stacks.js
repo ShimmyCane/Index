@@ -110,7 +110,7 @@ run(async (browser) => {
     const data = await ev(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; const x = c.getContext('2d'); x.fillStyle = '#9cc'; x.fillRect(0, 0, 400, 300); x.fillStyle = '#245'; x.fillRect(80, 60, 240, 180); return c.toDataURL('image/png').split(',')[1]; });
     fs.writeFileSync(png, Buffer.from(data, 'base64'));
     await use('A2');
-    await p.click('#insertOpen');
+    await p.click('#chestOpen'); await p.click('#insertOpen');
     const chooser = p.waitForEvent('filechooser');
     await p.click('#insertUnder');
     await (await chooser).setFiles(png);
@@ -121,7 +121,7 @@ run(async (browser) => {
     ok(`${size}: a snapshot goes under a sheet like a plan`);
     // full screen: ten buttons of my own
     const slots = () => ev(() => document.querySelectorAll('#myTools .slot').length);
-    assert.strictEqual(await slots(), 5);
+    assert.strictEqual(await slots(), 0, 'none of mine on the board');
     await p.click('#maxOpen');
     await p.waitForFunction(() => document.body.classList.contains('maxed'));
     assert.strictEqual(await slots(), 6, 'my five and one empty');
@@ -129,14 +129,16 @@ run(async (browser) => {
     assert.strictEqual(await p.$$eval('#myTools [data-own]', (l) => l.length), 10);
     assert.deepStrictEqual(await layout(p, '#myTools'), []);
     await p.keyboard.press('0');
-    assert.strictEqual(await ev(() => window.vellum.tool()), 'shield', 'the 0 key is the tenth');
+    assert.strictEqual(await ev(() => window.vellum.shield.isDown()), true, 'the 0 key is the tenth: the shield goes down');
+    await p.keyboard.press('0');
+    assert.strictEqual(await ev(() => window.vellum.shield.isDown()), false);
     await p.keyboard.press('2');
     assert.strictEqual(await ev(() => window.vellum.tool()), 'hb');
     await shot(d, `${size}-5-full`);
     await p.click('#maxClose');
     await p.waitForFunction(() => !document.body.classList.contains('maxed'));
-    assert.strictEqual(await slots(), 5);
-    ok(`${size}: ten of my own tools in full screen, five otherwise`);
+    assert.strictEqual(await slots(), 0);
+    ok(`${size}: ten of my own tools in full screen, none on the board`);
     assert.deepStrictEqual(d.errors, []);
     await d.context.close();
   }));

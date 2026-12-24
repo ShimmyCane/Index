@@ -19,10 +19,16 @@
     curve: { name: 'French curve', short: 'Curve', group: 'Guides', does: 'smooth', say: 'Smooths the line you draw' },
     scale: { name: 'Scale', short: 'Scale', group: 'Guides', does: 'measure', say: 'Drag to measure' },
     rubber: { name: 'White eraser', short: 'Eraser', group: 'Erasers', does: 'erase', say: 'The Erase button: whole lines' },
-    shield: { name: 'Erasing shield', short: 'Shield', group: 'Erasers', does: 'cut', say: 'Rubs out only what you touch' },
+    shield: { name: 'Erasing shield', short: 'Shield', group: 'Erasers', does: 'shield', say: 'Lay it down, then erase through its openings' },
     brush: { name: 'Dusting brush', short: 'Brush', group: 'Erasers', does: 'dust', say: 'Sweeps away the ghosts of old lines' },
+    select: { name: 'Select', short: 'Select', group: 'CAD', does: 'select', say: 'Pick, move, copy and group', noHand: 1 },
+    cpen: { name: 'Colour pen', short: 'Colour', group: 'CAD', does: 'draw', ink: '#14171a', w: 1, even: 1, say: 'Eight colours, four weights' },
+    text: { name: 'Text', short: 'Text', group: 'CAD', does: 'text', say: 'Words with an arrow', noHand: 1 },
+    dim: { name: 'Dimension', short: 'Dim', group: 'CAD', does: 'dim', say: 'Straight, aligned or angle', noHand: 1 },
+    hatch: { name: 'Hatch', short: 'Hatch', group: 'CAD', does: 'hatch', say: 'Fill with a material', noHand: 1 },
+    lens: { name: 'Lens', short: 'Lens', group: 'CAD', does: 'lens', say: 'A detail inside its bubble', noHand: 1 },
   };
-  const GROUPS = ['Leads', 'Pens', 'Guides', 'Erasers'];
+  const GROUPS = ['Leads', 'Pens', 'Guides', 'Erasers', 'CAD'];
   const START = ['hb', 'b2', 'bold', 'tri', 'shield'];
   const known = (id) => Object.prototype.hasOwnProperty.call(TOOLS, id);
   // The five buttons as kept on this device, without anything unknown or twice.
@@ -64,21 +70,24 @@
     }
     return best;
   }
-  // Rubs out only the part of each line within r of p. The first piece keeps the line's id, so another device's whole
-  // copy does not come back beside it. Returns { list, cut: how many lines were touched }.
-  function cut(strokes, p, r) {
+  // Rubs out only the part of each line within r of p (and, with `only`, that only(q) lets through: the shield's
+  // openings, stepped finely enough for them). The first piece keeps the line's id, so another device's whole copy does
+  // not come back beside it. Returns { list, cut: how many lines were touched }.
+  function cut(strokes, p, r, only, step) {
     let touched = 0;
+    const away = (q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < r && (!only || only(q));
     const list = strokes.flatMap((s) => {
-      if (distance(p, s.pts) >= r) return [s];
-      touched++;
+      if (s.tool === 'note' || s.tool === 'dim' || s.tool === 'hatch' || distance(p, s.pts) >= r) return [s];      // words, dimensions and hatches go whole
       const fine = [];                              // long pieces are split first, so only the touched part goes
       s.pts.forEach((b, i) => {
         const a = s.pts[i - 1];
-        if (a) { const n = Math.min(400, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (r / 3))); for (let k = 1; k < n; k++) fine.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n].concat(b.slice(2)).concat({ made: 1 })); }
+        if (a) { const n = Math.min(400, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / Math.min(r / 3, step || r))); for (let k = 1; k < n; k++) fine.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n].concat(b.slice(2)).concat({ made: 1 })); }
         fine.push(b.slice());
       });
+      if (only && !fine.some(away)) return [s];
+      touched++;
       const runs = [[]];
-      for (const q of fine) if (Math.hypot(q[0] - p[0], q[1] - p[1]) < r) { if (runs[runs.length - 1].length) runs.push([]); } else runs[runs.length - 1].push(q);
+      for (const q of fine) if (away(q)) { if (runs[runs.length - 1].length) runs.push([]); } else runs[runs.length - 1].push(q);
       const made = (q) => typeof q[q.length - 1] === 'object', plain = (q) => (made(q) ? q.slice(0, -1) : q);
       const pieces = runs.filter((k) => k.length > 1).map((k) => k.filter((q, i) => !made(q) || !i || i === k.length - 1).map(plain));      // the added points go again
       let n = 0;
@@ -121,10 +130,16 @@
     curve: (c) => { c.fillStyle = 'rgba(110,175,150,.42)'; c.strokeStyle = 'rgba(35,95,75,.85)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(4, 14); c.bezierCurveTo(-8, -24, 46, -38, 60, -12); c.bezierCurveTo(72, 8, 108, -28, 146, -8); c.bezierCurveTo(158, 2, 138, 18, 110, 14); c.bezierCurveTo(80, 10, 66, 36, 38, 30); c.bezierCurveTo(20, 28, 8, 28, 4, 14); c.closePath(); c.moveTo(38, 2); c.ellipse(28, 2, 11, 14, 0.5, 0, 7); c.fill('evenodd'); c.stroke(); },
     rubber: (c) => { barrel(c, 0, 30, 25, ['#fff', '#f3f2ec', '#cfcdc2']); barrel(c, 26, 48, 27, ['#5e92c9', '#326aa5', '#214a78']); c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(26, -4, 48, 7); },
     shield: (c) => { barrel(c, 0, 96, 50, ['#f3f5f5', '#c8cdcf', '#aab1b3', '#cfd4d5']); c.globalCompositeOperation = 'destination-out'; for (const [x, y, w, h] of [[10, -16, 34, 4], [10, -6, 22, 3], [54, -16, 7, 26], [70, -14, 12, 12], [10, 6, 34, 7]]) c.fillRect(x, y, w, h); c.beginPath(); c.arc(76, 10, 6, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over'; },
+    select: (c) => { c.fillStyle = '#fffdf7'; c.strokeStyle = '#2d2a26'; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(46, 9); c.lineTo(33, 15); c.lineTo(58, 36); c.lineTo(48, 44); c.lineTo(26, 21); c.lineTo(19, 33); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = '#2456c7'; c.lineWidth = 2.5; c.setLineDash([9, 6]); c.strokeRect(62, -18, 70, 46); c.setLineDash([]); },
+    cpen: (c) => { penOf('#d1342b', 3)(c); ['#d1342b', '#e8741c', '#1f8a4c', '#2456c7', '#6a3bb5'].forEach((col, i) => { c.fillStyle = col; c.fillRect(48 + i * 15, -6.5, 15, 13); }); },
+    text: (c) => { c.strokeStyle = '#2d2a26'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(34, 16); c.lineTo(58, 16); c.stroke(); c.fillStyle = '#2d2a26'; c.beginPath(); c.moveTo(0, 0); c.lineTo(15, 2); c.lineTo(9, 12); c.fill(); c.font = '800 44px system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillText('Abc', 66, 12); },
+    dim: (c) => { c.strokeStyle = '#2d2a26'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 8); c.lineTo(150, 8); for (const x of [8, 142]) { c.moveTo(x, -14); c.lineTo(x, 30); c.moveTo(x - 8, 16); c.lineTo(x + 8, 0); } c.stroke(); c.fillStyle = '#2d2a26'; c.font = '800 26px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('2\'-6"', 75, -2); },
+    hatch: (c) => { c.fillStyle = '#fffdf7'; c.fillRect(0, -26, 130, 52); c.save(); c.beginPath(); c.rect(0, -26, 130, 52); c.clip(); c.strokeStyle = '#8a5a12'; c.lineWidth = 2.5; c.beginPath(); for (let x = -52; x < 140; x += 16) { c.moveTo(x, 26); c.lineTo(x + 52, -26); } c.stroke(); c.restore(); c.strokeStyle = '#2d2a26'; c.lineWidth = 3; c.strokeRect(0, -26, 130, 52); },
+    lens: (c) => { barrel(c, 0, 52, 11, ['#d59a5c', '#a86a34', '#74441d']); c.fillStyle = '#e8f2fb'; c.strokeStyle = '#2d2a26'; c.lineWidth = 4; c.beginPath(); c.arc(84, 0, 33, 0, 7); c.fill(); c.stroke(); c.strokeStyle = '#2456c7'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(68, -10); c.lineTo(100, -10); c.lineTo(100, 2); c.lineTo(80, 2); c.lineTo(80, 16); c.lineTo(68, 16); c.closePath(); c.stroke(); },
     brush: (c) => { barrel(c, 70, 104, 11, ['#d59a5c', '#a86a34', '#74441d']); barrel(c, 0, 74, 14, ['#d59a5c', '#a86a34', '#74441d']); const r = seeded(4); for (let i = 0; i < 120; i++) { const x = 3 + r() * 68; c.strokeStyle = `rgba(${40 + r() * 60},${30 + r() * 40},25,.75)`; c.lineWidth = 1; c.beginPath(); c.moveTo(x, 6); c.lineTo(x + (r() - 0.5) * 8, 26 + r() * 7); c.stroke(); } },
   };
   // How much of the picture each one fills, for a touch: [left, top, right, bottom].
-  const BOX = { tri: [0, -48, 140, 34], curve: [-2, -28, 152, 32], rubber: [0, -14, 74, 14], shield: [0, -25, 96, 25], brush: [0, -8, 174, 33], marker: [0, -11, 140, 11] };
+  const BOX = { tri: [0, -48, 140, 34], curve: [-2, -28, 152, 32], rubber: [0, -14, 74, 14], shield: [0, -25, 96, 25], brush: [0, -8, 174, 33], marker: [0, -11, 140, 11], select: [-2, -20, 134, 46], text: [-2, -10, 148, 34], dim: [-2, -26, 152, 32], hatch: [-2, -28, 132, 28], lens: [-2, -35, 120, 35] };
   const boxOf = (id) => BOX[id] || [0, -8, 168, 8];
   const W = 190, H = 124, OX = 8, OY = 62, SHARP = 2.5;
   const made = {};

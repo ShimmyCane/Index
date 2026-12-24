@@ -479,10 +479,10 @@
     // ---------- the menu, paste and drop --------------------------------------------
     function closeMenu() { $('#insertMenu').hidden = true; $('#insertOpen').setAttribute('aria-expanded', 'false'); }
     function openMenu() {
-      const menu = $('#insertMenu'), b = $('#insertOpen').getBoundingClientRect();
+      const menu = $('#insertMenu'), b = $('#chestOpen').getBoundingClientRect();      // Insert is in the toolchest, which closes
       menu.hidden = false;
       $('#insertOpen').setAttribute('aria-expanded', 'true');
-      Object.assign(menu.style, { left: `${Math.max(6, b.left)}px`, bottom: `${window.innerHeight - b.top + 8}px` });
+      Object.assign(menu.style, { left: `${Math.max(6, Math.min(b.left, window.innerWidth - menu.offsetWidth - 6))}px`, bottom: `${window.innerHeight - b.top + 8}px` });
     }
     async function pasteButton() {
       let files = [];

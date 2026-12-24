@@ -56,3 +56,12 @@ ok('a laid stack can be put in another order', () => {
   assert.deepStrictEqual(V.overlay.stack(list, list[0]).map((q) => q.id), ['b', 'a', 'c']);
   assert.deepStrictEqual([list[1].rect.on, list[1].rect.see, list[0].rect.on, list[0].rect.see], [undefined, false, 'b', true]);
 });
+ok('the list of sheets is indented the way they stack', () => {
+  const s = (letter, more) => Object.assign({ letter }, more), over = (q) => q.on || null, bubbled = (q) => q.host || null;
+  const a = s('A'), a1 = s('A1'), a11 = s('A1.1'), a12 = s('A1.2'), a2 = s('A2.3'), b = s('B', { on: a2 }), g = s('G', { host: a1 }), view = s('');
+  const got = N.tree([view, a, a1, a11, a12, a2, b, g], over, bubbled).map((r) => `${r.item.letter}:${r.depth}`);
+  assert.deepStrictEqual(got, [':0', 'A:0', 'A1:1', 'A1.1:2', 'A1.2:2', 'G:2', 'A2.3:1', 'B:2']);
+  const x = s('X'), y = s('Y');
+  x.on = y; y.on = x;
+  assert.strictEqual(N.tree([x, y], over, bubbled).length, 2, 'a ring still shows both');
+});

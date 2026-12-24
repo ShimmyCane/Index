@@ -1,7 +1,7 @@
-// Browser check of 1.4.0: Redo and the More row, keeping a measurement with ✓, dimensions that scale with the view,
+// Browser check of 1.4.0 and 1.5.0: Redo and every tool in the toolchest, keeping a measurement with ✓, dimensions that scale with the view,
 // and several animations at once (each in its own 3-D view). Stand-in database, no sign-in. Run: node tests/smoke_more.js [screenshot dir]
 const assert = require('assert');
-const { fakeDatabase, device, draw, show, run, SIZES, shooter, ok } = require('./page.js');
+const { fakeDatabase, device, draw, show, take, redo, run, SIZES, shooter, ok } = require('./page.js');
 const shot = shooter(process.argv[2]);
 const LOOP = [[0.2, 0.5], [0.3, 0.2], [0.7, 0.2], [0.8, 0.5], [0.7, 0.8], [0.3, 0.8], [0.21, 0.52]];
 const strokes = (p) => p.evaluate(() => vellum.inUse().strokes.map((q) => q.tool || 'pen'));
@@ -12,16 +12,23 @@ run(async (browser) => {
   await Promise.all(Object.entries(SIZES).map(async ([size, [w, h]]) => {
     const fake = fakeDatabase(), d = await device(browser, w, h, fake), p = d.page;
     await show(p);
-    // ---- Redo and the More row
+    // ---- Redo and the toolchest
     await draw(d, LOOP);
     assert.strictEqual((await strokes(p)).length, 1, 'a stroke is drawn');
     await p.click('#undoStroke');
     assert.deepStrictEqual(await strokes(p), [], 'undo takes the stroke back');
     assert.strictEqual(await p.evaluate(() => document.querySelector('#redoStroke').disabled), false, 'Redo is there after an undo');
-    assert.strictEqual(await visible(p, '#advRow'), false, 'the More row starts closed');
-    await p.click('#advOpen');
-    assert.strictEqual(await visible(p, '#advRow'), true, 'More opens the second row');
-    assert.strictEqual(await p.evaluate(() => document.querySelectorAll('#advRow [data-adv-tool]').length), 13, 'every tool is in that row');
+    assert.deepStrictEqual(await p.evaluate(() => [...document.querySelectorAll('#toolRows button')].filter((b) => b.getBoundingClientRect().width).map((b) => b.querySelector('small').textContent)),
+      ['Pencil', 'Move', 'Erase', 'Talk', 'Undo', 'Fit', 'Tools'], 'the few buttons on the board');
+    await p.click('#chestOpen');
+    const found = [];
+    for (const group of await p.evaluate(() => VL.tools.GROUPS)) {
+      if (!(await p.$(`[data-drawer="${group}"][aria-expanded="true"]`))) await p.click(`[data-drawer="${group}"]`);
+      found.push(...await p.$$eval('#chest [data-pick]', (l) => l.map((b) => b.dataset.pick)));
+    }
+    assert.deepStrictEqual(found.sort(), await p.evaluate(() => Object.keys(VL.tools.TOOLS).sort()), 'every tool is in the toolchest');
+    assert.ok(await visible(p, '#chest #redoStroke') && await visible(p, '#chest #insertOpen'), 'Redo and Insert are in it too');
+    await shot(d, `chest_${size}`);
     await p.click('#redoStroke');
     assert.strictEqual((await strokes(p)).length, 1, 'Redo puts the stroke back');
     assert.strictEqual(await p.evaluate(() => document.querySelector('#redoStroke').disabled), true, 'nothing left to redo');
@@ -32,11 +39,11 @@ run(async (browser) => {
     await draw(d, LOOP.map(([a, b]) => [b, a]));
     assert.strictEqual(await p.evaluate(() => document.querySelector('#redoStroke').disabled), true, 'a new stroke clears what Redo could put back');
     await p.click('#undoStroke');
-    await p.click('[data-adv-tool="tri"]');
-    assert.strictEqual(await p.evaluate(() => vellum.tool()), 'tri', 'a tool from the More row is in the hand');
+    await take(p, 'tri');
+    assert.strictEqual(await p.evaluate(() => vellum.tool()), 'tri', 'a tool from the toolchest is in the hand');
     await p.click('[data-tool="pencil"]');
     // ---- keep a measurement with ✓
-    await p.click('[data-adv-tool="scale"]');
+    await take(p, 'scale');
     await draw(d, [[0.25, 0.3], [0.75, 0.7]]);
     assert.strictEqual(await visible(p, '#measureOk'), true, 'after measuring, ✓ shows');
     assert.strictEqual((await strokes(p)).length, 0, 'the reading is not yet in the drawing');
@@ -47,13 +54,13 @@ run(async (browser) => {
     assert.strictEqual(await visible(p, '#measureOk'), false, 'and ✓ goes away');
     await p.click('#undoStroke');
     assert.deepStrictEqual(await strokes(p), [], 'Undo takes a kept measurement off');
-    await p.click('#redoStroke');
+    await redo(p);
     assert.deepStrictEqual(await strokes(p), ['scale'], 'and Redo puts it back');
     // a dimension is not a part for the AI and not a strip for the sag test
     assert.strictEqual(await p.evaluate(() => vellum.boardPackage().sheets.length), 0, 'a measurement alone is not sent to the AI');
     // ---- dimensions scale with the view
     if (size === 'laptop') {
-      await p.click('[data-adv-tool="scale"]');
+      await take(p, 'scale');
       await draw(d, [[0.2, 0.4], [0.6, 0.4]]);
       const one = await p.evaluate(() => vellum.measureTag().w);
       await p.evaluate(() => { vellum.state.view.z *= 2; vellum.draw(); });
@@ -98,7 +105,7 @@ run(async (browser) => {
     await p.evaluate((v) => vellum.openAnim(v), views[3]);
     assert.strictEqual(await p.evaluate(() => document.querySelectorAll('.animPanel').length), 3, 'a closed one frees its place');
     assert.deepStrictEqual([d.errors, fake.problems], [[], []]);
-    ok(`redo, the More row, ✓ keeps a measurement, and three animations at once (${size})`);
+    ok(`redo, the toolchest, ✓ keeps a measurement, and three animations at once (${size})`);
     await d.context.close();
   }));
 });

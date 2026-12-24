@@ -12,7 +12,10 @@ run(async (browser) => {
     await draw(d, [[0.2, 0.2], [0.8, 0.2], [0.8, 0.8]]);
     const lines = JSON.stringify((await inUse(p)).strokes);
     // Over it goes: only shading there, mirrored, and the lines are not touched
-    if (await p.isVisible('#flipOpen')) await p.click('#flipOpen'); else await p.evaluate(() => document.querySelector('#flipSheet').click());
+    assert.ok(!(await p.isVisible('#flipOpen')), 'no flip button on the sheet until it is turned over');
+    await p.click('#gear');
+    await p.click('#flipSheet');                 // Shade the back is in ⚙️
+    assert.ok(!(await p.isVisible('#drawer')));
     await settled(p);
     assert.ok(await p.isVisible('#flipBar'));
     assert.deepStrictEqual(await layout(p, '#flipBar'), []);

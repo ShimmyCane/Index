@@ -276,7 +276,7 @@
     function tap(p) {
       const t = current();
       if (!t || t.rect.test.kind !== 'sag' || geo.hidden(t)) return false;
-      const near = 22 * t.win.w / geo.screenRect(t).body.w, strokes = drawings(t).flatMap((q) => q.strokes || []), best = strokes.map((s) => [V.tools.distance(p, s.pts), s]).sort((a, b) => a[0] - b[0])[0];
+      const near = 22 * t.win.w / geo.screenRect(t).body.w, strokes = drawings(t).flatMap((q) => q.strokes || []).filter((s) => !s.h), best = strokes.map((s) => [V.tools.distance(p, s.pts), s]).sort((a, b) => a[0] - b[0])[0];
       if (!best || best[0] > near) return false;
       if (!V.sag.lineOf(best[1])) { geo.toast('Pick a line that is nearly straight.'); return true; }
       set(t, { line: best[1].id }); geo.draw();
