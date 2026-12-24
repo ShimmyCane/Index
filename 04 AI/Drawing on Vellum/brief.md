@@ -106,3 +106,7 @@ The owner asked for a section detail to be traced from a picture underlay with t
 ## 1.7.0 (2026-12-24)
 - A PDF becomes a print set: solid pages, flipped as JPEGs, trace per page, pages pulled out as underlays. The owner wants the app to stay light.
 - Added in the same version: PDFs over 10 pages split into stacks of 10; ✂ Snip lifts single details; three picture sizes keep a full table quick. Untried: a real 100 MB set on an iPad.
+
+## 2.1.0 rewrite, planned (2026-12-24)
+- 1.7.0 is archived complete in `v1.7.0/`. The next build is **2.1.0** (the owner's number).
+- Documents in `rewrite/`: options page, user report, Gherkin, schematics, plan. **Waiting for pasted answers from `rewrite/review.html`**; then agents build. The live page stays 1.7.0 until the owner says to switch.

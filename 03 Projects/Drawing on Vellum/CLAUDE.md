@@ -10,6 +10,8 @@
 - **Print sets:** `js/prints.js`; a page's trace is a sheet with `rect.leaf`, hidden when its page is not up (`V.prints.visible`)
 - **Construction:** `research/07_wood_construction`, `research/08_cmu_construction`; the owner's planning in `planning/wood`, `planning/cmu`
 - **V0.12:** `v0.12/` is a frozen copy of 0.12.0 on the same saved data. Never edit it. Newer builds only add fields to a sheet; `node tests/smoke_v012.js` checks both ways.
+- **V1.7.0:** `v1.7.0/` is a complete frozen copy of 1.7.0, on the same saved data. Never edit it; `node tests/smoke_v170.js`.
+- **The 2.1.0 rewrite:** `rewrite/` (options page, user report, Gherkin features, schematics, plan). Waiting for the owner's answers; do not build before them.
 - **A sheet's new parts** (back, wear, paper, test) live in `rect`; the table in `schematic.md`. Shading, ghosts and tests are never linework and never go to the AI.
 - **Ideas and research:** `ideas/index.html` (sketches the owner picks from), `research/README.md`
 - **Version log:** `version log.md`. Bump `BUILD` in `js/app.js` and every `?b=` in `index.html` together.

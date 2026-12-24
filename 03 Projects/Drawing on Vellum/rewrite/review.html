@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing on Vellum 2.1.0: choose the options</title>
+<style>
+:root { --ink: #2d2a26; --soft: #6a645b; --paper: #f4f8f5; --card: #fffefa; --sun: #ffe3a3; --mint: #cfe8da; --line: #2d2a26; --red: #c2493d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding-bottom: 108px; }
+main { max-width: 1040px; margin: 0 auto; padding: 20px 16px; }
+h1 { font: 700 1.9rem/1.2 Georgia, serif; margin: 0 0 6px; }
+h2 { font: 700 1.35rem/1.25 Georgia, serif; margin: 44px 0 4px; }
+h3 { font-size: 1.08rem; margin: 0 0 2px; }
+p { margin: 0 0 10px; max-width: 70ch; }
+.soft { color: var(--soft); }
+details { border: 2px solid var(--line); border-radius: 12px; background: var(--card); margin: 10px 0; }
+summary { cursor: pointer; font-weight: 700; padding: 12px 14px; min-height: 48px; }
+details > div { padding: 0 14px 12px; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+td, th { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px solid #ddd8cc; }
+.scroll { overflow-x: auto; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+fieldset { border: 0; padding: 0; margin: 26px 0 0; min-width: 0; }
+legend { font-weight: 700; font-size: 1.12rem; padding: 0; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 8px; }
+.opt { position: relative; display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 12px; background: var(--card); padding: 12px 14px; cursor: pointer; }
+.opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.opt b { display: flex; gap: 9px; align-items: flex-start; }
+.opt b::before { content: ''; flex: none; width: 20px; height: 20px; margin-top: 3px; border: 2px solid var(--line); border-radius: 50%; background: #fff; }
+.multi .opt b::before { border-radius: 5px; }
+.opt:has(input:checked) { background: var(--sun); box-shadow: 0 4px 0 var(--line); }
+.opt:has(input:checked) b::before { background: var(--ink); box-shadow: inset 0 0 0 3px #fff; }
+.opt:has(input:focus-visible) { outline: 3px solid #3a7ca5; outline-offset: 2px; }
+.opt small { font-size: .92rem; color: #4c473f; margin: 4px 0 0 29px; }
+.opt em { font-style: normal; font-weight: 700; font-size: .78rem; background: var(--mint); border-radius: 6px; padding: 1px 7px; margin: 6px 0 0 29px; align-self: flex-start; }
+.opt svg { width: 100%; height: auto; margin-bottom: 10px; display: block; }
+textarea { width: 100%; font: inherit; border: 2px solid #a49d8f; border-radius: 10px; padding: 9px 11px; background: #fff; margin-top: 10px; min-height: 48px; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 2px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+button { font: inherit; font-weight: 700; min-height: 48px; padding: 0 18px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; }
+@media (max-width: 480px) { .bar button { padding: 0 12px; font-size: .95rem; } }
+button.go { background: var(--ink); color: #fff; }
+#out { display: none; min-height: 260px; font: 14px/1.45 ui-monospace, Menlo, monospace; }
+#out.on { display: block; }
+.dia rect { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.dia .big { fill: #f6cdc6; }
+.dia .ok { fill: var(--mint); }
+.dia text { font: 600 13px system-ui, sans-serif; fill: var(--ink); }
+.dia .t { font-weight: 400; font-size: 11.5px; }
+.dia path { stroke: var(--ink); stroke-width: 1.8; fill: none; }
+.dia svg { width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<main>
+<h1>Drawing on Vellum 2.1.0</h1>
+<p>Pick what you want, press <b>Copy answers</b>, and paste it into the chat. The suggested ones are already picked, so change only what you disagree with. Building starts after that.</p>
+<p class="soft">1.7.0 is archived as a complete copy that still opens your projects. The live page is unchanged.</p>
+
+<h2>What I found</h2>
+<div class="two dia">
+<div>
+<h3>Now: one file does most of it</h3>
+<svg viewBox="0 0 400 250" role="img" aria-label="Now: app.js in the middle, tied to everything else in both directions">
+<rect class="big" x="120" y="75" width="160" height="90" rx="8"/><text x="200" y="108" text-anchor="middle">app.js</text><text class="t" x="200" y="127" text-anchor="middle">2,766 lines</text><text class="t" x="200" y="144" text-anchor="middle">data, touch, paint, save</text>
+<g><rect x="10" y="12" width="100" height="34" rx="6"/><text class="t" x="60" y="34" text-anchor="middle">CAD bar</text><rect x="150" y="12" width="100" height="34" rx="6"/><text class="t" x="200" y="34" text-anchor="middle">Toolchest</text><rect x="290" y="12" width="100" height="34" rx="6"/><text class="t" x="340" y="34" text-anchor="middle">Prints</text><rect x="10" y="203" width="100" height="34" rx="6"/><text class="t" x="60" y="225" text-anchor="middle">Pictures</text><rect x="150" y="203" width="100" height="34" rx="6"/><text class="t" x="200" y="225" text-anchor="middle">Layers</text><rect x="290" y="203" width="100" height="34" rx="6"/><text class="t" x="340" y="225" text-anchor="middle">Help, keys</text></g>
+<path d="M75 46 128 75M95 46 148 75M193 46V75M207 46V75M325 46 272 75M305 46 252 75M75 203 128 165M95 203 148 165M193 203V165M207 203V165M325 203 272 165M305 203 252 165"/>
+</svg>
+<p class="soft">One new button can mean edits in five places. That is what slows changes down and lets things clash.</p>
+</div>
+<div>
+<h3>2.1.0: layers, each using only those below</h3>
+<svg viewBox="0 0 400 250" role="img" aria-label="Proposed: seven layers from features down to core">
+<g><rect class="ok" x="30" y="6" width="340" height="32" rx="6"/><text x="200" y="27" text-anchor="middle">Features: prints, cuts, lenses, AI</text><rect x="30" y="46" width="340" height="28" rx="6"/><text x="200" y="65" text-anchor="middle">Screen: bars, panels, help, keys</text><rect x="30" y="82" width="340" height="28" rx="6"/><text x="200" y="101" text-anchor="middle">Tools: one file each</text><rect x="30" y="118" width="340" height="28" rx="6"/><text x="200" y="137" text-anchor="middle">Board: view, touch, painting, 3-D</text><rect x="30" y="154" width="340" height="28" rx="6"/><text x="200" y="173" text-anchor="middle">Document: one way to change, one Undo</text><rect x="30" y="190" width="340" height="24" rx="6"/><text x="200" y="207" text-anchor="middle">Saving: device, database, files</text><rect class="ok" x="30" y="222" width="340" height="24" rx="6"/><text x="200" y="239" text-anchor="middle">Core: model, views, CAD and paper rules</text></g>
+</svg>
+<p class="soft">A command is written once. Its button, key, help words and test all come from that entry.</p>
+</div>
+</div>
+<details><summary>What gets in the way today</summary><div><div class="scroll"><table>
+<tr><th>Seen</th><th>Answered by</th></tr>
+<tr><td>The side panel takes a quarter of a PC screen, and ⚙️ covers its fields</td><td>Question 4</td></tr>
+<tr><td>Buttons for one sheet are in five places, with nine bars that come and go</td><td>Question 5</td></tr>
+<tr><td>Small sheet buttons are hard to touch; ◢ covers the drawing</td><td>Question 5</td></tr>
+<tr><td>Emoji icons look different on each device</td><td>Question 6</td></tr>
+<tr><td>On a phone the first message covers the save light</td><td>Question 8</td></tr>
+<tr><td>No rectangle, circle, arc; one-line capital text; no hatch control</td><td>Question 9</td></tr>
+<tr><td>71 saved sheets, about half rolled up, and no search</td><td>Question 10</td></tr>
+<tr><td>No printing, and no way to keep a project as a file</td><td>Questions 3 and 11</td></tr>
+</table></div><p class="soft">Your 17 notes are all done, and all are older than 1.4.0. If something about CAD, lenses, cuts or PDFs bothers you, question 17 is the place.</p></div></details>
+<details><summary>What must stay the same</summary><div><p>57 scenarios describe what 1.7.0 does. Each must still work in 2.1.0 unless you drop it here. V0.12 and V1.7.0 must still open every project.</p></div></details>
+
+<form id="form"></form>
+<textarea id="out" readonly aria-label="Your answers, to copy"></textarea>
+</main>
+<div class="bar"><button type="button" id="reset">Back to suggested</button><button type="button" class="go" id="copy">Copy answers</button><span id="says" role="status"></span></div>
+
+<script>
+// ---- small pictures of the screen -------------------------------------------------------------
+const T = '#a9c3b1', K = '#2d2a26', C = '#fffefa', W = '#f3dfb4';
+const r = (x, y, w, h, f, o) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${(o || {}).r ?? 3}" fill="${f || C}" stroke="${(o || {}).s || K}" stroke-width="${(o || {}).w ?? 1.5}"/>`;
+const t = (x, y, s, o) => `<text x="${x}" y="${y}" font-size="${(o || {}).z || 9}" font-family="system-ui,sans-serif" fill="${(o || {}).f || K}" text-anchor="${(o || {}).a || 'start'}">${s}</text>`;
+const pic = (label, body) => `<svg viewBox="0 0 260 160" role="img" aria-label="${label}"><rect width="260" height="160" rx="6" fill="#e9ece6"/>${body}</svg>`;
+const house = (x, y, k) => `<path d="M${x} ${y + 14 * k}h${30 * k}v${20 * k}h${-30 * k}zM${x - 4 * k} ${y + 14 * k}l${19 * k} ${-12 * k} ${19 * k} ${12 * k}" fill="none" stroke="#b5523f" stroke-width="1.5"/>`;
+const sheet = (x, y, w, h) => r(x, y, w, h, '#fffdf4') + house(x + w / 2 - 15, y + h / 2 - 16, 1);
+const screen = (w, extra) => r(6, 6, 248, 18, C) + t(12, 18, 'Project') + r(6, 24, w, 130, T, { r: 0 }) + extra;
+const dots = (x, y, n, gap, on) => Array.from({ length: n }, (_, i) => r(x + i * gap, y, 15, 15, i === on ? W : C)).join('');
+const tableTools = (x) => `<path d="M${x} 50l26 3M${x} 62l26-2M${x} 74l26 3" stroke="#3d6b8e" stroke-width="4" stroke-linecap="round"/><path d="M${x} 100v24h24z" fill="#c79a62" stroke="${K}"/>`;
+const P = {
+  panelNow: pic('Side panel always open with a long form', screen(178, sheet(18, 40, 70, 56) + sheet(98, 40, 70, 56) + dots(12, 134, 7, 18, 0) + r(184, 24, 70, 130, '#e2f1ee', { r: 0 }) + [28, 44, 60, 76, 92, 108, 124].map((y) => r(189, y, 60, 12)).join('') + '<circle cx="243" cy="143" r="10" fill="#fff" stroke="#2d2a26" stroke-width="1.5"/>')),
+  panelRail: pic('A thin strip of icons, one panel open at a time', screen(226, sheet(18, 36, 84, 66) + sheet(112, 36, 50, 66) + dots(60, 134, 7, 18, 0) + r(166, 30, 62, 84, C) + t(171, 42, 'This sheet') + [47, 62, 77, 92].map((y) => r(171, y, 52, 11)).join('') + r(232, 24, 22, 130, '#e2f1ee', { r: 0 }) + [30, 50, 70, 90].map((y, i) => r(235, y, 16, 16, i === 1 ? W : C)).join('') + '<circle cx="243" cy="143" r="9" fill="#fff" stroke="#2d2a26" stroke-width="1.5"/>')),
+  panelFloat: pic('Loose cards that can be put anywhere', screen(248, sheet(18, 36, 100, 76) + r(130, 34, 56, 44) + t(134, 45, 'Sheets') + r(194, 48, 52, 60) + t(198, 59, 'Model') + r(134, 90, 50, 34) + t(138, 101, 'AI') + dots(12, 134, 7, 18, 0))),
+  barNow: pic('Buttons on the sheet, on a bar above and on another below', screen(248, sheet(60, 58, 110, 66) + dots(72, 40, 5, 17) + r(150, 106, 20, 18) + r(30, 27, 190, 11) + dots(12, 134, 7, 18, 0))),
+  barOne: pic('One bar above the tools, changing with what is picked', screen(248, sheet(60, 32, 130, 74) + r(44, 111, 170, 18, W) + t(129, 123, 'See through · Lay over · Cut · Full', { a: 'middle' }) + dots(66, 134, 7, 18, 0))),
+  barHand: pic('Tools down the left side, the picked bar at the bottom', screen(248, sheet(60, 32, 150, 80) + [30, 48, 66, 84, 102, 120].map((y, i) => r(11, y, 15, 15, i ? C : W)).join('') + r(60, 132, 160, 18, W) + t(140, 144, 'See through · Lay over · Cut', { a: 'middle' }))),
+  icoNow: pic('Emoji icons', t(130, 96, '✏️ ✋ 🎙 🧰 🧊', { z: 36, a: 'middle' })),
+  icoLine: pic('Icons drawn in one line style', `<g fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(18 56)"><path d="M4 42 8 28 32 4l10 10-24 24zM27 9l10 10"/><path d="M68 4h14v24H68zM60 20c0 22 30 22 30 0M75 37v9M66 46h18"/><path d="M112 16h40v28h-40zM124 16v-8h16v8M112 28h40"/><path d="M196 4l22 11v22l-22 11-22-11V15zM174 15l22 11 22-11M196 26v22"/></g>`),
+  lookNow: pic('Green table with wooden edge and many tools', r(6, 6, 248, 148, '#7d2f', { w: 0 }) + r(8, 8, 244, 144, '#8fae9b', { s: '#a06a3c', w: 6 }) + sheet(24, 26, 76, 56) + sheet(112, 26, 76, 56) + tableTools(206) + '<path d="M30 118h60" stroke="#d9c08a" stroke-width="10"/>'),
+  lookCalm: pic('Pale table, thin edge, tools along one side', r(8, 8, 244, 144, '#dfe8df', { s: '#8b9a8c', w: 2 }) + sheet(20, 22, 96, 74) + sheet(126, 22, 80, 74) + tableTools(218)),
+  lookBare: pic('Plain paper with no table', r(8, 8, 244, 144, '#f7f5ee', { s: '#cfcabb', w: 1 }) + sheet(20, 22, 104, 78) + sheet(136, 22, 104, 78)),
+  phoneLook: pic('A phone showing one sheet with flip, talk and note', r(92, 6, 78, 148, C, { r: 10 }) + sheet(98, 26, 66, 80) + dots(102, 128, 3, 21) + t(131, 121, 'Flip  Talk  Note', { a: 'middle', z: 8 })),
+  phoneAll: pic('A phone with every tool', r(92, 6, 78, 148, C, { r: 10 }) + r(98, 40, 66, 60, T) + sheet(102, 46, 28, 24) + sheet(133, 46, 28, 24) + [0, 1, 2, 3, 4, 5].map((i) => r(97 + i * 11.5, 130, 10, 14, i ? C : W)).join('')),
+};
+// ---- the questions ------------------------------------------------------------------------------
+// [name, what it means, suggested, picture]
+const S = true;
+const PARTS = [
+  ['The code', '', [
+    [1, 'How to rebuild it', 'Your saved work and 50 tests depend on what it does today.', false, [
+      ['Step by step, beside the live app', 'A copy at next/ is taken apart one area at a time. The tests run after each. Usable all the way.', S],
+      ['From a blank page', 'The cleanest start, with nothing to use until late. Small behaviours you rely on are easier to lose.'],
+      ['Tidy app.js only', 'Quickest. Splits the big file and leaves the rest. No new screen.']]],
+    [2, 'What it is written in', '', false, [
+      ['Plain JavaScript in layers', 'No build step. Still opens from a file and from GitHub Pages. A script checks the layers.', S],
+      ['JavaScript modules', 'Stricter borders between files. No longer opens by double-clicking the file.'],
+      ['TypeScript with a build step', 'Catches more mistakes early. Every change needs a build before it shows.']]],
+    [3, 'Your saved work', 'Nothing is renamed or removed in any of these.', false, [
+      ['Same projects, plus "Save a copy"', 'First thing built: one file that holds a whole project, to keep before you try 2.1.0. V0.12 and V1.7.0 keep working on the same projects.', S],
+      ['A separate copy until I switch', 'Safest for trying things. What you draw in the new one is moved over at the switch.'],
+      ['New database tables', 'Allows a cleaner shape. The older versions stop seeing new work.']]],
+  ]],
+  ['The look', 'The pictures show the idea, not the finish.', [
+    [4, 'Side panel', '', false, [
+      ['Thin strip, one panel at a time', 'The table gets the full width. ⚙️ stays in the lower right, on the strip, so it covers nothing.', S, 'panelRail'],
+      ['Loose cards', 'Put Sheets, Model or AI anywhere. More freedom, more to tidy.', false, 'panelFloat'],
+      ['As now', 'All panels in one long column.', false, 'panelNow']]],
+    [5, 'Buttons for what you picked', 'Today these are on the sheet, in the panel, in ⚙️, in 🧰, and in nine bars.', false, [
+      ['One bar above the tools', 'It changes with what you picked: a sheet, a print set, lines, a picture, a 3-D view. Nothing sits on the drawing.', S, 'barOne'],
+      ['Tools down the side', 'The same single bar, with the tools on the left or right edge by the hand you choose.', false, 'barHand'],
+      ['As now', '', false, 'barNow']]],
+    [6, 'Icons', '', false, [
+      ['One drawn set', 'Bold lines, the same on iPad and PC, with the name under each.', S, 'icoLine'],
+      ['Emoji, as now', 'They look different on each device.', false, 'icoNow']]],
+    [7, 'The table', 'Green, maple and ivory stay in ⚙️.', false, [
+      ['Calmer table', 'Paler, thinner edge, tools along one side. The drawings stand out.', S, 'lookCalm'],
+      ['As now', 'Strong green, wooden edge, tools all round.', false, 'lookNow'],
+      ['No table', 'Paper on a plain ground. Tools only in the toolchest.', false, 'lookBare']]],
+    [8, 'On a phone', '', false, [
+      ['Look, flip, talk, note', 'Drawing tools are put away. Good for checking a set on site.', S, 'phoneLook'],
+      ['Every tool, as now', '', false, 'phoneAll']]],
+  ]],
+  ['New features', 'Tick what goes in 2.1.0. Unticked ones stay on the list for later.', [
+    [9, 'Drafting', 'Most of these are the gaps found when tracing your section details.', true, [
+      ['Rectangle, circle, arc, polyline', 'One object each, with sizes you can type.', S],
+      ['Snap', 'To ends, middles, crossings and right angles.', S],
+      ['Better text', 'Several lines, upper and lower case, sizes, and a leader that bends and stays attached.', S],
+      ['Hatch control', 'Angle, spacing, weight. Adds masonry in section, loose fill and grout.', S],
+      ['Hidden lines', 'Dashed lines for what is behind, in plans and elevations.']]],
+    [10, 'Sheets and model', '', true, [
+      ['Find a sheet', 'Type part of a number or name and go there.', S],
+      ['Draw the cut on the plan', 'Draw a line, point which way to look, and the section is made. Move the line and the section follows.', S],
+      ['Compare two versions', 'Added, removed and changed parts in different colours.'],
+      ['Window into another project', 'Bind a copy or keep it linked, like an X-ref.'],
+      ['Options A, B, C of a design', 'Branches of one model.']]],
+    [11, 'Files', '', true, [
+      ['Print sheets to PDF at scale', 'Choose sheets, paper and scale.', S],
+      ['Pull PDFs from Dropbox', 'You would first register a free Dropbox app and give me its key name. Until then the iPad file picker does this.'],
+      ['Pull PDFs from Google Drive or Box', 'The same, with one sign-in set up for each.'],
+      ['STL for 3-D printing', 'Added to DXF, GLB and JSON.']]],
+    [12, 'Leave behind in 1.7.0', 'Ticked ones are not carried over. They still work in the archive. Anything unticked is kept, and loaded only when you use it.', true, [
+      ['Rain and sag tests', ''], ['Skating, bird and pedal animation', '3 of your 71 sheets are tracks.'], ['Splats', ''], ['Paper that wears', 'Ghosts of erased lines, tatty edges.'], ['The link to V0.12', 'The folder stays; ⚙️ would link to 1.7.0 only.', S]]],
+  ]],
+  ['How we work', '', [
+    [13, 'When you look', '', false, [
+      ['Twice', 'Once when the inside is new and it still looks the same. Once when the new screen and features are in.', S],
+      ['After every step', 'More say, and it waits for you more often.'],
+      ['Only at the end', 'Fastest, and the most to change if I read you wrong.']]],
+    [14, 'What goes live', '', false, [
+      ['Steps go live at next/', 'You try them on the iPad. The main page stays 1.7.0 until you say switch.', S],
+      ['Nothing until it is finished', 'It stays in one pull request.']]],
+    [15, 'Agents', 'More agents use more of your plan at once.', false, [
+      ['Four builders and a checker', 'One each for saving, board, tools and screen. The checker compares it with 1.7.0. I write the shared rules and join the work.', S],
+      ['Two builders', 'Slower, lighter on your plan.']]],
+    [16, 'A line drawn inside an open lens', 'Left from the last round.', false, [
+      ['Goes on the detail sheet', '', S], ['Goes on the section, as now', '']]],
+    [17, 'Anything else', 'What bothers you, or what is missing.', false, []],
+  ]],
+];
+if (typeof module !== 'undefined') module.exports = { PARTS };
+else (() => {
+  const $ = (q) => document.querySelector(q), KEY = 'vl.review.2.1.0', all = PARTS.flatMap((p) => p[2]);
+  $('#form').innerHTML = PARTS.map(([name, note, qs]) => `<h2>${name}</h2>${note ? `<p class="soft">${note}</p>` : ''}${qs.map(([n, title, text, multi, opts]) => `
+    <fieldset class="${multi ? 'multi' : ''}"><legend>${n}. ${title}</legend>${text ? `<p class="soft">${text}</p>` : ''}
+    ${opts.length ? `<div class="opts">${opts.map(([o, says, good, img], i) => `<label class="opt">${img ? P[img] : ''}<input type="${multi ? 'checkbox' : 'radio'}" name="q${n}" value="${i}"><b>${o}</b>${says ? `<small>${says}</small>` : ''}${good ? '<em>Suggested</em>' : ''}</label>`).join('')}</div>` : ''}
+    <textarea name="t${n}" rows="${opts.length ? 1 : 4}" aria-label="Question ${n}, in my own words" placeholder="${opts.length ? 'In my own words (optional)' : 'Type here'}"></textarea></fieldset>`).join('')}`).join('');
+  const boxes = (n) => [...document.querySelectorAll(`[name="q${n}"]`)], words = (n) => $(`[name="t${n}"]`);
+  const suggest = () => { for (const [n, , , , opts] of all) boxes(n).forEach((b, i) => { b.checked = !!opts[i][2]; }); };
+  const read = () => Object.fromEntries(all.map(([n]) => [n, { on: boxes(n).flatMap((b, i) => (b.checked ? [i] : [])), text: words(n).value }]));
+  const keep = () => { $('#out').classList.remove('on'); $('#says').textContent = ''; try { localStorage.setItem(KEY, JSON.stringify(read())); } catch (e) { /* this viewer does not keep things; copying still works */ } };
+  suggest();
+  try { const old = JSON.parse(localStorage.getItem(KEY)); if (old) for (const [n] of all) if (old[n]) { boxes(n).forEach((b, i) => { b.checked = old[n].on.includes(i); }); words(n).value = old[n].text || ''; } } catch (e) { /* start with the suggested ones */ }
+  $('#form').addEventListener('input', keep);
+  $('#form').addEventListener('submit', (e) => e.preventDefault());
+  $('#reset').addEventListener('click', () => { suggest(); keep(); $('#says').textContent = 'Suggested ones picked. Your words are kept.'; });
+  $('#copy').addEventListener('click', async () => {
+    const a = read();
+    const text = 'Drawing on Vellum 2.1.0: my answers\n\n' + all.map(([n, title, , multi, opts]) => {
+      const got = a[n].on.map((i) => opts[i][0]), same = opts.every((o, i) => !!o[2] === a[n].on.includes(i));
+      return `${n}. ${title}: ${got.join('; ') || (opts.length ? (multi ? 'none' : 'no choice') : '')}${opts.length && !same ? ' [changed]' : ''}${a[n].text.trim() ? `\n   In my words: ${a[n].text.trim()}` : ''}`;
+    }).join('\n') + '\n\nGo ahead with these.';
+    const out = $('#out'); out.value = text; out.classList.add('on');
+    try { await navigator.clipboard.writeText(text); $('#says').textContent = 'Copied. Paste it into the chat.'; }
+    catch (e) { out.focus(); out.select(); $('#says').textContent = document.execCommand('copy') ? 'Copied. Paste it into the chat.' : 'Select the text above and copy it.'; }
+  });
+})();
+</script>
+</body>
+</html>

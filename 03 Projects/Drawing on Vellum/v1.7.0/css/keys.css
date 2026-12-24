@@ -1,0 +1,16 @@
+/* Keyboard shortcuts (js/keys.js): the list of commands and their keys. */
+#keysBox { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 10px; background: rgba(45, 42, 38, 0.45); }
+#keysBox[hidden] { display: none; }
+#keysCard { display: flex; flex-direction: column; gap: 8px; width: min(760px, 100%); max-height: 100%; overflow-y: auto; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 14px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3); }
+#keysCard .row { flex-wrap: wrap; align-items: center; margin: 0; }
+#keysCard .keysTop { justify-content: space-between; }
+#keysCard p { margin: 0; }
+#keysName { flex: 1; min-width: 140px; }
+#keysList { columns: 2 280px; column-gap: 14px; }
+#keysList section { break-inside: avoid-column; margin-bottom: 8px; }
+#keysList h4 { margin: 4px 0; font-size: 15px; }
+#keysList .keyRow { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; margin-bottom: 4px; text-align: left; }
+#keysList kbd { min-width: 44px; padding: 2px 8px; border: 2px solid var(--line); border-radius: 8px; background: #fff; font: 700 14px/20px ui-monospace, Menlo, monospace; text-align: center; white-space: nowrap; }
+#keysList .keyRow[aria-pressed="true"] { background: #ffe3a8; }
+#keysSays { min-height: 20px; font-weight: 700; }
+@media print { #keysBox { display: none !important; } }

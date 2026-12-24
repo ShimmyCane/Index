@@ -93,3 +93,8 @@
 - **A snip is a one-page set.** It then gets trace, scale, saving, deleting and light drawing for free.
 - **Three picture sizes, chosen by screen pixels.** Draw prints straight from the decoded picture, with no canvas cache. 123 prints painted in about 9 ms in headless Chromium (not measured on an iPad).
 - **Read a big PDF through `PDFDataRangeTransport`** over `file.slice`, not one `arrayBuffer()`.
+
+## 2026-12-24 (planning the 2.1.0 rewrite)
+- **Archive the version that is live, unchanged.** Bumping the live page just to link to its archive would make the archive a copy of something else.
+- **Check that an archive stands alone.** The test fails if the frozen page asks for any file outside its folder.
+- **Count before redesigning.** Notes stop at 1.4.0, so counts of saved sheets, text and hatches showed what the drawings need. Say which counts come from Claude's own tracing.

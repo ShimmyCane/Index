@@ -224,6 +224,10 @@ For each sheet with something on it: letter, what it is and how you said it, wha
 
 ⚙️ → **Open V0.12** opens `v0.12/`, a full copy of build 0.12.0 on the same saved projects. So a newer build may **add** fields to a sheet, and never rename, remove or give a new meaning to one V0.12 uses. V0.12 does not show pictures, but keeps them. A sheet with pictures that is deleted in V0.12 leaves its picture files in the private bucket.
 
+## V1.7.0 and the 2.1.0 rewrite
+
+`v1.7.0/` is a complete copy of build 1.7.0 with its own `vendor/` and `splats/`, on the same saved projects, so the "only add fields" rule covers it too. ⚙️ does not link to it yet; 2.1.0 will. The rewrite is planned in `rewrite/`; nothing is built until the owner has answered `rewrite/review.html`.
+
 ## Ideas and research
 
 `ideas/index.html` holds twelve working sketches (table, sheets, overlays, the back of a sheet, tools, toolchest, and tests for rain, gravity, materials, wind and earthquake). Picked and built in 1.1.0: 1 to 8 and 10. Not wanted: 9, will it tip. Later: 11, wind; 12, earthquake, with the 3-D model on a shake table. `research/README.md` is the index to the notes behind them.
@@ -261,6 +265,7 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `js/rain.js`, `js/sag.js`, `js/bench.js` | The two tests, and the film that shows them |
 | `js/insert.js`, `js/detail.js`, `js/splat.js` (and their `css/`) | Pictures on a sheet; the sketch library and its painter (from Quick Detail); the splat viewer (Spark in `vendor/spark/`, loaded only when used) |
 | `splats/` | The splat list, how to add one, and a made-up sample |
+| `v1.7.0/`, `rewrite/` | The frozen 1.7.0; the documents for 2.1.0 |
 | `v0.12/`, `ideas/`, `research/` | The first version; sketches to pick from; notes |
 | `tools/check_ops.js`, `AI_BUILD.md` | How a Claude session writes proposals |
 | `tests/test_*.js`, `tests/smoke*.js` | Logic tests (Node) and browser checks (Playwright). `tests/page.js` is shared by the newer ones |
