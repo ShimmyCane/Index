@@ -11,6 +11,10 @@ Open work across the nursery. Project to-do lists stay in each project (`03 Proj
 - [ ] **Supabase, both projects:** Authentication, then Attack protection or Password security. Turn on leaked-password protection. Save.
 - [ ] **Clean-up go-ahead:** the `/clean-up-databases` report lists candidate tables and rows to remove. Nothing is dropped until Jimmy says so.
 
+## Later projects (wanted, not started)
+
+- [ ] **Synthesizer of our own** (asked 2026-12-24): a separate project for creating music. Starting points: `03 Projects/Felix skittles/research/synthesizer/later synth project.md`.
+
 ## Database clean-up (added 2026-12-11)
 
 Run with `/clean-up-databases`. Report: `01 Planning/clean_up_<date>.md` once run.

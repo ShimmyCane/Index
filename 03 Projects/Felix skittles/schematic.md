@@ -48,8 +48,16 @@ One page: the photo with each candy found ringed, the piano keyboard, Play, temp
 - The photo is read on the device and never leaves it.
 - Detection and note mapping kept apart from the screen, so they can be tested without a browser.
 - Test library of synthetic arrangements (drawn candies, cracker texture, uneven light) before real photos.
-- Sound: Web Audio API; piano source in convo v0.1 question 5. Any recording gets a row in `THIRD-PARTY.md`.
+- Sound: Web Audio API; piano source in convo v0.1 question 5. Suggested: the 12 recorded notes in `research/synthesizer/vendor/salamander/` (CC BY 3.0, keep the credit on the page), copied into the app at the first build.
 - Storage on the device, keys prefixed `fsk_`.
+
+## Links to our other music apps (proposed)
+
+A "More music" row in ⚙️: Athena's Musical Companion, Rhythm Sticks, Felix Gear Wars. Code to borrow is listed in `research/our music repos/what to borrow.md`.
+
+## Research
+
+`research/README.md` (101, 2026-12-24). The left-to-right and up-for-pitch rule is common in similar toys. Printable sheets (cracker card, candy music sheet) are in `research/ideas.md`, not yet in scope.
 
 ## Database plan
 

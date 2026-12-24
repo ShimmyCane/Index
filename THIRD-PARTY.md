@@ -1,6 +1,6 @@
 # Third-party code and data
 
-A **running record** of third-party code, fonts, data and services used by projects built in this nursery. A row stays after its project graduates. Updated 2026-11-25.
+A **running record** of third-party code, fonts, data and services used by projects built in this nursery. A row stays after its project graduates. Updated 2026-12-24.
 
 ## Hub and spoke: what the licence covers
 
@@ -36,6 +36,9 @@ This list covers components that passed through the nursery. It does not cover w
 | Natural Earth 1:50m land (via `world-atlas` 2.0.2) | Public domain (Natural Earth); `world-atlas` is ISC | https://www.naturalearthdata.com and https://github.com/topojson/world-atlas | `Felix Continents/js/coast.js` | `ShimmyCane/Felix-Continents` |
 | Historical boundaries (aourednik/historical-basemaps) | GPL-3.0 | https://github.com/aourednik/historical-basemaps | `Felix Continents/js/history_geo.js` | `ShimmyCane/Felix-Continents` |
 | Gray's Anatomy 1918 plates 378, 409, 415, 437, 442, 444 and 446 (scans, by Henry Vandyke Carter) | Public domain | https://commons.wikimedia.org/wiki/File:Gray378.png and the same pattern for the others (see `plates/CREDITS.md`) | `Massage Map/plates/` | Nursery |
+| Tone.js 15.1.22 (build includes standardized-audio-context and automation-events, MIT; tslib, 0BSD) | MIT | https://github.com/Tonejs/Tone.js | `Felix skittles/research/synthesizer/vendor/tone` | Nursery |
+| ZzFX 1.4.0 (micro build) | MIT | https://github.com/KilledByAPixel/ZzFX | `Felix skittles/research/synthesizer/vendor/zzfx` | Nursery |
+| Salamander Grand Piano V3 samples, 12 notes, by Alexander Holm (MP3 copies from npm `@audio-samples/piano-mp3-velocity8` 1.0.5) | CC BY 3.0, credit required | https://archive.org/details/SalamanderGrandPianoV3 | `Felix skittles/research/synthesizer/vendor/salamander` (see `CREDITS.md`) | Nursery |
 
 ## Loaded from the internet when a page runs (not stored here)
 
