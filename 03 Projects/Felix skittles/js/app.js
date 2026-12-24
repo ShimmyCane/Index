@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var F = window.FSK, S = window.FSKSamples, A = window.FSKSound;
-  var VERSION = '0.1.0', KEY = 'fsk_settings', TUNE = 'fsk_tune';
+  var VERSION = '0.1.1', KEY = 'fsk_settings', TUNE = 'fsk_tune';
   var DEFAULTS = { tempo: 110, volume: 80, low: 1, showErrors: false };
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('stage'), g = canvas.getContext('2d'), errors = [];
@@ -269,12 +269,22 @@
   $('gear').addEventListener('click', function () { setOpen($('drawer').hidden); });
   $('closeDrawer').addEventListener('click', function () { setOpen(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setOpen(false); closePicker(); } });
-  document.addEventListener('pointerdown', function () { A.start().catch(function () { /* reported when a note is asked for */ }); }, { once: true });
+  // Wake the sound on every finger-up, click and key, and when the page comes back.
+  ['touchend', 'pointerup', 'mousedown', 'click', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { A.wake(); }, { capture: true, passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) A.wake(); });
+  $('testSound').addEventListener('click', function () {
+    sound([{ midi: 60 }]);
+    setTimeout(function () {
+      var s = A.status();
+      $('soundState').textContent = 'Engine ' + s.state + ', ' + s.loaded + ' of 12 notes' + (s.playback ? ', set to play even on silent.' : '.') + ' Still nothing? Volume up, silent mode off.';
+    }, 900);
+  });
 
   // ---- start: the saved tune, or the first drawn cracker
   $('version').textContent = VERSION;
   buildPiano();
   A.volume(settings.volume / 100);
+  A.onError(logError);
   A.build().catch(function (e) { logError(e.message); });
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(TUNE) || 'null'); } catch (e) { logError('Saved tune could not be read: ' + e.message); }

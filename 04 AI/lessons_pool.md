@@ -319,6 +319,7 @@ Full build rules: `02 Refs/Skills/settings_gear.md` (run as `/settings-gear`).
 
 ## Low-lag sound in web apps (from Rhythm Sticks 0.2.0)
 - Build the audio engine at page start (it stays suspended), resume it inside the first touch, play one silent sound then, and also try touchend and mousedown for Safari. Act on pointer-down. Compute nothing per sound that can be computed once (cache plucked-string buffers).
+- **iPhone: declare playback, and wake on finger-up.** Set `navigator.audioSession.type = 'playback'`, or the silent switch mutes Web Audio (a PC has no such switch, so desktop tests pass). A finger going down does not count as permission to start sound: call `resume()` on `touchend`, `pointerup`, `click` and keys, every time, not once. _(Rhythm Sticks 0.3.0; missed again in Felix skittles 0.1.0)_
 - Microphone onsets: detect on the audio thread with an AudioWorklet (blocks of ~3 ms) rather than per animation frame, require a jump over the last ~12 ms so breath and speech do not trigger, and ignore a short window after the app's own noisy sounds.
 - Whatever remains is the device: microphone plus speaker is tens of milliseconds, and Bluetooth adds 100 to 200. Give the user a measuring button instead of guessing.
 
