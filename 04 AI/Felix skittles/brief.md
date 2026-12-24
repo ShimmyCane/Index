@@ -40,6 +40,10 @@ Not checked: real candy, real cracker, real light, iPad, sound by ear, printing 
 
 Reported: sound works on PC, not on iPhone. The likely cause is the silent switch (not testable here); also found: a first tap on a piano key was silent under the iPhone's wake rule (reproduced in a simulation). Fixed both; ⚙️ has a Test button that shows the engine's state. Not yet confirmed on the iPhone.
 
+## 0.2.0 (2026-12-24): first real pictures, live camera
+
+Six photos taken of a screen (stock pictures), not real candy on a cracker. Reader went from 34/65 to 57/65 (the rest are piled or hidden candy). Orange reads red on a phone, dark purple looks maroon, a tan background had made it too strict. Added: smoothing, splitting touching candy, Live view with Snap. Not yet tried on an iPhone camera or real candy. The photos are not in the repo.
+
 ## Learning from photos (2026-12-24)
 
 Jimmy will send photos of real Skittles to improve photo reading. Built: `tools/learn.js` (read, check, learn, score) and `js/model.js`. On drawn stand-ins only: learned 24/24, fixed rules 23/24, each photo scored without itself. Next: get about 5 photos, label them, see where the rules fail, then decide what the page should use. Photos never go in the repo.
