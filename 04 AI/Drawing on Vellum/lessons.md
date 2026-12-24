@@ -75,3 +75,12 @@
 ## 2026-12-24 (tracing a detail from a picture)
 - **Scale from a known height first.** Measure the course pitch in the picture's pixels, then place the picture and every point from that one number. A second known width checks it.
 - **Render with the app's own painter before saving.** Loading `cad.js`, `detail.js` and `paint.js` into a blank Playwright page shows exactly what the sheet will draw.
+
+## 2026-12-24 (tracing six details and a building section)
+- **Read the scale from the picture, not the paper.** The picture's own dimensions (60'-0", a CMU course height, a 1/4"=1'-0" bar) fix the inches. Check two of them: a sum that disagrees means the drawing's numbers are wrong, not the trace.
+- **Trace in the units the sheet keeps.** Sheet units are inches. Mapping picture pixels to real inches with one linear factor, then drawing, avoids a second rescale later.
+- **A dimension reads its length from its endpoints.** Put the endpoints on the drawn lines and the text follows. A printed value that doesn't match the lines shows up as a difference, not a typo.
+- **Text height is in sheet inches.** A 0.8" height on a 1,060" sheet is 1 px: check the render at the size it will be seen. Dimension text needs about 8" there.
+- **Keep the user's own measurements.** A scale line already on a sheet is the anchor; new strokes go beside it, never over it.
+- **Back up before every write, and write against `updated_at`.** Every save in this session read the row first and sent the old timestamp, so a change made elsewhere would have been refused, not overwritten.
+- **A test render is not the app.** Renders use the app's painter, not the page. Say so, and ask the owner to check the sheet on the iPad.
