@@ -36,7 +36,9 @@ check('red is middle C wherever it sits', tune([['red', 150, 420], ['red', 250, 
 check('one above another plays together', tune([['red', 200, 240], ['yellow', 200, 370]]), ['E3+C4']);
 check('same colour touching counts as three', tune([['red', 200, 240], ['red', 268, 240], ['red', 336, 240], ['green', 500, 240]]), ['C4', 'C4', 'C4', 'G4']);
 check('control: an empty cracker has no candy', tune([]), []);
-check('control: a blue candy is not one of the five', tune([['blue', 300, 240]]), []);
+check('blue Skittles are read, and play A', tune([['blue', 300, 240]]), ['A4']);
+RGB.white = [238, 236, 232];
+check('control: a white candy is not one of the colours', tune([['white', 300, 240]]), []);
 const modeTune = (list, mode) => { const f = F.read(paint(list), W, H, mode); return F.arrange(f.candies, f.d).beats.map(b => b.map(x => x.name).join('+')); };
 RGB.brown = [74, 42, 26];
 check("M&M's: blue is A and brown is high C", modeTune([['red', 150, 240], ['blue', 250, 240], ['brown', 350, 240]], 'mms'), ['C4', 'A4', 'C5']);
