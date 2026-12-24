@@ -109,3 +109,6 @@
 - **One row for each line** in place of one row for a sheet: two devices can draw on one sheet, and no sheet's save grows with its age.
 - **A usage limit can stop all agents at once.** Commit a snapshot, set a wake-up, resume them by message; they keep their context.
 - **Check unreviewed agent work before committing it:** outside addresses, network calls, private names, files outside the project.
+- **Look at the owner's real work in the old and new version side by side** (a private copy, never committed). Counts and boxes all matched, yet words were 40% too large, capitals were lost and square corners were rounded. Only the pictures showed it.
+- **"Closed while busy" needs its own test.** Work in progress (a line half drawn, a recording, a large save on its way to the device) was lost when the page closed or another project opened. A `leaving` event, told while the old project is still open, gave every part one place to finish.
+- **Let a checker try to lose work before anything else,** and report each finding at once instead of at the end.

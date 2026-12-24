@@ -1,6 +1,6 @@
 /* Drawing on Vellum: colours, sizes and the few things every part shares. */
 :root {
-  --paper: #eef5f1;            /* the page behind everything; tools/bump_version.js tints it with each version */
+  --paper: #edf4f6;            /* the page behind everything; tools/bump_version.js tints it with each version */
   --card: #fffefa;             /* bars and panels */
   --ink: #2d2a26;
   --soft: #6a645b;             /* second words; 4.5 to 1 on --card */
