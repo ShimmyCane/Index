@@ -1,4 +1,4 @@
-:root { --ink: #2f2d3d; --paper: #fff4e4; --card: #fffdf7; --mint: #bfe8d2; --sun: #ffe9a8; }
+:root { --ink: #2f2d3d; --paper: #fff6e8; --card: #fffdf7; --mint: #bfe8d2; --sun: #ffe9a8; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; color: var(--ink); background: var(--paper) radial-gradient(#f3e2c4 2px, transparent 2.5px) 0 0 / 28px 28px;
