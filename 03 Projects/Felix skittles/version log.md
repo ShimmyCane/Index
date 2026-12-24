@@ -2,6 +2,7 @@
 
 | Version | Date | Tint | What changed |
 |---|---|---|---|
+| 0.4.0 | 2026-12-24 | paper #f4f8ee | Wider camera with ↻ Turn; Surprise me: colours has nine colours and notes (C to high D); Song length ×1 to ×8; slider along the tune. |
 | 0.3.1 | 2026-12-24 | paper #f6f8ec | Skittles mode reads blue (A). |
 | 0.3.0 | 2026-12-24 | paper #f9f7ec | ⚙️ What am I reading?: Skittles, M&M's (blue = A, brown = high C), Surprise me: colours, Surprise me: shapes (height is the note). |
 | 0.2.0 | 2026-12-24 | paper #fff8ec | Live camera with rings and Snap. Reader tuned on photos: orange, dark purple, yellow on tan, screen stripes and touching candy (34 to 57 of 65 on six pictures). |
