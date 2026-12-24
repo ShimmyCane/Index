@@ -63,14 +63,13 @@
   }
 
   // The parts at or right beside a point of the sheet, nearest first.
-  function partsAt(model, view, p, near) {
-    const f = V.VIEWS[view];
-    return model.parts.map((part) => { const o = V.outline(f, part); return { id: part.id, d: away(p, o.pts), front: o.near }; })
+  function partsAt(model, sheet, p, near) {
+    return V.shapesFor(model, sheet).map((o) => ({ id: o.id, d: away(p, o.pts), front: o.near }))
       .filter((x) => x.d <= near).sort((a, b) => a.d - b.d || b.front - a.front).slice(0, 4).map((x) => x.id);
   }
 
   function readStroke(model, sheet, stroke) {
-    const unit = sheet.win.w / 100, c = classify(stroke, unit), f = V.VIEWS[sheet.kind];
+    const unit = sheet.win.w / 100, c = classify(stroke, unit), f = V.viewOf(sheet);
     const at = (p) => { const m = V.toModel(f, p[0], p[1]); for (const k in m) m[k] = r1(m[k]); return m; };
     const out = { stroke: stroke.id, shape: c.shape };
     const tool = V.tools && V.tools.drawnWith(stroke);
@@ -83,7 +82,7 @@
     else { out.from = at(c.a); out.to = at(c.b); out.length = r1(c.length); }
     if (sheet.kind !== 'sketch') {
       const near = 2 * unit;
-      out.touches = out.from ? { from: partsAt(model, sheet.kind, c.a, near), to: partsAt(model, sheet.kind, c.b, near) } : { middle: partsAt(model, sheet.kind, middle, near) };
+      out.touches = out.from ? { from: partsAt(model, sheet, c.a, near), to: partsAt(model, sheet, c.b, near) } : { middle: partsAt(model, sheet, middle, near) };
     }
     return out;
   }
@@ -124,7 +123,7 @@
   // Words, dimensions and hatches added with the CAD tools (js/cad.js). They describe the drawing; they are not lines of it.
   const ADDED = ['note', 'dim', 'hatch'];
   function readAnnotations(sheet) {
-    const f = V.VIEWS[sheet.kind] || V.VIEWS.front, [x, y] = f.axes;
+    const f = V.viewOf(sheet) || V.VIEWS.front, [x, y] = f.axes;
     const at = (p) => { const m = V.toModel(f, p[0], p[1]); return { [x]: r1(m[x]), [y]: r1(m[y]) }; };
     return (sheet.strokes || []).filter((s) => !s.built && ADDED.includes(s.tool)).map((s) => {
       const p = s.pts;
@@ -158,6 +157,7 @@
       said,
       strokes: strokes.map((s) => readStroke(model, sheet, s)),
     };
+    if (V.cutSaid(sheet)) out.cut = { said: V.cutSaid(sheet), looking: V.lookingOf(sheet) || 'down', at: (V.cutOf(sheet) || {}).pos, depth: (V.cutOf(sheet) || {}).depth };
     if (pictures.length) out.pictures = pictures;
     const added = readAnnotations(sheet);
     if (added.length) out.annotations = added;
@@ -168,7 +168,7 @@
     (s.strokes || []).some((x) => !x.built && x.tool !== 'scale') || (s.note || '').trim() || (s.speech || []).length || ((s.rect && s.rect.pics) || []).length > 0);
   // The pictures on a sheet, in the same inches as its strokes (up is +, as in readStroke). Corners in model inches.
   function readPictures(sheet) {
-    const f = V.VIEWS[sheet.kind] || V.VIEWS.front, [x, y] = f.axes;
+    const f = V.viewOf(sheet) || V.VIEWS.front, [x, y] = f.axes;
     return ((sheet.rect && sheet.rect.pics) || []).map((p) => {
       const a = V.toModel(f, p.u, p.v), b = V.toModel(f, p.u + p.w, p.v + p.h);
       return { name: p.name, kind: p.kind, left: r1(Math.min(a[x], b[x])), top: r1(Math.max(a[y], b[y])), width: r1(Math.abs(b[x] - a[x])), height: r1(Math.abs(b[y] - a[y])) };

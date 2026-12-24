@@ -447,3 +447,8 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Time a canvas frame, not the script.** The script can take under 1 ms while the frame takes 40. Read one pixel back to force the work, at `deviceScaleFactor` 2, and compare with the version before. Keep a background that does not change as a picture.
 - **An old test that starts failing may have found something real.** A time limit in a test failed because drawing had become slow; measure before raising the limit.
 - **When a coordinate origin moves, move everything measured from it in one function.** Lines moved and photos stayed behind.
+
+## Cuts, status colours and scripts (Drawing on Vellum 1.6.0, 2026-12-24)
+- A colour that marks a state (new, proposed) should be a switch, off by default once it can cover the whole screen.
+- Test a view on the person's own data before calling it done; keep that data out of the repo.
+- When a step is done at every merge or for every check, write it as a script in the project's `tools/`.

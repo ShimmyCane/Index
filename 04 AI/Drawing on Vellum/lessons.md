@@ -63,3 +63,11 @@
 - **A test that looks only at the page misses covering.** The "turn off" pill sat over the side panel on a phone; a screenshot showed it.
 
 - **Nine older browser tests keep their own stand-in database.** A new table must be added to each, and they now read every numbered SQL script.
+
+## 2026-12-24 (1.6.0, cuts and sections)
+- **"It is red" meant "not accepted yet".** All 504 parts of the model were proposals. Read the data before changing colours. A status colour that covers everything says nothing; make it a switch.
+- **Look at the real model, not a sample.** A wide ground slab made view depth start far out from the walls. No made-up shed would have shown it.
+- **Every part is convex, so a cut is short.** Clip the points, join the pairs that cross the plane, take the hull. A ring is the one exception.
+- **A filled cut in 3-D needs no new geometry.** Clip with a plane and paint the inside faces flat and dark.
+- **One function for "which way does this sheet look".** Painting, hit tests and the AI's reading all take `viewOf(sheet)`, so a turned-round elevation is right everywhere.
+- **Script the steps done every time:** version and tint, all tests, pictures of a model, walls from a few numbers.

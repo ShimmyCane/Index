@@ -1,5 +1,7 @@
 # Building the model from sent sheets
 
+**Walls of CMU or wood studs:** make the pieces with `tools/cmu_wall.js` or `tools/stud_wall.js` rather than working out boxes by hand. **Check the result by eye** with `tools/look.js` (keep a real project's files out of this repo).
+
 For a Claude session. The sheets have **numbers** (A, B, C…, or A1, A1.1, A2 once renumbered), and the person defines each one by saying, typing or picking what it is: *"this is a plan"*, *"this is an elevation"*.
 
 Two ways the sheets reach you:

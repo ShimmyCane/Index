@@ -91,7 +91,7 @@
 
   const toSheet = (f, p) => [dot(p, f.u), dot(p, f.v)];
   // A sheet point in the two model measures of that view, e.g. { x, z } on the front.
-  const toModel = (f, su, sv) => ({ [f.axes[0]]: su, [f.axes[1]]: -sv });
+  const toModel = (f, su, sv) => ({ [f.axes[0]]: su * f.u['xyz'.indexOf(f.axes[0])], [f.axes[1]]: -sv });      // u is -1 on a flipped elevation
 
   function hull(pts) {
     const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -120,20 +120,118 @@
     return out;
   }
 
+  // Sections and plan cuts (rect.cut). pos: where the cut plane is, in model inches (a height on a plan, y on a front,
+  // x on a side). depth: how far beyond it is still seen. flip: an elevation seen from the other side. Blank = all.
+  const CUTS = ['front', 'side', 'top'];
+  const neg = (a) => a.map((n) => (n ? -n : 0));
+  const viewOf = (sheet) => {
+    const f = VIEWS[sheet.kind];
+    const flip = f && f.ground && sheet.rect && sheet.rect.cut && sheet.rect.cut.flip;
+    return flip ? Object.assign({}, f, { u: neg(f.u), toward: neg(f.toward) }) : f;
+  };
+  function cutOf(sheet) {
+    const c = CUTS.includes(sheet.kind) && sheet.rect && sheet.rect.cut;
+    if (!c) return null;
+    const pos = Number.isFinite(c.pos) ? c.pos : undefined, depth = c.depth > 0 ? c.depth : undefined;
+    return pos === undefined && depth === undefined ? null : { pos, depth };
+  }
+  const LOOKS = { front: ['north', 'south'], side: ['west', 'east'] };      // as built, and flipped
+  const lookingOf = (sheet) => (LOOKS[sheet.kind] ? LOOKS[sheet.kind][sheet.rect && sheet.rect.cut && sheet.rect.cut.flip ? 1 : 0] : null);
+  function cutSaid(sheet) {
+    const c = cutOf(sheet), L = V.formatLength, out = [], look = lookingOf(sheet);
+    if (sheet.kind === 'top') {
+      if (c && c.pos !== undefined) out.push(`cut ${L(c.pos)} above ground`);
+    } else if (look) {
+      if (sheet.rect && sheet.rect.cut) out.push(`looking ${look}`);
+      if (c && c.pos !== undefined) out.push(`section at ${L(c.pos)}`);
+    }
+    if (c && c.depth) out.push(`${L(c.depth)} deep`);
+    return out.join(' · ');
+  }
+
+  // "4'", "4'-6 1/2\"", "54\"", "-6". A bare number is feet. null when it is not a length.
+  function parseLength(text) {
+    const t = String(text).trim().replace(/[’′]/g, "'").replace(/[”″]/g, '"');
+    const m = /^(-)?\s*(?:(\d+(?:\.\d+)?)\s*(?:'|ft\b))?\s*-?\s*(?:(\d+(?:\.\d+)?)?\s*(?:(\d+)\/(\d+))?\s*(?:"|in\b))?$/.exec(t);
+    let n = null;
+    if (/^-?\d+(\.\d+)?$/.test(t)) n = Number(t) * 12;
+    else if (m && (m[2] || m[3] || m[4])) n = (m[1] ? -1 : 1) * ((Number(m[2]) || 0) * 12 + (Number(m[3]) || 0) + (m[4] && Number(m[5]) ? m[4] / m[5] : 0));
+    return Number.isFinite(n) && Math.abs(n) <= 10000 ? n : null;
+  }
+
+  // Every part is convex but a ring, which is taken as short convex pieces.
+  function pieces(part) {
+    if (part.shape !== 'ring') return [points(part).outer];
+    const n = 32, a = AXIS[part.axis];
+    const rings = [-part.t / 2, part.t / 2].flatMap((k) => [part.d / 2, part.d / 2 - part.t].map((r) => circle(move(part.center, a, k), a, r, n)));
+    return Array.from({ length: n }, (_, i) => rings.flatMap((c) => [c[i], c[(i + 1) % n]]));
+  }
+  // Where the lines between points on either side of a level cross it. For a convex shape their hull is its cut face.
+  function crossings(pts, levels, at) {
+    const under = [], over = [];
+    pts.forEach((p, i) => { if (levels[i] < at - 1e-6) under.push(i); else if (levels[i] > at + 1e-6) over.push(i); });
+    const out = [];
+    for (const i of under) {
+      for (const j of over) {
+        const k = (at - levels[i]) / (levels[j] - levels[i]);
+        out.push(pts[i].map((n, q) => n + (pts[j][q] - n) * k));
+      }
+    }
+    return out;
+  }
+
+  // The outlines a sheet shows: all of each part, or what is left between the cut plane and the view depth.
+  // face: where the cut plane goes through it.
+  function shapesFor(model, sheet) {
+    const f = viewOf(sheet), cut = cutOf(sheet);
+    if (!f) return [];
+    if (!cut) return model.parts.map((p) => outline(f, p));
+    const level = (p) => dot(p, f.toward), sign = f.toward.find((n) => n);
+    // With no cut plane nothing is taken off the front, and the depth starts at the nearest thing standing above the
+    // ground, so a wide site slab does not count.
+    let near = Infinity, from = 0;
+    if (cut.pos !== undefined) near = from = cut.pos * sign;
+    else {
+      const all = model.parts.map((p) => points(p).outer), standing = all.filter((pts) => pts.some((q) => q[2] > 0.5));
+      from = Math.max(...(standing.length ? standing : all).flat().map(level));
+    }
+    const far = cut.depth ? from - cut.depth : -Infinity;
+    const out = [];
+    for (const part of model.parts) {
+      const all = points(part).outer.map(level), lo = Math.min(...all), hi = Math.max(...all);
+      if (lo >= near - 1e-6 || hi <= far + 1e-6) continue;
+      if (hi <= near + 1e-6 && lo >= far - 1e-6) { out.push(outline(f, part)); continue; }
+      for (const pts of pieces(part)) {
+        const levels = pts.map(level);
+        if (Math.min(...levels) >= near - 1e-6 || Math.max(...levels) <= far + 1e-6) continue;
+        const face = crossings(pts, levels, near);
+        const kept = pts.filter((p, i) => levels[i] <= near + 1e-6 && levels[i] >= far - 1e-6).concat(face, far > -Infinity ? crossings(pts, levels, far) : []);
+        const shown = hull(kept.map((q) => toSheet(f, q)));
+        if (shown.length < 3 || area(shown) < 1e-4) continue;
+        const shape = { id: part.id, color: part.color, pts: shown, near: Math.min(near, Math.max(...levels)) };
+        const flat = hull(face.map((q) => toSheet(f, q)));
+        if (flat.length > 2 && area(flat) > 1e-4) shape.face = flat;
+        out.push(shape);
+      }
+    }
+    return out;
+  }
+
   const gridStep = (w) => (w <= 24 ? 1 : w <= 60 ? 2 : w <= 150 ? 6 : [12, 24, 60, 120, 240, 600].find((n) => w <= n * 25) || 1200);
 
   // The drawing of one sheet: a grid, the ground, the parts, the overall sizes. Coordinates are sheet inches.
   function derive(model, sheet) {
-    const f = VIEWS[sheet.kind];
+    const f = viewOf(sheet);
     if (!f) return [];
     const win = sheet.win, out = [{ k: 'grid', step: (sheet.rect && sheet.rect.grid) || gridStep(win.w) }];
     if (sheet.kind === 'sheet') out.push({ k: 'guide', v: win.v0 + win.h * 0.86, text: 'ground line, for elevations' });
     if (free(sheet.kind)) return out;
-    out.push({ k: 'label', text: AXES_SAID[sheet.kind] });
+    out.push({ k: 'label', text: [AXES_SAID[sheet.kind], cutSaid(sheet)].filter(Boolean).join(' · ') });
     if (sheet.kind === 'top') out.push({ k: 'cross', at: [0, 0] });
-    const shapes = model.parts.map((p) => outline(f, p)).sort((a, b) => a.near - b.near);
+    const shapes = shapesFor(model, sheet).sort((a, b) => a.near - b.near);
     if (f.ground) out.push({ k: 'line', line: 3, pts: [[win.u0 + win.w * 0.04, 0], [win.u0 + win.w * 0.96, 0]] });
     for (const s of shapes) out.push({ k: 'poly', id: s.id, color: s.color, line: 1, pts: s.pts, holes: s.hole ? [s.hole] : [] });
+    for (const s of shapes) if (s.face) out.push({ k: 'poly', id: s.id, color: s.color, line: 3, cut: true, pts: s.face, holes: [] });      // the cut is in front of everything
     if (shapes.length) {
       const all = shapes.flatMap((s) => s.pts);
       const u0 = Math.min(...all.map((q) => q[0])), u1 = Math.max(...all.map((q) => q[0]));
@@ -147,7 +245,7 @@
 
   // The window that shows the whole model on a sheet, with room for the sizes.
   function defaultWindow(model, sheet) {
-    const f = VIEWS[sheet.kind] || VIEWS.front, ASPECT = aspectOf(sheet);
+    const f = viewOf(sheet) || VIEWS.front, ASPECT = aspectOf(sheet);
     const all = free(sheet.kind) ? [] : model.parts.flatMap((p) => points(p).outer.map((q) => toSheet(f, q)));
     if (!all.length) {
       const w = 40, h = w / ASPECT;
@@ -182,6 +280,6 @@
     sheet.win = win;
   }
 
-  Object.assign(V, { reframe, VIEWS, rotate, points, bounds, floating, toSheet, toModel, hull, outline, derive, defaultWindow, growWindow });
+  Object.assign(V, { reframe, viewOf, cutOf, cutSaid, lookingOf, shapesFor, parseLength, VIEWS, rotate, points, bounds, floating, toSheet, toModel, hull, outline, derive, defaultWindow, growWindow });
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

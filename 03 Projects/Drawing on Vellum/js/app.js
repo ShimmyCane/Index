@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V = window.VL;
-  const BUILD = '1.5.0';
+  const BUILD = '1.6.0';
   const B = V.board, F = V.frame, { BAR } = B;     // panels on the board, in board units (js/board.js, js/frame.js)
   const LOD = { card: 240, live: 1000 };          // on-screen widths where the detail changes
   const $ = (s) => document.querySelector(s);
@@ -85,10 +85,14 @@
   }
   const modelKey = () => `${viewRev}|${state.entries.map((e) => `${e.id}:${e.status[0]}${e.rev ?? ''}`).join(',')}`;
   let mkey = '';
-  const partsKey = (s) => (held(s) ? `v${worldOf(s).sig}` : `m${mkey}`);
-  const contentKey = (s) => `${s.rect.track ? 'track|' : ''}${s.rect.see ? F.paper(s.rect) : 1}|${B.dims(s).w}x${B.dims(s).h}|${s.rect.model ? 1 : 0}|${s.rect.grid || 0}|${s.kind === 'view' ? JSON.stringify([s.rect.cam || null, s.rect.ver ?? null]) : ''}|${held(s) ? worldOf(s).sig : mkey}|${(s.strokes || []).length}.${edits.get(s.id) || 0}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w, s.win.h]}|${ins ? ins.key(s) : ''}|${V.marks.key(s, V.revision(state.entries))}${s.rect.test ? testKey(O.stack(shownSheets(), s).filter((q) => !q.rect.test)) : ''}${s.rect.ref && origin(s) ? `|of ${contentKey(Object.assign({}, origin(s), { rect: Object.assign({}, origin(s).rect, { ref: null }) }))}` : ''}`;
+  // Proposals show in their own colours unless asked to be red. A 3-D view may be cut down to a height.
+  const NONE = new Set();
+  const redOf = (w) => (prefs.markProposed ? w.marked : NONE);
+  const lookOf = (s) => ({ red: !!prefs.markProposed, cut: s.rect.cut ? s.rect.cut.pos : undefined });
+  const partsKey = (s) => `${held(s) ? `v${worldOf(s).sig}` : `m${mkey}`}|${JSON.stringify(lookOf(s))}`;
+  const contentKey = (s) => `${s.rect.track ? 'track|' : ''}${JSON.stringify(s.rect.cut || null)}|${prefs.markProposed ? 1 : 0}|${s.rect.see ? F.paper(s.rect) : 1}|${B.dims(s).w}x${B.dims(s).h}|${s.rect.model ? 1 : 0}|${s.rect.grid || 0}|${s.kind === 'view' ? JSON.stringify([s.rect.cam || null, s.rect.ver ?? null]) : ''}|${held(s) ? worldOf(s).sig : mkey}|${(s.strokes || []).length}.${edits.get(s.id) || 0}|${(s.strokes || []).filter((x) => x.built).length}|${s.partial ? 'p' : ''}|${s.kind}|${s.win && [s.win.u0, s.win.v0, s.win.w, s.win.h]}|${ins ? ins.key(s) : ''}|${V.marks.key(s, V.revision(state.entries))}${s.rect.test ? testKey(O.stack(shownSheets(), s).filter((q) => !q.rect.test)) : ''}${s.rect.ref && origin(s) ? `|of ${contentKey(Object.assign({}, origin(s), { rect: Object.assign({}, origin(s).rect, { ref: null }) }))}` : ''}`;
   // What a test depends on: the lines, the pictures and the model of the drawings under it, wherever their frame is.
-  const testKey = (list) => String(V.look.seedOf(JSON.stringify(list.map((s) => [s.id, (s.strokes || []).map((k) => [k.id, k.pts.length, k.pts[0]]), (s.rect.pics || []).filter((p) => p.kind === 'detail').map((p) => [p.id, p.u, p.v, p.w]), s.rect.model && canUnder(s) ? [s.kind, current().model.parts] : 0]))));
+  const testKey = (list) => String(V.look.seedOf(JSON.stringify(list.map((s) => [s.id, (s.strokes || []).map((k) => [k.id, k.pts.length, k.pts[0]]), (s.rect.pics || []).filter((p) => p.kind === 'detail').map((p) => [p.id, p.u, p.v, p.w]), s.rect.model && canUnder(s) ? [s.kind, s.rect.cut || 0, current().model.parts] : 0]))));
 
   function newSheet(kind, x, y, id, letter) {
     const s = { id, letter: letter || null, kind, name: KINDS[kind], def: null, rect: { x, y }, strokes: [], speech: [], takes: [], note: '', made_at: null, status: 'draft', reply: '', dirty: true };
@@ -212,7 +216,7 @@
     const out = paint();
     Object.assign(view3d.camera, keep);
     const live = liveId && sheetById(liveId);       // the live view gets its own parts back
-    if (live) { const w = worldOf(live); view3d.set(w.model.parts, w.marked, partsKey(live)); }
+    if (live) { const w = worldOf(live); view3d.set(w.model.parts, w.marked, partsKey(live), lookOf(live)); }
     view3d.draw();
     return out;
   }
@@ -235,6 +239,7 @@
     }
     if (s.kind !== kind) {
       s.kind = kind;
+      if (s.rect.cut) s.rect = Object.assign({}, s.rect, { cut: {} });      // a cut belongs to the view it was made on
       if (kind !== 'sketch' && kind !== 'sheet') {
         const model = current().model;
         if (stack.length > 1) {                      // shift them all alike, so their lines still match
@@ -872,8 +877,8 @@
       const under = !!s.rect.model;                  // the model shows under a drawing only when asked for
       let lines = film ? [] : V.derive(under ? w.model : V.emptyModel(), s);              // a layer leaves the grid and axis names to the sheet below
       if (O.base(shownSheets(), s)) lines = lines.filter((p) => p.k !== 'grid' && p.k !== 'label');
-      V.paintDrawing(c, lines, s.win, box, { level: lv, marked: w.marked });
-      if (under && w.ghostIds.size) V.paintDrawing(c, V.derive(w.ghost, s).filter((p) => w.ghostIds.has(p.id)), s.win, box, { level: lv, ghost: true });
+      V.paintDrawing(c, lines, s.win, box, { level: lv, marked: redOf(w) });
+      if (under && prefs.markProposed && w.ghostIds.size) V.paintDrawing(c, V.derive(w.ghost, s).filter((p) => w.ghostIds.has(p.id)), s.win, box, { level: lv, ghost: true });
       const looks = lv === 'live' && !behind && !film;                // lenses, and the section faint under a detail
       if (looks) paintHost(c, s, box);
       V.paintStrokes(c, from ? (from.strokes || []).concat(s.strokes || []) : s.strokes || [], s.win, box);
@@ -1020,7 +1025,7 @@
     const key = `${width}|${through}|${contentKey(s)}`, kept = stills.get(s.id);
     if (kept && kept.key === key) return kept.canvas;
     renders++;
-    const out = withCamera(s, () => { view3d.set(w.model.parts, w.marked, partsKey(s)); return view3d.snapshot(width, width * d.h / d.w, through); });
+    const out = withCamera(s, () => { view3d.set(w.model.parts, w.marked, partsKey(s), lookOf(s)); return view3d.snapshot(width, width * d.h / d.w, through); });
     if (width > 256) stills.set(s.id, { key, canvas: out });
     return out;
   }
@@ -1261,7 +1266,7 @@
     holder.style.opacity = rest ? 0 : F.ink(at.s.rect);
     if (rest) { view3d.size(2, 2); return; }
     view3d.locked = !!at.s.rect.lock;   // a locked view does not turn or zoom
-    view3d.set(w.model.parts, w.marked, partsKey(at.s));
+    view3d.set(w.model.parts, w.marked, partsKey(at.s), lookOf(at.s));
     view3d.clear(!!at.s.rect.see);
     view3d.size(wide, wide * r.body.h / r.body.w);
     view3d.draw();
@@ -1987,6 +1992,8 @@
     $('#scaledNote').textContent = drawing && s.rect.scaled && s.rect.scaled !== 100 ? `Rescaled to ${s.rect.scaled}% of how it was drawn.` : '';
     $('#underlay').disabled = !drawing || !canUnder(s);
     $('#underlay').checked = !!s && !!s.rect.model;
+    renderCut(s);
+    $('#redProps').checked = !!prefs.markProposed;
     $('#record').disabled = !drawing && !V.voice.current();
     $('#define').value = !drawing || (s.kind === 'sheet' && !s.rect.type) ? '' : isTrack(s) ? 'track' : s.rect.type || s.kind;
     $('#defHow').textContent = drawing && s.def ? `Defined: ${s.def.how}` : '';
@@ -2200,12 +2207,71 @@
     $('#number').value = s.letter;
     panels(); draw();
   }
+  // ---------- cuts, sections and view depth (rect.cut, worked out in js/derive.js) ----------
+  const canCut = (s) => !!s && !s.partial && (s.kind === 'view' || canUnder(s));
+  const AXIS_OF = { top: 2, view: 2, front: 1, side: 0 };
+  const extent = (kind) => { const b = V.bounds(current().model.parts), i = AXIS_OF[kind]; return b ? [Math.floor(b.min[i]), Math.ceil(b.max[i])] : [0, 120]; };
+  function setCut(s, to) {
+    if (!canCut(s)) return;
+    const cut = Object.assign({}, s.rect.cut, to);
+    for (const k of Object.keys(cut)) if (cut[k] === null || cut[k] === undefined || cut[k] === false) delete cut[k];
+    s.rect = Object.assign({}, s.rect, { cut });
+    if (s.kind !== 'view' && !s.rect.model && V.cutOf(s)) showUnder(s, true);      // there is nothing to cut until the model shows
+    cache.delete(s.id); stills.delete(s.id); touch(s); panels(); draw();
+  }
+  // North and south are fronts, east and west are sides. The cut stays only while it runs the same way.
+  function setLooking(s, way) {
+    if (!s || !V.lookingOf(s) || !loaded(O.stack(shownSheets(), s))) return;
+    const kind = way === 'north' || way === 'south' ? 'front' : 'side', turned = kind !== s.kind, had = s.rect.cut || {};
+    const cut = { flip: way === 'south' || way === 'east' };
+    if (had.depth) cut.depth = had.depth;
+    if (had.pos !== undefined) cut.pos = turned ? Math.round((extent(kind)[0] + extent(kind)[1]) / 2) : had.pos;
+    s.kind = kind;
+    if (!s.rect.named) s.name = kindName(s);
+    if (!V.marks.any(s) && !(s.strokes || []).length) { s.rect = Object.assign({}, s.rect, { hand: false, cut }); s.win = V.defaultWindow(current().model, s); }
+    setCut(s, cut);
+  }
+  // A new sheet that already shows a cut: a plan at 4 ft, or a section through the middle looking north.
+  function newCut(what) {
+    if (!current().model.parts.length) { toast('Nothing is built yet, so there is nothing to cut.'); return null; }
+    const s = addSheet(), plan = what === 'plan', kind = plan ? 'top' : 'front', [lo, hi] = extent(kind);
+    Object.assign(s, { kind, name: plan ? 'Plan' : 'Section' });
+    Object.assign(s.rect, { type: plan ? '' : 'section', model: true, cut: { pos: plan ? Math.min(48, hi) : Math.round((lo + hi) / 2) } });
+    s.win = V.defaultWindow(current().model, s);
+    cache.delete(s.id); touch(s); fit([s]); panels(); draw();
+    toast(`${s.letter} is a ${plan ? 'plan cut' : 'section'}. Move the cut in the Sheet panel, then draw over it.`);
+    return s;
+  }
+  function renderCut(s) {
+    const box = $('#cutBox');
+    box.hidden = !canCut(s);
+    if (box.hidden) return;
+    const look = V.lookingOf(s), cut = s.rect.cut || {}, height = !look;
+    $('#lookRow').hidden = !look;
+    if (look) $('#look').value = look;
+    $('#cutLabel').textContent = height ? 'Cut height above ground' : `Section: cut at, ${s.kind === 'front' ? 'north' : 'east'} of the middle (− is ${s.kind === 'front' ? 'south' : 'west'})`;
+    const at = $('#cutAt'), deep = $('#cutDepth'), slide = $('#cutSlide'), [lo, hi] = extent(s.kind);
+    if (document.activeElement !== at) at.value = Number.isFinite(cut.pos) ? V.formatLength(cut.pos) : '';
+    if (document.activeElement !== deep) deep.value = cut.depth ? V.formatLength(cut.depth) : '';
+    at.placeholder = height ? 'no cut, e.g. 4\'' : 'no cut (elevation)';
+    slide.min = height ? Math.max(0, lo) : lo; slide.max = hi;
+    if (document.activeElement !== slide) slide.value = Number.isFinite(cut.pos) ? cut.pos : height ? hi : lo;
+    $('#cutOff').disabled = !Number.isFinite(cut.pos);
+    $('#depthRow').hidden = s.kind === 'view';
+  }
+  function typedCut(key, text) {
+    const n = text.trim() ? V.parseLength(text) : null;
+    if (text.trim() && n === null) toast('Type a length like 4\' or 4\'-6" or 54". A bare number is feet.');
+    else setCut(active(), { [key]: key === 'depth' && !(n > 0) ? null : n });
+    renderCut(active());
+  }
+
   // A second sheet that shows this one as it is drawn, to lay under others while you go on working on this one.
   function liveCopy() {
     const s = active();
     if (!s || !isDrawing(s) || !loaded([s])) return;
     const src = origin(s) || s, letter = nextLetter(), [x, y] = B.freeSpot(shownSheets()), c = newSheet('sheet', x, y, sheetId(letter), letter);
-    Object.assign(c.rect, B.dims(src), { ref: src.id, type: src.rect.type || '', z: B.nextZ(shownSheets()), named: true, hand: true });
+    Object.assign(c.rect, B.dims(src), { ref: src.id, type: src.rect.type || '', cut: Object.assign({}, src.rect.cut), z: B.nextZ(shownSheets()), named: true, hand: true });
     Object.assign(c, { kind: src.kind, win: Object.assign({}, src.win), name: `live copy of ${src.letter}` });
     state.sheets.push(c);
     state.active = c.id;
@@ -2367,6 +2433,16 @@
     $('#number').addEventListener('change', (e) => renumber(e.target.value));
     $('#number').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
     $('#liveCopy').addEventListener('click', liveCopy);
+    $('#look').addEventListener('change', (e) => setLooking(active(), e.target.value));
+    for (const [id, key] of [['#cutAt', 'pos'], ['#cutDepth', 'depth']]) {
+      $(id).addEventListener('change', (e) => typedCut(key, e.target.value));
+      $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+    }
+    $('#cutSlide').addEventListener('input', (e) => setCut(active(), { pos: Number(e.target.value) }));
+    $('#cutOff').addEventListener('click', () => setCut(active(), { pos: null }));
+    $('#newPlanCut').addEventListener('click', () => newCut('plan'));
+    $('#newSection').addEventListener('click', () => newCut('section'));
+    $('#redProps').addEventListener('change', (e) => { prefs.markProposed = e.target.checked; cache.clear(); stills.clear(); save(); draw(); });
     $('#measureScale').addEventListener('click', askScale);
     $('#scaleBar').addEventListener('submit', applyScale);
     $('#scaleOff').addEventListener('click', closeScale);
@@ -2654,7 +2730,7 @@
     if (prefs.help) help.set(true);
     titles();
     keys.start();
-    window.vellum = { showStack, openSheet, showBubble, renumber, liveCopy, askScale, reorderLayers, anim: (id) => (id ? anims.get(id) : [...anims.values()][0]), anims: () => anims, measureTag: () => measureTag, addView, openAnim, newTrack, layers, bench, chest, shield, help, keys, command, addTest, pick, setTool, tool: () => tool, table: () => table, inUse, hit, fitAll, inserts: ins, askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
+    window.vellum = { newCut, setCut, setLooking, showStack, openSheet, showBubble, renumber, liveCopy, askScale, reorderLayers, anim: (id) => (id ? anims.get(id) : [...anims.values()][0]), anims: () => anims, measureTag: () => measureTag, addView, openAnim, newTrack, layers, bench, chest, shield, help, keys, command, addTest, pick, setTool, tool: () => tool, table: () => table, inUse, hit, fitAll, inserts: ins, askDeleteSheet, state, prefs, screenRect, fit, applyReply, packageOf, boardPackage, refresh, syncSheets, syncProjects, newProject, level, cache, view3d, open, addSheet, addView, define, layOver, saver, autosave, status, rest: () => { restAt = 0; draw(); }, stills, stats: () => ({ paintMs, renders }), draw };
   }
   start().catch(fail);
 })();
