@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var F = window.FSK, S = window.FSKSamples, A = window.FSKSound;
-  var VERSION = '0.4.0', KEY = 'fsk_settings', TUNE = 'fsk_tune';
+  var VERSION = '0.5.0', KEY = 'fsk_settings', TUNE = 'fsk_tune';
   var DEFAULTS = { tempo: 110, volume: 80, low: 1, mode: 'skittles', times: 1, showErrors: false };
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('stage'), g = canvas.getContext('2d'), errors = [];
@@ -20,22 +20,32 @@
   function keep(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { logError('Could not save: ' + e.message); } }
 
   // ---- what is on screen
-  var state = { picture: document.createElement('canvas'), candies: [], d: S.d, lineY: null, sample: -1 };
+  var state = { picture: document.createElement('canvas'), candies: [], d: S.d, lineY: null, sample: -1, tune: null };
+  // state.tune: a tune that no longer follows the picture (from a link, or being built). Lists of midi numbers.
+  var building = false, chord = false;
   var past = [], playing = false, playToken = 0, timers = [], beatNow = -1, picking = null;
 
   function arrangement() { return F.arrange(state.candies, state.d, { low: !!+settings.low, lineY: state.lineY, mode: settings.mode }); }
-  // The song is the picture read through `times` times.
+  // One time through: the built tune if there is one, else what the picture says.
+  function once(a) {
+    if (!state.tune) return a.beats;
+    return state.tune.map(function (notes) { return notes.map(function (m) { return F.noteOf(m, settings.mode); }); });
+  }
+  // The song is that, `times` times.
   function song(a) {
-    var out = [], n = Math.max(1, +settings.times || 1);
-    for (var i = 0; i < n; i++) out = out.concat(a.beats);
+    var out = [], one = once(a), n = Math.max(1, +settings.times || 1);
+    for (var i = 0; i < n; i++) out = out.concat(one);
     return out;
   }
+  function midisOf(beats) { return beats.map(function (notes) { return notes.map(function (n) { return n.midi; }); }); }
+  // A new picture replaces the tune, or while building is added to its end.
+  function takeIn() { state.tune = building ? (state.tune || []).concat(midisOf(arrangement().beats)) : null; }
   function say(text) { $('msg').textContent = text; }
   function saveTune() {
-    keep(TUNE, { candies: state.candies, d: state.d, lineY: state.lineY, sample: state.sample, aspect: state.picture.height / state.picture.width });
+    keep(TUNE, { tune: state.tune, candies: state.candies, d: state.d, lineY: state.lineY, sample: state.sample, aspect: state.picture.height / state.picture.width });
   }
   function remember() {
-    past.push({ picture: state.picture, candies: state.candies.map(function (c) { return Object.assign({}, c); }), d: state.d, lineY: state.lineY, sample: state.sample });
+    past.push({ picture: state.picture, candies: state.candies.map(function (c) { return Object.assign({}, c); }), d: state.d, lineY: state.lineY, sample: state.sample, tune: state.tune });
     if (past.length > 40) past.shift();
   }
   function changed() { saveTune(); render(); }
@@ -60,8 +70,8 @@
   // A picture and its reading become the tune.
   function adopt(picture, found) {
     state.picture = picture; state.candies = found.candies; state.d = found.d || 0.075; state.lineY = null; state.sample = -1;
-    changed();
-    say(found.candies.length ? 'Found ' + found.candies.length + '. Tap one to fix it, or tap an empty spot to add one.'
+    takeIn(); changed();
+    say(found.candies.length ? (building ? 'Added ' + found.candies.length + ' to your tune.' : 'Found ' + found.candies.length + '. Tap one to fix it, or tap an empty spot to add one.')
       : 'Nothing found. Leave gaps between them, add light, get closer, or tap the picture to add.');
   }
   function loadPhoto(file) {
@@ -104,12 +114,13 @@
   }
   function render() {
     var a = arrangement(), w = state.picture.width, h = state.picture.height;
-    if (!cam) {
+    document.querySelector('.stageRow').hidden = !!state.tune && !cam;
+    if (!cam && !state.tune) {
       canvas.width = w; canvas.height = h;
       g.drawImage(state.picture, 0, 0);
       drawMarks(a, state.d, w, beatNow < 0 ? -1 : beatNow % a.beats.length);
     }
-    var low = !cam && (!!+settings.low || settings.mode === 'shapes') && state.candies.length > 0;
+    var low = !cam && !state.tune && (!!+settings.low || settings.mode === 'shapes') && state.candies.length > 0;
     $('handle').hidden = !low;
     if (low) $('handle').style.top = (Math.min(1, Math.max(0, a.lineY * w / h)) * 100) + '%';
     renderStrip(a); renderPiano(a);
@@ -121,7 +132,8 @@
     song(a).forEach(function (notes, i) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'beat' + (i === beatNow ? ' now' : '');
-      b.setAttribute('aria-label', 'Beat ' + (i + 1) + ': ' + notes.map(function (n) { return n.name; }).join(' and '));
+      b.setAttribute('aria-label', 'Beat ' + (i + 1) + ': ' + (notes.map(function (n) { return n.name; }).join(' and ') || 'rest'));
+      if (!notes.length) b.textContent = '–';
       notes.forEach(function (n) {
         var s = document.createElement('span'); s.style.background = F.BY_ID[n.colour].ui;
         s.textContent = n.letter + n.mark; b.appendChild(s);
@@ -242,20 +254,67 @@
           k.className = 'black'; k.setAttribute('aria-label', 'black key');
           k.style.left = 'calc(' + (whites / 16 * 100) + '% - 2.3%)';
         }
-        k.addEventListener('pointerdown', function () { sound([{ midi: m }]); });
+        k.addEventListener('pointerdown', function () { sound([{ midi: m }]); if (building) addNote(m); });
         keys[m] = k; box.appendChild(k);
       })(m);
     }
   }
   function renderPiano(a) {
     var used = {}, lit = {};
-    a.beats.forEach(function (notes, i) { notes.forEach(function (n) { used[n.midi] = 1; if (i === beatNow) lit[n.midi] = F.BY_ID[n.colour].ui; }); });
+    song(a).forEach(function (notes, i) { notes.forEach(function (n) { used[n.midi] = 1; if (i === beatNow) lit[n.midi] = F.BY_ID[n.colour].ui; }); });
     Object.keys(keys).forEach(function (m) {
       var i = keys[m].querySelector('i'); if (i) i.className = used[m] ? 'used' : '';
       keys[m].classList.toggle('lit', !!lit[m]);
       if (keys[m].className.indexOf('white') === 0) keys[m].style.background = lit[m] || '#fff';
     });
   }
+
+  // ---- building a tune by hand
+  function addNote(m) {
+    stop(); remember();
+    var tune = (state.tune || []).slice(), last = tune[tune.length - 1];
+    if (chord && last && last.length && last.length < 8) {
+      if (last.indexOf(m) < 0) tune[tune.length - 1] = last.concat(m);
+    } else tune.push([m]);
+    state.tune = tune; changed(); toEnd();
+  }
+  function toEnd() { $('strip').scrollLeft = $('strip').scrollWidth; showScroll(); }
+  function renderBuild() {
+    $('buildRow').hidden = !building;
+    $('build').classList.toggle('on', building); $('build').setAttribute('aria-pressed', String(building));
+    $('chord').classList.toggle('on', chord); $('chord').setAttribute('aria-pressed', String(chord));
+  }
+  $('build').addEventListener('click', function () {
+    stop(); closePicker();
+    building = !building; chord = false;
+    if (building && !state.tune) { remember(); state.tune = midisOf(arrangement().beats); }
+    renderBuild(); changed();
+    say(building ? 'Tap piano keys to add notes. A new photo is added to the end.' : 'Press Play, or 📤 to send it.');
+  });
+  $('chord').addEventListener('click', function () {
+    chord = !chord; renderBuild();
+    say(chord ? 'Keys now play together with the last note.' : 'Keys now add one after another.');
+  });
+  $('rest').addEventListener('click', function () { stop(); remember(); state.tune = (state.tune || []).concat([[]]); changed(); toEnd(); });
+  $('erase').addEventListener('click', function () {
+    if (!state.tune || !state.tune.length) return;
+    stop(); remember(); state.tune = state.tune.slice(0, -1); changed(); toEnd();
+  });
+
+  // ---- a tune that arrives in the link
+  function openLink() {
+    var m = /^#t=(.*)$/.exec(location.hash);
+    if (!m) return false;
+    var got = F.decodeTune(m[1]);
+    history.replaceState(null, '', location.pathname + location.search);   // so a reload keeps what was added since
+    if (!got) { say('That tune link is broken.'); logError('Tune link not understood.'); return false; }
+    stop(); stopLive(); closePicker(); remember();
+    state.tune = got.beats; settings.tempo = got.tempo; settings.times = 1; keep(KEY, settings);
+    renderSettings(); changed();
+    say('Someone sent you a tune. Press Play, or ✏️ to add to it.');
+    return true;
+  }
+  window.addEventListener('hashchange', openLink);
 
   // ---- sound
   function sound(notes) {
@@ -267,13 +326,12 @@
   }
   function play() {
     if (playing) { stop(); render(); return; }
-    var a = arrangement();
-    if (!a.beats.length) { say('Add some candy first.'); return; }
+    if (!song(arrangement()).length) { say('Add some candy first.'); return; }
     closePicker();
     playing = true; var token = ++playToken; render();
     A.start().then(function () {
       if (token !== playToken) return;
-      var gap = 60 / settings.tempo, t0 = A.now() + 0.1, all = song(a);
+      var gap = 60 / settings.tempo, t0 = A.now() + 0.1, all = song(arrangement());
       all.forEach(function (notes, i) {
         notes.forEach(function (n) { A.note(n.midi, t0 + i * gap); });
         timers.push(setTimeout(function () { beatNow = i; render(); }, (0.1 + i * gap) * 1000));
@@ -354,7 +412,8 @@
   $('mode').addEventListener('change', function () {
     stop(); closePicker(); remember();
     settings.mode = this.value; keep(KEY, settings); buildColours();
-    if (!cam) adopt(state.picture, read(state.picture));
+    if (!cam && !state.tune) adopt(state.picture, read(state.picture));
+    else { var again = read(state.picture); state.candies = again.candies; state.d = again.d || state.d; changed(); }
     say('Reading ' + F.MODES[settings.mode].name + ': found ' + state.candies.length + '.');
   });
   $('pickRemove').addEventListener('click', function () {
@@ -401,8 +460,61 @@
   $('try').addEventListener('click', function () {
     stop(); stopLive(); closePicker(); remember();
     loadSample((state.sample + 1) % S.list.length);
-    changed(); say(S.list[state.sample].name + '. Press Play.');
+    takeIn(); changed(); say(S.list[state.sample].name + (building ? '. Added to your tune.' : '. Press Play.'));
   });
+  // ---- the tune as a sound file
+  var shareFile = null, shareUrl = null, shareTurn = 0, shareLink = '';
+  var PUBLIC = 'https://shimmycane.github.io/Index/03%20Projects/Felix%20skittles/';
+  // Some phones have a share sheet; elsewhere the link is copied; failing that it is shown to copy by hand.
+  function showLink(message) {
+    $('shareText').value = shareLink; $('shareText').hidden = false; $('shareText').select();
+    $('shareState').textContent = message;
+  }
+  $('shareLinkBtn').addEventListener('click', function () {
+    function copy() {
+      if (!(navigator.clipboard && navigator.clipboard.writeText)) { showLink('Copy this link:'); return; }
+      navigator.clipboard.writeText(shareLink).then(function () { showLink('Link copied. Paste it anywhere.'); })
+        .catch(function (e) { logError('Copy: ' + e.message); showLink('Copy this link:'); });
+    }
+    if (!navigator.share) { copy(); return; }
+    navigator.share({ title: 'A Skittle Piano tune', url: shareLink }).catch(function (e) {
+      if (e.name !== 'AbortError') { logError('Share: ' + e.message); copy(); }
+    });
+  });
+  function closeSharer() {
+    shareTurn++; shareFile = null;
+    $('sharer').hidden = true; $('shareAudio').pause(); $('shareAudio').removeAttribute('src');
+    ['shareAudio', 'shareSend', 'shareSave', 'shareText'].forEach(function (id) { $(id).hidden = true; });
+    if (shareUrl) URL.revokeObjectURL(shareUrl);
+    shareUrl = null;
+  }
+  $('share').addEventListener('click', function () {
+    var beats = midisOf(song(arrangement()));
+    stop(); render(); closePicker(); closeSharer();
+    if (!beats.length) { say('No tune yet. Take a photo or try one.'); return; }
+    var turnNow = shareTurn;
+    shareLink = (location.protocol.indexOf('http') === 0 ? location.origin + location.pathname : PUBLIC) + '#t=' + F.encodeTune(beats, settings.tempo);
+    $('sharer').hidden = false; $('shareState').textContent = 'Making your sound file…';
+    A.record(beats, 60 / settings.tempo).then(function (blob) {
+      if (turnNow !== shareTurn) return;
+      shareFile = new File([blob], 'skittle-tune.wav', { type: 'audio/wav' });
+      shareUrl = URL.createObjectURL(blob);
+      $('shareAudio').src = shareUrl; $('shareSave').href = shareUrl;
+      $('shareAudio').hidden = false; $('shareSave').hidden = false;
+      $('shareSend').hidden = !(navigator.canShare && navigator.canShare({ files: [shareFile] }));
+      $('shareState').textContent = 'A link opens the tune here, to play and add to. The file is just the sound.';
+    }).catch(function (e) {
+      $('shareState').textContent = 'The sound file could not be made.'; logError('Sound file: ' + e.message);
+    });
+  });
+  $('shareSend').addEventListener('click', function () {
+    navigator.share({ files: [shareFile] }).catch(function (e) {
+      if (e.name === 'AbortError') return;   // the person closed the share sheet
+      $('shareState').textContent = 'Sending did not work here. Use Save.'; logError('Share: ' + e.message);
+    });
+  });
+  $('shareClose').addEventListener('click', closeSharer);
+
   $('play').addEventListener('click', play);
   $('undo').addEventListener('click', undo);
   $('tempo').addEventListener('input', function () { settings.tempo = +this.value; keep(KEY, settings); if (playing) { stop(); render(); } });
@@ -452,17 +564,20 @@
   try { saved = JSON.parse(localStorage.getItem(TUNE) || 'null'); } catch (e) { logError('Saved tune could not be read: ' + e.message); }
   if (saved && Array.isArray(saved.candies) && saved.candies.every(function (c) { return F.BY_ID[c.colour]; })) {
     state.candies = saved.candies; state.d = saved.d; state.lineY = saved.lineY; state.sample = saved.sample;
+    var t = saved.tune;
+    if (Array.isArray(t) && t.every(function (b) { return Array.isArray(b) && b.every(function (m) { return typeof m === 'number'; }); })) state.tune = t;
     state.picture = S.draw(document.createElement('canvas'), saved.candies, saved.d, saved.aspect);
     say('Your last tune. Press Play.');
   } else {
     loadSample(0);
     say('Press Play, or take a photo of your candy.');
   }
-  renderSettings(); render();
+  renderSettings(); renderBuild(); render();
+  openLink();
 
   window.FSKApp = {
     version: VERSION,
-    beats: function () { return arrangement().beats.map(function (n) { return n.map(function (x) { return x.name; }).join('+'); }); },
+    beats: function () { return once(arrangement()).map(function (n) { return n.map(function (x) { return x.name; }).join('+'); }); },
     where: function () { return { page: 'index.html', item: state.sample < 0 ? 'photo' : 'sample-' + state.sample, label: state.candies.length + ' candies' }; },
     state: function () { return { candies: state.candies.length, playing: playing, beat: beatNow, errors: errors.length }; },
     read: read,

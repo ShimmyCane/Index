@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skittle Piano</title>
-<link rel="stylesheet" href="css/app.css?v=0.4.0">
+<link rel="stylesheet" href="css/app.css?v=0.5.0">
 </head>
 <body>
 <main>
@@ -30,16 +30,35 @@
   <p id="msg" role="status"></p>
   <div id="strip" class="strip" aria-label="Your tune"></div>
   <input id="scroll" type="range" min="0" max="100" value="0" aria-label="Move along the tune" hidden>
+  <div class="row" id="buildRow" hidden>
+    <button class="btn" id="chord" type="button" aria-pressed="false">＋ Chord</button>
+    <button class="btn" id="rest" type="button">– Rest</button>
+    <button class="btn" id="erase" type="button">⌫ Last</button>
+  </div>
   <div id="piano" class="piano" aria-label="Piano keyboard"></div>
   <div class="row">
     <button class="btn play" id="play" type="button">▶ Play</button>
-    <button class="btn" id="undo" type="button" disabled>↶ Undo</button>
+    <button class="btn" id="undo" type="button" aria-label="Undo" disabled>↶<span class="word"> Undo</span></button>
+    <button class="btn" id="build" type="button" aria-label="Build your own tune" aria-pressed="false">✏️</button>
+    <button class="btn" id="share" type="button" aria-label="Share your tune">📤</button>
   </div>
   <div class="row sliders">
     <label class="tempo"><span aria-hidden="true">🐢</span><input id="tempo" type="range" min="60" max="220" step="5" aria-label="Speed"><span aria-hidden="true">🐇</span></label>
     <label class="tempo"><span aria-hidden="true">🎵</span><input id="times" type="range" min="1" max="8" step="1" aria-label="Song length: times through"><span id="timesText">×1</span></label>
   </div>
 </main>
+
+<div class="picker" id="sharer" role="dialog" aria-label="Share your tune" hidden>
+  <p id="shareState">Making your sound file…</p>
+  <div class="row"><button class="btn play" id="shareLinkBtn" type="button">🔗 Send a link</button></div>
+  <input id="shareText" type="text" readonly aria-label="The link to your tune" hidden>
+  <audio id="shareAudio" controls hidden></audio>
+  <div class="row">
+    <button class="btn" id="shareSend" type="button" hidden>🎧 Send sound</button>
+    <a class="btn" id="shareSave" download="skittle-tune.wav" hidden>💾 Save sound</a>
+    <button class="btn" id="shareClose" type="button">✖ Close</button>
+  </div>
+</div>
 
 <div class="picker" id="picker" role="dialog" aria-label="Choose a colour" hidden>
   <div class="pickRow" id="pickColours"></div>
@@ -100,6 +119,7 @@
     <ul id="noteList" class="notes"></ul>
   </details>
   <details class="group"><summary>Version <span id="version"></span></summary>
+    <p>0.5.0 (2026-12-24): 📤 sends your tune as a link or a sound file; ✏️ builds on it with keys, chords and rests.</p>
     <p>0.4.0 (2026-12-24): wider camera with Turn; more colours and notes in Surprise me: colours; Song length and a slider along the tune.</p>
     <p>0.3.1 (2026-12-24): blue Skittles are read too (A).</p>
     <p>0.3.0 (2026-12-24): choose what to read: Skittles, M&amp;M's, or Surprise me (colours or shapes).</p>
@@ -116,11 +136,11 @@
 </aside>
 <div id="errorsPanel" class="errorsPanel" hidden></div>
 
-<script src="vendor/salamander/piano_samples.js?v=0.4.0"></script>
-<script src="js/core.js?v=0.4.0"></script>
-<script src="js/samples.js?v=0.4.0"></script>
-<script src="js/sound.js?v=0.4.0"></script>
-<script src="js/app.js?v=0.4.0"></script>
-<script src="js/notes.js?v=0.4.0"></script>
+<script src="vendor/salamander/piano_samples.js?v=0.5.0"></script>
+<script src="js/core.js?v=0.5.0"></script>
+<script src="js/samples.js?v=0.5.0"></script>
+<script src="js/sound.js?v=0.5.0"></script>
+<script src="js/app.js?v=0.5.0"></script>
+<script src="js/notes.js?v=0.5.0"></script>
 </body>
 </html>

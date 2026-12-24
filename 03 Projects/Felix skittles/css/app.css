@@ -1,4 +1,4 @@
-:root { --ink: #2f2d3d; --paper: #f4f8ee; --card: #fffdf7; --mint: #bfe8d2; --sun: #ffe9a8; }
+:root { --ink: #2f2d3d; --paper: #f2f8f0; --card: #fffdf7; --mint: #bfe8d2; --sun: #ffe9a8; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; color: var(--ink); background: var(--paper) radial-gradient(#f3e2c4 2px, transparent 2.5px) 0 0 / 28px 28px;
@@ -81,4 +81,11 @@ select { width: auto; min-height: 48px; }
   background: #fff0ee; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px; font: 14px monospace; white-space: pre-wrap; }
 @media (max-width: 520px) { .stageRow { padding: 0 52px 0 0; } .piano { height: 110px; } }
 @media (min-width: 1000px) { main { padding-bottom: 12px; } }
+#sharer audio { width: 100%; }
+#shareText { width: 100%; min-height: 48px; font: inherit; font-size: .8rem; }
+#shareText[hidden], #buildRow[hidden], .stageRow[hidden] { display: none; }
+.btn.on { background: #bfe8d0; }
+@media (max-width: 520px) { #undo .word { display: none; } .btn#play { min-width: 0; flex: 1 1 0; max-width: 150px; } #undo, #build, #share { min-width: 58px; padding: 0 8px; } }
+#sharer audio[hidden], #sharer .btn[hidden] { display: none; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
 @media print { .gear, .drawer, .picker, .errorsPanel { display: none !important; } }

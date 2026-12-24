@@ -2,6 +2,7 @@
 
 | Version | Date | Tint | What changed |
 |---|---|---|---|
+| 0.5.0 | 2026-12-24 | paper #f2f8f0 | 📤 sends the tune as a link (notes, chords, rests and speed in the address) or as a WAV file. ✏️ builds on a tune with the piano keys, ＋Chord, Rest and ⌫. |
 | 0.4.0 | 2026-12-24 | paper #f4f8ee | Wider camera with ↻ Turn; Surprise me: colours has nine colours and notes (C to high D); Song length ×1 to ×8; slider along the tune. |
 | 0.3.1 | 2026-12-24 | paper #f6f8ec | Skittles mode reads blue (A). |
 | 0.3.0 | 2026-12-24 | paper #f9f7ec | ⚙️ What am I reading?: Skittles, M&M's (blue = A, brown = high C), Surprise me: colours, Surprise me: shapes (height is the note). |
