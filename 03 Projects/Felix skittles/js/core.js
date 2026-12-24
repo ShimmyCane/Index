@@ -7,8 +7,19 @@
     { id: 'orange', note: 'D', solfa: 'Re',  step: 2, ui: '#f9a04a', candy: '#f07314' },
     { id: 'yellow', note: 'E', solfa: 'Mi',  step: 4, ui: '#f7d74a', candy: '#fad019' },
     { id: 'green',  note: 'G', solfa: 'Sol', step: 7, ui: '#7cc766', candy: '#3ca532' },
-    { id: 'purple', note: 'A', solfa: 'La',  step: 9, ui: '#bd97e0', candy: '#5f2869' }
+    { id: 'purple', note: 'A', solfa: 'La',  step: 9, ui: '#bd97e0', candy: '#5f2869' },
+    { id: 'blue',   note: 'A', solfa: 'La',  step: 9,  ui: '#7fb2ee', candy: '#1f6fd0' },
+    { id: 'brown',  note: 'C', solfa: 'high Do', step: 12, ui: '#c79a78', candy: '#4a2a1a' },
+    { id: 'any',    note: '?', solfa: '',    step: 0,  ui: '#a9c4e0', candy: '#3a6ea5' }
   ];
+  // What is being read. 'shapes' ignores colour: the height of each thing is its note.
+  var MODES = {
+    skittles: { name: 'Skittles', colours: ['red', 'orange', 'yellow', 'green', 'purple'] },
+    mms: { name: "M&M's", colours: ['red', 'orange', 'yellow', 'green', 'blue', 'brown'] },
+    colour: { name: 'Surprise me: colours', colours: ['red', 'orange', 'yellow', 'green', 'blue', 'purple'] },
+    shapes: { name: 'Surprise me: shapes', colours: ['any'] }
+  };
+  var PENTA = [0, 2, 4, 7, 9], LETTER = { 0: 'C', 2: 'D', 4: 'E', 7: 'G', 9: 'A' };
   var BY_ID = {}, INDEX = {};
   COLOURS.forEach(function (c, i) { BY_ID[c.id] = c; INDEX[c.id] = i; });
 
@@ -30,8 +41,15 @@
 
   // The colour of one pixel, or null. warm = how vivid orange and yellow must be to stand out from the background.
   // The hue limits come from real photos: orange reads quite red on a phone, and purple candy can look maroon.
-  function colourOf(r, g, b, warm) {
+  function colourOf(r, g, b, warm, mode) {
     var c = hsv(r, g, b), h = c.h, s = c.s, v = c.v;
+    if (mode === 'mms' || mode === 'colour') {
+      if (h >= 170 && h < 250) return s > 0.45 && v > 0.2 ? 'blue' : null;
+    }
+    if (mode === 'mms') {   // no purple M&M: what is dark and warm is brown
+      if ((h < 40 || h >= 345) && v < 0.42) return s > 0.3 && v > 0.08 ? 'brown' : null;
+      if (h >= 250 && h < 335) return null;
+    }
     if (h >= 70 && h < 170) return s > 0.45 && v > 0.16 ? 'green' : null;
     if (h >= 250 && h < 345) {
       if (v < 0.6) return s > 0.3 && v > 0.12 ? 'purple' : null;
@@ -94,24 +112,14 @@
     return c;
   }
 
-  // RGBA pixels in; candies out. x, y and d (diameter) are all in units of the picture's width.
-  // pick: a learned colour chooser (js/model.js). Where it answers undefined, the fixed rules decide.
-  function findCandies(data, w, h, pick) {
-    data = smooth(data, w, h);
-    var warm = warmLimit(data), size = w * h, lab = new Uint8Array(size), i, p;
-    for (i = 0, p = 0; i < size; i++, p += 4) {
-      var id = pick ? pick(data[p], data[p + 1], data[p + 2]) : undefined;
-      if (id === undefined) id = colourOf(data[p], data[p + 1], data[p + 2], warm);
-      if (id) lab[i] = INDEX[id] + 1;
-    }
-    var seen = new Uint8Array(size), stack = new Int32Array(size), blobs = [];
+  // Patches of touching pixels with the same label (1, 2, ...), leaving out specks and very big areas.
+  function patches(lab, w, h) {
+    var size = w * h, seen = new Uint8Array(size), stack = new Int32Array(size), blobs = [], top = 0, i;
     var minArea = Math.max(40, Math.round(size * 0.0006)), maxArea = size * 0.09;
     function visit(q, k) { if (!seen[q] && lab[q] === k) { seen[q] = 1; stack[top++] = q; } }
-    var top = 0;
     for (i = 0; i < size; i++) {
       if (!lab[i] || seen[i]) continue;
-      var k = lab[i], n = 0, sx = 0, sy = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
-      var pix = [];
+      var k = lab[i], n = 0, sx = 0, sy = 0, x0 = w, x1 = 0, y0 = h, y1 = 0, pix = [];
       seen[i] = 1; stack[top++] = i;
       while (top) {
         var q = stack[--top], x = q % w, y = (q - x) / w;
@@ -123,15 +131,32 @@
         if (y < h - 1) visit(q + w, k);
       }
       var bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-      if (n >= minArea && n <= maxArea && n / (bw * bh) >= 0.45) blobs.push({ k: k, n: n, pix: pix, x: sx / n, y: sy / n, x0: x0, y0: y0, bw: bw, bh: bh });
+      if (n >= minArea && n <= maxArea && n / (bw * bh) >= 0.45) blobs.push({ k: k, n: n, pix: pix, x: sx / n, y: sy / n, bw: bw, bh: bh });
     }
-    if (!blobs.length) return { candies: [], d: 0, warm: warm };
-    // Candies are all one size: take the usual size of the round blobs, ignoring crumbs.
+    return blobs;
+  }
+  // The things are all about one size: take the usual size of the round ones, ignoring crumbs.
+  function usualSize(blobs) {
     var round = blobs.filter(function (b) { return Math.max(b.bw, b.bh) <= 1.35 * Math.min(b.bw, b.bh); });
     var areas = (round.length ? round : blobs).map(function (b) { return b.n; }).sort(function (a, b) { return a - b; });
     var big = areas[Math.floor(areas.length * 0.8)];
-    var typical = median(areas.filter(function (a) { return a >= 0.35 * big; }));
-    var out = [];
+    return median(areas.filter(function (a) { return a >= 0.35 * big; }));
+  }
+
+  // RGBA pixels in; candies out. x, y and d (diameter) are all in units of the picture's width.
+  // pick: a learned colour chooser (js/model.js). Where it answers undefined, the fixed rules decide.
+  function findCandies(data, w, h, pick, mode) {
+    data = smooth(data, w, h);
+    var warm = warmLimit(data), size = w * h, lab = new Uint8Array(size), i, p;
+    var want = MODES[mode || 'skittles'].colours;
+    for (i = 0, p = 0; i < size; i++, p += 4) {
+      var id = pick ? pick(data[p], data[p + 1], data[p + 2]) : undefined;
+      if (id === undefined) id = colourOf(data[p], data[p + 1], data[p + 2], warm, mode);
+      if (id && want.indexOf(id) >= 0) lab[i] = INDEX[id] + 1;
+    }
+    var blobs = patches(lab, w, h);
+    if (!blobs.length) return { candies: [], d: 0, warm: warm };
+    var typical = usualSize(blobs), out = [];
     blobs.forEach(function (b) {
       if (b.n < 0.45 * typical || b.n > 6 * typical) return;
       var colour = COLOURS[b.k - 1].id, parts = b.n > 1.55 * typical ? Math.max(2, Math.round(b.n / typical)) : 1;
@@ -141,8 +166,75 @@
     return { candies: out, d: 2 * Math.sqrt(typical / Math.PI) / w, warm: warm };
   }
 
+  // Average blocks of f x f pixels: screen stripes and grain disappear, shapes stay.
+  function shrink(data, w, h, f) {
+    var sw = Math.floor(w / f), sh = Math.floor(h / f), out = new Uint8ClampedArray(sw * sh * 4);
+    for (var y = 0; y < sh; y++) for (var x = 0; x < sw; x++) for (var c = 0; c < 4; c++) {
+      var sum = 0;
+      for (var j = 0; j < f; j++) for (var i = 0; i < f; i++) sum += data[((y * f + j) * w + x * f + i) * 4 + c];
+      out[(y * sw + x) * 4 + c] = sum / (f * f);
+    }
+    return { data: out, w: sw, h: sh };
+  }
+
+  // Anything small that stands out from what is around it, whatever its colour.
+  function findShapes(data, w, h) {
+    var small = shrink(data, w, h, Math.max(1, Math.round(Math.max(w, h) / 320)));
+    data = smooth(small.data, small.w, small.h); w = small.w; h = small.h;
+    var size = w * h, R = Math.round(Math.max(w, h) * 0.09), W = w + 1, i, x, y, c;
+    var sums = [0, 1, 2].map(function () { return new Float64Array(W * (h + 1)); });
+    for (y = 0; y < h; y++) for (c = 0; c < 3; c++) {
+      var row = 0;
+      for (x = 0; x < w; x++) { row += data[(y * w + x) * 4 + c]; sums[c][(y + 1) * W + x + 1] = sums[c][y * W + x + 1] + row; }
+    }
+    var diff = new Uint8Array(size), hist = new Uint32Array(256);
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      var xa = Math.max(0, x - R), xb = Math.min(w, x + R + 1), ya = Math.max(0, y - R), yb = Math.min(h, y + R + 1), d2 = 0;
+      for (c = 0; c < 3; c++) {
+        var s = sums[c], mean = (s[yb * W + xb] - s[ya * W + xb] - s[yb * W + xa] + s[ya * W + xa]) / ((xb - xa) * (yb - ya));
+        var d = data[(y * w + x) * 4 + c] - mean; d2 += d * d;
+      }
+      hist[diff[y * w + x] = Math.min(255, Math.sqrt(d2))]++;
+    }
+    // Split "same as around it" from "stands out" where the two groups differ most (Otsu).
+    var total = 0, below = 0, sumBelow = 0, best = 0, cut = 45;
+    for (i = 0; i < 256; i++) total += i * hist[i];
+    for (i = 0; i < 256; i++) {
+      below += hist[i]; sumBelow += i * hist[i];
+      if (!below || below === size) continue;
+      var gap = sumBelow / below - (total - sumBelow) / (size - below), score = below * (size - below) * gap * gap;
+      if (score > best) { best = score; cut = i; }
+    }
+    cut = Math.min(90, Math.max(70, cut));   // 70: screen stripes and grain stay below it
+    // A small patch of "same as around it" wholly inside a thing is part of the thing (a flat face, a glint).
+    // Big ones are not: the edge of a cracker stands out all the way round, and its middle is still background.
+    var lab = new Uint8Array(size), seen = new Uint8Array(size), stack = new Int32Array(size), holeMax = size * 0.006, top = 0;
+    function visit(q) { if (!seen[q] && diff[q] <= cut) { seen[q] = 1; stack[top++] = q; } }
+    for (i = 0; i < size; i++) lab[i] = diff[i] > cut ? 1 : 0;
+    for (i = 0; i < size; i++) {
+      if (lab[i] || seen[i]) continue;
+      var hole = [], edge = false;
+      visit(i);
+      while (top) {
+        var q = stack[--top], qx = q % w;
+        if (hole.length <= holeMax) hole.push(q);
+        if (qx === 0 || qx === w - 1 || q < w || q >= size - w) edge = true;
+        if (qx > 0) visit(q - 1); if (qx < w - 1) visit(q + 1); if (q >= w) visit(q - w); if (q < size - w) visit(q + w);
+      }
+      if (!edge && hole.length <= holeMax) hole.forEach(function (q) { lab[q] = 1; });
+    }
+    var blobs = patches(lab, w, h).filter(function (b) { return Math.max(b.bw, b.bh) <= 3 * Math.min(b.bw, b.bh); });
+    if (!blobs.length) return { candies: [], d: 0 };
+    var typical = usualSize(blobs);
+    var out = blobs.filter(function (b) { return b.n >= 0.4 * typical && b.n <= 4 * typical; })
+      .map(function (b) { return { x: b.x / w, y: b.y / w, colour: 'any' }; });
+    return { candies: out, d: 2 * Math.sqrt(typical / Math.PI) / w };
+  }
+
+  function read(data, w, h, mode) { return mode === 'shapes' ? findShapes(data, w, h) : findCandies(data, w, h, null, mode); }
+
   // Where middle C sits: the height of the red candy, or of the other candy when there is no red.
-  function middleLine(candies) {
+  function middleLine(candies) {   // with no red (or no colours), the middle height of everything
     var reds = candies.filter(function (c) { return c.colour === 'red'; });
     return median((reds.length ? reds : candies).map(function (c) { return c.y; }));
   }
@@ -152,16 +244,28 @@
   function arrange(candies, d, opts) {
     opts = opts || {};
     var low = opts.low !== false, lineY = opts.lineY != null ? opts.lineY : middleLine(candies), cols = [], col = null;
+    // Shapes: one step up the scale for each 0.7 of a thing's size above the line, squeezed to fit two octaves.
+    var reach = 0;
+    candies.forEach(function (c) { if (c.colour === 'any') reach = Math.max(reach, Math.abs(lineY - c.y) / (0.7 * d)); });
+    var squeeze = reach > 5 ? 5 / reach : 1;
     candies.slice().sort(function (a, b) { return a.x - b.x || a.y - b.y; }).forEach(function (c) {
       if (!col || c.x - col.x > 0.6 * d) { col = { x: c.x, n: 0, notes: [] }; cols.push(col); }
       col.n++; col.x += (c.x - col.x) / col.n;
-      var k = BY_ID[c.colour], isLow = low && c.colour !== 'red' && c.y - lineY > 0.85 * d;
-      col.notes.push({ candy: c, colour: c.colour, low: isLow, midi: (isLow ? 48 : 60) + k.step, name: k.note + (isLow ? '3' : '4') });
+      var k = BY_ID[c.colour], isLow, midi;
+      if (c.colour === 'any') {
+        var n = Math.max(-5, Math.min(5, Math.round((lineY - c.y) / (0.7 * d) * squeeze)));
+        midi = 60 + 12 * Math.floor(n / 5) + PENTA[((n % 5) + 5) % 5]; isLow = midi < 60;
+      } else {
+        isLow = low && c.colour !== 'red' && c.y - lineY > 0.85 * d;
+        midi = 60 + k.step - (isLow ? 12 : 0);
+      }
+      var letter = LETTER[midi % 12];
+      col.notes.push({ candy: c, colour: c.colour, low: isLow, midi: midi, letter: letter, mark: isLow ? '▾' : midi >= 72 ? '▴' : '', name: letter + (Math.floor(midi / 12) - 1) });
     });
     return { lineY: lineY, beats: cols.map(function (c) { return c.notes.sort(function (a, b) { return a.midi - b.midi; }); }) };
   }
 
-  var api = { COLOURS: COLOURS, BY_ID: BY_ID, hsv: hsv, colourOf: colourOf, warmLimit: warmLimit, findCandies: findCandies, middleLine: middleLine, arrange: arrange };
+  var api = { COLOURS: COLOURS, BY_ID: BY_ID, hsv: hsv, colourOf: colourOf, warmLimit: warmLimit, findCandies: findCandies, findShapes: findShapes, read: read, MODES: MODES, middleLine: middleLine, arrange: arrange };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FSK = api;
 })(this);

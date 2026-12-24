@@ -40,6 +40,10 @@ Not checked: real candy, real cracker, real light, iPad, sound by ear, printing 
 
 Reported: sound works on PC, not on iPhone. The likely cause is the silent switch (not testable here); also found: a first tap on a piano key was silent under the iPhone's wake rule (reproduced in a simulation). Fixed both; ⚙️ has a Test button that shows the engine's state. Not yet confirmed on the iPhone.
 
+## 0.3.0 (2026-12-24): reading modes
+
+Skittles, M&M's, Surprise me (colours or shapes). Jimmy suggests spacing things out so edges are clear; the page says so. Shapes: 9/9 on the one spaced picture, poor on piles (expected). M&M's and brown have no real photo yet.
+
 ## 0.2.0 (2026-12-24): first real pictures, live camera
 
 Six photos taken of a screen (stock pictures), not real candy on a cracker. Reader went from 34/65 to 57/65 (the rest are piled or hidden candy). Orange reads red on a phone, dark purple looks maroon, a tan background had made it too strict. Added: smoothing, splitting touching candy, Live view with Snap. Not yet tried on an iPhone camera or real candy. The photos are not in the repo.
