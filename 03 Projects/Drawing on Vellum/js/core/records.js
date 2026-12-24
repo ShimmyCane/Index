@@ -37,7 +37,7 @@
   // What is left of a deleted record: enough to tell other devices, and nothing of what it held.
   function tombstone(table, record, updated) {
     const out = { id: record.id, updated, deleted: true };
-    for (const f of ['project', 'sheet', 'number', 'kind', 'seq', 'status', 'op', 'path', 'device', 'day', 'command']) {
+    for (const f of ['project', 'sheet', 'number', 'kind', 'seq', 'status', 'rev', 'op', 'path', 'device', 'day', 'command']) {
       if (TABLES[table].cols[f] && record[f] !== undefined) out[f] = record[f];
     }
     return out;

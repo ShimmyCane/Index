@@ -12,6 +12,20 @@ const columns = Object.fromEntries([...sql.matchAll(/create table if not exists 
 const needed = Object.fromEntries([...sql.matchAll(/create table if not exists public\.(vl2_\w+) \(([\s\S]*?)\n\);/g)]
   .map(([, t, body]) => [t, body.split('\n').filter((l) => /not null|primary key/.test(l)).map((l) => l.trim().split(' ')[0])]));
 
+// The rules of supabase/003_vl2.sql that a column's name does not tell.
+function broken(table, r) {
+  const out = [], one = (v, list) => v === null || v === undefined || list.includes(v);
+  if (r.data !== undefined && (typeof r.data !== 'object' || r.data === null || Array.isArray(r.data))) out.push('data is not an object');
+  if (table === 'vl2_ops') {
+    if (!r.op || !r.op.op || !r.op.id) out.push('an operation needs op and id');
+    if (!one(r.status, ['proposed', 'accepted', 'rejected'])) out.push(`status ${r.status}`);
+    if (!one(r.author, ['seed', 'ai', 'user'])) out.push(`author ${r.author}`);
+    if (r.status === 'accepted' && (r.rev === null || r.rev === undefined)) out.push('accepted without a revision');
+  }
+  if (table === 'vl2_notes' && ((r.body || '').length > 4000 || !one(r.status, ['new', 'done']))) out.push('note body or status');
+  if (table === 'vl2_usage' && (r.command || '').length > 80) out.push('command too long');
+  return out;
+}
 // Rows by table, as Supabase would answer. `old` holds 1.7.0's tables, read only.
 function fakeDatabase(old) {
   const db = Object.fromEntries(Object.keys(columns).map((t) => [t, new Map()])), files = new Map(), problems = [], asked = [];
@@ -36,6 +50,7 @@ function fakeDatabase(old) {
       if (!db[table]) { problems.push(`wrote to ${table}`); return json(404, { message: 'no such table' }); }
       for (const r of [].concat(req.postDataJSON())) {
         for (const k of Object.keys(r)) if (!columns[table].has(k)) problems.push(`${table} has no column ${k}`);
+        for (const why of broken(table, r)) problems.push(`${table}: ${why}`);
         for (const k of needed[table]) if (r[k] === null || (r[k] === undefined && k === 'id')) problems.push(`${table}.${k} may not be empty`);
         const was = db[table].get(r.id);
         if (was && Date.parse(r.updated_at) < Date.parse(was.updated_at)) continue;

@@ -64,6 +64,7 @@ run('saving', async ({ open, sizes }) => {
   const p = await visitor.app(async () => { const a = window.vellum, q = await a.data.newProject('Kite'); await a.data.rename(q.id, 'Kite two'); return q.id; });
   assert.strictEqual(await visitor.app(() => window.vellum.doc.project().name), 'Kite two');
   await draw(visitor, 'kite-line', 1);
+  await visitor.app(() => window.vellum.doc.change('Part', (tx) => tx.put('ops', { id: 'kite-op', seq: 1, status: 'accepted', rev: 1, batch: 'b', author: 'ai', op: { op: 'add', id: 'spar', shape: 'box' } })));
   await visitor.app(() => window.vellum.data.syncNow());
   await other.app(() => window.vellum.data.syncNow());
   assert.ok((await other.app(() => window.vellum.data.projects())).some((q) => q.name === 'Kite two'));
