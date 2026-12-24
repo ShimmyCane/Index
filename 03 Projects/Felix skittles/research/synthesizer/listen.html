@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Felix skittles: hear the sounds</title>
+<style>
+:root{--ink:#2f2d3d;--paper:#fff8e9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.4 system-ui,sans-serif;text-align:center}
+main{max-width:760px;margin:0 auto;padding:16px 12px 40px}
+h1{font-size:1.4rem;margin:.2em 0 .6em}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0}
+button{font:inherit;font-weight:700;min-height:52px;padding:0 16px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation}
+button[aria-pressed="true"]{background:#bfe8d2}
+#candies{gap:8px}
+.candy{width:62px;height:62px;border-radius:50%;padding:0}
+.candy:active{transform:translateY(4px);box-shadow:none}
+.candy small{display:block;font-size:.72rem;margin:0}
+small{display:block;margin-top:22px;font-size:.82rem}
+a{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1>Hear the sounds</h1>
+<div class="row" data-group="sound">
+  <button data-v="piano" aria-pressed="true">Real piano</button>
+  <button data-v="page" aria-pressed="false">Made in the page</button>
+  <button data-v="synth" aria-pressed="false">Tone.js synth</button>
+</div>
+<div class="row" data-group="octave">
+  <button data-v="3" aria-pressed="false">Low</button>
+  <button data-v="4" aria-pressed="true">Middle</button>
+  <button data-v="5" aria-pressed="false">High</button>
+</div>
+<div class="row" id="candies"></div>
+<div class="row"><button id="tune">▶ Play a tune</button></div>
+<p id="status" role="status">Tap a candy.</p>
+<small>Piano: Salamander Grand Piano V3 by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Synth: Tone.js (MIT).</small>
+<small>More music: <a href="https://shimmycane.github.io/Athena-s-Piano-Companion/">Athena's Musical Companion</a> · <a href="https://shimmycane.github.io/Rhythm-Sticks/">Rhythm Sticks</a> · <a href="https://shimmycane.github.io/Felix-Gear-Wars/">Felix Gear Wars</a></small>
+</main>
+<script src="vendor/tone/Tone.js"></script>
+<script src="../../vendor/salamander/piano_samples.js"></script>
+<script>
+(function () {
+  'use strict';
+  var CANDY = [['C', 'Do', 0, '#f57b71'], ['D', 'Re', 2, '#f9a04a'], ['E', 'Mi', 4, '#f7d74a'], ['G', 'Sol', 7, '#7cc766'], ['A', 'La', 9, '#bd97e0']];
+  var PC = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+  var pick = { sound: 'piano', octave: '4' }, ctx = null, out = null, meter = null, synth = null, ready = null, buffers = {};
+  var status = document.getElementById('status');
+  function say(t) { status.textContent = t; }
+  window.addEventListener('error', function (e) { say('Problem: ' + e.message); });
+
+  // Built inside the first touch, as iPad Safari requires.
+  function start() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC();
+      out = ctx.createDynamicsCompressor();
+      meter = ctx.createAnalyser(); meter.fftSize = 32768;
+      out.connect(meter); meter.connect(ctx.destination);
+      ready = Promise.all(Object.keys(PIANO_SAMPLES).map(function (name) {
+        var bin = atob(PIANO_SAMPLES[name].split(',')[1]), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Promise(function (ok, no) { ctx.decodeAudioData(bytes.buffer, ok, no); }).then(function (b) {
+          var m = name.match(/^([A-G]#?)(\d)$/); buffers[12 * (+m[2] + 1) + PC[m[1]]] = b;
+        });
+      }));
+      Tone.setContext(ctx);
+      synth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.01, decay: 0.2, sustain: 0.2, release: 0.6 } });
+      synth.volume.value = -8;
+      synth.connect(out);
+    }
+    if (ctx.state !== 'running') ctx.resume();
+    return ready;
+  }
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  var SOUNDS = {
+    piano: function (m, t) {   // nearest recorded note, shifted at most one semitone
+      var k = Object.keys(buffers).map(Number).reduce(function (a, b) { return Math.abs(b - m) < Math.abs(a - m) ? b : a; });
+      var s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = buffers[k]; s.playbackRate.value = Math.pow(2, (m - k) / 12);
+      g.gain.setValueAtTime(1, t); g.gain.setTargetAtTime(0.0001, t + 1.2, 0.3);
+      s.connect(g); g.connect(out); s.start(t); s.stop(t + 3);
+    },
+    page: function (m, t) {    // the four-sine tone from Athena's on-screen keys
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.35, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.09, t + 0.4);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2);
+      g.connect(out);
+      [[1, 1], [2, 0.35], [3, 0.12], [4, 0.05]].forEach(function (p) {
+        var o = ctx.createOscillator(), a = ctx.createGain();
+        o.frequency.value = hz(m) * p[0]; a.gain.value = p[1];
+        o.connect(a); a.connect(g); o.start(t); o.stop(t + 2.05);
+      });
+    },
+    synth: function (m, t) { synth.triggerAttackRelease(hz(m), 0.4, t); }
+  };
+  function play(step, delay) {
+    var m = 12 * (+pick.octave + 1) + step;
+    SOUNDS[pick.sound](m, ctx.currentTime + 0.03 + (delay || 0));
+  }
+
+  var box = document.getElementById('candies');
+  CANDY.forEach(function (c) {
+    var b = document.createElement('button');
+    b.className = 'candy'; b.style.background = c[3]; b.setAttribute('aria-label', c[0] + ', ' + c[1]);
+    b.innerHTML = c[0] + '<small>' + c[1] + '</small>';
+    b.addEventListener('pointerdown', function () { start().then(function () { play(c[2]); say(c[0] + pick.octave + ' (' + c[1] + ')'); }); });
+    box.appendChild(b);
+  });
+  document.getElementById('tune').addEventListener('click', function () {
+    start().then(function () { [0, 4, 7, 9, 7, 4, 2, 0].forEach(function (s, i) { play(s, i * 0.45); }); say('Playing a tune.'); });
+  });
+  document.querySelectorAll('[data-group] button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var row = b.parentElement;
+      pick[row.dataset.group] = b.dataset.v;
+      row.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+  window.LISTEN = { meter: function () { return meter; }, rate: function () { return ctx && ctx.sampleRate; }, loaded: function () { return Object.keys(buffers).length; } };
+})();
+</script>
+</body>
+</html>
