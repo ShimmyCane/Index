@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var F = window.FSK, S = window.FSKSamples, A = window.FSKSound;
-  var VERSION = '0.2.0', KEY = 'fsk_settings', TUNE = 'fsk_tune';
-  var DEFAULTS = { tempo: 110, volume: 80, low: 1, showErrors: false };
+  var VERSION = '0.3.0', KEY = 'fsk_settings', TUNE = 'fsk_tune';
+  var DEFAULTS = { tempo: 110, volume: 80, low: 1, mode: 'skittles', showErrors: false };
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('stage'), g = canvas.getContext('2d'), errors = [];
 
@@ -49,14 +49,14 @@
   // Read the candy from the drawn or photographed picture, the same way for both.
   function read(picture) {
     var data = picture.getContext('2d').getImageData(0, 0, picture.width, picture.height).data;
-    return F.findCandies(data, picture.width, picture.height);
+    return F.read(data, picture.width, picture.height, settings.mode);
   }
   // A picture and its reading become the tune.
   function adopt(picture, found) {
     state.picture = picture; state.candies = found.candies; state.d = found.d || 0.075; state.lineY = null; state.sample = -1;
     changed();
     say(found.candies.length ? 'Found ' + found.candies.length + '. Tap one to fix it, or tap an empty spot to add one.'
-      : 'No candy found. Try more light and get closer, or tap the picture to add candy.');
+      : 'Nothing found. Leave gaps between them, add light, get closer, or tap the picture to add.');
   }
   function loadPhoto(file) {
     var url = URL.createObjectURL(file), img = new Image();
@@ -77,7 +77,7 @@
   function ringRadius(d) { return Math.max(18, (d || state.d) * canvas.width / 2 * 1.12); }
   // The middle C line and a ringed, lettered circle on every candy.
   function drawMarks(a, d, w, lit) {
-    if (+settings.low && a.beats.length) {
+    if ((+settings.low || settings.mode === 'shapes') && a.beats.length) {
       g.save(); g.strokeStyle = '#2f2d3d'; g.lineWidth = 3; g.setLineDash([14, 12]);
       g.beginPath(); g.moveTo(0, a.lineY * w); g.lineTo(w, a.lineY * w); g.stroke(); g.restore();
     }
@@ -92,7 +92,7 @@
         g.lineWidth = 3; g.strokeStyle = '#2f2d3d'; g.stroke();
         g.fillStyle = '#2f2d3d'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.font = '700 ' + Math.round(br * 1.15) + 'px system-ui, sans-serif';
-        g.fillText(F.BY_ID[n.colour].note + (n.low ? '▾' : ''), bx, by + 1);
+        g.fillText(n.letter + n.mark, bx, by + 1);
       });
     });
   }
@@ -103,7 +103,7 @@
       g.drawImage(state.picture, 0, 0);
       drawMarks(a, state.d, w, beatNow);
     }
-    var low = !cam && !!+settings.low && state.candies.length > 0;
+    var low = !cam && (!!+settings.low || settings.mode === 'shapes') && state.candies.length > 0;
     $('handle').hidden = !low;
     if (low) $('handle').style.top = (Math.min(1, Math.max(0, a.lineY * w / h)) * 100) + '%';
     renderStrip(a); renderPiano(a);
@@ -118,7 +118,7 @@
       b.setAttribute('aria-label', 'Beat ' + (i + 1) + ': ' + notes.map(function (n) { return n.name; }).join(' and '));
       notes.forEach(function (n) {
         var s = document.createElement('span'); s.style.background = F.BY_ID[n.colour].ui;
-        s.textContent = F.BY_ID[n.colour].note + (n.low ? '▾' : ''); b.appendChild(s);
+        s.textContent = n.letter + n.mark; b.appendChild(s);
       });
       b.addEventListener('click', function () { sound(notes); });
       strip.appendChild(b);
@@ -171,7 +171,7 @@
       shot.width = f.width; shot.height = f.height; shot.getContext('2d').drawImage(f, 0, 0); cam.shot = shot;
       $('snap').disabled = false;
       var n = cam.found.candies.length;
-      say(n ? 'Seeing ' + n + ' candy. When the rings look right, press Snap.' : 'Looking for candy…');
+      say(n ? 'Seeing ' + n + ' things. When the rings look right, press Snap.' : 'Looking…');
     }
     cam.timer = setTimeout(readLive, 350);
   }
@@ -197,7 +197,7 @@
   var keys = {}, STEPS = { 0: 'C', 2: 'D', 4: 'E', 5: 'F', 7: 'G', 9: 'A', 11: 'B' };
   function buildPiano() {
     var box = $('piano'), whites = 0;
-    for (var m = 48; m <= 71; m++) {
+    for (var m = 48; m <= 72; m++) {
       (function (m) {
         var step = m % 12, k = document.createElement('button'), name = STEPS[step];
         k.type = 'button'; k.tabIndex = -1;
@@ -209,7 +209,7 @@
           whites++;
         } else {
           k.className = 'black'; k.setAttribute('aria-label', 'black key');
-          k.style.left = 'calc(' + (whites / 14 * 100) + '% - 2.3%)';
+          k.style.left = 'calc(' + (whites / 15 * 100) + '% - 2.3%)';
         }
         k.addEventListener('pointerdown', function () { sound([{ midi: m }]); });
         keys[m] = k; box.appendChild(k);
@@ -285,23 +285,45 @@
     $('picker').hidden = false;
   }
   function closePicker() { picking = null; $('picker').hidden = true; }
-  F.COLOURS.forEach(function (c) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'pick'; b.style.background = c.ui; b.textContent = c.note;
-    b.setAttribute('aria-label', c.id + ', ' + c.note);
-    b.addEventListener('click', function () {
-      if (!picking) return;
-      stop(); remember();
-      if (picking.index < 0) state.candies.push({ x: picking.at.x, y: picking.at.y, colour: c.id });
-      else state.candies[picking.index].colour = c.id;
-      closePicker(); changed();
-      sound([{ midi: 60 + c.step }]);
+  function buildColours() {
+    var mode = F.MODES[settings.mode], shapes = settings.mode === 'shapes';
+    $('pickColours').textContent = ''; $('colourKey').textContent = '';
+    mode.colours.forEach(function (id) {
+      var c = F.BY_ID[id], b = document.createElement('button');
+      b.type = 'button'; b.className = 'pick'; b.style.background = c.ui; b.textContent = shapes ? '+' : c.note;
+      b.setAttribute('aria-label', shapes ? 'add here' : c.id + ', ' + c.note);
+      b.addEventListener('click', function () {
+        if (!picking) return;
+        stop(); remember();
+        var i = picking.index;
+        if (i < 0) state.candies.push({ x: picking.at.x, y: picking.at.y, colour: c.id });
+        else state.candies[i].colour = c.id;
+        var candy = state.candies[i < 0 ? state.candies.length - 1 : i];
+        closePicker(); changed();
+        arrangement().beats.forEach(function (notes) { notes.forEach(function (n) { if (n.candy === candy) sound([n]); }); });
+      });
+      $('pickColours').appendChild(b);
+      if (shapes) return;
+      var li = document.createElement('li'), dot = document.createElement('span');
+      dot.style.background = c.ui; li.appendChild(dot);
+      li.appendChild(document.createTextNode(c.id + ' = ' + c.note + ' (' + c.solfa + ')'));
+      $('colourKey').appendChild(li);
     });
-    $('pickColours').appendChild(b);
-    var li = document.createElement('li'), dot = document.createElement('span');
-    dot.style.background = c.ui; li.appendChild(dot);
-    li.appendChild(document.createTextNode(c.id + ' = ' + c.note + ' (' + c.solfa + ')'));
-    $('colourKey').appendChild(li);
+    $('readingRule').textContent = shapes ? 'Left to right is the order. Higher up is a higher note; the dashed line is middle C. Colour does not matter.'
+      : 'Left to right is the order. Candies one above another play together. Red is always middle C, marked C on the keys.';
+    $('lowSetting').hidden = shapes;
+    // The dots on the keys show this mode's colours.
+    Object.keys(keys).forEach(function (m) {
+      var dot = keys[m].querySelector('i'), step = +m === 72 ? 12 : m % 12;
+      var id = shapes ? 'any' : mode.colours.filter(function (c) { return F.BY_ID[c].step === step; })[0];
+      if (dot) { dot.style.visibility = id ? '' : 'hidden'; if (id) dot.style.background = F.BY_ID[id].ui; }
+    });
+  }
+  $('mode').addEventListener('change', function () {
+    stop(); closePicker(); remember();
+    settings.mode = this.value; keep(KEY, settings); buildColours();
+    if (!cam) adopt(state.picture, read(state.picture));
+    say('Reading ' + F.MODES[settings.mode].name + ': found ' + state.candies.length + '.');
   });
   $('pickRemove').addEventListener('click', function () {
     if (!picking || picking.index < 0) return;
@@ -360,6 +382,8 @@
     });
     $('showErrors').checked = !!settings.showErrors;
     $('tempo').value = settings.tempo; $('volume').value = settings.volume;
+    if (!F.MODES[settings.mode]) settings.mode = 'skittles';
+    $('mode').value = settings.mode;
     renderErrors();
   }
   document.querySelectorAll('.seg button').forEach(function (b) {
@@ -386,6 +410,8 @@
   // ---- start: the saved tune, or the first drawn cracker
   $('version').textContent = VERSION;
   buildPiano();
+  if (!F.MODES[settings.mode]) settings.mode = 'skittles';
+  buildColours();
   A.volume(settings.volume / 100);
   A.onError(logError);
   A.build().catch(function (e) { logError(e.message); });

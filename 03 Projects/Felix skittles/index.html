@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skittle Piano</title>
-<link rel="stylesheet" href="css/app.css?v=0.2.0">
+<link rel="stylesheet" href="css/app.css?v=0.3.0">
 </head>
 <body>
 <main>
@@ -47,9 +47,18 @@
 <button class="gear" id="gear" type="button" aria-label="Settings" aria-expanded="false" aria-controls="drawer">⚙️</button>
 <aside class="drawer" id="drawer" aria-label="Settings" hidden>
   <div class="drawerHead"><h2>Settings</h2><button class="btn" id="closeDrawer" type="button" aria-label="Close">✖</button></div>
-  <p>Lay candy on a cracker, use Live or take a photo, and press Play. Tap a candy to fix its colour.</p>
+  <p>Lay candy on a cracker with a gap between each, use Live or take a photo, and press Play. Tap a candy to fix its colour.</p>
 
-  <div class="setting"><span class="label">Low notes</span>
+  <div class="setting"><label class="label" for="mode">What am I reading?</label>
+    <select id="mode">
+      <option value="skittles">Skittles</option>
+      <option value="mms">M&amp;M's</option>
+      <option value="colour">Surprise me: colours</option>
+      <option value="shapes">Surprise me: shapes</option>
+    </select>
+  </div>
+
+  <div class="setting" id="lowSetting"><span class="label">Low notes</span>
     <div class="seg" data-key="low"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div>
     <small>A candy placed fully under the red ones plays low. Drag C↕ to move the line.</small>
   </div>
@@ -60,7 +69,7 @@
 
   <details class="group"><summary>How to read this</summary>
     <ul class="key" id="colourKey"></ul>
-    <p>Left to right is the order. Candies one above another play together. Red is always middle C, marked C on the keys.</p>
+    <p id="readingRule"></p>
   </details>
   <details class="group"><summary>For checking</summary>
     <p>Copies the photo with its rings, to paste into a chat.</p>
@@ -86,6 +95,7 @@
     <ul id="noteList" class="notes"></ul>
   </details>
   <details class="group"><summary>Version <span id="version"></span></summary>
+    <p>0.3.0 (2026-12-24): choose what to read: Skittles, M&amp;M's, or Surprise me (colours or shapes).</p>
     <p>0.2.0 (2026-12-24): live camera with Snap; better at orange, purple, yellow and touching candy.</p>
     <p>0.1.3 (2026-12-24): copy the photo with its rings, with nothing added (📋 or 💾 in ⚙️).</p>
     <p>0.1.2 (2026-12-24): copy the picture and its reading for checking (📋 or 💾 in ⚙️).</p>
@@ -94,16 +104,16 @@
   </details>
   <details class="group"><summary>About</summary>
     <p>Piano: Salamander Grand Piano V3 by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
-    <p>A family toy. Not connected with the makers of Skittles. Your photos and camera stay on this device.</p>
+    <p>A family toy. Not connected with the makers of Skittles or M&amp;M's. Your photos and camera stay on this device.</p>
   </details>
 </aside>
 <div id="errorsPanel" class="errorsPanel" hidden></div>
 
-<script src="vendor/salamander/piano_samples.js?v=0.2.0"></script>
-<script src="js/core.js?v=0.2.0"></script>
-<script src="js/samples.js?v=0.2.0"></script>
-<script src="js/sound.js?v=0.2.0"></script>
-<script src="js/app.js?v=0.2.0"></script>
-<script src="js/notes.js?v=0.2.0"></script>
+<script src="vendor/salamander/piano_samples.js?v=0.3.0"></script>
+<script src="js/core.js?v=0.3.0"></script>
+<script src="js/samples.js?v=0.3.0"></script>
+<script src="js/sound.js?v=0.3.0"></script>
+<script src="js/app.js?v=0.3.0"></script>
+<script src="js/notes.js?v=0.3.0"></script>
 </body>
 </html>

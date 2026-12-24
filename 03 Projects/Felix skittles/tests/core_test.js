@@ -37,4 +37,15 @@ check('one above another plays together', tune([['red', 200, 240], ['yellow', 20
 check('same colour touching counts as three', tune([['red', 200, 240], ['red', 268, 240], ['red', 336, 240], ['green', 500, 240]]), ['C4', 'C4', 'C4', 'G4']);
 check('control: an empty cracker has no candy', tune([]), []);
 check('control: a blue candy is not one of the five', tune([['blue', 300, 240]]), []);
+const modeTune = (list, mode) => { const f = F.read(paint(list), W, H, mode); return F.arrange(f.candies, f.d).beats.map(b => b.map(x => x.name).join('+')); };
+RGB.brown = [74, 42, 26];
+check("M&M's: blue is A and brown is high C", modeTune([['red', 150, 240], ['blue', 250, 240], ['brown', 350, 240]], 'mms'), ['C4', 'A4', 'C5']);
+check('surprise colours: blue counts', modeTune([['red', 150, 240], ['blue', 250, 240], ['purple', 350, 240]], 'colour'), ['C4', 'A4', 'A4']);
+const stairs = ['blue', 'red', 'green', 'brown', 'purple'].map((c, i) => [c, 150 + i * 110, 420 - i * 60]);
+const up = F.read(paint(stairs), W, H, 'shapes');
+const midis = F.arrange(up.candies, up.d).beats.map(b => b[0].midi);
+check('shapes: five things of any colour', up.candies.length, 5);
+check('shapes: higher up is a higher note', midis.slice().sort((a, b) => a - b), midis);
+check('shapes: middle of the stairs is middle C', midis[2], 60);
+check('control: shapes finds nothing on an empty cracker', F.read(paint([]), W, H, 'shapes').candies, []);
 console.log(n + ' checks passed');

@@ -4,7 +4,7 @@ Track: A. Family play (kids' game, iPad first).
 
 Purpose: Felix arranges Skittles on a graham cracker, takes a photo, and the page plays them on a piano.
 
-Status: 0.2.0 (2026-12-24, `index.html`), with a live camera view: Candy Composer. Checked headless with drawn crackers only; not yet with a photo of real candy or on an iPad.
+Status: 0.3.0 (2026-12-24, `index.html`), with a live camera view and four reading modes: Candy Composer. Checked headless with drawn crackers only; not yet with a photo of real candy or on an iPad.
 
 ## The musical language
 
@@ -36,6 +36,13 @@ C major pentatonic, so almost any arrangement sounds musical.
 - Colour sets the pitch. Left to right is the order; candy one above another plays together (one beat per column).
 - Red is always middle C (C4). The other colours play just above it (D4, E4, G4, A4).
 - A candy clearly under the middle C line plays just below (D3, E3, G3, A3). The line sits at the height of the red candy (of all candy if there is no red), can be dragged (C↕), and low notes can be switched off in ⚙️.
+
+## Reading modes (0.3.0, ⚙️ What am I reading?)
+
+- **Skittles:** red C, orange D, yellow E, green G, purple A.
+- **M&M's:** the same, with blue A (there is no purple) and brown a high C.
+- **Surprise me, colours:** any vivid thing by its colour; blue and purple both A.
+- **Surprise me, shapes:** colour ignored. Height is the note: higher is higher, the dashed line is middle C. Needs a gap between things.
 
 ## Main page (built)
 
