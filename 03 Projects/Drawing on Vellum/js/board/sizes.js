@@ -123,7 +123,7 @@
       const win = s.window,
         per = win.w / f.body.w,
         sight = { u0: win.u0 + (at[0] / o.dpr) * per, v0: win.v0 + (at[1] / o.dpr) * per, w: (r.w / o.dpr) * per, h: (r.h / o.dpr) * per };
-      const how = { box: f.body, dpr: o.dpr, level: 'live', sight, hide: o.hide };
+      const how = { box: f.body, dpr: o.dpr, level: f.body.w < 260 ? 'card' : 'live', sight, hide: o.hide };
       if (!there && o.moving) {
         if (V.paint.weight(now.items) < 5000 && !s.model) {
           body.paint(ctx, s, how);

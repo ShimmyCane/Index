@@ -12,7 +12,8 @@
     let shown = '',
       pickedKey = '',
       rest = [],
-      pop = null;
+      pop = null,
+      from = null;
 
     const optionsOf = (o) => {
       const list = o && o.options ? o.options(app) : [];
@@ -59,11 +60,17 @@
         h('span', null, c.short || c.name)
       );
     }
-    // A command with choices of its own and nothing to run opens them; else it runs.
     function press(q, at) {
-      if (q.options && q.options.length && !q.command.run) more(at, () => optionsOf(q.command).map((option) => ({ option })), q.command.name);
-      else app.run(q.command.id);
+      from = at;
+      app.run(q.command.id);
+      from = null;
     }
+    // The choices of a command that has nothing to run, at the button that was pressed, or at the bar when it came from a
+    // key, Find or the toolchest.
+    ui.choices = function (c) {
+      if (!optionsOf(c).length) return;
+      more(from || (bar.hidden ? board : bar), () => optionsOf(c).map((option) => ({ option })), c.name);
+    };
     function more(at, list, head) {
       const make = () =>
         list().map((q) =>

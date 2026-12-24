@@ -39,11 +39,12 @@
           const s = now(sheet);
           if (fixed(s)) return;
           from = { s, what: 'move' };
-          show(S.raise(b.list(), s));
           b.lifted = new Set(S.stack(b.list(), now(s)).map((q) => q.id));
+          if (!b.lifted.has(session.get().sheet)) session.set({ sheet: s.id, items: [] }); // what is taken up is in use
         }
         const { s } = from;
         show(S.together(b.list(), now(s), { x: Math.round(s.x + dx), y: Math.round(s.y + dy) }));
+        show(S.raise(b.list(), now(s))); // over what it comes across
       },
       stretch(sheet, side, dx, dy) {
         if (!from) {
@@ -54,6 +55,7 @@
         const { s } = from,
           f = V.camera.stretch(s, side, dx, dy);
         show(S.together(b.list(), now(s), f));
+        show(S.raise(b.list(), now(s))); // over what it grows across
       },
       end() {
         if (!from) return;

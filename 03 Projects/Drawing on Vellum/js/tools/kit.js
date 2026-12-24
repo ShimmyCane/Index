@@ -12,7 +12,8 @@
   kit.BLUE = '#2456c7';
 
   // ---------- the style of what is made next ------------------------------------------------------------
-  const START = { color: 'black', weight: 'w2', line: 'solid', dim: 'ortho', pattern: 'gypsum', angle: 0, snap: true, ortho: false, bold: false, align: 'start', round: 'centre' };
+  const START = { color: 'black', weight: 'w2', line: 'solid', dim: 'ortho', pattern: 'gypsum', angle: 0, snap: true, ortho: false, bold: false, caps: false,
+    align: 'start', round: 'centre' };
   let own = null;
   kit.style = (app) => own || (own = Object.assign({}, START, app.ui.pref('draft', {})));
   kit.keep = (app, fields) => { own = Object.assign({}, kit.style(app), fields); app.ui.keep('draft', own); };
@@ -36,11 +37,13 @@
   kit.put = (app, sheet, name, items, tool, o) => app.doc.change(name, (tx) => {
     const have = tx.items(sheet.id), top = have.length ? have[have.length - 1].z || 0 : 0, low = have.length ? have[0].z || 0 : 0;
     const place = (it, i) => (it.kind === 'hatch' ? low - 1 - i : top + 1 + i);      // a hatch lies under the lines
-    const out = items.map((it, i) => tx.put('items', Object.assign({ id: V.uid('i'), z: place(it, i) }, it, { sheet: sheet.id })));
+    const whole = (it) => Object.fromEntries(Object.entries(it).filter(([, v]) => v !== undefined));
+    const out = items.map((it, i) => tx.put('items', Object.assign({ id: V.uid('i'), z: place(it, i) }, whole(it), { sheet: sheet.id })));
     if (tool) kit.used(app, tool);
     return out;
   }, o);
-  kit.change = (app, name, list, fields, o) => app.doc.change(name, (tx) => { for (const it of list) tx.patch('items', it.id, typeof fields === 'function' ? fields(it) : fields); }, o);
+  kit.change = (app, name, list, fields, o) => app.doc.change(name,
+    (tx) => { for (const it of list) tx.patch('items', it.id, typeof fields === 'function' ? fields(it) : fields); }, o);
 
   // Where a point of the gesture's sheet is on the screen, also inside an open bubble (g.space).
   kit.at = (g, p) => {
@@ -48,22 +51,11 @@
     return q ? [q.box.x + (p[0] - q.win.u0) * q.box.w / q.win.w, q.box.y + (p[1] - q.win.v0) * q.box.w / q.win.w] : g.app.board.toScreen(g.sheet, p[0], p[1]);
   };
 
-  // ---------- painted over the table, in layers that come and go -------------------------------------------------
-  const layers = new Map(), ORDER = ['shield', 'picked', 'draft', 'tool', 'typed', 'snap'];
-  kit.paint = (app, name, fn) => {
-    if (!fn && !layers.has(name)) return;
-    if (fn) layers.set(name, fn); else layers.delete(name);
-    const all = (ctx) => { for (const n of ORDER) if (layers.has(n)) { ctx.save(); layers.get(n)(ctx); ctx.restore(); } };
-    app.board.mark(layers.size ? all : null);
-  };
+  // ---------- painted over the table, by name -----------------------------------------------------------------
+  kit.paint = (app, name, fn) => app.board.mark(fn || null, name);
   kit.draft = (g, list, hide) => {
     const { app, space, sheet } = g;
-    if (!space) { if (list) app.board.draft(list, { sheet: sheet.id, hide: hide || [] }); else app.board.draft(null); return; }
-    kit.paint(app, 'draft', !list || !list.length ? null : (c) => {
-      const { box, win } = space;
-      c.beginPath(); c.ellipse(box.x + box.w / 2, box.y + box.h / 2, box.w / 2, box.h / 2, 0, 0, 7); c.clip();
-      for (const it of list) app.board.paintItem(c, it, { win, box, px: win.w / box.w });
-    });
+    if (list) app.board.draft(list, Object.assign({ sheet: sheet.id, hide: hide || [] }, space && { box: space.box, win: space.win })); else app.board.draft(null);
   };
   kit.clear = (app) => { app.board.draft(null); for (const n of ['draft', 'tool', 'snap', 'typed']) kit.paint(app, n, null); };
   // Words in a small dark tag beside a place on the screen.
@@ -73,7 +65,8 @@
     c.fillStyle = 'rgba(45, 42, 38, .86)'; c.beginPath(); c.roundRect(x + 16, y + 14, w, 24, 6); c.fill(); c.fillStyle = '#fffefa'; c.fillText(text, x + 23, y + 27);
   };
   kit.dashed = (c, pts, closed) => {
-    c.strokeStyle = kit.BLUE; c.lineWidth = 2; c.setLineDash([6, 4]); c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); if (closed) c.closePath(); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = kit.BLUE; c.lineWidth = 2; c.setLineDash([6, 4]); c.beginPath(); pts.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); if (closed) c.closePath();
+    c.stroke(); c.setLineDash([]);
   };
 
   // ---------- a size typed while a tool is in hand ------------------------------------------------------------------------
@@ -120,11 +113,24 @@
     }[id];
   };
   kit.options = (app, ...ids) => ids.map((id) => kit.option(app, id));
-  kit.heightOption = (app) => { const s = app.sheet(); return s && s.window ? { kind: 'length', id: 'height', name: 'Letters', value: kit.textHeight(s), set: (v) => kit.setHeight(s, v) } : null; };
+  kit.heightOption = (app) => { const s = app.sheet();
+    return s && s.window ? { kind: 'length', id: 'height', name: 'Letters', value: kit.textHeight(s), set: (v) => kit.setHeight(s, v) } : null; };
 
   const flip = (f) => (app) => kit.keep(app, { [f]: !kit.style(app)[f] });
   V.command({ id: 'item.snap', name: 'Snap', icon: 'snap', group: 'draft', keys: ['F3'], active: (app) => kit.style(app).snap, run: flip('snap'),
     help: 'Points jump to ends, middles, corners, centres and crossings, and say which they found. Hold Alt to go without it for a moment.' });
   V.command({ id: 'item.ortho', name: 'Square lines', short: 'Square', icon: 'angle', group: 'draft', keys: ['F8'], active: (app) => kit.style(app).ortho, run: flip('ortho'),
     help: 'Lines go only straight across or straight up. Hold Shift to turn it round for one line.' });
+  // A tool is told when it is taken up and when it is put down. Another project ends whatever was being drawn.
+  V.feature({ id: 'hands', start(app) {
+    app.session.on('change', ({ now, was }) => {
+      if (now.tool === was.tool) return;
+      const [a, b] = [was.tool, now.tool].map(V.commands.tool);
+      if (a && a.stop) a.stop(app);
+      kit.clear(app);
+      if (b && b.start) b.start(app);
+    });
+    app.board.el.addEventListener('pointerleave', () => { kit.paint(app, 'snap', null); if (app.session.get().tool === 'erase') kit.paint(app, 'tool', null); });
+    app.doc.on('open', () => { own = null; const t = V.commands.tool(app.session.get().tool); if (t && t.stop) t.stop(app); kit.clear(app); });
+  } });
 })(window);

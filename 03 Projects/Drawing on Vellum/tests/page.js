@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const { chromium } = require('playwright');
 const root = path.join(__dirname, '..');
-const PAGE = 'file://' + encodeURI(path.join(root, 'index.html'));
+const PAGE = process.env.VELLUM_PAGE || 'file://' + encodeURI(path.join(root, 'index.html'));   // or http://localhost:.../ to test as a site
 const sizes = { pc: { width: 1366, height: 900 }, ipad: { width: 820, height: 1180 }, phone: { width: 390, height: 844 } };
 const sql = fs.readFileSync(path.join(root, 'supabase', '003_vl2.sql'), 'utf8');
 const columns = Object.fromEntries([...sql.matchAll(/create table if not exists public\.(vl2_\w+) \(([\s\S]*?)\n\);/g)]
@@ -65,7 +65,7 @@ function fakeDatabase(old) {
 async function device(browser, o) {
   const opt = Object.assign({ size: 'pc' }, o), database = opt.database || fakeDatabase();
   const context = await browser.newContext({ viewport: sizes[opt.size] || opt.size, hasTouch: true, deviceScaleFactor: opt.scale || 1 });
-  await context.route(/^https?:/, (r) => (/\.supabase\.co\//.test(r.request().url()) ? database.handle(r) : r.abort()));
+  await context.route(/^https?:/, (r) => (/\.supabase\.co\//.test(r.request().url()) ? database.handle(r) : /^http:\/\/localhost/.test(r.request().url()) ? r.continue() : r.abort()));
   if (opt.signedIn) await context.addInitScript(() => localStorage.setItem('vl.session', JSON.stringify({ access: 'a', refresh: 'r' })));
   const page = await context.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.stack || e.message));

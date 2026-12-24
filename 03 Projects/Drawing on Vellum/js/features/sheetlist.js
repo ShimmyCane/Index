@@ -22,7 +22,7 @@
   }
   function said(app, s) {
     const n = app.doc.items(s.id).length,
-      what = s.set ? `${s.set.pages.length} pages` : n ? `${n} on it` : 'Empty',
+      what = s.set ? `${s.set.pages.length} pages` : n ? `${n} on it` : V.sheets.kindOf(s).view ? 'No lines yet' : 'Empty',
       kind = V.sheets.kindOf(s).name;
     return [s.name === kind ? null : kind, s.kind === 'view' ? null : what, s.folded ? 'folded' : null].filter(Boolean).join(' · ') || kind;
   }

@@ -39,7 +39,7 @@
     const k = o.box.w / o.win.w;
     return (u, v) => [o.box.x + (u - o.win.u0) * k, o.box.y + (v - o.win.v0) * k];
   };
-  const typeOf = (o) => clamp(o.box.w * 0.02, 10, 22);
+  const typeOf = (o) => clamp(o.box.w * 0.02, 5, 20);
 
   function grid(c, sheet, o) {
     if (sheet.grid === 0) return;
@@ -136,7 +136,7 @@
     c.fillText(text, 0, -f * 0.3);
     c.restore();
   }
-  // now: what app.model() gives. red: proposals in red.
+  // now: what app.model() gives. red: how proposals are shown: 'fill', 'edge' (a dashed red edge) or '' (like the rest).
   function model(c, sheet, now, red, o) {
     const f = V.views.viewOf(sheet),
       P = at(o),
@@ -156,7 +156,8 @@
       c.stroke();
     }
     const { list, ends } = shapesOf(now.model, sheet),
-      marked = (s) => red && (now.added.has(s.id) || now.changed.has(s.id));
+      marked = (s) => !!red && (now.added.has(s.id) || now.changed.has(s.id)),
+      plain = (s) => FILL[s.color] || FILL.wood;
     for (const s of list)
       part(
         c,
@@ -164,16 +165,16 @@
         s.pts,
         s.hole,
         P,
-        marked(s) ? { fill: 'rgba(222, 90, 50, .5)', ink: RED, w: thin * 1.3, dash: [6, 4] } : { fill: FILL[s.color] || FILL.wood, ink: INK, w: thin },
+        marked(s) ? { fill: red === 'fill' ? 'rgba(222, 90, 50, .5)' : plain(s), ink: RED, w: thin * 1.3, dash: [6, 4] } : { fill: plain(s), ink: INK, w: thin },
       );
     for (const s of list)
       if (s.face)
-        part(c, s, s.face, null, P, { fill: marked(s) ? 'rgba(222, 90, 50, .7)' : FILL[s.color] || FILL.wood, dark: true, ink: marked(s) ? RED : INK, w: heavy });
+        part(c, s, s.face, null, P, { fill: red === 'fill' && marked(s) ? 'rgba(222, 90, 50, .7)' : plain(s), dark: true, ink: marked(s) ? RED : INK, w: heavy });
     if (red && now.removed.length) for (const s of V.views.shapes({ parts: now.removed }, sheet)) part(c, s, s.pts, null, P, { ink: GREY, w: thin, dash: [4, 4] });
     if (far || !ends) return;
     const a = P(ends[0], ends[1]),
       b = P(ends[2], ends[3]),
-      off = clamp(o.box.w * 0.05, 16, 60);
+      off = clamp(o.box.w * 0.05, 8, 60);
     size(c, [a[0], b[1]], b, off, V.units.format(ends[2] - ends[0]), o);
     size(c, a, [a[0], b[1]], off, V.units.format(ends[3] - ends[1]), o);
   }

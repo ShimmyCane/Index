@@ -114,7 +114,7 @@
     name: 'Insert a sketch detail',
     short: 'Detail',
     icon: 'detail',
-    group: 'file',
+    group: 'insert',
     run: open,
     help: 'Puts a detail from your sketch library on the sheet, at its true size. You need to be signed in.',
   });

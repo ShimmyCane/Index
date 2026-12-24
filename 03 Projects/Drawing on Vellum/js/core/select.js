@@ -45,7 +45,7 @@
   // The angle, held to the nearest 15 degrees when it is within 4 of it.
   function steady(a) { const step = Math.PI / 12, to = Math.round(a / step) * step; return Math.abs(a - to) <= Math.PI / 45 ? to : a; }
   // Copies for the clipboard, without what ties them to where they came from.
-  const TIES = ['id', 'sheet', 'project', 'updated', 'built', 'take', 'section'];
+  const TIES = ['id', 'sheet', 'project', 'updated', 'built', 'take', 'section', 'label'];
   const copy = (some) => some.map((it) => { const c = JSON.parse(JSON.stringify(it)); for (const k of TIES) delete c[k]; return c; });
   // New items from copies, moved by du, dv, with their groups kept together under new names.
   function paste(clip, du, dv, uid) {

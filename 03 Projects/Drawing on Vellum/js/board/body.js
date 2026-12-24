@@ -25,6 +25,7 @@
       return {
         parts: now.model.parts,
         marked: markedIn(now),
+        red: parts.red() === 'fill',
         cut,
         key: `${nameOf(now.model)}|${parts.red()}|${cut}`,
         camera: camera || s.camera,
@@ -171,7 +172,9 @@
     }
     function depends(s) {
       const from = sourceOf(s);
-      return [look(s), s.model ? modelOf(s) : 0, s.model ? parts.red() : 0, from ? app.doc.items(from.id) : 0, s.lenses || s.link ? app.doc.version() : 0];
+      return [look(s), s.model ? modelOf(s) : 0, s.model ? parts.red() : 0, from ? app.doc.items(from.id) : 0, s.lenses || s.link ? app.doc.version() : 0].concat(
+        hooks('stamp').map((stamp) => stamp(s)),
+      );
     }
     return {
       paint,

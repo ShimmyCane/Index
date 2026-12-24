@@ -24,26 +24,30 @@
 
   // ---------- one line, note, dimension, hatch or measurement -----------------------------------------------
   const STROKE = new Set(['id', 'pts', 'tool', 'c', 'weight', 'g', 'take', 't', 'text', 'h', 'box', 'mode', 'orient', 'pattern', 'bare', 'built']);
+  // It counted a letter's whole height, h; now it is that of a capital. It showed every note in capitals.
+  const CAPITAL = 0.72, high = (s) => Math.round((s.h || 1) * CAPITAL * 10000) / 10000;
   function note(s) {
     const [tip, at] = s.pts.map(xy), h = s.h || 1, wide = s.box || h * 20;
     // as 1.7.0 decided it: a leader only when its tip is away from the words
     const away = tip[0] < at[0] - h * 0.3 || tip[0] > at[0] + wide + h * 0.3 || tip[1] < at[1] - h * 0.3 || tip[1] > at[1] + h * 1.8;
-    return { kind: 'text', at, text: s.text || '', h, width: wide, leader: away ? [tip] : undefined };
+    return { kind: 'text', at: [at[0], at[1] + h - high(s)], text: s.text || '', caps: true, h: high(s), width: wide, leader: away ? [tip] : undefined,
+      align: away && tip[0] >= at[0] + wide / 2 ? 'end' : undefined };
   }
   function dimension(s) {
     const p = s.pts.map(xy);
-    if (s.mode === 'angular') return p[3] ? { kind: 'dim', mode: 'angular', vertex: p[0], a: p[1], b: p[2], at: p[3], h: s.h } : null;
-    return { kind: 'dim', mode: s.mode === 'ortho' ? 'ortho' : 'aligned', orient: s.orient, a: p[0], b: p[1], at: p[2], h: s.h };
+    if (s.mode === 'angular') return p[3] ? { kind: 'dim', mode: 'angular', vertex: p[0], a: p[1], b: p[2], at: p[3], h: high(s) } : null;
+    return { kind: 'dim', mode: s.mode === 'ortho' ? 'ortho' : 'aligned', orient: s.orient, a: p[0], b: p[1], at: p[2], h: high(s) };
   }
   function hatch(s) {
     const pattern = s.pattern || 'gypsum';
     return { kind: 'hatch', pts: s.pts.map(xy), pattern, bare: yes(s.bare), spacing: V.hatches.spacing17(pattern, s.h || 1) };
   }
-  const measure = (s) => ({ kind: 'measure', a: xy(s.pts[0]), b: xy(s.pts[1]) });
+  const measure = (s, wide) => ({ kind: 'measure', a: xy(s.pts[0]), b: xy(s.pts[1]), h: wide ? Math.round((wide / 80) * 10000) / 10000 : undefined });
   const MADE = { note: [2, note], dim: [3, dimension], scale: [2, measure], hatch: [3, hatch] };
-  function item(s, sheet, z) {
-    const [least, make] = MADE[s.tool] || [], made = make && list(s.pts).length >= least ? make(s) : null;
-    const own = made || { kind: 'ink', pts: list(s.pts), pen: make ? undefined : s.tool };
+  // wide: the width of what the sheet shows, for a measurement, which had no size of its own.
+  function item(s, sheet, z, wide) {
+    const [least, make] = MADE[s.tool] || [], made = make && list(s.pts).length >= least ? make(s, wide) : null;
+    const pts = list(s.pts), own = made || { kind: 'ink', pts, pen: make ? undefined : s.tool, straight: yes(pts.length > 2 && pts.length < 20) };
     return Object.assign(own, {
       id: itemId(sheet, s.id), z, color: s.c, weight: s.weight, group: s.g, take: s.take, built: yes(s.built), at: own.at || number(s.t),
       from17: some(Object.assign({}, rest(s, STROKE), !made && make && { stroke: s })),
@@ -56,8 +60,8 @@
   });
   const BACK = new Set(['id', 'pts', 'c', 'w']);
   const shade = (b, sheet, z) => ({ kind: 'ink', back: true, id: itemId(sheet, b.id), z, pts: list(b.pts), color: b.c, width: b.w, from17: rest(b, BACK) });
-  const drawnOn = (row) => [].concat(list(row.rect.back).map((b, i) => shade(b, row.id, i - 2000)),
-    list(row.rect.pics).map((p, i) => picture(p, row.id, i - 1000)), list(row.strokes).map((s, i) => item(s, row.id, i)));
+  const drawnOn = (row, wide) => [].concat(list(row.rect.back).map((b, i) => shade(b, row.id, i - 2000)),
+    list(row.rect.pics).map((p, i) => picture(p, row.id, i - 1000)), list(row.strokes).map((s, i) => item(s, row.id, i, wide)));
 
   // ---------- a sheet ---------------------------------------------------------------------------------
   const RECT = new Set(['x', 'y', 'w', 'h', 'z', 'type', 'set', 'folded', 'archived', 'archAt', 'deleted', 'on', 'see', 'fade', 'hand', 'scaled', 'lock', 'paper',
@@ -133,7 +137,7 @@
     const add = (table, when, records) => { for (const r of records) out[table].push(stamped(Object.assign(r, { project: id }), when || then)); };
     const on = (row, records) => records.map((r) => Object.assign(r, { sheet: row.id }));
     for (const row of kept) {
-      const items = drawnOn(row);
+      const items = drawnOn(row, sheet(row, live).window.w);
       add('sheets', row.updated_at, [sheet(row, live)]);
       add('items', row.updated_at, on(row, items));
       add('words', row.updated_at, on(row, said(row, items)));

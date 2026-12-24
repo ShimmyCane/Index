@@ -24,6 +24,7 @@
       const b = el.getBoundingClientRect();
       return [e.clientX - b.left, e.clientY - b.top];
     };
+    const { ground, follow, gesture } = V.createGestures(app);
     const board = () => app.board,
       away = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     const two = () => {
@@ -38,64 +39,13 @@
       return t && !(hands.phone() && ['draw', 'draft', 'edit'].includes(t.group)) ? t : null;
     }
     const draws = (e) =>
-      e.pointerType === 'pen' || (e.pointerType === 'mouse' && (e.button === 0 || e.button === 5)) || (e.pointerType === 'touch' && hands.fingerDraws() && !penSeen);
-    // The sheet a tool works on at a place: { sheet, space }, or null if it has nothing to do there.
-    // A feature may hand it another: V.feature({ onto(app, sheet, at, tool, down) => { sheet, box, win } | null }).
-    function ground(tool, h, p, down) {
-      const on = tool.on || 'drawing',
-        s = h && h.part === 'body' ? h.sheet : null;
-      if (on === 'table') return { sheet: s, space: null };
-      for (const f of V.commands.features()) {
-        const got = f.onto && s && f.onto(app, s, p, tool, down);
-        if (got) return { sheet: got.sheet, space: got.box ? got : null };
-      }
-      return s && (on === 'any' || V.sheets.isDrawing(s)) ? { sheet: s, space: null } : null;
-    }
-    function place(g, x, y, pressure) {
-      if (!g.sheet) {
-        g.raw = V.camera.toTable(board().camera(), x, y).concat(pressure);
-        g.px = 1 / board().camera().zoom;
-        return;
-      }
-      const box = g.space && g.space.box,
-        win = box && g.space.win,
-        s = app.doc.sheet(g.sheet.id) || g.sheet;
-      const p = box ? [win.u0 + ((x - box.x) * win.w) / box.w, win.v0 + ((y - box.y) * win.w) / box.w] : board().toSheet(s, x, y);
-      g.sheet = s;
-      g.px = box ? win.w / box.w : board().px(s);
-      const fine = Math.pow(10, Math.max(0, Math.ceil(-Math.log10(g.px / 10))));
-      g.raw = [Math.round(p[0] * fine) / fine, Math.round(p[1] * fine) / fine, Math.round(pressure * 100) / 100];
-    }
-    function follow(g, e, p) {
-      const press = e.pointerType === 'pen' ? (g.press === undefined ? e.pressure || 0.3 : g.press * 0.45 + e.pressure * 0.55) : 0.5;
-      g.press = press;
-      g.at = p;
-      g.shift = e.shiftKey;
-      g.alt = e.altKey;
-      g.time = e.timeStamp;
-      place(g, p[0], p[1], press);
-      g.p = g.raw;
-    }
-    function gesture(ground_, e, p) {
-      const g = {
-        app,
-        sheet: ground_.sheet,
-        space: ground_.space,
-        points: [],
-        moved: false,
-        data: {},
-        from: p,
-        pen: e.pointerType === 'pen',
-        touch: e.pointerType === 'touch',
-      };
-      follow(g, e, p);
-      g.first = g.p;
-      return g;
-    }
+      e.pointerType === 'pen' ||
+      (e.pointerType === 'mouse' && (e.button === 0 || e.button === 5)) ||
+      (e.pointerType === 'touch' && hands.fingerDraws() && !penSeen);
     function toolDown(tool, g, e) {
       if (tool.id) app.usage.touch(tool.id);
       if (g.sheet) app.session.set({ sheet: g.sheet.id });
-      if (tool.many && kept && kept.tool === tool && kept.g.sheet === g.sheet && !kept.g.done) {
+      if (tool.many && kept && kept.tool === tool && (kept.g.sheet || g).id === (g.sheet || g).id && !kept.g.done) {
         g.data = kept.g.data;
         g.again = true;
       }
@@ -134,7 +84,13 @@
     // V.feature({ grab(app, at, { sheet, part, touch, pen, tool }) => { sheet, tool: { down, move, up, tap, cancel }, space } | null })
     function grabbed(e, p) {
       const h = hands.hit(p),
-        what = { sheet: h ? h.sheet : null, part: h ? h.part : null, touch: e.pointerType === 'touch', pen: e.pointerType === 'pen', tool: app.session.get().tool };
+        what = {
+          sheet: h ? h.sheet : null,
+          part: h ? h.part : null,
+          touch: e.pointerType === 'touch',
+          pen: e.pointerType === 'pen',
+          tool: app.session.get().tool,
+        };
       for (const f of V.commands.features()) {
         const got = f.grab && f.grab(app, p, what);
         if (got) return got;
@@ -260,7 +216,12 @@
         touches.clear();
         stop(true);
       }
-      if (touch && (pen !== null || (performance.now() - penUp < REST && Math.max(e.width, e.height) > PALM * 0.65) || (penSeen && Math.max(e.width, e.height) > PALM))) {
+      if (
+        touch &&
+        (pen !== null ||
+          (performance.now() - penUp < REST && Math.max(e.width, e.height) > PALM * 0.65) ||
+          (penSeen && Math.max(e.width, e.height) > PALM))
+      ) {
         ignored.add(e.pointerId);
         return;
       }
@@ -279,10 +240,12 @@
       } else if (now) stop(true);
       begin(e, p);
     }
+    // A tap may wander a little. Past that it is a drag, from where the tap ended: so nothing jumps, and little lags.
     const moved = (g, p) => {
-      if (!g.moved && away(p, g.from) > TAP) {
+      const d = away(p, g.from);
+      if (!g.moved && d > TAP) {
         g.moved = true;
-        g.from = p;
+        g.from = g.from.map((n, i) => n + ((p[i] - n) * TAP) / d);
       }
       return g.moved;
     }; // from here on, so nothing jumps
@@ -375,39 +338,6 @@
       }
       if (el.style.cursor !== cursor) el.style.cursor = cursor;
     }
-    function wheel(e) {
-      e.preventDefault();
-      const p = at(e),
-        h = hands.hit(p),
-        s = h && h.part === 'body' ? h.sheet : null,
-        unit = e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? 300 : 1;
-      let dx = e.deltaX * unit,
-        dy = e.deltaY * unit;
-      if (e.shiftKey && !dy) {
-        dy = dx;
-        dx = 0;
-      } // some browsers turn the wheel sideways with Shift
-      // A mouse wheel moves in whole steps, one way at a time; two fingers on a trackpad give small ones, which slide.
-      const steps = e.deltaMode !== 0 || (!dx && Number.isInteger(dy) && Math.abs(dy) >= 80),
-        k = Math.exp(-dy * (e.ctrlKey || e.metaKey ? 0.01 : 0.0015));
-      if (s && s.kind === 'view' && hands.live(s)) {
-        if (e.ctrlKey || steps) hands.orbit.zoom(s, k);
-        else hands.orbit.one(s, 'slide', -dx, -dy);
-        hands.orbit.later(s);
-        return;
-      }
-      if (s && hands.canWindow(s) && (e.shiftKey || (hands.live(s) && app.session.get().mode === 'window'))) {
-        hands.window.wheel(s, p, k);
-        return;
-      }
-      hands.moving();
-      if (e.ctrlKey || e.metaKey || steps) board().zoomBy(k, p);
-      else {
-        const c = board().camera();
-        board().look({ zoom: c.zoom, x: c.x + dx / c.zoom, y: c.y + dy / c.zoom });
-      }
-    }
-
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
@@ -416,7 +346,7 @@
       if (now && now.id === e.pointerId && now.kind !== 'tool') up(e);
     });
     el.addEventListener('contextmenu', (e) => e.preventDefault());
-    el.addEventListener('wheel', wheel, { passive: false });
+    el.addEventListener('wheel', V.createWheel(app, hands, at), { passive: false });
     for (const name of ['touchstart', 'touchmove'])
       el.addEventListener(
         name,
@@ -425,7 +355,8 @@
         },
         { passive: false },
       ); // no magnifier, no scrolling, on an iPad
-    for (const name of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(name, (e) => e.preventDefault(), { passive: false });
+    for (const name of ['gesturestart', 'gesturechange', 'gestureend'])
+      document.addEventListener(name, (e) => e.preventDefault(), { passive: false });
     const typing = (e) => /^(input|textarea|select|button)$/i.test(e.target.tagName || '') || e.target.isContentEditable;
     root.addEventListener('keydown', (e) => {
       if (e.key === ' ' && !typing(e)) {
@@ -445,6 +376,12 @@
         kept = null;
         if (now && now.kind === 'tool') stop(true);
       }
+    });
+    // Another project opens: a line in the middle of being drawn stays with the one it was drawn in.
+    app.doc.on('leaving', () => {
+      if (now) stop(!(now.kind === 'tool' && now.g.moved));
+      kept = null;
+      touches.clear();
     });
     return { busy: () => !!now, drawing: () => !!now && now.kind === 'tool', kind: () => (now ? now.kind : null), stop: () => stop(true) };
   };

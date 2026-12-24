@@ -98,3 +98,14 @@
 - **Archive the version that is live, unchanged.** Bumping the live page just to link to its archive would make the archive a copy of something else.
 - **Check that an archive stands alone.** The test fails if the frozen page asks for any file outside its folder.
 - **Count before redesigning.** Notes stop at 1.4.0, so counts of saved sheets, text and hatches showed what the drawings need. Say which counts come from Claude's own tracing.
+
+## 2026-12-24 (building 2.1.0 with four builders)
+- **Write the contract and the shared core before starting agents.** Records, one way to change them and the command list were done and tested first; the four then built at once in one folder with no merge.
+- **One owner for each file, one marked block each in `index.html`.** No two agents wrote the same file.
+- **Ask each agent to put a rough working version in place first.** The others could then test on the real page instead of on stand-ins.
+- **Let agents message each other.** Passing every request through the lead cost turns until they had each other's addresses.
+- **Make the stand-in database as strict as the real one.** Checking `not null` as well as column names caught that a deleted record would have been refused.
+- **One entry for each command** gives the button, key, help, search and usage count together.
+- **One row for each line** in place of one row for a sheet: two devices can draw on one sheet, and no sheet's save grows with its age.
+- **A usage limit can stop all agents at once.** Commit a snapshot, set a wake-up, resume them by message; they keep their context.
+- **Check unreviewed agent work before committing it:** outside addresses, network calls, private names, files outside the project.

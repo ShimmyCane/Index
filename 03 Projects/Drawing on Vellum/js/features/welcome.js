@@ -21,7 +21,7 @@
     },
     {
       title: 'Draw on a sheet',
-      text: 'Take the Pencil and draw on sheet A: a perch, a roof, anything. Two fingers move the table and bring it closer.',
+      text: 'Take the red pencil and draw on sheet A: a perch, a roof, anything. Two fingers move the table and bring it closer.',
       phone: 'On a phone you can look, turn pages, talk and leave notes. Two fingers move the table and bring it closer.',
       point: '[data-command="tool:pencil"]',
       show: (app) => {
@@ -91,10 +91,12 @@
     step(app, 0);
   }
   // Someone new: nothing of their own here, not signed in, on the example. A test's browser is not, unless it asks (?welcome).
-  function isNew(app) {
+  async function isNew(app) {
     const p = app.doc.project(),
       asked = /[?&]welcome\b/.test(root.location.search);
-    return !app.ui.pref('welcomed', false) && !app.data.signedIn() && !!p && !!p.example && (asked || !root.navigator.webdriver);
+    const fresh = !app.ui.pref('welcomed', false) && !app.data.signedIn() && !!p && !!p.example && (asked || !root.navigator.webdriver);
+    if (!fresh || !app.data.from17) return fresh;
+    return !(await app.data.from17.list().catch(() => [])).length; // someone with projects in 1.7.0 is not new
   }
   V.command({
     id: 'app.welcome',
@@ -111,8 +113,9 @@
   V.feature({
     id: 'welcome',
     start(app) {
-      app.data.on('ready', () => {
-        if (!card && isNew(app)) show(app);
+      app.data.on('ready', async () => {
+        const fresh = await isNew(app);
+        if (fresh && !card) show(app);
       });
     },
   });

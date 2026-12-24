@@ -12,14 +12,15 @@
   // o: { doc, device, old, cloud, edit(table, id, fields), told, fail }
   V.createMedia = function (o) {
     const { doc, device, cloud } = o;
-    const fresh = new Map(), asking = new Map(), missed = new Map(), refused = new Set();
+    const making = new Set(), fresh = new Map(), asking = new Map(), missed = new Map(), refused = new Set();
     let trouble = '';
 
     async function write(id, blob) {
       fresh.set(id, blob);                           // shown and sent from here, even if the device has no room
       try { await device.putFile(id, blob); fresh.delete(id); trouble = ''; } catch (err) {
+        const again = !!trouble;
         trouble = 'This device has no room for a picture or recording. Keep the page open until it is saved.';
-        o.fail(new Error(trouble));
+        if (!again) o.fail(new Error(trouble));
       }
       o.told();
     }
@@ -33,6 +34,12 @@
       if (tx) return tx.put('media', record);
       const out = doc.change(record.kind === 'recording' ? 'Recording' : 'Add a file', (t) => t.put('media', record), { undo: false });
       return saving.then(() => out);
+    }
+    // A recording that is still being made: on the device as far as it goes, and sent when it is finished.
+    const grow = (id, blob) => { making.add(id); return write(id, blob); };
+    async function finish(id, blob) {
+      if (blob && blob.size) { await write(id, blob); await o.edit('media', id, { bytes: blob.size, sent: null }); }
+      making.delete(id);
     }
     // The file as a Blob, or null when it cannot be had now (offline, signed out, or not sent by the device that has it).
     function get(id) {
@@ -85,7 +92,7 @@
     async function send() {
       let any = false;
       for (const r of await device.table('media')) {
-        if (r.deleted || r.sent || r.local || r.shared || !ours(r.path) || refused.has(r.id)) continue;
+        if (r.deleted || r.sent || r.local || r.shared || !ours(r.path) || refused.has(r.id) || making.has(r.id)) continue;
         const blob = fresh.get(r.id) || await device.file(r.id) || await before(r);
         if (!blob) continue;                         // on the device that made it
         if (blob.size > MOST) {
@@ -104,7 +111,7 @@
       }
       return any;
     }
-    return { put, get, remove, discard, tidy, send, pathOf, trouble: () => trouble, unsent: () => refused.size, retry: () => { missed.clear(); refused.clear(); } };
+    return { put, grow, finish, get, remove, discard, tidy, send, pathOf, trouble: () => trouble, unsent: () => refused.size, retry: () => { missed.clear(); refused.clear(); } };
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = V;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -10,6 +10,7 @@
 
    A feature may paint: under(ctx, sheet, how) and over(ctx, sheet, how), below and above a sheet's lines, and
    table(ctx, how), last, over all the sheets. how: { box, win, px, dpr, level: 'card' | 'preview' | 'live' }.
+   stamp(sheet) gives a value that changes when a sheet it paints on must be painted again. redraw() then looks.
    It may also take part in gestures: grab, onto and twice (pointers.js). */
 (function (root) {
   'use strict';
@@ -170,7 +171,7 @@
       failed: app.fail,
     });
     const snips = (s) => doc.shown().filter((t) => t.snip && t.snip.from === s.id);
-    const body = V.createBody({ app, images, solid, red: () => !!pref('proposals', false), snips }),
+    const body = V.createBody({ app, images, solid, red: () => (pref('proposals', false) ? 'fill' : session.get().panel === 'ai' ? 'edge' : ''), snips }),
       sizes = V.createSizes(body, images);
     const helpers = { app, toScreen, px, frame, camera: () => camera, size: () => size };
     const upper = V.createUpper({
@@ -283,7 +284,7 @@
         }
       }
       el.dataset.mode = now.mode || '';
-      if (now.sheet !== was.sheet || now.full !== was.full) stale();
+      if (now.sheet !== was.sheet || now.full !== was.full || (now.panel === 'ai') !== (was.panel === 'ai')) stale();
       else upper.again();
     });
 

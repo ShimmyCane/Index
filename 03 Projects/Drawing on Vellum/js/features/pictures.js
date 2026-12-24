@@ -141,7 +141,7 @@
     app.toast(`${S.title(over) || 'The sheet'} lies over “${p.name}”. Draw on it to trace.`);
   }
 
-  // ---------- what can be done to one ----------
+  // ---------- what can be done to one; Delete, Front and Back are for anything that is picked (tools/edit.js) ----------
   const one = (app) => {
     const p = app.picked();
     return p.kind === 'picture' ? p.items[0] : null;
@@ -150,51 +150,32 @@
     const i = one(app);
     if (i) app.doc.change(name, (tx) => tx.patch('items', i.id, f), join && { join: `${join}:${i.id}` });
   };
-  function order(app, way) {
-    const it = one(app),
-      list = app.doc.items(it.sheet).filter((i) => i.kind === 'picture'),
-      by = list[list.indexOf(it) + way];
-    if (!by) {
-      app.toast(way > 0 ? 'It is already over the other pictures.' : 'It is already under the other pictures.');
-      return;
-    }
-    const a = it.z || 0,
-      b = by.z || 0;
-    app.doc.change('Order of pictures', (tx) => {
-      tx.patch('items', it.id, { z: a === b ? b + way * 0.5 : b });
-      if (a !== b) tx.patch('items', by.id, { z: a });
-    });
-  }
+  const widthOf = (app, i) => ({
+    kind: 'length',
+    id: 'width',
+    name: 'Width',
+    value: i.w,
+    say: 'How wide the picture is on the sheet. Its shape is kept.',
+    set: (w) => {
+      if (w > 0) change(app, 'Width of a picture', { w, h: (w * i.h) / i.w });
+    },
+  });
+  const strengthOf = (app, i) => ({
+    kind: 'slider',
+    id: 'fade',
+    name: 'Strength',
+    value: Math.round((i.opacity === undefined ? 1 : i.opacity) * 100),
+    min: 10,
+    max: 100,
+    step: 5,
+    unit: '%',
+    say: 'How strongly the picture shows under your lines.',
+    set: (v) => change(app, 'See through a picture', { opacity: v / 100 }, 'fade'),
+  });
   function options(app) {
     const i = one(app);
     if (!i) return [];
-    const width = (w) => {
-        if (w > 0) change(app, 'Width of a picture', { w, h: (w * i.h) / i.w });
-      },
-      fade = (v) => change(app, 'See through a picture', { opacity: v / 100 }, 'fade');
-    return [
-      { kind: 'length', id: 'width', name: 'Width', value: i.w, say: 'How wide the picture is on the sheet. Its shape is kept.', set: width },
-      {
-        kind: 'slider',
-        id: 'fade',
-        name: 'Strength',
-        value: Math.round((i.opacity === undefined ? 1 : i.opacity) * 100),
-        min: 10,
-        max: 100,
-        step: 5,
-        unit: '%',
-        say: 'How strongly the picture shows under your lines.',
-        set: fade,
-      },
-    ];
-  }
-  function remove(app) {
-    const i = one(app);
-    app.doc.change('Remove a picture', (tx) => {
-      tx.remove('items', i.id);
-      app.data.media.remove(tx, i.media);
-    });
-    app.session.set({ items: [] });
+    return [widthOf(app, i), strengthOf(app, i)];
   }
   const its = { on: ['picture'], when: (app) => !!one(app), group: 'item', needs: 'Pick a picture first.' };
   const list = [
@@ -204,7 +185,7 @@
       'picture',
       'Puts a photo or a picture on the sheet, under your lines. You can also paste one, or drop it on a sheet.',
       async (app) => insert(app, await app.ui.pickFile({ accept: 'image/*', many: true })),
-      { keys: ['I'], short: 'Picture' },
+      { keys: ['Shift+I'], short: 'Picture' },
     ],
     [
       'picture.camera',
@@ -230,25 +211,8 @@
       undefined,
       Object.assign({ options, short: 'Width', rank: 10 }, its),
     ],
-    [
-      'picture.over',
-      'Over the other pictures',
-      'to-front',
-      'Brings the picture up, over the next one.',
-      (app) => order(app, 1),
-      Object.assign({ short: 'Over', rank: 11 }, its),
-    ],
-    [
-      'picture.below',
-      'Under the other pictures',
-      'to-back',
-      'Sends the picture down, under the next one.',
-      (app) => order(app, -1),
-      Object.assign({ short: 'Under', rank: 12 }, its),
-    ],
-    ['picture.remove', 'Remove the picture', 'delete', 'Takes the picture off the sheet. Undo brings it back.', remove, Object.assign({ short: 'Remove', rank: 13 }, its)],
   ];
-  for (const [id, name, icon, help, run, more] of list) V.command(Object.assign({ id, name, icon, help, run, group: 'file' }, more));
+  for (const [id, name, icon, help, run, more] of list) V.command(Object.assign({ id, name, icon, help, run, group: 'insert' }, more));
 
   // ---------- pasted and dropped ----------
   function start(app) {

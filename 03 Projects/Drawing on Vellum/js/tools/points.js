@@ -87,18 +87,19 @@
   function options(t, app) {
     const out = [], miss = () => app.toast(`Draw it first, then type its size, such as ${t.hint}.`);
     if (t.many && now && now.tool === t.id && now.pts.length > 1) {
-      out.push({ kind: 'button', id: 'end', name: 'Finish', icon: 'check', run: () => close(t, app, false) }, { kind: 'button', id: 'close', name: 'Close it', icon: 'poly', run: () => close(t, app, true) });
+      out.push({ kind: 'button', id: 'end', name: 'Finish', icon: 'check', run: () => close(t, app, false) },
+        { kind: 'button', id: 'close', name: 'Close it', icon: 'poly', run: () => close(t, app, true) });
     }
     if (t.exact) out.push({ kind: 'text', id: 'exact', name: t.sizeName || 'Size', value: '', hint: t.hint, set: (v) => { if (v.trim() && !exact(t, app, v)) miss(); } });
     return out.concat(t.options ? t.options(app) : []);
   }
   kit.points = (t) => {
-    const tool = Object.assign({ group: 'draft', snap: true }, t, {
+    const { free, ...plain } = t, tool = Object.assign({ group: 'draft', snap: true }, plain, {
       down(g) {
         const { app } = g;
         if (now && (now.tool !== t.id || now.sheet.id !== g.sheet.id)) drop(app);
         g.data.fresh = !now;
-        if (!now) { now = { tool: t.id, sheet: g.sheet, pts: [], g }; point(t, g, where(t, g)); if (now) preview(t); return; }
+        if (!now) { if (t.fresh) t.fresh(); now = { tool: t.id, sheet: g.sheet, pts: [], g }; point(t, g, where(t, g)); if (now) preview(t); return; }
         now.g = g;
         preview(t, where(t, g));
       },
@@ -118,7 +119,7 @@
       key: (app, e) => key(t, app, e),
       options: (app) => options(t, app),
     });
-    delete tool.many;                                // kept here, not by the board
+    delete tool.many; delete tool.next;                                // kept here, not by the board
     return V.tool(tool);
   };
   kit.drawing = () => (now ? { tool: now.tool, points: now.pts.length } : null);

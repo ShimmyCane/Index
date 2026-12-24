@@ -112,6 +112,7 @@
 
     // ---------- opening, and what arrives from the database ----------
     function open(p, records) {                     // records: { sheets: [...], items: [...], ... }
+      if (project) events.tell('leaving', { project });      // what was begun is finished while its project is still here
       project = p; tables = blank(); bySheet = new Map(); listCache = null; past = []; undone = []; count++;
       for (const t of R.IN_PROJECT) for (const r of (records && records[t]) || []) tables[t].set(r.id, Object.freeze(r));
       events.tell('open', { project });

@@ -1,0 +1,14 @@
+/* Drawing on Vellum: what the tools put over the table. */
+.words { position: absolute; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.words textarea { display: block; min-width: 90px; margin: 0; padding: 6px 8px; overflow: hidden; resize: none; white-space: pre-wrap; background: rgba(255, 254, 250, .96); border: var(--edge) solid var(--focus); border-radius: 8px; font-weight: 500; line-height: 1.19; user-select: text; -webkit-user-select: text; }
+.words textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(42, 111, 151, .25); }
+.words span { display: flex; align-items: center; gap: 10px; }
+.words small { padding: 3px 8px; background: rgba(255, 254, 250, .92); border-radius: 6px; color: var(--soft); font-size: 13px; }
+.lifted { position: absolute; inset: 0; z-index: 6; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.lifted canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lifted .layer { position: absolute; left: 0; top: 0; min-height: 44px; max-width: 220px; padding: 0 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--card); border: var(--edge) solid var(--ink); border-radius: 22px; font-size: 15px; cursor: grab; }
+.lifted .layer b { font-family: var(--title); }
+.lifted .tray { position: absolute; left: 50%; bottom: calc(14px + var(--safe-b)); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 24px); padding: 6px 6px 6px 16px; background: var(--card); border: var(--edge) solid var(--ink); border-radius: 14px; box-shadow: var(--lift); font-size: 15px; }
+.lifted .tray b { font-family: var(--title); white-space: nowrap; }
+[data-size="phone"] .lifted .tray { bottom: calc(76px + var(--safe-b)); }
+body:has(.lifted) #picked { display: none; }

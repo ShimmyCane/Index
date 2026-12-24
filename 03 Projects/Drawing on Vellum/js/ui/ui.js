@@ -18,6 +18,8 @@
       started = false;
 
     // Preferences are the device's. Before the data is there, what was set in this visit is used.
+    // What holds until someone chooses, the same for whoever asks. No pen and no mouse: a finger draws.
+    const standard = { finger: !root.matchMedia('(any-pointer: fine)').matches, proposals: false, side: 'left', table: 'sage' };
     ui.pref = (key, other) => {
       let v = kept[key];
       try {
@@ -25,7 +27,7 @@
       } catch (e) {
         v = undefined;
       } // the store is not open yet
-      return v === undefined || v === null || typeof v.then === 'function' ? other : v;
+      return v === undefined || v === null || typeof v.then === 'function' ? (key in standard ? standard[key] : other) : v;
     };
     ui.keep = (key, value) => {
       kept[key] = value;

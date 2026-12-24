@@ -12,7 +12,10 @@
     a.remove();
     root.setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
-  const fileName = (name) => `${String(name || 'Project').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Project'} ${new Date().toISOString().slice(0, 10)}.vellum`;
+  function fileName(name) {
+    const plain = String(name || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return `${plain || 'Project'} ${new Date().toISOString().slice(0, 10)}.vellum`;
+  }
 
   async function save(app) {
     const { ui, data } = app, { project, records } = await data.readProject(app.doc.project().id), files = new Map(), missing = [];
@@ -23,7 +26,7 @@
     }
     if (missing.length) {
       const why = data.signedIn() ? 'They are on the device that made them.' : 'Sign in to bring them here first.';
-      const text = `${missing.length} ${missing.length === 1 ? 'file is' : 'files are'} not on this device, so the copy would be without ${missing.length === 1 ? 'it' : 'them'}. ${why}`;
+      const one = missing.length === 1, text = `${missing.length} ${one ? 'file is' : 'files are'} not on this device, so the copy would be without ${one ? 'it' : 'them'}. ${why}`;
       if (!(await ui.ask({ text, yes: 'Save without them' }))) return;
     }
     give(app, await V.vellumFile.write(project, records, files), fileName(project.name));

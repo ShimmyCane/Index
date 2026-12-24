@@ -123,7 +123,7 @@
     scene.add(new T.HemisphereLight(0xffffff, 0xa79c88, 2.2), sun, floor, holder);
     return { scene, floor, holder };
   }
-  // spec: { parts, marked: the ids that are proposals and drawn red, cut: height or undefined }
+  // spec: { parts, marked: the ids that are proposals, with red edges, red: fill them red too, cut: height or undefined }
   function build(T, holder, spec) {
     for (const m of holder.children.slice()) {
       holder.remove(m);
@@ -138,7 +138,8 @@
       holder.add(q);
     };
     for (const part of spec.parts) {
-      const red = spec.marked.has(part.id),
+      const marked = spec.marked.has(part.id),
+        red = marked && spec.red,
         glass = part.color === 'glass',
         m = mesh(part),
         colour = red ? COLOR.proposed : COLOR[part.color] || COLOR.wood;
@@ -163,7 +164,7 @@
       if (part.shape !== 'ball' && part.shape !== 'ring')
         add(
           (k) => new T.LineSegments(new T.EdgesGeometry(m.geometry, 35), k),
-          new T.LineBasicMaterial({ color: red ? COLOR.proposed : COLOR.ink, transparent: true, opacity: 0.5, clippingPlanes: cut }),
+          new T.LineBasicMaterial({ color: marked ? COLOR.proposed : COLOR.ink, transparent: true, opacity: marked ? 1 : 0.5, clippingPlanes: cut }),
           m,
         );
     }

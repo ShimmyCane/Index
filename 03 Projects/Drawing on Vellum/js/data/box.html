@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Signed in to Box</title>
+<p>You can close this window.</p>
+<script>
+  // Where Box sends its answer: it is passed to the page that asked, on this site only.
+  const q = new URLSearchParams(location.search);
+  if (opener) { opener.postMessage({ from: 'box', code: q.get('code'), state: q.get('state') }, location.origin); close(); }
+</script>
+</html>

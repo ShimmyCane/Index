@@ -62,7 +62,7 @@
         return;
       }
       if (top !== s) return; // one bar for a stack, with the name of the sheet in use
-      const named = chosen || top;
+      const named = chosen || (stack[0].set ? stack[0] : top);
       V.bars.bar(c, named, f, { on: !!chosen, z, name: nameOf(named), note: stack.length > 1 ? `${stack.length} sheets` : '' });
       V.bars.edge(c, f, !!chosen);
       if (chosen && !b.phone() && !chosen.locked && !stack[0].locked && !up) V.bars.corners(c, f);

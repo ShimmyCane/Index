@@ -2,7 +2,7 @@
    and the usage tracker all read it, so each thing the page can do is written once. Pure.
 
    V.command({ id, name, icon, help, keys: ['Ctrl+Z'], group, on: ['sheet'], when: (app) => bool, active: (app) => bool,
-               run: (app, arg) => {} })
+               run: (app, arg) => {}, or options: (app) => [...] alone: running it opens its choices })
      group: 'sheet', 'model', 'print', 'item', 'look', 'app', 'file', 'ai'. Where it is listed.
      on:    what must be picked for it to show on the picked bar: 'sheet', 'items', 'picture', 'prints', 'view', 'stack'.
      phone: true if it is offered on a phone.
@@ -32,6 +32,7 @@
       const c = commands.get(id);
       if (!c || (c.when && !c.when(app))) return false;
       app.usage.count(id);
+      if (!c.run) { app.ui.choices(c); return true; }      // it has choices of its own and nothing to do at once
       try { const out = c.run(app, arg); if (out && out.catch) out.catch(app.fail); } catch (err) { app.fail(err); }
       return true;
     },

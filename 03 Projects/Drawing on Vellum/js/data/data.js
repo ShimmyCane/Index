@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  const SOON = 350, LATE = 90000, LEFT = 'vl2.unsaved.', PREFS = 'vl2.prefs';
+  const SOON = 350, PIECE = 200, LATE = 90000, LEFT = 'vl2.unsaved.', PREFS = 'vl2.prefs';
   const { IN_PROJECT, newer, tombstone } = V.records;
   const EXAMPLE = /^example-(birdfeeder|bike)$/;
   const iso = (after) => new Date(Math.max(Date.now(), (Date.parse(after) || 0) + 1)).toISOString();
@@ -27,6 +27,7 @@
     const device = V.createDevice(), old = V.readOldDevice(root.indexedDB);
     const cloud = V.createCloud({ fetch: (...a) => root.fetch(...a), storage }), left = LEFT + tab;
     const prefs = Object.assign({}, kept.read(PREFS)), projects = new Map(), touched = new Map(), keys = new Map();
+    const flying = new Set();                        // on their way to the device
     let pending = new Map(), timer = 0, trouble = '', waiting = 0, turn = Promise.resolve(), started = false, line = null;
     const told = () => events.tell('status', status()), listed = () => events.tell('projects', list());
 
@@ -40,9 +41,10 @@
       clearTimeout(timer); timer = 0;
       if (!pending.size) return;
       const list = [...pending.values()], mine = pending;
-      pending = new Map();
+      pending = new Map(); flying.add(mine);
       let out;
       try { out = await device.save(list); } catch (err) {
+        flying.delete(mine);
         for (const e of mine.values()) { const key = `${e.table}/${e.record.id}`; if (!pending.has(key)) pending.set(key, e); }
         trouble = 'This device could not keep a copy. Free some space, or keep the page open until it saves.';
         timer = setTimeout(() => { flush().catch(app.fail); }, 5000);
@@ -50,7 +52,8 @@
         return;
       }
       trouble = '';
-      kept.write(left, null);
+      flying.delete(mine);
+      if (!flying.size && !pending.size) for (const key of kept.keys(left)) kept.write(key, null);
       // Another tab was later: its copy is taken here too.
       for (const e of out.newer) show(e.table, [e.record]);
       touch(out.taken);
@@ -72,6 +75,7 @@
     async function save(list) { const out = await device.save(list); touch(out.taken); say(out.taken); sync.changed(); await count(); }
     async function edit(table, id, fields) {
       if (doc.get(table, id)) { doc.change('Saved', (tx) => tx.patch(table, id, fields), { undo: false }); return; }
+      await flush();                                 // the last change to it may not be on the device yet
       const was = await device.get(table, id);
       if (was && !was.deleted) await save([{ table, record: Object.assign({}, was, fields, { updated: iso(was.updated) }) }]);
     }
@@ -101,7 +105,11 @@
       const open = doc.project();
       pending = new Map([...pending].filter(([, e]) => e.record.project !== record.id));
       await device.forget(record.id);
-      if (open && open.id === record.id) { app.toast('This project was deleted on another device.'); await load(best()); }
+      if (open && open.id === record.id) {
+        app.toast('This project was deleted on another device.');
+        await load(best());
+        pending = new Map([...pending].filter(([, e]) => e.record.project !== record.id));
+      }
     }
     // One at a time: opening a project, and taking what came down.
     const inTurn = (job) => { const next = turn.then(job, job); turn = next.catch(() => {}); return next; };
@@ -113,6 +121,7 @@
     }
     async function hear(e) {
       if (!e.data || e.data.from === tab) return;
+      if (e.data.erased) { abandon(); root.location.reload(); return; }
       const by = new Map();
       for (const [table, id] of e.data.list) {
         const r = await device.get(table, id);
@@ -160,7 +169,7 @@
       const first = V.sheets.visible(doc.sheets()).filter(V.sheets.isDrawing).sort((a, b) => V.numbers.compare(a.number, b.number))[0];
       app.session.set({ sheet: first ? first.id : null, items: [], full: null });
       setPref('last', doc.project().id);
-      if (!sync.state.pulled && cloud.signedIn()) app.toast('Still bringing your work down. More sheets may come in a moment.');
+      if (!sync.state.pulled && cloud.signedIn() && !doc.project().example) app.toast('Still bringing your work down. More sheets may come in a moment.');
       return doc.project();
     }
     const openProject = (id) => inTurn(() => load(id));
@@ -279,12 +288,11 @@
       if (sync.state.error) throw new Error(sync.state.error);
     }
     async function signOut() { await flush(); if (cloud.signedIn()) await sync.run(false); sync.halt(); cloud.signOut(); }
+    function abandon() { sync.halt(); started = false; clearTimeout(timer); pending = new Map(); }
     // Clears this device: every project, file and setting. What the database has stays there. The page opens again, empty.
     async function startOver() {
-      sync.halt();
-      started = false;
-      clearTimeout(timer);
-      pending = new Map();
+      abandon();
+      if (line) line.postMessage({ from: tab, erased: true });
       await device.erase();
       for (const key of kept.keys('vl2.')) kept.write(key, null);
       cloud.signOut();
@@ -313,8 +321,14 @@
       listed();
       if (cloud.signedIn()) arrive().catch(app.fail); else { media.tidy().catch(app.fail); setTimeout(() => events.tell('ready'), 0); }
     }
+    // All that the device does not have yet, in pieces: when the browser has no room for all of them, some still fit.
+    function unsaved() {
+      const all = [...flying, pending].flatMap((m) => [...m.values()]), out = [];
+      for (let i = 0; i < all.length; i += PIECE) out.push(all.slice(i, i + PIECE));
+      return out;
+    }
     function leave() {                               // the page may not be here a moment from now
-      if (pending.size) kept.write(left, [...pending.values()]);
+      unsaved().forEach((list, i) => kept.write(`${left}.${i}`, list));
       if (started) { flush().catch(() => {}); device.setPref('touched', Object.fromEntries(touched)).catch(() => {}); }
     }
     function watch() {
@@ -325,6 +339,8 @@
         if (sync.state.since) sync.run(false);
       });
       root.addEventListener('pagehide', leave);
+      // So much at once that it may not fit: the browser asks first.
+      root.addEventListener('beforeunload', (e) => { if (unsaved().length > 4) e.preventDefault(); });
       root.addEventListener('pageshow', (e) => { if (e.persisted) again().catch(app.fail); });
       root.addEventListener('online', () => { media.retry(); if (cloud.signedIn()) sync.soon(); told(); });
       root.addEventListener('offline', told);

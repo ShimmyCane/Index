@@ -1,6 +1,13 @@
 # Drawing on Vellum: AI brief
 
-**Started:** 2026-12-22. **Status:** test build v1.7.0 (v0.12.0 kept as V0.12). Database applied to the Architecture project.
+**Started:** 2026-12-22. **Status:** 2.1.0, a blank-page rewrite (1.7.0 kept as V1.7.0, 0.12.0 as V0.12). Database applied to the Architecture project.
+
+## 2.1.0 (2026-12-24, convo v1.2): read this first
+- **His picks:** from a blank page; plain JavaScript in layers; new tables; thin strip; tools down the side; one drawn icon set (his own much later); calmer table, or none; phone for look, flip, talk, note; shapes, snap, text, hatch control; CAD export; Find; cut drawn on the plan; a window into another project; PDFs from Dropbox, Drive, Box. Left behind: rain, sag, animation, splats.
+- **His aim:** tighten the critical features so it works cleanly and other people can try it. Examples to show it off: `rewrite/show_off.md` (a list, nothing built).
+- **Tracker:** Usage → Copy for Claude says what he uses. Ask for it before choosing what to build next.
+- **Made by** four builders with strict file ownership in one folder, a lead and a checker. Contract: `rewrite/contract.md`.
+- **1.7.0 and 2.1.0 do not share new work.** Everything below this section describes 1.7.0 or earlier, unless it is a decision of his.
 
 ## What it is
 A test bench for inventing together. Numbered sheets (A, B, C…, or A1, A1.1), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.

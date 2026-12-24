@@ -223,7 +223,8 @@
   function seedEntries(which) {
     if (!SEEDS[which]) return [];               // a project of your own starts empty
     const key = which;
-    return SEEDS[key].parts().map((part, i) => ({ id: `${key}-seed-${i + 1}`, seq: i + 1, status: 'accepted', rev: 0, batch: 'seed', author: 'seed', sheet_id: null, note: 'starting parts', op: Object.assign({ op: 'add' }, part) }));
+    return SEEDS[key].parts().map((part, i) => ({ id: `${key}-seed-${i + 1}`, seq: i + 1, status: 'accepted', rev: 0, batch: 'seed', author: 'seed', sheet_id: null,
+      note: 'starting parts', op: Object.assign({ op: 'add' }, part) }));
   }
 
   Object.assign(V, { COLORS, SHAPES, SEEDS, formatLength, emptyModel, find, problemsWith, applyOp, replay, withProposals, revision, accept, undo, describe, seedEntries });

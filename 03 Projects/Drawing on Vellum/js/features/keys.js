@@ -11,7 +11,6 @@
   const list = (app) =>
     V.things
       .all(app)
-      .filter((t) => t.o.run || t.tool)
       .map((t) => ({ id: t.id, name: t.name, group: t.group, icon: t.icon, keys: t.keys, repeats: t.o.repeats }))
       .concat(Array.from({ length: OWN }, (_, i) => ({ id: `own:${i + 1}`, name: `Your button ${i + 1}`, group: 'own', icon: 'star', keys: [String((i + 1) % 10)] })));
   const profiles = (app) => {

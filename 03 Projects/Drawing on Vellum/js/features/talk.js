@@ -4,7 +4,7 @@
   'use strict';
   const V = root.VL || (root.VL = {});
   const NEAR = 5000;
-  let mic = null, take = null;                       // take: { id, sheet, t0, chunks, drawn: [{ id, sheet, ms }], words: [ids] }
+  let starting = false, take = null;                       // take: { id, sheet, t0, chunks, drawn: [{ id, sheet, ms }], words: [ids] }
   const quiet = { undo: false };                     // what was said is not a step of Undo
 
   const Speech = () => root.SpeechRecognition || root.webkitSpeechRecognition;
@@ -25,8 +25,9 @@
     t.ear = r;
     begin();
   }
+  const here = (app, t) => app.doc.project().id === t.project;
   function heard(app, t, text) {
-    const s = target(app);
+    const s = here(app, t) && target(app);
     if (!text || !s) return;
     const at = Math.round(root.performance.now() - t.t0), id = V.uid('w');
     t.words.push({ id, at });
@@ -48,43 +49,72 @@
   }
 
   async function start(app) {
-    const s = target(app);
-    if (!s) { app.toast('Choose a sheet to talk about first.'); return; }
-    if (!mic || !mic.active) {
-      const media = root.navigator.mediaDevices;
-      mic = media && media.getUserMedia ? await media.getUserMedia({ audio: true }).catch(() => null) : null;
-    }
+    if (starting) return;
+    if (!target(app)) { app.toast('Choose a sheet to talk about first.'); return; }
+    const media = root.navigator.mediaDevices;
+    starting = true;
+    const mic = media && media.getUserMedia ? await media.getUserMedia({ audio: true }).catch(() => null) : null;
+    starting = false;
     if (!mic) { app.toast('The microphone is not available. Type in the Words panel, or use the keyboard’s microphone.'); return; }
-    const type = soundType(), t = { id: V.uid('r'), sheet: s.id, live: true, t0: root.performance.now(), chunks: [], drawn: [], words: [] };
+    const s = target(app);                             // the question about the microphone may have taken a while
+    if (!s) { mic.getTracks().forEach((k) => k.stop()); return; }
+    const type = soundType(), t = { id: V.uid('r'), sheet: s.id, project: app.doc.project().id, mic, live: true, t0: root.performance.now(), chunks: [], drawn: [], words: [] };
     take = t;
     if (type !== null) {
       t.recorder = new root.MediaRecorder(mic, type ? { mimeType: type } : undefined);
-      t.recorder.ondataavailable = (e) => { if (e.data.size) t.chunks.push(e.data); };
+      keepSound(app, t);
       t.recorder.start(1000);
     }
     listen(app, t);
     app.session.set({ mode: 'talking' });
     if (!Speech()) app.toast('This browser keeps the sound but cannot write the words down. Type them in the Words panel.');
   }
+  const soundOf = (t) => new Blob(t.chunks, { type: t.recorder.mimeType || 'audio/webm' });
+  // The recording has its record from its first second, and its sound is put on the device as it grows: a page that is
+  // closed in the middle keeps all but the last few seconds.
+  function keepSound(app, t) {
+    let at = 0;
+    t.recorder.ondataavailable = (e) => {
+      if (!e.data.size) return;
+      t.chunks.push(e.data);
+      const now = root.performance.now() - t.t0;
+      if (!t.live || (t.kept && now - at < Math.min(20000, Math.max(5000, now / 20)))) return;
+      at = now;
+      const blob = soundOf(t), first = !t.kept;
+      t.kept = true;
+      app.data.media.grow(t.id, blob).catch(app.fail);
+      if (first) app.data.media.put(blob, { id: t.id, sheet: t.sheet, kind: 'recording' }).catch(app.fail);
+    };
+  }
+  // What is written in the project itself: at once, as another one may be about to open.
+  function link(app, t, long) {
+    if (!here(app, t)) return;
+    app.doc.change('Words', (tx) => {
+      for (const w of t.words) tx.patch('words', w.id, { items: linesNear(t, w.at) });
+      if (t.kept) tx.patch('media', t.id, { ms: long });
+    }, quiet);
+  }
   async function stop(app) {
     const t = take;
-    if (!t) return;
+    if (!t || !t.live) return;
     const long = ms();
     t.live = false;
+    link(app, t, long);
     app.session.set({ mode: null });
     const quietEar = !t.ear ? null : new Promise((done) => { t.ear.onend = done; try { t.ear.stop(); } catch (e) { done(); } setTimeout(done, 1500); });
     const sound = !t.recorder || t.recorder.state === 'inactive' ? null : new Promise((done) => {
-      t.recorder.onstop = () => done(new Blob(t.chunks, { type: t.recorder.mimeType || 'audio/webm' }));
+      t.recorder.onstop = () => done(soundOf(t));
       t.recorder.stop();
     });
     const [, blob] = await Promise.all([quietEar, sound]);
-    if (mic) { mic.getTracks().forEach((k) => k.stop()); mic = null; }      // the browser's red light goes out
-    take = null;
-    if (t.words.length) app.doc.change('Words', (tx) => { for (const w of t.words) tx.patch('words', w.id, { items: linesNear(t, w.at) }); }, quiet);
-    if (blob && blob.size && app.doc.sheet(t.sheet)) {
+    t.mic.getTracks().forEach((k) => k.stop());      // the browser's red light goes out
+    if (take === t) take = null;
+    if (t.kept) await app.data.media.finish(t.id, blob);
+    else if (blob && blob.size && here(app, t) && app.doc.sheet(t.sheet)) {      // stopped within a second
       await app.data.media.put(blob, { id: t.id, sheet: t.sheet, kind: 'recording' });
-      app.doc.change('Recording', (tx) => tx.patch('media', t.id, { ms: long }), quiet);
+      t.kept = true;
     }
+    link(app, t, long);
   }
   // Lines drawn while talking, with the time they were finished.
   function watch(app) {
@@ -92,7 +122,7 @@
       if (!take || e.source !== 'local') return;
       for (const c of e.changes) if (c.table === 'items' && !c.before && c.after && !c.after.deleted) take.drawn.push({ id: c.id, ms: ms() });
     });
-    app.doc.on('open', () => { if (take) stop(app).catch(app.fail); });
+    app.doc.on('leaving', () => { if (!take) return; stop(app).catch(app.fail); take = null; });
   }
 
   V.command({ id: 'talk', name: 'Talk', icon: 'talk', group: 'ai', phone: true, active: () => !!take,

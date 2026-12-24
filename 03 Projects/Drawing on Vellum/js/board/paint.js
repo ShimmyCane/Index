@@ -65,10 +65,16 @@
       path.quadraticCurveTo(b[0], b[1], to[0], to[1]);
     }
   }
-  // A line as a few paths, each of one width, in inches: [{ p: 0..8, path }]. even: one path for all of it.
-  function runs(pts, even) {
+  // A line as a few paths, each of one width, in inches: [{ p: 0..8, path }]. even: one path for all of it. straight: from
+  // point to point, for a line that was made of corners and not drawn by hand.
+  function runs(pts, even, straight) {
     const out = [];
     let at = null;
+    if (straight) {
+      const path = new Path2D();
+      pts.forEach((p, i) => (i ? path.lineTo(p[0], p[1]) : path.moveTo(p[0], p[1])));
+      return [{ p: push(pts[0]), path }];
+    }
     if (pts.length === 1) {
       const path = new Path2D();
       path.moveTo(pts[0][0], pts[0][1]);
@@ -89,7 +95,7 @@
   function runsOf(it, even) {
     let r = inks.get(it);
     if (!r) {
-      r = runs(it.pts, even);
+      r = runs(it.pts, even, it.straight);
       inks.set(it, r);
     }
     return r;

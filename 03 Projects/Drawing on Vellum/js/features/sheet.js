@@ -8,7 +8,9 @@
     ['mylar', 'Mylar'],
     ['trace', 'Trace'],
   ];
+  // -1: as wide as suits the sheet, which is what a sheet has until one is chosen.
   const GRID = [
+    [-1, 'To suit'],
     [0, 'None'],
     [1, '1"'],
     [3, '3"'],
@@ -61,9 +63,9 @@
         kind: 'choice',
         id: 'grid',
         name: 'Grid',
-        value: s.grid || 0,
+        value: typeof s.grid === 'number' ? s.grid : -1,
         choices: GRID.map(([id, name]) => ({ id, name })),
-        set: (v) => set('Grid', { grid: v || null }),
+        set: (v) => set('Grid', { grid: v < 0 ? null : v }),
       }),
       V.sheets.kindOf(s).view
         ? ui.control({

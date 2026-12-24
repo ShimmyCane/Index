@@ -162,7 +162,7 @@
   }
 
   // paper: spacing on paper at 3/32" text, for a pattern that is only a texture; real: its true size in inches.
-  // fine: its smallest gap, in spacings: closer than 2.5 pixels it is shown as a tone.
+  // fine: its smallest gap, in spacings: closer than 1.6 pixels it is shown as a tone.
   const LIST = [
     { id: 'gypsum', name: 'Diagonal', group: 'Lines', paper: 0.2, draw: (q, s) => rows(q, -45, s) },
     { id: 'cross', name: 'Crosshatch', group: 'Lines', paper: 0.2, draw: (q, s) => { rows(q, -45, s); rows(q, 45, s); } },
@@ -223,7 +223,7 @@
   const edge = (it) => (it.bare ? [] : [{ k: 'path', pts: it.pts, closed: true, width: 2 }]);
   function prims(it, px) {
     const p = of(it.pattern);
-    if (px && p.tone === undefined && !p.still && spacingOf(it) * (p.fine || 1) / px < 2.5) return [flat(it, 0.2)].concat(edge(it));
+    if (px && p.tone === undefined && !p.still && spacingOf(it) * (p.fine || 1) / px < 1.6) return [flat(it, 0.2)].concat(edge(it));
     let had = kept.get(it);
     if (!had) { had = fill(it).concat(edge(it)); kept.set(it, had); }
     return had;

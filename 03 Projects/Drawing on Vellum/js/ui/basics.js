@@ -47,6 +47,7 @@
     ['edit', 'Pick and change'],
     ['item', 'What you picked'],
     ['sheet', 'Sheets'],
+    ['insert', 'Put on a sheet'],
     ['print', 'Prints'],
     ['model', 'Model and cuts'],
     ['ai', 'Talk and AI'],
@@ -82,7 +83,11 @@
       V.commands
         .tools()
         .map((t) => thing(app, `tool:${t.id}`))
-        .concat(V.commands.list().map((c) => thing(app, c.id))),
+        .concat(
+          V.commands
+            .list()
+            .map((c) => thing(app, c.id))
+        ),
     groupName: (g) => (GROUPS.find((q) => q[0] === g) || [g, 'Other'])[1],
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -11,7 +11,7 @@
   const WIDE = { ' ': 0.39, i: 0.32, j: 0.33, l: 0.32, I: 0.4, f: 0.42, t: 0.42, r: 0.5, m: 1.2, w: 1.02, M: 1.18, W: 1.36, '-': 0.48, "'": 0.3, '"': 0.52, '.': 0.39, ',': 0.39,
     ':': 0.39, ';': 0.39, '/': 0.42, '(': 0.48, ')': 0.48, 1: 0.78, '@': 1.4 };
   const letter = (c) => WIDE[c] || (/[A-Z&]/.test(c) ? 0.96 : /[a-z0-9]/.test(c) ? 0.78 : /[\u3000-\uffff]/.test(c) ? 1.39 : 0.82);
-  const wide = (text, h, bold) => Array.from(text).reduce((n, c) => n + letter(c), 0) * h * (bold ? 1.07 : 1);
+  const wide = (text, h, bold) => Array.from(text).reduce((n, c) => n + letter(c), 0) * h * (bold ? 1.13 : 1.06);
   function wrap(text, width, h, bold) {
     const out = [];
     for (const para of String(text === undefined || text === null ? '' : text).split('\n')) {
@@ -32,7 +32,8 @@
   const alignOf = (it) => ({ center: 'middle', middle: 'middle', right: 'end', end: 'end' }[it.align] || 'start');
   // { lines, box: [u0, v0, u1, v1], width, leader: the whole run from the tip to the words, or null }
   function words(it) {
-    const h = it.h || 1, lines = wrap(it.text, it.width, h, it.bold), width = it.width || Math.max(h, ...lines.map((l) => wide(l, h, it.bold)));
+    const h = it.h || 1, said = it.caps ? String(it.text || '').toUpperCase() : it.text, lines = wrap(said, it.width, h, it.bold),
+      width = it.width || Math.max(h, ...lines.map((l) => wide(l, h, it.bold)));
     const [u, v] = it.at, high = h * (1 + LINE * (lines.length - 1)), box = [u, v, u + width, v + high];
     if (!it.leader || !it.leader.length) return { lines, box, width, leader: null };
     const last = it.leader[it.leader.length - 1], left = last[0] < u + width / 2;      // from the left it meets the first line; from the right, the last
@@ -46,7 +47,7 @@
   function textPrims(it) {
     const h = it.h || 1, w = words(it), align = alignOf(it), u = it.at[0] + (align === 'middle' ? w.width / 2 : align === 'end' ? w.width : 0), out = [];
     w.lines.forEach((text, i) => { if (text.trim()) out.push({ k: 'text', at: [u, it.at[1] + h + i * LINE * h], text, h, align, angle: 0, bold: !!it.bold }); });
-    if (w.leader) out.push({ k: 'path', pts: w.leader }, arrow(w.leader[0], w.leader[1], h));
+    if (w.leader) out.push({ k: 'path', pts: w.leader, width: 0.6 }, arrow(w.leader[0], w.leader[1], h));
     return out;
   }
 
@@ -84,14 +85,12 @@
   function dimPrims(d) {
     const h = d.h || 1, text = reads(d);
     if (d.mode === 'angular') return anglePrims(d, h, text);
-    const [A, B] = dimLine(d), way = G.unit(G.sub(B, A)), turn = upright(Math.atan2(way[1], way[0])), up = [Math.sin(turn), -Math.cos(turn)],
-      run = [Math.cos(turn), Math.sin(turn)];
-    const long = G.dist(A, B), w = wide(text, h), tight = w > long - h * 0.6, right = G.dot(G.sub(B, A), run) >= 0 ? B : A;
-    const past = tight ? h * 0.9 + w : h * 0.6, ends = right === B ? [h * 0.6, past] : [past, h * 0.6];      // no room between the ticks: the words go beside them
-    const at = tight ? G.add(right, G.add(G.mul(run, h * 0.9), G.mul(up, h * 0.45))) : G.add(G.mid(A, B), G.mul(up, h * 0.45));
+    const [A, B] = dimLine(d), way = G.unit(G.sub(B, A)), turn = upright(Math.atan2(way[1], way[0])), up = [Math.sin(turn), -Math.cos(turn)];
+    const long = G.dist(A, B), w = wide(text, h), tight = w > long - h * 0.6;
+    const over = h * 0.6, at = G.add(G.mid(A, B), G.mul(up, h * (tight ? 1.75 : 0.45)));      // no room between the ticks: the words stand higher, clear of the next ones
     return extension(d.a, A, h).concat(extension(d.b, B, h), [
-      { k: 'path', pts: [G.sub(A, G.mul(way, ends[0])), G.add(B, G.mul(way, ends[1]))], width: 0.7 }, tick(A, way, h), tick(B, way, h),
-      { k: 'text', at, text, h, align: tight ? 'start' : 'middle', angle: turn }]);
+      { k: 'path', pts: [G.sub(A, G.mul(way, over)), G.add(B, G.mul(way, over))], width: 0.7 }, tick(A, way, h), tick(B, way, h),
+      { k: 'text', at, text, h, align: 'middle', angle: turn }]);
   }
   function anglePrims(d, h, text) {
     const q = dimArc(d), out = [], mid = (q.from + q.to) / 2, way = [Math.cos(mid), Math.sin(mid)], turn = upright(mid + Math.PI / 2), up = [Math.sin(turn), -Math.cos(turn)];
@@ -126,6 +125,8 @@
     for (const c of bubbles(it)) {
       out.push({ k: 'path', pts: [G.add(c, G.mul(look, r * 1.75)), G.add(c, G.mul(d, r * 1.1)), G.add(c, G.mul(d, -r * 1.1))], closed: true, fill: true });
       out.push({ k: 'arc', c, r, from: 0, to: G.TAU, fill: '#fffefa', width: 1.4 });
+      if (it.label) { const n = Math.min(h * 1.15, r * 1.5 / wide(it.label, 1, true));
+        out.push({ k: 'text', at: [c[0], c[1] + n / 2], text: it.label, h: n, align: 'middle', angle: 0, bold: true }); }
     }
     return out;
   }

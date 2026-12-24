@@ -112,7 +112,7 @@
   };
 
   // ---------- the two that everything needs; the rest are in core/drafting.js -------------------------------
-  // A drawn line: { pts: [[u, v, pressure]], pen, at (ms), take }.
+  // A drawn line: { pts: [[u, v, pressure]], pen, at (ms), take, straight (its corners are not rounded) }.
   V.items.kind('ink', {
     name: 'Line drawn by hand', layer: 'V-SKETCH',
     points: (it) => it.pts, map: (it, at) => ({ pts: it.pts.map(at) }),

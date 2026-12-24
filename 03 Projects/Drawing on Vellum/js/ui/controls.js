@@ -2,7 +2,7 @@
    all show options with this, so a tool only says what can be chosen.
 
    { kind: 'choice' | 'colour' | 'number' | 'length' | 'text' | 'toggle' | 'button' | 'slider', id, name, value, choices, set, run,
-     min, max, step, unit, icon, say, off }      choices: [{ id, name, icon, color }], or plain words. */
+     min, max, step, marks, unit, icon, say, off }      choices: [{ id, name, icon, color }], or plain words. */
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
@@ -170,7 +170,10 @@
             give(o, Number(box.value));
           },
         });
-        return label(o, h('span', { class: 'range' }, box, out));
+        const lo = Number(box.min),
+          part = (v) => (v - lo) / (Number(box.max) - lo || 1); // marks: values to point out along the track
+        const ticks = (o.marks || []).map((v) => h('i', { style: { '--at': part(v) } }));
+        return label(o, h('span', { class: 'range' }, h('span', { class: 'track' }, box, ...ticks), out));
       },
     };
     return (o) => (KIND[o.kind] || KIND.button)(o);

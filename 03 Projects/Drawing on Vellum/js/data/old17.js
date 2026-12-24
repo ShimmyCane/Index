@@ -3,6 +3,15 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
+  // A shortcut of 1.7.0, and the command or tool that does it now. The others are kept with the profile, unused.
+  const SHORTCUTS = Object.assign({
+    'tool:hand': 'tool:move', 'tool:scale': 'tool:measure', 'do:talk': 'talk', 'do:undo': 'app.undo', 'do:redo': 'app.redo',
+    'do:fit': 'look.fit', 'do:zoomin': 'look.in', 'do:zoomout': 'look.out',
+    'do:full': 'look.full', 'do:next': 'sheet.next', 'do:prev': 'sheet.previous', 'do:newsheet': 'sheet.new', 'do:chest': 'app.tools',
+    'do:insert': 'picture.insert', 'do:settings': 'app.settings', 'do:keys': 'app.keys', 'do:help': 'app.help', 'do:fold': 'sheet.fold', 'do:flip': 'tool:shade',
+  }, Object.fromEntries(
+    ['pencil', 'erase', 'hb', 'h2', 'b2', 'fine', 'bold', 'marker', 'select', 'cpen', 'text', 'dim', 'hatch', 'lens', 'shield'].map((t) => [`tool:${t}`, `tool:${t}`]),
+  ));
   // o: { data, device, cloud, old }
   V.createOld = function (o) {
     const { data, device, cloud, old } = o;
@@ -45,8 +54,8 @@
         out.brought.push(words(c));
         await keep(it.records.media);
       }
-      const now = V.import17.commandIds ? V.import17.commandIds() : {}, had = new Set(data.keys.list().map((k) => k.id));
-      for (const k of V.import17.profiles(got.keys, now)) if (!had.has(k.id) && out.brought.length) await data.keys.save(k);
+      const had = new Set(data.keys.list().map((k) => k.id));
+      for (const k of V.import17.profiles(got.keys, SHORTCUTS)) if (!had.has(k.id) && out.brought.length) await data.keys.save(k);
       return out;
     }
     // 1.7.0's files that are on this device come along, so they are here even if 1.7.0's own copies are cleared.

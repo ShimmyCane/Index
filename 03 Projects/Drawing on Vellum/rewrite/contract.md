@@ -37,7 +37,7 @@ Ids: `V.uid('s')`. Units: inches. On a sheet `u` goes right and `v` goes **down*
 | `wear` | `{ rubbed, moved, ghosts: [[[u, v]...]] }` |
 | `scaled` (percent), `note`, `definedBy` | As named |
 
-**Item:** `{ id, sheet, kind, z, ... }`. Kinds: `ink`, `picture` (in `core/items.js`); `line {a,b}`, `poly {pts,closed}`, `rect {at,w,h,angle}`, `circle {c,r}`, `arc {c,r,from,to}`, `text {at,text,h,width,align,leader:[[u,v]...],bold}`, `dim {mode:'ortho'|'aligned'|'angular',orient,a,b,at,vertex,h}`, `hatch {pts,pattern,angle,spacing,weight,bare}`, `measure {a,b}`, `cutline {a,b,flip,section}` (in `core/drafting.js`). `back: true` marks shading on the back. `leader` runs from the tip to the words.
+**Item:** `{ id, sheet, kind, z, ... }`. Kinds: `ink` (`straight`: corners are kept), `picture` (in `core/items.js`); `line {a,b}`, `poly {pts,closed}`, `rect {at,w,h,angle}`, `circle {c,r}`, `arc {c,r,from,to}`, `text {at,text,h,width,align,leader:[[u,v]...],bold,caps}` (h is the height of a capital, `caps` shows it in capitals), `dim {mode:'ortho'|'aligned'|'angular',orient,a,b,at,vertex,h}`, `hatch {pts,pattern,angle,spacing,weight,bare}`, `measure {a,b}`, `cutline {a,b,flip,section}` (in `core/drafting.js`). `back: true` marks shading on the back. `leader` runs from the tip to the words.
 
 **Media:** `{ id, sheet, kind: 'picture'|'page'|'recording', mime, path, sent }`, the file under `id` on the device and at `path` in the bucket. A print page has three: `<page>-t` (320 px), `<page>-s` (1200), `<page>` (up to 4500). `shared: true`: the file belongs to 1.7.0 too, so it is never deleted.
 
@@ -70,6 +70,8 @@ Ids: `V.uid('s')`. Units: inches. On a sheet `u` goes right and `v` goes **down*
 - `paintItem(ctx, item, { win, box, px })`, `picture(sheet, width)` → canvas (for lists and find).
 - Turns pointers into gestures for the tool in hand: see `tools/tool.js`. Pan, pinch, wheel, dragging a sheet by its bar, tap to choose a sheet, double tap to come close are the board's own.
 - Paints: table, paper (with wear), model under a drawing, items, live copies, lenses, prints, 3-D stills, a feature's `paint` hooks `under(ctx, sheet, how)`, `over(ctx, sheet, how)`, `table(ctx, how)`.
+
+**Added while building.** `app.board`: `paintSheet(ctx, sheet, box, { win, bare, behind })`. three.js loads when a 3-D view first needs it. A feature may also have: `paint.stamp(sheet)` (a key that changes when what it paints does), `onto(app, sheet, p)` (a touch here belongs on another sheet, as in an open bubble), `grab(app, p, { sheet, part, touch, pen, tool })` (takes the gesture before anything else), `twice(app, sheet, at)` (a double tap). `session.mode` is null, `'talking'`, `'window'` or `'snip'`. `app.data`: `startOver`, `openExample`, `examples`, `add`, `exists`, `from17.list/bring`, `ready()`, `on('ready')`. `app.ui`: `room()`, `pop`, `copy`, `pref`, `keep`, `phone`, `control`. A tool's `key(app, e)` is asked before any shortcut.
 
 ### A tool (C), `tools/tool.js`
 ```js

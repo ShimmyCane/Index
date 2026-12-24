@@ -33,9 +33,9 @@ test('a straight dimension turned a quarter runs the other way and says the same
   assert.strictEqual(A.orientOf([0, 0], [30, 4], [40, 2]), 'v');
   assert.strictEqual(A.reads(Object.assign({}, ALL.dim, { text: '<> clear' })), '2\'-6" clear');
 });
-test('the words of a dimension that is too short for them go beside it', () => {
+test('the words of a dimension that is too short for them stand higher, clear of the next one', () => {
   const words = (b) => I.prims({ kind: 'dim', mode: 'ortho', orient: 'h', a: [0, 0], b, at: [0, -3], h: 1 }).find((q) => q.k === 'text');
-  assert.strictEqual(words([30, 0]).align, 'middle'); assert.strictEqual(words([1.5, 0]).align, 'start'); assert.ok(words([1.5, 0]).at[0] > 1.5); assert.ok(words([-1.5, 0]).at[0] > 0);
+  assert.strictEqual(words([30, 0]).align, 'middle'); assert.strictEqual(words([1.5, 0]).at[0], 0.75); assert.ok(words([1.5, 0]).at[1] < words([30, 0]).at[1] - 1);
 });
 test('words keep their case and lines, wrap to a width, and their leader stays on', () => {
   const lines = A.wrap('Weep holes\nat 32" o.c.', 0, 1); assert.deepStrictEqual(lines, ['Weep holes', 'at 32" o.c.']);

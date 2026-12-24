@@ -212,6 +212,7 @@
     clock: 'history',
     accept: 'check',
     reject: 'close',
+    rename: 'text',
     bubble: 'lens',
     bars: 'usage',
     list: 'sheets',

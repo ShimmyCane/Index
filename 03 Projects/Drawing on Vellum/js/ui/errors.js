@@ -19,9 +19,15 @@
       box = h('section', { id: 'errors', 'aria-label': 'Errors', hidden: true });
     let on = false;
     root.document.body.append(box);
+    // Everything else on the page stands on the list, so it covers nothing (--low in css/ui.css).
+    const stand = () => root.document.documentElement.style.setProperty('--low', `${box.offsetHeight}px`);
+    root.addEventListener('resize', stand);
     function paint() {
       box.hidden = !on;
-      if (!on) return;
+      if (on) fill();
+      stand();
+    }
+    function fill() {
       const time = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       const rows = list
         .slice()

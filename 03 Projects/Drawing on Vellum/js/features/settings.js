@@ -166,7 +166,8 @@
       ui.phone()
         ? null
         : flip(app, 'finger', 'Draw with a finger', !root.matchMedia('(any-pointer: fine)').matches, 'Off: a finger moves the table and only the Pencil draws.', 'pencil'),
-      flip(app, 'proposals', 'Show proposals in red', true, 'Parts the AI proposes show in red until you accept them.', 'ai'),
+      flip(app, 'proposals', 'Show proposals in red', false, 
+        'Parts the AI proposes show in their own colours, with a red edge while the AI panel is open. This fills them red until you accept them.', 'ai'),
     ];
   }
   function account(app) {
@@ -190,7 +191,7 @@
     const { ui } = app,
       h = ui.el,
       had = ['app.sheets', 'sheet.previous', 'sheet.next', 'talk', 'note.new', 'app.settings', 'app.find', 'app.help', 'app.welcome', 'app.signin'];
-    const list = V.commands.list().filter((c) => c.phone && !had.includes(c.id) && !c.on),
+    const list = V.commands.list().filter((c) => c.phone && !had.includes(c.id) && !c.on && c.group !== 'file'),
       panels = V.commands.features().filter((f) => f.panel && ['projects', 'talk', 'usage'].includes(f.id));
     return h(
       'div',

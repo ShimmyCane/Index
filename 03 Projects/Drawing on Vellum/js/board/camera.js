@@ -73,7 +73,9 @@
       const by = near((s.y + S.BAR - c.y) * c.zoom);
       return { x, y: by, w, h, bar: 0, folded, body: { x, y: by, w, h } };
     }
-    return { x, y, w, h: bar + h, bar, folded, body: { x, y: y + bar, w, h } };
+    // From far away the bar stays readable: it then lies over the top of the drawing, and pushes nothing down.
+    const top = folded ? bar : near(S.BAR * c.zoom);
+    return { x, y, w, h: top + h, bar, folded, body: { x, y: y + top, w, h } };
   }
   const seen = (f, size) => f.x < size.w && f.y < size.h && f.x + f.w > 0 && f.y + f.h > 0;
   // The fold arrow, at the right of the bar. None on a very small sheet.
