@@ -42,21 +42,55 @@
     var loaded = build();
     return Promise.all([loaded, Promise.race([wake(), new Promise(function (ok) { setTimeout(ok, 700); })])]);
   }
-  function note(midi, when) {
+  // Puts one note into a context (the speakers, or a file being made) and returns its source.
+  function put(into, out, midi, t) {
     var keys = Object.keys(buffers).map(Number);
-    if (!keys.length) return;
     var k = keys.reduce(function (a, b) { return Math.abs(b - midi) < Math.abs(a - midi) ? b : a; });
-    var s = ctx.createBufferSource(), g = ctx.createGain(), t = when || ctx.currentTime + 0.02;
+    var s = into.createBufferSource(), g = into.createGain();
     s.buffer = buffers[k]; s.playbackRate.value = Math.pow(2, (midi - k) / 12);
     g.gain.setValueAtTime(0.9, t); g.gain.setTargetAtTime(0.0001, t + 1.1, 0.3);
-    s.connect(g); g.connect(master); s.start(t); s.stop(t + 2.8);
+    s.connect(g); g.connect(out); s.start(t); s.stop(t + 2.8);
+    return s;
+  }
+  function note(midi, when) {
+    if (!Object.keys(buffers).length) return;
+    var s = put(ctx, master, midi, when || ctx.currentTime + 0.02);
     live.push(s);
     s.onended = function () { live = live.filter(function (x) { return x !== s; }); };
   }
+  // A mono 16-bit WAV file of the samples, turned up so the loudest moment is nearly full.
+  function wav(samples, rate) {
+    var n = samples.length, view = new DataView(new ArrayBuffer(44 + n * 2)), peak = 0, i;
+    function text(at, s) { for (var j = 0; j < s.length; j++) view.setUint8(at + j, s.charCodeAt(j)); }
+    for (i = 0; i < n; i++) peak = Math.max(peak, Math.abs(samples[i]));
+    var gain = peak ? 0.9 / peak : 1;
+    text(0, 'RIFF'); view.setUint32(4, 36 + n * 2, true); text(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    text(36, 'data'); view.setUint32(40, n * 2, true);
+    for (i = 0; i < n; i++) view.setInt16(44 + i * 2, Math.round(samples[i] * gain * 32767), true);
+    return new Blob([view.buffer], { type: 'audio/wav' });
+  }
+  // beats: a list of lists of midi numbers, `gap` seconds apart. Resolves to the sound file.
+  function record(beats, gap) {
+    return build().then(function () {
+      var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, rate = 44100;
+      if (!OC) throw new Error('This browser cannot make a sound file.');
+      var off = new OC(1, Math.ceil((0.1 + (beats.length - 1) * gap + 2.6) * rate), rate);
+      var comp = off.createDynamicsCompressor(), level = off.createGain();
+      level.gain.value = 0.8; level.connect(comp); comp.connect(off.destination);
+      beats.forEach(function (notes, i) { notes.forEach(function (m) { put(off, level, m, 0.1 + i * gap); }); });
+      return new Promise(function (ok, no) {
+        off.oncomplete = function (e) { ok(wav(e.renderedBuffer.getChannelData(0), rate)); };
+        var p = off.startRendering(); if (p && p.catch) p.catch(no);
+      });
+    });
+  }
+
   function stopAll() { live.forEach(function (s) { try { s.stop(); } catch (e) { /* already over */ } }); live = []; }
 
   window.FSKSound = {
-    build: build, wake: wake, start: start, note: note, stopAll: stopAll,
+    build: build, wake: wake, start: start, note: note, stopAll: stopAll, record: record,
     onError: function (fn) { report = fn; },
     status: function () { return { state: ctx ? ctx.state : 'none', loaded: Object.keys(buffers).length, playback: !!navigator.audioSession && navigator.audioSession.type === 'playback' }; },
     now: function () { return ctx ? ctx.currentTime : 0; },

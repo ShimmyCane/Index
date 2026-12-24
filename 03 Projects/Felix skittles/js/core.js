@@ -245,6 +245,35 @@
     return { candies: out, d: 2 * Math.sqrt(typical / Math.PI) / w };
   }
 
+  // ---- a tune as short text, for a link. Beats are lists of midi numbers; an empty list is a rest.
+  // "110-o.sv._.o": speed, then one group per beat. Each character is a note (midi 36 upward), _ is a rest.
+  var CODE = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  var MAX_BEATS = 600;
+  function encodeTune(beats, tempo) {
+    var end = beats.length;
+    while (end && !beats[end - 1].length) end--;   // rests at the end say nothing
+    return tempo + '-' + beats.slice(0, Math.min(end, MAX_BEATS)).map(function (notes) {
+      return notes.length ? notes.map(function (m) { return CODE.charAt(m - 36); }).join('') : '_';
+    }).join('.');
+  }
+  // Anyone can type a link, so anything odd gives null.
+  function decodeTune(text) {
+    var m = /^(\d{2,3})-([0-9A-Za-z_.]+)$/.exec(text || '');
+    if (!m || +m[1] < 40 || +m[1] > 240) return null;
+    var groups = m[2].split('.');
+    if (groups.length > MAX_BEATS || !groups.every(function (g) { return /^(_|[0-9A-Za-z]{1,8})$/.test(g); })) return null;
+    var beats = groups.map(function (g) { return g === '_' ? [] : g.split('').map(function (c) { return 36 + CODE.indexOf(c); }); });
+    if (!beats.every(function (b) { return b.every(function (n) { return n <= 84; }); })) return null;
+    return { tempo: +m[1], beats: beats };
+  }
+  // How to show a note that did not come from a candy: the mode's colour for it, if it has one.
+  var NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  function noteOf(midi, mode) {
+    var colour = mode === 'shapes' ? 'any' : MODES[mode || 'skittles'].colours.filter(function (id) { return stepOf(id, mode || 'skittles') % 12 === midi % 12; })[0];
+    var letter = NAMES[midi % 12];
+    return { midi: midi, colour: colour || 'any', letter: letter, mark: midi < 60 ? '▾' : midi >= 72 ? '▴' : '', name: letter + (Math.floor(midi / 12) - 1) };
+  }
+
   function read(data, w, h, mode) { return mode === 'shapes' ? findShapes(data, w, h) : findCandies(data, w, h, null, mode); }
 
   // Where middle C sits: the height of the red candy, or of the other candy when there is no red.
@@ -279,7 +308,7 @@
     return { lineY: lineY, beats: cols.map(function (c) { return c.notes.sort(function (a, b) { return a.midi - b.midi; }); }) };
   }
 
-  var api = { COLOURS: COLOURS, BY_ID: BY_ID, hsv: hsv, colourOf: colourOf, warmLimit: warmLimit, findCandies: findCandies, findShapes: findShapes, read: read, MODES: MODES, stepOf: stepOf, LETTER: LETTER, middleLine: middleLine, arrange: arrange };
+  var api = { COLOURS: COLOURS, BY_ID: BY_ID, hsv: hsv, colourOf: colourOf, warmLimit: warmLimit, findCandies: findCandies, findShapes: findShapes, read: read, encodeTune: encodeTune, decodeTune: decodeTune, noteOf: noteOf, MODES: MODES, stepOf: stepOf, LETTER: LETTER, middleLine: middleLine, arrange: arrange };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FSK = api;
 })(this);
