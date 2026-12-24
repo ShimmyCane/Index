@@ -106,3 +106,9 @@ The owner asked for a section detail to be traced from a picture underlay with t
 ## 1.7.0 (2026-12-24)
 - A PDF becomes a print set: solid pages, flipped as JPEGs, trace per page, pages pulled out as underlays. The owner wants the app to stay light.
 - Added in the same version: PDFs over 10 pages split into stacks of 10; ✂ Snip lifts single details; three picture sizes keep a full table quick. Untried: a real 100 MB set on an iPad.
+
+## Dropbox and Box (branch vellum-dropbox-box-keys, 2026-12-24)
+- **Asked:** set up Dropbox and Box keys so large PDFs come straight in (todo.md).
+- **Built:** `js/sources.js` and `js/storage_keys.js`. The Dropbox Chooser needs only the public App key; the buttons (📦 in Insert and the Sheet panel) stay hidden until it is filled in. `tests/test_sources.js`.
+- **Box:** Box has no PKCE, so its Client Secret must sit on a server. The plan is a Supabase Edge Function holding `BOX_CLIENT_SECRET`. Not built; waiting on the owner.
+- **Never:** an App secret or Client Secret in this public repo.

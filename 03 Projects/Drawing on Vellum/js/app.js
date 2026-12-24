@@ -2743,6 +2743,7 @@
       select: (s) => { state.active = s.id; panels(); draw(); },
       redraw: (s) => { cache.delete(s.id); panels(); draw(); },
     });
+    V.createSources({ importPdf: (f) => prints.importPdf(f), toast, fail, buttons: [$('#insertDropbox'), $('#printDropbox')] });
     ins = V.createInserts(geo);
     ins.attach({
       library: V.createLibrary ? V.createLibrary({ cloud, signedIn: () => cloud.signedIn(), insertDetail: ins.insertDetail, insertPicture: ins.insertPicture, toast }) : null,

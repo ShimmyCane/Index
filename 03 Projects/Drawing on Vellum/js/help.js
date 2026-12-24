@@ -152,6 +152,8 @@
     ['#redProps', 'Proposals in red', 'Marks what you have not accepted yet. Off, everything has its own colour.'],
     ['#printOpen', 'Import PDF', 'A PDF becomes a stack of prints on the table.'],
     ['#insertPdf', 'PDF prints', 'A PDF becomes a stack of prints on the table.'],
+    ['#insertDropbox', 'PDF from Dropbox', 'Pick a PDF in your Dropbox; it becomes a stack of prints, like Import PDF.'],
+    ['#printDropbox', 'From Dropbox', 'Pick a PDF in your Dropbox; it becomes a stack of prints, like Import PDF.'],
     ['#printSlide', 'Flip through', 'Slide to flip the pages. ◀ ▶ go one at a time.'],
     ['#printSnip', 'Snip', 'Drag a box around a detail; it goes on the table on its own.'],
     ['#printTrace', 'Trace', 'Lays trace over this page to mark it up. It shows only with this page.'],

@@ -254,6 +254,7 @@ Architecture project, owner only through `public.platform_is_owner()`, `anon` re
 | `tools/look.js`, `tools/test_all.sh`, `tools/bump_version.js` | Pictures of a model; every test; the before-merge steps |
 | `research/`, `planning/` | Notes on construction; planning folders for wood and CMU |
 | `js/prints.js`, `vendor/pdfjs/` | PDF print sets: import, flip, trace, snip, pull a page |
+| `js/sources.js`, `js/storage_keys.js` | 📦 PDF from Dropbox (the Chooser), shown only once a Dropbox App key is filled in. The keys file holds public ids only; `js/storage_keys.local.js` and `.env` are git-ignored. Box waits for a server step for its secret |
 | `js/lens.js` | Where a detail shows in its bubble (pure) |
 | `js/shield.js` | The erasing shield on a sheet |
 | `js/help.js`, `css/help.css` | Tutorial mode and every ⓘ's words |

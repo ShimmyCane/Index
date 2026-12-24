@@ -1,0 +1,5 @@
+# Keys and secrets stay on the device that uses them. js/storage_keys.js holds only public ids.
+js/storage_keys.local.js
+.env
+.env.*
+!.env.example

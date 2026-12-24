@@ -83,6 +83,7 @@
     <button type="button" id="insertDetail" role="menuitem">📐 Sketch detail</button>
     <button type="button" id="insertSplat" role="menuitem">🌀 Splat</button>
     <button type="button" id="insertPdf" role="menuitem">📑 PDF prints</button>
+    <button type="button" id="insertDropbox" role="menuitem" hidden>📦 PDF from Dropbox</button>
     <button type="button" id="insertUnder" role="menuitem">🧾 Underlay (a picture under this sheet)</button>
   </div>
   <input type="file" id="insertFile" accept="image/*" multiple hidden>
@@ -187,7 +188,7 @@
         <p id="scaledNote" class="quiet small"></p>
         <div class="row"><button id="liveCopy" type="button" title="A second sheet that shows this one as you draw it">⧉ Live copy (underlay)</button></div>
         <label class="check"><input id="underlay" type="checkbox"> Show the model under this drawing</label>
-        <div class="row"><button id="newPlanCut" type="button">＋ Plan cut</button><button id="newSection" type="button">＋ Section</button><button id="printOpen" type="button">📑 Import PDF</button></div>
+        <div class="row"><button id="newPlanCut" type="button">＋ Plan cut</button><button id="newSection" type="button">＋ Section</button><button id="printOpen" type="button">📑 Import PDF</button><button id="printDropbox" type="button" hidden>📦 From Dropbox</button></div>
         <div id="cutBox" hidden>
           <h4>✂ Cut and view depth</h4>
           <div id="lookRow"><label for="look">Looking</label><select id="look"><option value="north">North (up the plan)</option><option value="south">South (down the plan)</option><option value="east">East (right on the plan)</option><option value="west">West (left on the plan)</option></select></div>
@@ -354,6 +355,8 @@
   <script src="js/help.js?b=1.7.0"></script>
   <script src="js/keys.js?b=1.7.0"></script>
   <script src="js/prints.js?b=1.7.0"></script>
+  <script src="js/storage_keys.js?b=1.7.0"></script>
+  <script src="js/sources.js?b=1.7.0"></script>
   <script src="js/app.js?b=1.7.0"></script>
 </body>
 </html>
