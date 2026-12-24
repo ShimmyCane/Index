@@ -7,6 +7,7 @@
 - **Building the model from sheets:** `AI_BUILD.md` ("build my Vellum sheets", or a pasted **Copy for AI** block)
 - **Tests:** `tools/test_all.sh` (`--logic` for the quick ones). `smoke_detail.js` also needs the `quick-detail` repo checked out
 - **Scripts:** `tools/bump_version.js <version> <#tint> "what changed"`; `tools/look.js ops.json <dir>` (pictures of a model, cut and whole); `tools/cmu_wall.js` and `tools/stud_wall.js` (walls as operations)
+- **Print sets:** `js/prints.js`; a page's trace is a sheet with `rect.leaf`, hidden when its page is not up (`V.prints.visible`)
 - **Construction:** `research/07_wood_construction`, `research/08_cmu_construction`; the owner's planning in `planning/wood`, `planning/cmu`
 - **V0.12:** `v0.12/` is a frozen copy of 0.12.0 on the same saved data. Never edit it. Newer builds only add fields to a sheet; `node tests/smoke_v012.js` checks both ways.
 - **A sheet's new parts** (back, wear, paper, test) live in `rect`; the table in `schematic.md`. Shading, ghosts and tests are never linework and never go to the AI.

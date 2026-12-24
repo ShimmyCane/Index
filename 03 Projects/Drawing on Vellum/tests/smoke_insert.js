@@ -154,7 +154,7 @@ async function run(browser, [width, height], fake) {
   // The Insert menu: five choices, each 48 px or taller; Escape closes it; the tools do not run under the gear.
   await p.click('#chestOpen'); await p.click('#insertOpen');
   const rows = await p.$$eval('#insertMenu button', (bs) => bs.map((b) => b.getBoundingClientRect().height));
-  assert.strictEqual(rows.length, 5, `${tag}: five menu choices`);
+  assert.strictEqual(rows.length, 6, `${tag}: six menu choices`);
   assert.ok(rows.every((h) => h >= 48), `${tag}: menu choices are 48 px or taller`);
   await shot(p, '0-menu');
   await p.keyboard.press('Escape');

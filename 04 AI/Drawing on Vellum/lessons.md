@@ -84,3 +84,12 @@
 - **Keep the user's own measurements.** A scale line already on a sheet is the anchor; new strokes go beside it, never over it.
 - **Back up before every write, and write against `updated_at`.** Every save in this session read the row first and sent the old timestamp, so a change made elsewhere would have been refused, not overwritten.
 - **A test render is not the app.** Renders use the app's painter, not the page. Say so, and ask the owner to check the sheet on the iPad.
+
+## 2026-12-24 (1.7.0, PDF print sets)
+- **Make the window follow from the page.** A print's window is worked out from the page and its scale, never stored by hand, so trace on any page stays put through flipping and resizing.
+- **Hide by rule, in one place.** Traces of other pages are filtered in the list of shown sheets, so painting, touch, stacks and the Sheets panel all agree.
+- **Draw on the solid thing and get the trace.** Asking for a button press first would lose the first line.
+- **Turn off script evaluation in pdf.js 3.11** (CVE-2024-4367).
+- **A snip is a one-page set.** It then gets trace, scale, saving, deleting and light drawing for free.
+- **Three picture sizes, chosen by screen pixels.** Draw prints straight from the decoded picture, with no canvas cache. 123 prints painted in about 9 ms in headless Chromium (not measured on an iPad).
+- **Read a big PDF through `PDFDataRangeTransport`** over `file.slice`, not one `arrayBuffer()`.

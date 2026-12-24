@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V = window.VL;
-  const BUILD = '1.6.0';
+  const BUILD = '1.7.0';
   const B = V.board, F = V.frame, { BAR } = B;     // panels on the board, in board units (js/board.js, js/frame.js)
   const LOD = { card: 240, live: 1000 };          // on-screen widths where the detail changes
   const $ = (s) => document.querySelector(s);
@@ -20,7 +20,7 @@
   let inside = null, modelOnly = false, quietUntil = 0;              // the sheet whose drawing is being moved in its frame; deleting without asking until then
   const versions = new Map(), stills = new Map();   // past models, and pictures of the 3-D views held on one
   const cache = new Map();                        // sheet id -> { card, preview } pictures
-  let cloud, view3d, ins = null;     // ins: pictures on a sheet (js/insert.js)
+  let cloud, view3d, prints = null, ins = null;     // ins: pictures on a sheet (js/insert.js)
   const anims = new Map(), madeFor = new Map(), MAX_ANIMS = 3;   // the animations open, by 3-D view: each has its own picture and panel
   let layers = null, bench = null, chest = null;  // flip and lift (js/layers.js), tests (js/bench.js), tools (js/chest.js)
   let table = null, lead = '', measured = null, measureTag = null;   // the table's edges now; the pencil or pen last picked, for the guides; what the scale reads, and where its tag is
@@ -35,7 +35,7 @@
   const sheetById = (id) => state.sheets.find((s) => s.id === id);
   const active = () => { const s = sheetById(state.active); return s && !V.sheetHidden(s) ? drawingOf(s) : undefined; };
   // Not archived, not deleted. A test is there only while the drawing it lies on is.
-  const shownSheets = () => { const all = V.shownSheets(state.sheets); return all.some((s) => s.rect.test) ? all.filter((s) => !s.rect.test || all.some((b) => b.id === s.rect.on)) : all; };
+  const shownSheets = () => { const all = V.prints.visible(V.shownSheets(state.sheets)); return all.some((s) => s.rect.test) ? all.filter((s) => !s.rect.test || all.some((b) => b.id === s.rect.on)) : all; };
   const papers = () => shownSheets().filter((s) => !s.rect.test);      // without the tests, which are worked from their own bar
   // A test is a film over a drawing: whatever is done to it is done to the drawing.
   function drawingOf(s) {
@@ -223,7 +223,7 @@
   let liveId = null;                              // the view sheet the live 3-D camera belongs to
   // What a sheet is, whether said, typed or picked. The latest one wins.
   function define(s, kind, how) {
-    if (!s || s.kind === 'view' || s.partial) return;
+    if (!s || s.kind === 'view' || s.partial || s.rect.set) return;
     const type = TYPES[kind] ? kind : '';
     if (type) kind = TYPES[type][0];
     const track = kind === 'track', was = isTrack(s), blank = !(s.strokes || []).length && !V.marks.any(s);
@@ -465,7 +465,7 @@
     const what = s.letter ? `sheet ${title(s)}` : s.name;
     const run = async () => {
       if (V.voice.current()) await record();
-      const films = s.rect.on ? [] : state.sheets.filter((q) => q.rect.test && q.rect.on === s.id);
+      const films = s.rect.on ? [] : state.sheets.filter((q) => (q.rect.test || (q.rect.leaf && !V.sheetDeleted(q))) && q.rect.on === s.id);
       await forget(V.wipe(s));                     // the database row says which were uploaded
       for (const q of films) { V.wipe(q); cache.delete(q.id); touch(q); }
       after(s);
@@ -474,7 +474,9 @@
       await saveNow();
     };
     if (Date.now() < quietUntil) { run().catch(fail); return; }
-    ask(`Delete ${what}? Its drawing, words and recordings are removed everywhere. This cannot be undone.`, run, true);
+    const traces = s.rect.set ? V.prints.traced(state.sheets, s).size : 0;
+    if (s.rect.set) ask(`Delete ${what}? All its pages${traces ? ` and the trace on ${traces} of them` : ''} are removed everywhere. This cannot be undone.`, run);
+    else ask(`Delete ${what}? Its drawing, words and recordings are removed everywhere. This cannot be undone.`, run, true);
   }
   // The open project was put away: go to another.
   async function leave() {
@@ -637,12 +639,12 @@
   // What it could be locked over: the panel it covers most.
   const under = (s) => B.ordered(papers()).reverse().filter((b) => O.target(shownSheets(), s, b) === b && B.overlaps(s, b))
     .sort((a, b) => Math.hypot(a.rect.x - s.rect.x, a.rect.y - s.rect.y) - Math.hypot(b.rect.x - s.rect.x, b.rect.y - s.rect.y))[0];
-  const canUnder = (s) => ['front', 'side', 'top'].includes(s.kind) && !s.partial;
+  const canUnder = (s) => ['front', 'side', 'top'].includes(s.kind) && !s.partial;      // a print set is a 'sketch', so never
   const canFlip = (s) => isDrawing(s) && !s.rect.test && !s.partial;
   // Which buttons there is room for, the first ones first.
   function chipsOf(s, r) {
     if (layers.backUp(s)) return ['flip'];             // turning a sheet over is in ⚙️; this is the way back
-    const want = ['fade', O.base(shownSheets(), s) || under(s) ? 'lock' : '', canUnder(s) ? 'under' : '', isDrawing(s) ? 'inside' : '', O.stack(shownSheets(), s).length > 1 ? 'lift' : ''].filter(Boolean);
+    const want = ['fade', O.base(shownSheets(), s) || under(s) ? 'lock' : '', canUnder(s) ? 'under' : '', isDrawing(s) && !s.rect.set ? 'inside' : '', O.stack(shownSheets(), s).length > 1 ? 'lift' : ''].filter(Boolean);
     return want.slice(0, Math.max(0, Math.floor((r.w - 210) / 50)));
   }
   function chips(s, at) {
@@ -828,7 +830,10 @@
   const toInches = (s, r, x, y) => [s.win.u0 + (x - r.body.x) * s.win.w / r.body.w, s.win.v0 + (y - r.body.y) * s.win.w / r.body.w];
   function fit(list) {
     if (max) { state.view = maxFit(maxSheet().rect); changed(false); return; }
-    if (list.length) fitBox(B.bounds(list));
+    if (!list.length) return;
+    const box = B.bounds(list);
+    if (list.some((s) => s.rect.set)) box.y1 += (box.y1 - box.y0) * 0.14;      // room under a print for its bar
+    fitBox(box);
   }
   function fitBox({ x0, y0, x1, y1 }) {
     const v = size();
@@ -860,6 +865,10 @@
     c.globalAlpha = opaque || film ? 1 : F.ink(s.rect);
     const w = worldOf(s);
     if (lv === 'paper') { /* the live 3-D goes on top */ }
+    else if (s.rect.set) {                          // a print: the page, and nothing is drawn on it
+      const inUseNow = lv === 'live' && !opaque && !!prints && !!prints.current() && prints.current().id === s.id;
+      if (prints) prints.paint(c, s, box, inUseNow);
+    }
     else if (s.kind === 'view') {
       if (view3d) {
         c.drawImage(stillOf(s, w, box.w * (c === ctx ? dpr : 1), opaque), box.x, box.y, box.w, box.h);
@@ -875,7 +884,7 @@
       c.globalAlpha = ink;
       V.look.ghosts(c, s, box);
       const under = !!s.rect.model;                  // the model shows under a drawing only when asked for
-      let lines = film ? [] : V.derive(under ? w.model : V.emptyModel(), s);              // a layer leaves the grid and axis names to the sheet below
+      let lines = film || s.rect.leaf ? [] : V.derive(under ? w.model : V.emptyModel(), s);              // a layer leaves the grid and axis names to the sheet below
       if (O.base(shownSheets(), s)) lines = lines.filter((p) => p.k !== 'grid' && p.k !== 'label');
       V.paintDrawing(c, lines, s.win, box, { level: lv, marked: redOf(w) });
       if (under && prefs.markProposed && w.ghostIds.size) V.paintDrawing(c, V.derive(w.ghost, s).filter((p) => w.ghostIds.has(p.id)), s.win, box, { level: lv, ghost: true });
@@ -1096,6 +1105,7 @@
       const film = !!s.rect.test, turn = film ? null : layers.turnOf(s);
       const lv = max || turn || carried.includes(s) || (film && mainStack.includes(s)) ? 'live' : level(s, r);         // maximized is always drawn from the lines, so it stays crisp
       if (lv !== 'card') near.add(s.id);
+      if (s.rect.set && s.rect.set.pages.length > 1 && !r.folded) V.look.pile(ctx, r.x, r.y, r.w, r.bar + r.h, z, Math.min(8, s.rect.set.pages.length - 1));      // thick with its pages
       const on = s.id === (max ? maxSheet().id : state.active);
       if (turn) { ctx.save(); ctx.translate(r.x + r.w / 2, 0); ctx.scale(turn.sx, 1); ctx.translate(-r.x - r.w / 2, 0); }
       if (!max && !film) {                          // every sheet has a small shadow; lifted, a deeper one
@@ -1106,6 +1116,7 @@
       let note = '';
       if (s.partial && lv === 'live' && !r.folded) fetchSheet(s);
       if (r.folded) { /* only its name: nothing is painted, built or fetched */ }
+      else if (s.rect.set && !s.partial && !turn) { if (prints) prints.paint(ctx, s, r.body, lv === 'live'); }      // straight from its picture: nothing cached
       else if (s.partial) {
         ctx.globalAlpha = s.rect.see ? 0.5 : 1;
         ctx.fillStyle = V.PAPER;
@@ -1176,7 +1187,7 @@
         ctx.fillStyle = on ? '#fffdf7' : '#2d2a26';
       }
       const film1 = O.stack(shownSheets(), s).find((q) => q.rect.test);
-      ctx.fillText(((turn && turn.back ? 'the back' : named(s)) + O.note(shownSheets(), s) + (s.rect.lenses || []).map((l) => sheetById(l.on)).filter((h) => h && !V.sheetHidden(h)).map((h) => ` · 🔍 on ${h.letter}`).join('') + (film1 ? ` · ${film1.name.toLowerCase()}` : '') + tag + (plays ? ` · 🎬 ${inst.track() ? inst.track().name : 'playing'}` : stale)).replace(/^ · /, ''), left, mid);
+      ctx.fillText(((turn && turn.back ? 'the back' : s.rect.set && prints ? prints.name(s) : named(s)) + O.note(shownSheets(), s) + (s.rect.lenses || []).map((l) => sheetById(l.on)).filter((h) => h && !V.sheetHidden(h)).map((h) => ` · 🔍 on ${h.letter}`).join('') + (film1 ? ` · ${film1.name.toLowerCase()}` : '') + tag + (plays ? ` · 🎬 ${inst.track() ? inst.track().name : 'playing'}` : stale)).replace(/^ · /, ''), left, mid);
       if (note) { ctx.textAlign = 'right'; ctx.fillText(note, r.x + r.w - control - room - 8 * z, mid); ctx.textAlign = 'left'; }
       ctx.restore();
       if (control) {
@@ -1198,6 +1209,8 @@
     if (cad) { cad.paint(ctx); cad.place(); }
     place3d(live3d);
     bench.place();
+    if (prints) prints.place(layers.any());
+    if (cache.size > 60) for (const id of cache.keys()) if (!seen.has(id)) cache.delete(id);      // a big table: keep only the pictures in view
     maxControls();
     for (const [id, inst] of anims) placeAnim(id, acting.get(id));
     acting.clear();
@@ -1551,6 +1564,13 @@
     if (test && O.stack(shownSheets(), h.sheet).includes(test) && bench.down(toInches(h.sheet, h.rect, x, y))) { gesture = { kind: 'dry', id: e.pointerId, s: h.sheet }; return; }
     if (!layers.any() && shield.down(e, x, y)) { gesture = null; return; }      // the plate or its handles (js/shield.js)
     const draws = e.pointerType === 'pen' || (e.pointerType === 'mouse' && e.button === 0) || (e.pointerType === 'touch' && prefs.fingerDraw && !penSeen);
+    let on = h;
+    if (on && !on.bar && on.sheet.rect.set && draws && tool !== 'hand' && tool !== 'erase' && !inside && !e.shiftKey && !on.sheet.partial && prints) {
+      prints.trace(on.sheet);                       // a print is solid: the line goes on trace over this page
+      on = hit(x, y);
+      if (!on || on.sheet.rect.set) return;
+      Object.assign(h, on);
+    }
     if (cad.picking() && !inside && !(e.shiftKey && e.pointerType === 'mouse')) {      // select, text, dimension, hatch (js/cadui.js)
       if (ins) ins.unpick();
       if (cad.down(e, x, y, h, draws)) { gesture = null; return; }
@@ -1771,6 +1791,7 @@
     for (const s of st.sheets.filter((x) => x.dirty && !x.partial && !V.sheetDeleted(x))) {
       const before = s.updated;
       if (ins) await ins.sync(s, cloud);             // pictures: uploads, and bucket files of removed ones (before the row goes)
+      if (prints) await prints.sync(s, cloud);       // the pages of a print set
       const r = row(s, st);
       await cloud.pushSheet(r);
       for (const k of s.takes.filter((x) => !x.sent)) {
@@ -1980,7 +2001,7 @@
     const drawing = !!s && isDrawing(s) && !s.partial;
     $('#sheetName').textContent = !s ? 'No sheet' : s.letter ? `Sheet ${title(s)}` : s.name;
     if (s && document.activeElement !== note) note.value = s.note || '';
-    for (const id of ['#note', '#define', '#grid', '#paper', '#flipSheet', '#testRain', '#testSag']) $(id).disabled = !drawing;
+    for (const id of ['#note', '#define', '#grid', '#paper', '#flipSheet', '#testRain', '#testSag']) $(id).disabled = !drawing || !!s.rect.set;
     if (drawing) $('#paper').value = V.look.paperOf(s);
     $('#liftSheets').disabled = !canLift();
     const label = $('#rename'), num = $('#number');
@@ -1988,7 +2009,7 @@
     if (document.activeElement !== label) label.value = !s ? '' : s.kind === 'view' || s.rect.named ? s.name : '';
     num.disabled = !s || !s.letter || !!s.partial;
     if (document.activeElement !== num) num.value = (s && s.letter) || '';
-    $('#liveCopy').disabled = !drawing;
+    $('#liveCopy').disabled = !drawing || !!s.rect.set;
     $('#scaledNote').textContent = drawing && s.rect.scaled && s.rect.scaled !== 100 ? `Rescaled to ${s.rect.scaled}% of how it was drawn.` : '';
     $('#underlay').disabled = !drawing || !canUnder(s);
     $('#underlay').checked = !!s && !!s.rect.model;
@@ -2713,6 +2734,15 @@
       unfold: (s) => { if (s.rect.folded) fold(s); },
       redraw: (s) => { if (s) cache.delete(s.id); draw(); },
     };
+    prints = V.createPrints({
+      sheets: () => state.sheets, shown: shownSheets, inUse, screenRect, touch, draw, panels, fit, toast, fail, cloud,
+      signedIn: () => cloud.signedIn(), boardTop: () => board.offsetTop, boardSize: size,
+      settle: () => { settleInput(); forgetUndo(state.sheets.filter((q) => q.rect.leaf)); measured = null; },
+      letter: nextLetter, taken: (letter) => state.sheets.some((q) => q.letter === letter),
+      make: (letter, x, y) => { if (x === undefined) [x, y] = B.freeSpot(shownSheets()); const s = newSheet('sheet', x, y, sheetId(letter), letter); s.rect.z = B.nextZ(shownSheets()); state.sheets.push(s); return s; },
+      select: (s) => { state.active = s.id; panels(); draw(); },
+      redraw: (s) => { cache.delete(s.id); panels(); draw(); },
+    });
     ins = V.createInserts(geo);
     ins.attach({
       library: V.createLibrary ? V.createLibrary({ cloud, signedIn: () => cloud.signedIn(), insertDetail: ins.insertDetail, insertPicture: ins.insertPicture, toast }) : null,

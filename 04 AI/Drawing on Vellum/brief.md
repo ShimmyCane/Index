@@ -1,6 +1,6 @@
 # Drawing on Vellum: AI brief
 
-**Started:** 2026-12-22. **Status:** test build v1.6.0 (v0.12.0 kept as V0.12). Database applied to the Architecture project.
+**Started:** 2026-12-22. **Status:** test build v1.7.0 (v0.12.0 kept as V0.12). Database applied to the Architecture project.
 
 ## What it is
 A test bench for inventing together. Numbered sheets (A, B, C…, or A1, A1.1), each defined by what the owner says ("this is a plan"). An AI proposes parts for one 3-D model; the owner accepts. Design and how to test: `03 Projects/Drawing on Vellum/schematic.md`.
@@ -102,3 +102,7 @@ The owner asked for a section detail to be traced from a picture underlay with t
 | Light tone fill (grey or tinted shading) | Left unfilled |
 | A membrane drawn at its real thickness | Narrow solid hatches |
 | Stone, gravel fill and concrete with aggregate | Small loops and triangles drawn one by one |
+
+## 1.7.0 (2026-12-24)
+- A PDF becomes a print set: solid pages, flipped as JPEGs, trace per page, pages pulled out as underlays. The owner wants the app to stay light.
+- Added in the same version: PDFs over 10 pages split into stacks of 10; ✂ Snip lifts single details; three picture sizes keep a full table quick. Untried: a real 100 MB set on an iPad.

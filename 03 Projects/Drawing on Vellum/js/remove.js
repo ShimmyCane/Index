@@ -17,7 +17,8 @@
   }
   // The bucket files of a sheet's pictures: the same path as a recording (<sheet>/<id>). A removed picture's file went
   // at its removal's sync (see dropFiles), so only the pictures still on the sheet are listed here.
-  const pictureFiles = (rect) => ((rect && rect.pics) || []).map((p) => p.id);
+  const pictureFiles = (rect) => ((rect && rect.pics) || []).map((p) => p.id)
+    .concat((((rect && rect.set) || {}).pages || []).flatMap((p) => [p.id, `${p.id}-s`, `${p.id}-t`]));      // the pages of a print set
   // Empty a sheet. Its letter stays, so it is not used again. Returns every recording and picture file that has to go.
   function wipe(s) {
     const takes = [...new Set((s.purge || []).concat((s.takes || []).map((k) => k.id), pictureFiles(s.rect), s.dropFiles || []))];
@@ -25,6 +26,8 @@
     s.dropFiles = [];
     s.rect = Object.assign({}, s.rect, { deleted: true });
     delete s.rect.pics;
+    delete s.rect.set;
+    delete s.rect.snip;
     for (const k of ['gone', 'back', 'wear', 'test', 'paper']) delete s.rect[k];
     Object.assign(s, { strokes: [], speech: [], takes: [], note: '', reply: '', package: null, preview: null, thumb: null, def: null, status: 'draft', partial: false });
     return takes;

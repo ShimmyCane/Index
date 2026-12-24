@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Drawing on Vellum</title>
-  <link rel="stylesheet" href="css/vellum.css?b=1.6.0">
-  <link rel="stylesheet" href="css/insert.css?b=1.6.0">
-  <link rel="stylesheet" href="css/detail.css?b=1.6.0">
-  <link rel="stylesheet" href="css/splat.css?b=1.6.0">
-  <link rel="stylesheet" href="css/table.css?b=1.6.0">
-  <link rel="stylesheet" href="css/help.css?b=1.6.0">
-  <link rel="stylesheet" href="css/keys.css?b=1.6.0">
+  <link rel="stylesheet" href="css/vellum.css?b=1.7.0">
+  <link rel="stylesheet" href="css/insert.css?b=1.7.0">
+  <link rel="stylesheet" href="css/detail.css?b=1.7.0">
+  <link rel="stylesheet" href="css/splat.css?b=1.7.0">
+  <link rel="stylesheet" href="css/table.css?b=1.7.0">
+  <link rel="stylesheet" href="css/help.css?b=1.7.0">
+  <link rel="stylesheet" href="css/keys.css?b=1.7.0">
 </head>
 <body>
   <header>
@@ -82,9 +82,22 @@
     <button type="button" id="insertPaste" role="menuitem">📋 Paste</button>
     <button type="button" id="insertDetail" role="menuitem">📐 Sketch detail</button>
     <button type="button" id="insertSplat" role="menuitem">🌀 Splat</button>
+    <button type="button" id="insertPdf" role="menuitem">📑 PDF prints</button>
     <button type="button" id="insertUnder" role="menuitem">🧾 Underlay (a picture under this sheet)</button>
   </div>
   <input type="file" id="insertFile" accept="image/*" multiple hidden>
+  <input type="file" id="printFile" accept="application/pdf,.pdf" hidden>
+  <div id="snipPad" aria-label="Drag a box around a detail" hidden><div id="snipMark" hidden></div></div>
+  <div id="printBar" role="toolbar" aria-label="The print set" hidden>
+    <button type="button" id="printPrev" aria-label="Page before">◀</button>
+    <input id="printSlide" type="range" min="1" max="1" step="1" aria-label="Flip through the pages">
+    <button type="button" id="printNext" aria-label="Next page">▶</button>
+    <strong id="printCount"></strong>
+    <button type="button" id="printSnip">✂ Snip</button>
+    <button type="button" id="printTrace">✎ Trace</button>
+    <button type="button" id="printPull" title="Put a copy of this page on a sheet of its own, to draw over">⧉ Pull page</button>
+    <select id="printScale" aria-label="Scale of this page"></select>
+  </div>
   <div id="pickBar" role="toolbar" aria-label="The picture you picked" hidden>
     <strong id="pickName"></strong>
     <label class="pickLabel" for="pickWidth">Width</label>
@@ -174,7 +187,7 @@
         <p id="scaledNote" class="quiet small"></p>
         <div class="row"><button id="liveCopy" type="button" title="A second sheet that shows this one as you draw it">⧉ Live copy (underlay)</button></div>
         <label class="check"><input id="underlay" type="checkbox"> Show the model under this drawing</label>
-        <div class="row"><button id="newPlanCut" type="button">＋ Plan cut</button><button id="newSection" type="button">＋ Section</button></div>
+        <div class="row"><button id="newPlanCut" type="button">＋ Plan cut</button><button id="newSection" type="button">＋ Section</button><button id="printOpen" type="button">📑 Import PDF</button></div>
         <div id="cutBox" hidden>
           <h4>✂ Cut and view depth</h4>
           <div id="lookRow"><label for="look">Looking</label><select id="look"><option value="north">North (up the plan)</option><option value="south">South (down the plan)</option><option value="east">East (right on the plan)</option><option value="west">West (left on the plan)</option></select></div>
@@ -301,45 +314,46 @@
   <div id="toast" role="status" hidden></div>
   <div id="errors" hidden><div><strong>Problems</strong><button id="closeErrors" type="button">Clear</button></div><ul id="errorList"></ul></div>
 
-  <script src="vendor/three/three.min.js?b=1.6.0"></script>
-  <script src="js/model.js?b=1.6.0"></script>
-  <script src="js/derive.js?b=1.6.0"></script>
-  <script src="js/numbers.js?b=1.6.0"></script>
-  <script src="js/ink.js?b=1.6.0"></script>
-  <script src="js/paint.js?b=1.6.0"></script>
-  <script src="js/tools.js?b=1.6.0"></script>
-  <script src="js/cad.js?b=1.6.0"></script>
-  <script src="js/lens.js?b=1.6.0"></script>
-  <script src="js/shield.js?b=1.6.0"></script>
-  <script src="js/marks.js?b=1.6.0"></script>
-  <script src="js/view3d.js?b=1.6.0"></script>
-  <script src="js/store.js?b=1.6.0"></script>
-  <script src="js/voice.js?b=1.6.0"></script>
-  <script src="js/cloud.js?b=1.6.0"></script>
-  <script src="js/projects.js?b=1.6.0"></script>
-  <script src="js/board.js?b=1.6.0"></script>
-  <script src="js/versions.js?b=1.6.0"></script>
-  <script src="js/remove.js?b=1.6.0"></script>
-  <script src="js/overlay.js?b=1.6.0"></script>
-  <script src="js/frame.js?b=1.6.0"></script>
-  <script src="js/autosave.js?b=1.6.0"></script>
-  <script src="js/export3d.js?b=1.6.0"></script>
-  <script src="js/max.js?b=1.6.0"></script>
-  <script src="js/anim_modes.js?b=1.6.0"></script>
-  <script src="js/anim.js?b=1.6.0"></script>
-  <script src="js/detail.js?b=1.6.0"></script>
-  <script src="js/splat.js?b=1.6.0"></script>
-  <script src="js/insert.js?b=1.6.0"></script>
-  <script src="js/look.js?b=1.6.0"></script>
-  <script src="js/table.js?b=1.6.0"></script>
-  <script src="js/layers.js?b=1.6.0"></script>
-  <script src="js/chest.js?b=1.6.0"></script>
-  <script src="js/cadui.js?b=1.6.0"></script>
-  <script src="js/rain.js?b=1.6.0"></script>
-  <script src="js/sag.js?b=1.6.0"></script>
-  <script src="js/bench.js?b=1.6.0"></script>
-  <script src="js/help.js?b=1.6.0"></script>
-  <script src="js/keys.js?b=1.6.0"></script>
-  <script src="js/app.js?b=1.6.0"></script>
+  <script src="vendor/three/three.min.js?b=1.7.0"></script>
+  <script src="js/model.js?b=1.7.0"></script>
+  <script src="js/derive.js?b=1.7.0"></script>
+  <script src="js/numbers.js?b=1.7.0"></script>
+  <script src="js/ink.js?b=1.7.0"></script>
+  <script src="js/paint.js?b=1.7.0"></script>
+  <script src="js/tools.js?b=1.7.0"></script>
+  <script src="js/cad.js?b=1.7.0"></script>
+  <script src="js/lens.js?b=1.7.0"></script>
+  <script src="js/shield.js?b=1.7.0"></script>
+  <script src="js/marks.js?b=1.7.0"></script>
+  <script src="js/view3d.js?b=1.7.0"></script>
+  <script src="js/store.js?b=1.7.0"></script>
+  <script src="js/voice.js?b=1.7.0"></script>
+  <script src="js/cloud.js?b=1.7.0"></script>
+  <script src="js/projects.js?b=1.7.0"></script>
+  <script src="js/board.js?b=1.7.0"></script>
+  <script src="js/versions.js?b=1.7.0"></script>
+  <script src="js/remove.js?b=1.7.0"></script>
+  <script src="js/overlay.js?b=1.7.0"></script>
+  <script src="js/frame.js?b=1.7.0"></script>
+  <script src="js/autosave.js?b=1.7.0"></script>
+  <script src="js/export3d.js?b=1.7.0"></script>
+  <script src="js/max.js?b=1.7.0"></script>
+  <script src="js/anim_modes.js?b=1.7.0"></script>
+  <script src="js/anim.js?b=1.7.0"></script>
+  <script src="js/detail.js?b=1.7.0"></script>
+  <script src="js/splat.js?b=1.7.0"></script>
+  <script src="js/insert.js?b=1.7.0"></script>
+  <script src="js/look.js?b=1.7.0"></script>
+  <script src="js/table.js?b=1.7.0"></script>
+  <script src="js/layers.js?b=1.7.0"></script>
+  <script src="js/chest.js?b=1.7.0"></script>
+  <script src="js/cadui.js?b=1.7.0"></script>
+  <script src="js/rain.js?b=1.7.0"></script>
+  <script src="js/sag.js?b=1.7.0"></script>
+  <script src="js/bench.js?b=1.7.0"></script>
+  <script src="js/help.js?b=1.7.0"></script>
+  <script src="js/keys.js?b=1.7.0"></script>
+  <script src="js/prints.js?b=1.7.0"></script>
+  <script src="js/app.js?b=1.7.0"></script>
 </body>
 </html>
