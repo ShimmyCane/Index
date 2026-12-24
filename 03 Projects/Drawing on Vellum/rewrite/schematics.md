@@ -1,4 +1,4 @@
-# Schematics: now, and 2.1.0
+# Schematics: 1.7.0 and 2.1.0
 
 ## 1.7.0: how it is built
 
@@ -29,7 +29,7 @@ A layer may use the ones below it, never the ones above. A script checks this.
 ```mermaid
 flowchart TB
   start["start.js · puts it together"] --> features
-  features["features/ · prints · pictures · cuts · lenses · stacks · animation · tests · AI · notes"] --> ui
+  features["features/ · prints · pictures · sections · lenses · stacks · AI · talk · notes · tracker"] --> ui
   ui["ui/ · bars · panels · settings · help · keys, all made from the command list"] --> tools
   tools["tools/ · one file per tool: down, move, up, cancel"] --> board
   board["board/ · camera · hit · paint · picture sizes · 3-D"] --> state
@@ -79,40 +79,43 @@ V.feature({
 });
 ```
 
-## The saved data does not change
+## The saved data is new
 
-`core/sheet.js` is the only file that knows the saved names. The rest of the code uses clear ones.
-
-| In the code | Saved as | Rule |
-|---|---|---|
-| `sheet.number` | `letter` | Same column |
-| `sheet.liesOn` | `rect.on` | Same field |
-| `sheet.page` | `rect.leaf` | Same field |
-| `sheet.cut`, `sheet.lenses`, `sheet.set` | `rect.cut`, `rect.lenses`, `rect.set` | Same fields |
-| anything not known | kept as it is | Older and newer versions rely on this |
+The owner chose new tables. The old ones stay as they are, for 1.7.0 and V0.12. What was one long row for a sheet is now one small row for each line, so two devices can draw on one sheet and neither loses anything.
 
 ```mermaid
 erDiagram
-  vl_boards ||--o{ vl_sheets : "has"
-  vl_boards ||--|| vl_models : "same id"
-  vl_models ||--o{ vl_ops : "log, never deleted"
-  vl_sheets ||--o{ vl_media : "pictures and recordings at sheet/id"
-  vl_sheets ||--o{ vl_notes : "about"
+  vl2_projects ||--o{ vl2_sheets : "has"
+  vl2_sheets ||--o{ vl2_items : "one row for each line, word, hatch, picture"
+  vl2_projects ||--o{ vl2_ops : "the model's log"
+  vl2_sheets ||--o{ vl2_words : "what was said"
+  vl2_sheets ||--o{ vl2_media : "files in vl-media"
+  vl2_projects ||--o{ vl2_notes : "notes for improvement"
+  vl2_usage
+  vl2_key_profiles
 ```
 
-`vl_notes.sheet_id` is a plain reference, and `vl_media` stands for the private bucket `vl-media`.
+Every table has `id`, a few columns, `data`, `updated_at` (the device's time), `synced_at` (the database's time) and `deleted`. A later change wins; an older copy is refused by the database itself. Nobody, the owner included, can delete a row from the app.
 
-## The screen (if the suggestions are taken)
+```mermaid
+flowchart LR
+  old["vl_ tables of 1.7.0 · read only"] -->|"bring over, once each"| conv["core/import_17.js"] --> new["vl2_ tables"]
+  dev["The device · saved within a second"] <-->|"3 s after a pause"| new
+```
+
+## The screen
 
 ```
-┌ ←  Project ▾                    🔍 Find   ● Saved ┐
-│                                                ┌──┐
-│                                                │▤ │ Sheets
-│              the table, full width             │📄│ This sheet
-│                                                │🧊│ Model
-│                                                │🤝│ AI
-│                                                └──┘
-│        ┌ one context bar: what is picked ┐
-│        └ Pencil Move Erase Talk Undo Fit Tools ┘   ⚙ │
-└───────────────────────────────────────────────────┘
+┌ ←  Project ▾                       🔍 Find   ● Saved ┐
+│┌──┐                                              ┌──┐│
+││✏ │                                              │▤ ││ Sheets
+││✋│                                              │📄││ This sheet
+││⌫ │            the table, or no table           │🤝││ Build with AI
+││🎙│                                              │📊││ What I use
+││↶ │                                              │  ││
+││⛶ │                                              │  ││
+││⋯ │   ┌ one bar: what is picked, or the tool ┐   │⚙ ││
+│└──┘   └──────────────────────────────────────┘   └──┘│
+└──────────────────────────────────────────────────────┘
 ```
+The tools change sides with the hand you draw with. The code is in `contract.md`; the commands and features above are sketches of the idea.

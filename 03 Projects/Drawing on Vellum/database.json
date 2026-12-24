@@ -5,7 +5,7 @@
     "project_id": "xabgankckrcuhcgdolrg",
     "app_slug": "drawing-on-vellum"
   },
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "tables": [
     {
       "name": "vl_boards",
@@ -83,6 +83,114 @@
         "supabase/002_vl_key_profiles.sql",
         "supabase/test_002_vl_key_profiles.sql",
         "supabase/verify_002_vl_key_profiles.sql"
+      ]
+    },
+    {
+      "name": "vl2_projects",
+      "intent": "One row per project of 2.1.0; owner only.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-24",
+      "rows": 0,
+      "files": [
+        "supabase/003_vl2.sql",
+        "supabase/test_003_vl2.sql"
+      ]
+    },
+    {
+      "name": "vl2_sheets",
+      "intent": "One row per sheet: number, name, kind; place, window, cut and the rest in data; owner only.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-24",
+      "rows": 0,
+      "files": [
+        "supabase/003_vl2.sql",
+        "supabase/test_003_vl2.sql"
+      ]
+    },
+    {
+      "name": "vl2_items",
+      "intent": "One row for each thing on a sheet: line, shape, words, dimension, hatch, picture; owner only.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-24",
+      "rows": 0,
+      "files": [
+        "supabase/003_vl2.sql",
+        "supabase/test_003_vl2.sql"
+      ]
+    },
+    {
+      "name": "vl2_ops",
+      "intent": "Log of proposed and accepted model operations; the source of truth for the model; owner only.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-24",
+      "rows": 0,
+      "files": [
+        "supabase/003_vl2.sql",
+        "supabase/test_003_vl2.sql"
+      ]
+    },
+    {
+      "name": "vl2_words",
+      "intent": "What was said or typed about a sheet; owner only.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-24",
+      "rows": 0,
+      "files": [
+        "supabase/003_vl2.sql",
+        "supabase/test_003_vl2.sql"
+      ]
+    },
+    {
+      "name": "vl2_media",
+      "intent": "One row per picture or recording, with its path in the private bucket vl-media; owner only.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-24",
+      "rows": 0,
+      "files": [
+        "supabase/003_vl2.sql",
+        "supabase/test_003_vl2.sql"
+      ]
+    },
+    {
+      "name": "vl2_notes",
+      "intent": "Notes for improvement; owner only.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-24",
+      "rows": 0,
+      "files": [
+        "supabase/003_vl2.sql",
+        "supabase/test_003_vl2.sql"
+      ]
+    },
+    {
+      "name": "vl2_usage",
+      "intent": "How often each tool and command is used, by device and day; no drawings and no words; owner only.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-24",
+      "rows": 0,
+      "files": [
+        "supabase/003_vl2.sql",
+        "supabase/test_003_vl2.sql"
+      ]
+    },
+    {
+      "name": "vl2_key_profiles",
+      "intent": "Keyboard shortcut profiles; owner only.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-24",
+      "rows": 0,
+      "files": [
+        "supabase/003_vl2.sql",
+        "supabase/test_003_vl2.sql"
       ]
     }
   ],

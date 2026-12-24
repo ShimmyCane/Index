@@ -62,3 +62,9 @@ Feature: Drafting tools
     When I change its angle, spacing or line weight
     Then the area redraws
     And masonry in section, loose fill and grout are on the list
+
+  @2.1.0 @option-9
+  Scenario: Hand it to a CAD program
+    When I save a sheet as DXF
+    Then lines, circles, arcs and words are real objects in inches
+    And they are on named layers with their line weights

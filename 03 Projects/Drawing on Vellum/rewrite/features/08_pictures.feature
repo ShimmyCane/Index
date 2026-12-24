@@ -17,6 +17,7 @@ Feature: Pictures under the lines
     When I choose "Underlay"
     Then the picture is on a sheet of its own, with sheet A laid over it
 
+  @left-in-1.7.0
   Scenario: A splat is one still picture
     When I insert a splat and choose an angle
     Then the sheet keeps a still picture

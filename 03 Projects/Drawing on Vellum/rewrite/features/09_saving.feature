@@ -38,6 +38,19 @@ Feature: Saving
     Then those fields are still there in the current version
 
   @2.1.0 @option-3
+  Scenario: Bring my work over from 1.7.0
+    Given projects saved in 1.7.0
+    When I press "Bring over my projects"
+    Then each one is here with its sheets, lines, words, pictures and versions
+    And doing it again adds nothing twice
+    And 1.7.0 still has them as they were
+
+  @2.1.0 @option-3
+  Scenario: Two devices draw on one sheet
+    When a line is added on the iPad and another on the PC
+    Then both lines are on both
+
+  @2.1.0 @option-3
   Scenario: Keep a project as a file
     When I press "Save a copy"
     Then one file holds the project: sheets, model, pictures and recordings

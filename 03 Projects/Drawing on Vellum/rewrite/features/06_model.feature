@@ -45,6 +45,8 @@ Feature: One model behind every view
     And moving the line changes the section
 
   @2.1.0 @option-10
-  Scenario: Compare two versions
-    When I choose two versions in one view
-    Then added, removed and changed parts have different colours
+  Scenario: A window into another project
+    When I choose a sheet of another project as a link
+    Then this sheet shows it as it is now, and says where it is from
+    When I press "Bind"
+    Then it becomes a copy here, and no longer changes with the other

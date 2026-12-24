@@ -12,11 +12,13 @@ Feature: Help, shortcuts, tests and animation
     Then that key runs it, and no other command has the key
     And I can save my keys for a new device
 
+  @left-in-1.7.0
   Scenario: Rain test
     When I start the rain test on a drawing
     Then drops run, drip and pool on what I drew
     And the drawing itself is unchanged
 
+  @left-in-1.7.0
   Scenario: Sag test
     Given a material with a trusted stiffness
     When I start the sag test
@@ -24,6 +26,7 @@ Feature: Help, shortcuts, tests and animation
     Given a material without one
     Then it is listed, and cannot be chosen
 
+  @left-in-1.7.0
   Scenario: Animate the model
     When I press 🎬 on a 3-D view
     Then skates skate, birds feed or pedals turn, by what the model is
