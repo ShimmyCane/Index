@@ -33,7 +33,7 @@
     { title: 'Say what you mean', text: 'Press Talk and speak as you draw. Each sentence is kept with the lines you drew as you said it.', point: '[data-command="talk"]' },
     {
       title: 'Have it built in 3‑D',
-      text: 'Open “AI” and copy your sheets into any AI chat. Paste its reply: the parts it proposes show in red until you accept them.',
+      text: 'Open “AI” and copy your sheets into any AI chat. Paste its reply: the parts it proposes show with a red edge until you accept them.',
       phone: 'On an iPad or a computer, an AI chat can turn your lines and words into parts of this model.',
       point: '[data-panel="ai"]',
       show: (app) => go(app, 'view'),

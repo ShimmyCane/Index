@@ -13,8 +13,8 @@
     const f = really / from.length, list = app.doc.sheets(), items = (id) => app.doc.items(id), only = V.stacks.rescale(list, s, f, items, false),
       all = s.number ? V.stacks.rescale(list, s, f, items, true) : only;
     const pct = Math.round(f * 1000) / 10, more = all.some.length - only.some.length, name = V.sheets.title(s);
-    const text = `${L(from.length)} becomes ${L(really)}: ${only.some.length > 1 ? `${name} and the ${only.some.length - 1} that go with it`
-      : name} will be put to ${pct}%. Every length on it is read anew.${s.model ? ' The model keeps its own size.' : ''}`;
+    const n = only.some.length - 1, others = n < 1 ? '' : n === 1 ? ' and the sheet that goes with it' : ` and the ${n} sheets with it`;
+    const text = `${L(from.length)} becomes ${L(really)}: ${name}${others} goes to ${pct}%. Every length on it is read anew.${s.model ? ' The model keeps its own size.' : ''}`;
     await new Promise((go) => root.setTimeout(go, 60));      // the Enter that ended the typing must not answer the question
     const ok = await app.ui.ask({ text, yes: 'Change the scale',
       more: more > 0 ? [{ id: 'all', name: `The whole ${V.numbers.level(s.number)} set (${all.some.length} sheets)` }] : [] });

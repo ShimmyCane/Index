@@ -316,6 +316,8 @@
       },
       picture: (s, width) => sizes.picture(s, width),
       busy: () => pointers.busy() || !!ease,
+      drawing: () => pointers.drawing(),
+      drop: () => pointers.stop(), // what is being drawn, given up
       stats: () => Object.assign({ paintMs: lower.ms(), images: images.held(), waiting: images.waiting() }, sizes.stats()),
     };
   };

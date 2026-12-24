@@ -95,7 +95,7 @@
     { on: undefined, rank: 24, keys: ['Ctrl+V'], when: (app) => { const s = app.sheet(); return !!clip && !!s && V.sheets.isDrawing(s) && !!s.window; } });
   C('mirror', 'Mirror', 'mirror', 'Turns it over, left to right. Words stay readable.', (app) => change(app, 'Mirror', { flip: 'u' }), { rank: 30, when: drafted });
   C('mirrorup', 'Mirror up and down', 'flip', 'Turns it over, top to bottom. Words stay readable.', (app) => change(app, 'Mirror', { flip: 'v' }),
-    { short: 'Over', rank: 31, when: drafted });
+    { short: 'Top to foot', rank: 31, when: drafted });
   C('turn', 'Turn a quarter', 'rotate', 'Turns it a quarter to the right. The round handle turns it to any angle.', (app) => change(app, 'Turn', { turn: Math.PI / 2 }),
     { short: 'Turn', rank: 32, when: drafted });
   C('group', 'Group', 'group', 'Holds these together, so that one touch picks them all.', (app) => kit.change(app, 'Group', picked(app), { group: V.uid('g') }),

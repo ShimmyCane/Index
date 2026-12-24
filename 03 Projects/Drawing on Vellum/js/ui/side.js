@@ -1,9 +1,9 @@
-/* Drawing on Vellum: the tools down the side: seven that are always there, then up to ten of your own. On a phone this is
+/* Drawing on Vellum: the tools down the side: eight that are always there, then up to ten of your own. On a phone this is
    the bar at the foot: sheets, before, after, talk, note, settings. */
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  const ALWAYS = ['tool:pencil', 'tool:move', 'tool:erase', 'talk', 'app.undo', 'look.fit', 'app.tools'],
+  const ALWAYS = ['tool:pencil', 'tool:move', 'tool:erase', 'talk', 'sheet.new', 'app.undo', 'look.fit', 'app.tools'],
     MOST = 10;
   const PHONE = ['app.sheets', 'sheet.previous', 'sheet.next', 'talk', 'note.new', 'app.settings'];
 

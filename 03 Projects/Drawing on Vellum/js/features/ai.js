@@ -26,7 +26,8 @@
       for (const op of r.ops) tx.put('ops', { id: V.uid('e'), seq: ++seq, status: 'proposed', batch, author: 'ai', sheet: (from(op) || {}).id, op });
     });
     reply = [r.reply, r.refused.length ? `Could not build ${r.refused.join('; ')}.` : ''].filter(Boolean).join(' ');
-    app.toast(`${r.ops.length} proposal${r.ops.length === 1 ? '' : 's'}${r.refused.length ? `, ${r.refused.length} refused` : ''}.`);
+    app.toast(`${r.ops.length} proposal${r.ops.length === 1 ? '' : 's'}${r.refused.length ? `, ${r.refused.length} refused: ${r.refused[0]}` : ''}.`);
+    app.ui.refresh();
   }
   // Saves entries that changed, and fades the lines an accepted part was built from.
   function settle(app, name, next, built) {
@@ -47,6 +48,29 @@
   function reject(app, ids) {
     const list = new Set(ids || proposed(app).map((e) => e.id));
     settle(app, 'Turn down', app.doc.all('ops').filter((e) => list.has(e.id)).map((e) => Object.assign({}, e, { status: 'rejected' })), null);
+  }
+
+  // The last accept, taken back: its parts are proposals again and their lines show as before. Works after a reload too.
+  const canBack = (app) => V.revision(app.doc.all('ops')) > 0;
+  function back(app) {
+    const was = app.doc.all('ops'), next = V.undo(was);
+    settle(app, 'Take back the last accept', next.filter((e) => app.doc.get('ops', e.id).status !== e.status), false);
+  }
+  // Back to the drawing: the proposal goes, and its sheet comes up with a box to say what should differ.
+  function refine(app, e) {
+    reject(app, [e.id]);
+    if (e.sheet && app.doc.sheet(e.sheet)) V.sheetWork.go(app, e.sheet);
+    app.session.set({ panel: 'talk' });
+    app.toast('Draw or say what should be different, then copy for the AI again.');
+  }
+  // Every version of the model, newest first: what it changed, and a view that stays on it.
+  function versions(app) {
+    const h = app.ui.el, by = new Map();
+    for (const e of app.doc.all('ops')) if (e.status === 'accepted' && e.rev > 0) by.set(e.rev, (by.get(e.rev) || []).concat(e));
+    const pin = (rev) => V.sheetWork.add(app, 'New 3-D view', { kind: 'view', name: `Version ${rev}`, version: rev, pinned: true });
+    return [...by].sort((a, b) => b[0] - a[0]).map(([rev, list]) => h('div', { class: 'past' }, h('b', null, `Version ${rev}`),
+      h('p', { class: 'soft' }, list.slice(0, 4).map((e) => V.describe(e.op)).join('; ') + (list.length > 4 ? `; and ${list.length - 4} more` : '')),
+      h('button', { type: 'button', class: 'btn', onclick: () => pin(rev) }, app.ui.icon('view'), 'Show in a new 3-D view')));
   }
 
   // What each sheet says goes with it to the database, marked "sent", for a Claude session to read.
@@ -71,6 +95,7 @@
     ['send', 'Send to the database', 'send', 'Puts your sheets where a Claude session can read them. You need to be signed in.', send, signed],
     ['refresh', 'Refresh', 'refresh', 'Looks for new proposals and for work done on another device.', refresh, signed],
     ['accept', 'Accept all', 'accept', 'Adds every proposal to the model, as one new version. The lines they came from fade.', accept, waiting],
+    ['back', 'Take back the last accept', 'undo', 'The parts you accepted last become proposals again. Works after a reload too.', back, canBack],
     ['reject', 'Turn down all', 'reject', 'Takes every proposal away. The model stays as it is.', reject, waiting],
   ];
   for (const [id, name, icon, help, run, when] of commands) V.command({ id: `ai.${id}`, name, icon, group: 'ai', help, when, run: (app) => run(app) });
@@ -85,20 +110,28 @@
     box = h('textarea', { rows: 4, 'aria-label': 'The reply from the AI', placeholder: 'Paste the whole reply here' });
     const use = wide(paste, 'Show the proposals');
     const said = h('p', { class: 'reply' }), list = h('ul', { class: 'proposals' });
-    const all = h('div', { class: 'pair' }, press('accept'), press('reject')), cloud = h('div', null, press('send'), press('refresh'));
+    const all = h('div', { class: 'pair' }, press('accept'), press('reject')), cloud = h('div', null, press('send'), press('refresh')), undo = press('back'), past = h('div');
     el.append(h('h3', null, '1. Copy the drawings'), press('copy'));
     el.append(h('h3', null, '2. Paste the reply'), box, use);
-    el.append(h('h3', null, '3. Look and decide'), said, all, list, cloud);
+    el.append(h('h3', null, '3. Look and decide'), said, all, list, undo, past, cloud);
     const small = (name, icon, onclick) => h('button', { type: 'button', class: 'small', 'aria-label': name, onclick }, app.ui.icon(icon));
     const row = (e, problems) => h('li', null, h('span', null, V.describe(e.op) + (problems[e.id] ? ` (${problems[e.id]})` : '')),
+      small('Refine: say what should differ', 'pencil', () => refine(app, e)),
       small('Accept', 'accept', () => accept(app, [e.id])), small('Turn down', 'reject', () => reject(app, [e.id])));
+    const old = app.ui.live(past, () => app.doc.all('ops').map((e) => [e.id, e.status, e.rev]), () => {
+      const list = versions(app);
+      return list.length ? app.ui.group({ id: 'ai.versions', name: 'Versions', now: String(list.length), kids: list }) : [];
+    });
     return function refresh() {
       const open = proposed(app), s = app.sheet(), problems = app.model().problems;
       said.textContent = (s && s.reply) || reply || (open.length ? '' : 'No proposals yet. They show in the 3-D view and on the sheets first.');
       list.replaceChildren(...open.map((e) => row(e, problems)));
       all.hidden = !open.length;
       cloud.hidden = !signed(app);
+      undo.hidden = !canBack(app);
+      old();
     };
   }
-  V.feature({ id: 'ai', start: (app) => app.doc.on('open', () => { reply = ''; }), panel: { icon: 'ai', name: 'Build with AI', short: 'AI', order: 40, make: panel } });
+  V.feature({ id: 'ai', start: (app) => app.doc.on('open', () => { reply = ''; }),
+    panel: { icon: 'ai', name: 'Build with AI', short: 'AI', order: 40, make: panel, count: (app) => proposed(app).length } });
 })(window);

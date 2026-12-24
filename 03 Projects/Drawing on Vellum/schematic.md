@@ -33,7 +33,7 @@
 
 ## The code
 
-About 13,000 lines in 120 files. The rules, records and who gives what: **`rewrite/contract.md`**. The pictures: `rewrite/schematics.md`. What it must do: `rewrite/features/`.
+About 15,900 lines in 123 files. The rules, records and who gives what: **`rewrite/contract.md`**. The pictures: `rewrite/schematics.md`. What it must do: `rewrite/features/`.
 
 | Folder | What | Uses |
 |---|---|---|
@@ -59,6 +59,8 @@ Architecture project. Nine `vl2_` tables (`database.json`, `supabase/003_vl2.sql
 
 - Not tried: a real iPad and Pencil, a real phone, the live microphone, and DXF in AutoCAD, Rhino or SketchUp.
 - **Dropbox, Google Drive, Box:** need public ids in `js/data/services.js`; the page says how. Box also needs a small server function. The iPad file picker reaches all three today.
+- If one device's clock is set wrong (ahead), its older copy of a sheet's name or place can win over a later change.
+- When rescaling a sheet, sheets that go with it cannot be left out one by one, as 1.7.0 allowed.
 - DXF leaves out pictures and shading; dimensions are lines and words, not live CAD dimensions.
 - A PDF up to 300 pages. A file over 25 MB stays on the device that has it.
 

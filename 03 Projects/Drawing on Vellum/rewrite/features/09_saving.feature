@@ -14,10 +14,10 @@ Feature: Saving
     Then the light says "<light>"
 
     Examples:
-      | state                                   | light       |
-      | signed in and saved                     | AUTOSAVE ON |
-      | signed out, offline or a failed save    | LOCAL ONLY  |
-      | the device cannot keep a copy           | ISSUES      |
+      | state                                   | light          |
+      | signed in and saved                     | Saved          |
+      | signed out, offline or a failed save    | On this device |
+      | the device cannot keep a copy           | Not saved      |
 
   @1.7.0
   Scenario: Two devices change one sheet
@@ -31,11 +31,20 @@ Feature: Saving
     When I sign in
     Then my projects come down, and nothing in the database is cleared
 
-  @1.7.0
-  Scenario: Older versions open the same project
-    Given a sheet with fields an older version does not know
-    When I move that sheet in V0.12 or V1.7.0
-    Then those fields are still there in the current version
+  @2.1.0
+  Scenario: Another device deletes what I am drawing on
+    Given a sheet or a project is deleted on one device
+    And I drew on it on another device that had not heard yet
+    When both are saved
+    Then my new lines are not lost
+    And the sheet is back, or the project is kept as "Recovered"
+
+  @2.1.0
+  Scenario: The page closes in the middle of something
+    Given I am recording, typing, or have just made a large change
+    When the page closes
+    Then what I did is there when I open it again
+    And a recording lacks at most its last seconds
 
   @2.1.0 @option-3
   Scenario: Bring my work over from 1.7.0

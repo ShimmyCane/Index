@@ -9,7 +9,7 @@
   const V = root.VL || (root.VL = {});
   const SOON = 350, PIECE = 200, LATE = 90000, LEFT = 'vl2.unsaved.', PREFS = 'vl2.prefs';
   const { IN_PROJECT, newer, tombstone } = V.records;
-  const EXAMPLE = /^example-(birdfeeder|bike)$/;
+  const EXAMPLE = /^example-(birdfeeder|bike)(-|$)/;
   const iso = (after) => new Date(Math.max(Date.now(), (Date.parse(after) || 0) + 1)).toISOString();
   const bare = (project) => { const p = Object.assign({}, project); delete p.example; return p; };
   const kept = {                                     // a few words, at once; the device's own store is not ready that early
@@ -92,24 +92,31 @@
     const take = (table, records) => inTurn(async () => {
       await flush();
       const list = [];
+      if (table === 'projects') await rescue.hold(records);
+      if (table === 'sheets') await rescue.note(records);
       for (const r of records) if (!r.deleted || table === 'projects' || await device.get(table, r.id)) list.push({ table, record: r });
       const { taken } = await device.receive(list);
       if (!taken.length) return;
       show(table, taken.map((e) => e.record));
       touch(taken);
       say(taken);
-      for (const e of taken) if (table === 'projects' && e.record.deleted) await gone(e.record);
       if (table === 'keys') listed();
     });
-    async function gone(record) {                     // deleted on another device: deleted wins
+    // Deleted on another device: deleted wins, but what was drawn here and never sent is kept as a project of its own.
+    async function gone(id, copy) {
       const open = doc.project();
-      pending = new Map([...pending].filter(([, e]) => e.record.project !== record.id));
-      await device.forget(record.id);
-      if (open && open.id === record.id) {
-        app.toast('This project was deleted on another device.');
-        await load(best());
-        pending = new Map([...pending].filter(([, e]) => e.record.project !== record.id));
-      }
+      pending = new Map([...pending].filter(([, e]) => e.record.project !== id));
+      await device.forget(id);
+      if (open && open.id === id) {
+        app.toast(copy ? `This project was deleted on another device. Your copy, with what you drew since, is “${copy.name}”.` : 'This project was deleted on another device.');
+        await load(copy ? copy.id : best());
+        pending = new Map([...pending].filter(([, e]) => e.record.project !== id));
+      } else if (copy) app.toast(`“${copy.name}”: a project deleted on another device had new work from here.`);
+    }
+    async function settle() {                         // everything has come down
+      await flush();
+      await rescue.sheets();
+      for (const { id, copy } of await rescue.projects()) await gone(id, copy);
     }
     // One at a time: opening a project, and taking what came down.
     const inTurn = (job) => { const next = turn.then(job, job); turn = next.catch(() => {}); return next; };
@@ -146,8 +153,9 @@
     }
 
     const media = V.createMedia({ doc, device, old, cloud, edit, told, fail: (e) => app.fail(e) });
+    const rescue = V.createRescue({ device, media, projects, save, show, toast: (text) => app.toast(text) });
     const sync = V.createSync({
-      device, cloud, take, flush, fail: (e) => app.fail(e), files: { send: media.send, tidy: media.tidy },
+      device, cloud, take, flush, pulled: () => inTurn(settle), fail: (e) => app.fail(e), files: { send: media.send, tidy: media.tidy },
       told() { told(); if (!sync.state.busy) count().catch(app.fail); },
     });
 
@@ -158,13 +166,13 @@
         .sort((a, b) => (a.updated < b.updated ? 1 : -1));
     }
     const best = () => { const p = list().find((q) => !q.archived); return p ? p.id : exampleId('birdfeeder'); };
-    // Once an example has been drawn on it is a project; the next look at that example is a new one.
-    const exampleId = (which) => { const id = `example-${which}`; return projects.has(id) ? `${id}-${V.uid('n')}` : id; };
+    // An example someone draws on is their project, so each look at one has an id of its own: two devices never mix theirs.
+    const exampleId = (which, id) => (/^example-[a-z]+-/.test(id || '') && !projects.has(id) ? id : `example-${which}-${V.uid('n')}`);
     async function load(id, anew) {
       await flush();
       const p = anew ? null : projects.get(id), which = (!p || p.deleted) && /^example-([a-z]+)/.exec(id);
       if ((!p || p.deleted) && !(which && V.SEEDS[which[1]])) throw new Error('That project is not on this device yet. Sign in to bring it down.');
-      const from = which ? V.example(which[1], exampleId(which[1])) : { project: p, records: await device.project(id) };
+      const from = which ? V.example(which[1], exampleId(which[1], id)) : { project: p, records: await device.project(id) };
       doc.open(from.project, from.records);
       const first = V.sheets.visible(doc.sheets()).filter(V.sheets.isDrawing).sort((a, b) => V.numbers.compare(a.number, b.number))[0];
       app.session.set({ sheet: first ? first.id : null, items: [], full: null });

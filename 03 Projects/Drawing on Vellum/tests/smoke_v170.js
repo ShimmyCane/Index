@@ -15,15 +15,17 @@ run('v170', async ({ browser, shot }) => {
     await page.goto(OLD); await ready();
     assert.match(await page.textContent('h1'), /V1\.7\.0/);
     assert.strictEqual(await page.textContent('#build'), 'v1.7.0');
+    await page.waitForTimeout(1200);                 // the seeds show first; then it reads what the device has
     const id = await page.evaluate(() => {
       const v = window.vellum, s = v.state.sheets[0];
       s.strokes.push({ id: 'st-a', pts: [[1, 1, 0.5], [5, 5, 0.5]], t: null, take: null });
-      v.autosave();
+      Object.defineProperty(document, 'hidden', { value: true, configurable: true });      // looked away from: it saves
+      document.dispatchEvent(new Event('visibilitychange'));
       return s.id;
     });
     await page.waitForTimeout(700);
     await page.reload(); await ready();
-    assert.ok(await page.evaluate((q) => window.vellum.state.sheets.find((s) => s.id === q).strokes.some((k) => k.id === 'st-a'), id), 'its work is kept');
+    await page.waitForFunction((q) => window.vellum.state.sheets.find((s) => s.id === q).strokes.some((k) => k.id === 'st-a'), id, { timeout: 8000 }).catch(() => assert.fail('its work is not kept'));
     assert.deepStrictEqual(outside, [], 'the archive loads only its own files');
     const links = await page.evaluate(() => [...document.querySelectorAll('a[href^=".."]')].map((a) => decodeURI(new URL(a.href).pathname)));
     assert.strictEqual(links.length, 3, 'back, V0.12 and the ideas page');

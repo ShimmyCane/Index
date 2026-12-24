@@ -39,7 +39,7 @@
   // A sentence that says what a sheet is, or asks for a stack.
   function understand(app, text, sheet) {
     const stack = V.numbers.ask(text), def = V.readDefinition(text);
-    if (stack && V.commands.get('stack.show')) { app.run('stack.show', stack); return; }
+    if (stack && V.commands.get('stack.show')) { app.session.set({ panel: null }); app.run('stack.show', stack); return; }
     if (!def) return;
     const s = (def.number && app.doc.sheets().find((q) => q.number === def.number && !q.archived)) || sheet;
     if (s.kind === def.kind || !V.sheets.isDrawing(s)) return;
@@ -142,12 +142,13 @@
     const { el: h } = app.ui, box = h('textarea', { rows: 3, id: 'say', 'aria-label': 'Type what you mean', placeholder: 'Type what you mean, or use the keyboard’s microphone' });
     const list = h('ul', { class: 'said' }), takes = h('div', { class: 'takes' }), empty = h('p', { class: 'soft' });
     const talk = h('button', { type: 'button', class: 'wide', onclick: () => app.run('talk') });
+    const clear = V.drafts.box(box, 'say');
     const add = () => {
       const s = app.sheet(), text = box.value.trim();
       if (!text) return;
       if (!s || !V.sheets.isDrawing(s)) { app.toast('Choose a sheet first.'); return; }
       app.doc.change('Add words', (tx) => tx.put('words', { id: V.uid('w'), sheet: s.id, text, at: 0, items: app.session.get().items.slice() }));
-      box.value = '';
+      clear();
       understand(app, text, s);
     };
     el.append(talk, box, h('button', { type: 'button', class: 'wide', onclick: add }, 'Add these words'), empty, list, takes);

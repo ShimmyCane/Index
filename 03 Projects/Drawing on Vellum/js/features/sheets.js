@@ -132,8 +132,9 @@
       items = app.doc.items(s.id).length;
     if (Date.now() > askAgain) {
       const what = items ? ` and ${items === 1 ? 'the 1 thing' : `the ${items} things`} on it` : '';
+      const copies = app.doc.sheets().filter((q) => q.copyOf === s.id);
       const answer = await app.ui.ask({
-        text: `Delete ${called(s)}${what}?`,
+        text: `Delete ${called(s)}${what}?${copies.length ? ` ${copies.map(called).join(', ')} shows a live copy of it and will be empty.` : ''}`,
         yes: 'Delete',
         danger: true,
         more: [{ id: 'minute', name: 'Delete, and don’t ask for 1 minute' }],
@@ -145,9 +146,9 @@
     app.doc.change('Delete a sheet', (tx) => {
       for (const i of app.doc.items(s.id)) tx.remove('items', i.id);
       for (const w of app.doc.all('words')) if (w.sheet === s.id) tx.remove('words', w.id);
-      for (const m of app.doc.all('media')) if (m.sheet === s.id) app.data.media.remove(tx, m.id);
       for (const q of app.doc.sheets()) if (q.liesOn === s.id) tx.patch('sheets', q.id, { liesOn: null, opacity: null }); // what lay on it stands alone
       tx.remove('sheets', s.id);
+      for (const m of app.doc.all('media')) if (m.sheet === s.id) app.data.media.remove(tx, m.id); // last: a page still in its set counts as used
     });
     app.session.set({ sheet: then });
   }
@@ -237,7 +238,7 @@
       'sheet-new',
       'Puts an empty sheet on the table, with the next letter. Draw on it, or say what it is.',
       (app) => add(app, 'New sheet', { number: V.numbers.next(used(app)) }),
-      { keys: ['N'] },
+      { keys: ['N'], short: 'Sheet' },
     ],
     ['sheet.newplan', 'New plan', 'plan', 'A sheet that looks down on the model from above.', addPlan],
     [
@@ -266,6 +267,17 @@
       'Folds every sheet but the one in use, and what lies with it.',
       foldOthers,
       { when: (app) => has(app) && some(app) },
+    ],
+    [
+      'sheet.unfoldall',
+      'Unfold all',
+      'fold-others',
+      'Opens every folded sheet.',
+      (app) =>
+        app.doc.change('Unfold all', (tx) => {
+          for (const s of app.doc.shown()) if (s.folded) tx.patch('sheets', s.id, { folded: null });
+        }),
+      { when: (app) => app.doc.shown().some((s) => s.folded) },
     ],
     [
       'sheet.duplicate',

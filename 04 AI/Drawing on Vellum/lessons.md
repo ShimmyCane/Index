@@ -112,3 +112,6 @@
 - **Look at the owner's real work in the old and new version side by side** (a private copy, never committed). Counts and boxes all matched, yet words were 40% too large, capitals were lost and square corners were rounded. Only the pictures showed it.
 - **"Closed while busy" needs its own test.** Work in progress (a line half drawn, a recording, a large save on its way to the device) was lost when the page closed or another project opened. A `leaving` event, told while the old project is still open, gave every part one place to finish.
 - **Let a checker try to lose work before anything else,** and report each finding at once instead of at the end.
+- **Two devices and a deletion:** send the deletion of a container (sheet, project) after what was in it. Whoever sees it gone then knows that anything left is new work, and can bring it back.
+- **Fixed ids on example data mix two people's projects** once both sign in. Give each look at an example its own id.
+- **A test that fails now and then is telling the truth about something.** One passed only because it landed in the middle of another save.

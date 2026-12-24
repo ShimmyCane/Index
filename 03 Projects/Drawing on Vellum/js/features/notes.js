@@ -62,13 +62,14 @@
       about = h('p', { class: 'soft' }),
       notes = h('div', { class: 'notes' });
     const box = h('textarea', { id: 'noteText', rows: 3, maxlength: MOST, 'aria-label': 'What should be better', placeholder: 'What should be better?' });
+    const clear = V.drafts.box(box, 'note');
     const save = () => {
       const s = app.sheet();
       if (!add(app, box.value, s && s.id)) {
         box.focus();
         return;
       }
-      box.value = '';
+      clear();
       ui.toast('Noted.');
     };
     const paint = ui.live(

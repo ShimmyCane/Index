@@ -7,7 +7,7 @@
      a failure no connection: all of it waits and is tried again, 5 s at first and then less often, up to a minute.
                one bad row: it is found, set aside with the reason, and the rest go on; tried again every ten minutes
 
-   o: { device, cloud, take(table, records), files: { send, tidy }, flush, told(), now, wait, stop }                      */
+   o: { device, cloud, take(table, records), files: { send, tidy }, flush, pulled(), told(), now, wait, stop }                      */
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
@@ -43,6 +43,7 @@
         });
       }
       lastPull = now();
+      if (o.pulled) await o.pulled();
       if (!state.pulled) { state.pulled = true; await device.setPref('pulled', true); }
     }
 
@@ -69,8 +70,10 @@
     async function push(all) {
       const list = await device.waiting(), bad = [];
       const ready = (e) => all || !e.refused || now() - e.refused.at > AGAIN;
-      for (const table of NAMES) {
-        const mine = list.filter((e) => e.table === table);
+      // A deleted sheet or project goes last: who sees it gone has seen what was deleted with it, so what is left is new work.
+      const last = (e) => ['sheets', 'projects'].includes(e.table) && !!e.record.deleted;
+      for (const [table, late] of NAMES.map((t) => [t, false]).concat([['sheets', true], ['projects', true]])) {
+        const mine = list.filter((e) => e.table === table && last(e) === late);
         for (const e of mine) if (!ready(e)) bad.push({ table, count: 1, why: e.refused.why });
         for (const lot of lots(mine.filter(ready))) {
           try { await put(table, lot, bad); } catch (err) { if (!err.whole) throw err; break; }

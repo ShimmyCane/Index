@@ -108,7 +108,8 @@
         away.length ? ui.group({ id: 'p.away', name: 'Archived', now: String(away.length), kids: away.map(row) }) : null,
         ui.group({ id: 'p.examples', name: 'Examples', now: '', kids: data.examples().map(example) })];
     });
-    const files = V.commands.list().filter((c) => c.group === 'file' && !c.on && c.id !== 'project.new' && (!ui.phone() || c.phone)).map((c) => press(c.id));
+    const files = [ui.phone() ? null : press('prints.import')].concat(V.commands.list()
+      .filter((c) => c.group === 'file' && !c.on && !['project.new', 'prints.import'].includes(c.id) && (!ui.phone() || c.phone)).map((c) => press(c.id)));
     el.append(press('project.new'), box, h('h3', null, 'Files'), h('div', { class: 'acts' }, files));
     return refresh;
   }

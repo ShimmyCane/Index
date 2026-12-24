@@ -10,9 +10,13 @@
     group: 'item',
     keys: ['Ctrl+Z'],
     repeats: true,
-    when: (app) => !!app.doc.canUndo(),
+    when: (app) => !!app.doc.canUndo() || app.board.drawing(),
     help: 'Takes back the last thing you did. Press it again to go further back.',
     run: (app) => {
+      if (app.board.drawing()) {
+        app.board.drop(); // the line in the middle of being drawn, and no more
+        return;
+      }
       const what = app.doc.undo();
       if (what) app.toast(`Undone: ${what.charAt(0).toLowerCase()}${what.slice(1)}`);
     },

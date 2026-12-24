@@ -19,6 +19,7 @@
       penUp = -1e9,
       last = { t: 0, id: null },
       space = false,
+      told = false,
       kept = null;
     const at = (e) => {
       const b = el.getBoundingClientRect();
@@ -136,6 +137,10 @@
           toolDown(tool, gesture(on, e, p), e);
           return;
         }
+      }
+      if (!h && !slide && e.pointerType === 'pen' && tool && tool.group === 'draw' && !told) {
+        told = true;
+        app.toast('There is no sheet here to draw on. Press Sheet for a new one.');
       }
       now = Object.assign(base, { kind: 'slide', camera: board().camera(), tool: tool && tool.tap ? tool : null });
     }
@@ -374,7 +379,7 @@
     app.session.on('change', ({ now: a, was: b }) => {
       if (a.tool !== b.tool) {
         kept = null;
-        if (now && now.kind === 'tool') stop(true);
+        if (now && now.kind === 'tool') stop(!now.g.moved); // a line half drawn is kept as far as it went
       }
     });
     // Another project opens: a line in the middle of being drawn stays with the one it was drawn in.

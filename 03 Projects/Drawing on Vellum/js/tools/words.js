@@ -18,6 +18,7 @@
     const done = h('button', { class: 'btn main', type: 'button' }, 'Done'),
       wrap = h('div', { class: 'words' }, box, h('span', null, done, h('small', null, 'Enter starts a new line')));
     const typed = () => Object.assign({}, item, { text: box.value.replace(/\s+$/, '') });
+    const note = () => V.drafts.set('words', { sheet: sheet.id, item: typed(), end: o.end, tool: o.tool, had, was: o.item.text });
     let over = false;
     function fit() {
       const it = Object.assign(typed(), { text: box.value || ' ' }), w = A.words(it), at = o.end ? placed(it, o.end) : item.at, [x, y] = o.at(at), room = app.board.el.clientWidth;
@@ -28,13 +29,13 @@
     }
     function close(keep) {
       if (over) return;
-      over = true; now = null;
+      over = true; now = null; V.drafts.set('words', null);
       wrap.remove();
       app.board.draft(null);
       if (keep) store(app, sheet, o, typed(), had);
     }
     now = { close };
-    box.addEventListener('input', fit);
+    box.addEventListener('input', () => { fit(); note(); });
     box.addEventListener('keydown', (e) => { e.stopPropagation();
       if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); close(true); } });
     box.addEventListener('blur', () => root.setTimeout(() => close(true), 0));
@@ -61,7 +62,15 @@
       tip && { leader: [G.round(tip)] });
     open(app, sheet, { item, at: (q) => kit.at(g, q), k: 1 / g.px, end: tip ? p : null, tool: 'text' });
   }
-  V.feature({ id: 'words.box', start: (app) => app.doc.on('leaving', () => V.words.close()) });
+  // The page closed while words were being typed: they are put where they were going to stand.
+  function late(app) {
+    const d = V.drafts.get('words'), sheet = d && app.doc.sheet(d.sheet);
+    if (!sheet) return;
+    V.drafts.set('words', null);
+    const item = d.had ? app.doc.item(d.item.id) : Object.assign({}, d.item, { text: '' });
+    if (item) store(app, sheet, { item, end: d.end, tool: d.tool }, d.item, d.had);
+  }
+  V.feature({ id: 'words.box', start(app) { app.doc.on('leaving', () => V.words.close()); app.doc.on('open', () => late(app)); late(app); } });
   V.words = { edit, open: () => !!now, close: () => { if (now) now.close(true); } };
 
   V.tool({

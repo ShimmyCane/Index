@@ -54,11 +54,11 @@
     if (!value || typeof value !== 'object' || WORDS.has(key)) return value;
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, swap(v, to, k)]));
   }
-  // o: { id: the new project's, updated }. Gives { project, records, ids: old -> new }.
+  // o: { id: the new project's, updated, name: (id) => the new id of a record, if it is not to be a new one each time }. Gives { project, records, ids: old -> new }.
   function renew(project, records, o) {
     const ids = new Map([[project.id, o.id]]), stem = V.uid('c');
     let n = 0;
-    const give = (id) => { if (!ids.has(id)) ids.set(id, `${stem}.${(n++).toString(36)}`); };
+    const give = (id) => { if (!ids.has(id)) ids.set(id, o.name ? o.name(id) : `${stem}.${(n++).toString(36)}`); };
     for (const t of V.records.IN_PROJECT) for (const r of records[t]) if (!/-[st]$/.test(r.id) || t !== 'media') give(r.id);
     for (const s of records.sheets) for (const p of (s.set && s.set.pages) || []) give(p.id);
     for (const m of records.media) if (!ids.has(m.id)) { const whole = ids.get(m.id.slice(0, -2)); if (whole) ids.set(m.id, whole + m.id.slice(-2)); else give(m.id); }

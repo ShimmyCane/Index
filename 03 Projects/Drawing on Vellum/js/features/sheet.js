@@ -67,6 +67,15 @@
         choices: GRID.map(([id, name]) => ({ id, name })),
         set: (v) => set('Grid', { grid: v < 0 ? null : v }),
       }),
+      ui.control({
+        kind: 'length',
+        id: 'gridsize',
+        name: 'Another size',
+        value: s.grid > 0 ? s.grid : NaN,
+        none: true,
+        hint: 'Type it',
+        set: (v) => set('Grid', { grid: v > 0 ? v : null }),
+      }),
       V.sheets.kindOf(s).view
         ? ui.control({
             kind: 'toggle',
@@ -87,13 +96,18 @@
       return (c.run ? [ui.press(c.id)] : []).concat(own.map(ui.control));
     });
   }
+  function keepNote(app, id, text) {
+    V.drafts.set('sheet', null);
+    app.doc.change('Note on a sheet', (tx) => tx.patch('sheets', id, { note: text.trim() || null }));
+  }
   function note(app, s) {
     const box = app.ui.el('textarea', {
       rows: 3,
       value: s.note || '',
       'aria-label': 'Note on this sheet',
       placeholder: 'A note that stays with the sheet',
-      change: () => app.doc.change('Note on a sheet', (tx) => tx.patch('sheets', s.id, { note: box.value.trim() || null })),
+      input: () => V.drafts.set('sheet', { id: s.id, note: box.value }),
+      change: () => keepNote(app, s.id, box.value),
     });
     return box;
   }
@@ -104,7 +118,7 @@
     if (!s) return h('p', { class: 'soft' }, 'Tap a sheet to choose it. What you can do with it shows here.');
     const drawing = V.sheets.isDrawing(s),
       cut = drawing || s.kind === 'view' ? cuts(app) : [],
-      buttons = ['sheet.fold', 'sheet.foldothers', 'sheet.duplicate', 'sheet.archive', 'sheet.previous', 'sheet.next', 'sheet.delete'];
+      buttons = ['sheet.fold', 'sheet.foldothers', 'sheet.unfoldall', 'sheet.duplicate', 'sheet.archive', 'sheet.previous', 'sheet.next', 'sheet.delete'];
     return [
       ui.group({ id: 's.name', name: 'Number and name', now: V.sheets.title(s), open: true, kids: [names(app, s), drawing ? kind(app, s) : null] }),
       drawing ? ui.group({ id: 's.look', name: 'Paper and grid', open: true, now: (PAPER.find((p) => p[0] === s.paper) || PAPER[0])[1], kids: look(app, s) }) : null,
@@ -126,6 +140,15 @@
   }
   V.feature({
     id: 'sheet',
+    start(app) {
+      // the page closed before the note was kept
+      const late = () => {
+        const d = V.drafts.get('sheet');
+        if (d && app.doc.sheet(d.id)) keepNote(app, d.id, d.note);
+      };
+      app.doc.on('open', late);
+      late();
+    },
     panel: {
       icon: 'this-sheet',
       name: 'This sheet',

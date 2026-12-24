@@ -55,18 +55,18 @@ P.run('board', async ({ open, shot, sizes }) => {
       assert.strictEqual(await count(d, a.id), n, 'one step of Undo');
 
       // with finger drawing on, a line half made is put down when a second finger lands
-      const e = await open({ size }), fresh = await count(e, a.id);
-      await e.app((id) => { const v = window.vellum; v.ui.keep('finger', true); v.session.set({ tool: 'pencil' }); v.board.choose(v.doc.sheet(id)); v.board.fit([v.doc.sheet(id)]); }, a.id);
+      const e = await open({ size }), own = await e.app((n) => window.vellum.doc.sheets().find((s) => s.number === n).id, a.number), fresh = await count(e, own);
+      await e.app((id) => { const v = window.vellum; v.ui.keep('finger', true); v.session.set({ tool: 'pencil' }); v.board.choose(v.doc.sheet(id)); v.board.fit([v.doc.sheet(id)]); }, own);
       await wait(e);
-      const [p, q] = await e.at(a.id, [[-10, -20], [4, -20]]);
+      const [p, q] = await e.at(own, [[-10, -20], [4, -20]]);
       await fingers(e, [[p], [[p[0] + 15, p[1]]], [q]]);
-      assert.strictEqual(await count(e, a.id), fresh + 1, 'a finger draws');
+      assert.strictEqual(await count(e, own), fresh + 1, 'a finger draws');
       await e.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p[0], y: p[1], id: 0 }] });
       await e.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: p[0] + 40, y: p[1], id: 0 }] });
       await e.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p[0] + 40, y: p[1], id: 0 }, { x: q[0], y: q[1], id: 1 }] });
       await e.cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: p[0], y: p[1], id: 0 }, { x: q[0] + 40, y: q[1], id: 1 }] });
       await e.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      assert.strictEqual(await count(e, a.id), fresh + 1, 'the half made line is gone');
+      assert.strictEqual(await count(e, own), fresh + 1, 'the half made line is gone');
       await e.done();
 
       // carrying by the bar takes the sheet, not the table

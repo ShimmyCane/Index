@@ -27,7 +27,9 @@
           (p.stack && !p.items.length && [].concat(c.on).includes('stack')) ||
           (p.kind === 'picture' && [].concat(c.on).includes('items')) ||
           (p.kind !== 'items' && p.kind !== 'picture' && [].concat(c.on).includes('sheet')));
-      const rank = (c) => ([].concat(c.on).includes(p.kind) ? 0 : 1); // what is only for this comes before what is for all
+      // what is only for this comes before what is for all; on a trace over a page, turning the page comes first
+      // and with one sheet filling the screen, the way out is always in sight
+      const rank = (c) => (c.id === 'look.full' && app.session.get().full ? -2 : p.sheet.page && c.group === 'print' ? -1 : [].concat(c.on).includes(p.kind) ? 0 : 1);
       return V.commands
         .list()
         .filter((c) => has(c) && (!ui.phone() || c.phone) && V.commands.can(app, c.id))

@@ -1,5 +1,6 @@
 /* Drawing on Vellum: the thin strip of panels on the other edge, and the panel that is open. One at a time, none at first.
-   Settings stays in the lower right. A feature gives { icon, name, order, make(app, el), quiet }: a quiet one is not on the
+   Settings stays in the lower right. A feature gives { icon, name, order, make(app, el), quiet, count }: count(app) is a
+   number shown on its button; a quiet one is not on the
    strip; a command opens it. */
 (function (root) {
   'use strict';
@@ -72,7 +73,13 @@
           app.fail(err);
         }
       }
-      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.panel === open));
+      for (const b of buttons) {
+        const f = list.find((q) => q.id === b.dataset.panel),
+          n = f.panel.count ? f.panel.count(app) : 0;
+        b.setAttribute('aria-pressed', String(b.dataset.panel === open));
+        b.dataset.count = n || '';
+        b.setAttribute('aria-label', n ? `${f.panel.name}, ${n} waiting` : f.panel.name);
+      }
       if (again && !box.hidden) again();
     }
     app.doc.on('open', () => {
