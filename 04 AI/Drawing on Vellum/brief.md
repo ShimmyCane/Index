@@ -96,3 +96,9 @@ The owner asked for a section detail to be traced from a picture underlay with t
 | Section hatch for concrete block (`cmu` draws block coursing) | `rigid` |
 | Loose-fill insulation and fine grout hatches | `concrete` dots, in two colours |
 | Solid fill under a plain name | `steel` |
+| `/` section hatch (only `\` at 45°) | Grouped single lines |
+| Sentence case (all words show as capitals) | None |
+| Text fonts and bold | None |
+| Light tone fill (grey or tinted shading) | Left unfilled |
+| A membrane drawn at its real thickness | Narrow solid hatches |
+| Stone, gravel fill and concrete with aggregate | Small loops and triangles drawn one by one |
