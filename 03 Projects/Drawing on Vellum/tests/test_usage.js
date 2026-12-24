@@ -18,3 +18,19 @@ test('time counts while a tool is in use, not while it lies there', () => {
   u.touch('pencil'); t += 5000; u.touch('pencil'); t += 3600000; u.touch('pencil');
   assert.strictEqual(u.report(0)[0].seconds, 5);
 });
+test('clear takes every count away, tells the saving, and counting starts again from nothing', () => {
+  const u = V.createUsage({ now: () => 1e12 }), told = []; u.open('d', []);
+  u.count('a'); u.count('a'); u.on('change', (r) => told.push(r)); u.clear();
+  assert.strictEqual(u.rows().length, 0);
+  assert.ok(told[0].deleted && !('uses' in told[0]));
+  const row = V.records.toRow('usage', told[0]);
+  assert.strictEqual(row.uses, 0, 'the column may not be empty');
+  u.count('a');
+  assert.strictEqual(u.report(0)[0].uses, 1);
+  assert.ok(told[1].updated > told[0].updated);
+});
+test('what is left of a deleted record still fits its table', () => {
+  const gone = V.records.tombstone('ops', { id: 'e', project: 'p', seq: 1, status: 'proposed', author: 'ai', op: { op: 'delete', id: 'x' } }, '2026-01-01T00:00:00Z');
+  assert.strictEqual(V.records.toRow('ops', gone).author, 'ai');
+  assert.strictEqual(V.records.toRow('projects', V.records.tombstone('projects', { id: 'p', name: 'x' }, '2026-01-01T00:00:00Z')).name, '');
+});

@@ -4,16 +4,18 @@
 (function (root) {
   'use strict';
   const V = root.VL || (root.VL = {});
-  // name: the table. cols: field -> column. local: the project's records are loaded and saved together.
+  // name: the table. cols: field -> column. never: what goes in a column that may not be empty. local: the project's records are loaded and saved together.
   const TABLES = {
-    projects: { name: 'vl2_projects', cols: { name: 'name' } },
+    projects: { name: 'vl2_projects', cols: { name: 'name' }, never: { name: '' } },
     sheets: { name: 'vl2_sheets', cols: { project: 'project_id', number: 'number', name: 'name', kind: 'kind' } },
     items: { name: 'vl2_items', cols: { project: 'project_id', sheet: 'sheet_id', kind: 'kind' } },
-    ops: { name: 'vl2_ops', cols: { project: 'project_id', seq: 'seq', status: 'status', rev: 'rev', batch: 'batch', author: 'author', sheet: 'sheet_id', op: 'op' } },
+    ops: { name: 'vl2_ops', never: { author: 'ai' }, cols: {
+      project: 'project_id', seq: 'seq', status: 'status', rev: 'rev', batch: 'batch', author: 'author', sheet: 'sheet_id', op: 'op'
+    } },
     words: { name: 'vl2_words', cols: { project: 'project_id', sheet: 'sheet_id', text: 'text' } },
     media: { name: 'vl2_media', cols: { project: 'project_id', sheet: 'sheet_id', kind: 'kind', mime: 'mime', path: 'path' } },
     notes: { name: 'vl2_notes', cols: { project: 'project_id', sheet: 'sheet_id', body: 'body', status: 'status' } },
-    usage: { name: 'vl2_usage', cols: { device: 'device', day: 'day', command: 'command', uses: 'uses' } },
+    usage: { name: 'vl2_usage', cols: { device: 'device', day: 'day', command: 'command', uses: 'uses' }, never: { uses: 0 } },
     keys: { name: 'vl2_key_profiles', cols: { name: 'name' } },
   };
   // Kept with a project; the others belong to the owner as a whole.
@@ -21,8 +23,8 @@
   const ALWAYS = new Set(['id', 'updated', 'deleted']);
 
   function toRow(table, record) {
-    const { cols } = TABLES[table], row = { id: record.id, updated_at: record.updated, deleted: !!record.deleted, data: {} };
-    for (const [field, col] of Object.entries(cols)) row[col] = record[field] === undefined ? null : record[field];
+    const { cols, never = {} } = TABLES[table], row = { id: record.id, updated_at: record.updated, deleted: !!record.deleted, data: {} };
+    for (const [field, col] of Object.entries(cols)) row[col] = record[field] !== undefined ? record[field] : never[field] !== undefined ? never[field] : null;
     for (const [k, v] of Object.entries(record)) if (!ALWAYS.has(k) && !cols[k] && v !== undefined) row.data[k] = v;
     return row;
   }

@@ -100,5 +100,5 @@
       cloud.hidden = !signed(app);
     };
   }
-  V.feature({ id: 'ai', start: (app) => app.doc.on('open', () => { reply = ''; }), panel: { icon: 'ai', name: 'Build with AI', order: 40, make: panel } });
+  V.feature({ id: 'ai', start: (app) => app.doc.on('open', () => { reply = ''; }), panel: { icon: 'ai', name: 'Build with AI', short: 'AI', order: 40, make: panel } });
 })(window);

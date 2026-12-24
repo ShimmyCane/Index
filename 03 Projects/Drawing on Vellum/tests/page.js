@@ -9,6 +9,9 @@ const sql = fs.readFileSync(path.join(root, 'supabase', '003_vl2.sql'), 'utf8');
 const columns = Object.fromEntries([...sql.matchAll(/create table if not exists public\.(vl2_\w+) \(([\s\S]*?)\n\);/g)]
   .map(([, t, body]) => [t, new Set(body.split('\n').map((l) => l.trim().split(' ')[0]).filter((w) => w && w !== 'constraint'))]));
 
+const needed = Object.fromEntries([...sql.matchAll(/create table if not exists public\.(vl2_\w+) \(([\s\S]*?)\n\);/g)]
+  .map(([, t, body]) => [t, body.split('\n').filter((l) => /not null|primary key/.test(l)).map((l) => l.trim().split(' ')[0])]));
+
 // Rows by table, as Supabase would answer. `old` holds 1.7.0's tables, read only.
 function fakeDatabase(old) {
   const db = Object.fromEntries(Object.keys(columns).map((t) => [t, new Map()])), files = new Map(), problems = [], asked = [];
@@ -33,6 +36,7 @@ function fakeDatabase(old) {
       if (!db[table]) { problems.push(`wrote to ${table}`); return json(404, { message: 'no such table' }); }
       for (const r of [].concat(req.postDataJSON())) {
         for (const k of Object.keys(r)) if (!columns[table].has(k)) problems.push(`${table} has no column ${k}`);
+        for (const k of needed[table]) if (r[k] === null || (r[k] === undefined && k === 'id')) problems.push(`${table}.${k} may not be empty`);
         const was = db[table].get(r.id);
         if (was && Date.parse(r.updated_at) < Date.parse(was.updated_at)) continue;
         db[table].set(r.id, Object.assign({}, was, JSON.parse(JSON.stringify(r)), { synced_at: new Date(clock += 5).toISOString() }));

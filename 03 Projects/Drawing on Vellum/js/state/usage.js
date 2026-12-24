@@ -11,12 +11,13 @@
     const now = (opts && opts.now) || (() => Date.now()), events = V.events(), rows = new Map();
     let device = '', held = null, since = 0;
     const today = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const later = (than) => new Date(Math.max(now(), (Date.parse(than) || 0) + 1)).toISOString();
     function bump(command, field, by) {
       if (!device || !(by > 0)) return;
       const t = now(), day = today(t), id = `${device}|${day}|${command}`;
-      const was = rows.get(id) || { id, device, day, command, uses: 0, picks: 0, seconds: 0 };
+      const had = rows.get(id), was = had && !had.deleted ? had : { id, device, day, command, uses: 0, picks: 0, seconds: 0, updated: had && had.updated };
       const row = Object.assign({}, was, { [field]: Math.round((was[field] + by) * 10) / 10,
-        updated: new Date(Math.max(t, (Date.parse(was.updated) || 0) + 1)).toISOString() });
+        updated: later(was.updated) });
       rows.set(id, row);
       events.tell('change', row);
     }
@@ -28,6 +29,14 @@
       // Called with the tool at each touch, so time held counts only while it is in use.
       touch(tool) { const t = now(); if (held === tool && t - since < IDLE) bump(`tool:${tool}`, 'seconds', (t - since) / 1000); held = tool; since = t; },
       receive(list) { for (const r of list) rows.set(r.id, V.records.newer(rows.get(r.id), r)); },
+      // Every count is taken away, here and in the database.
+      clear() {
+        for (const r of [...rows.values()].filter((q) => !q.deleted)) {
+          const gone = V.records.tombstone('usage', r, later(r.updated));
+          rows.set(r.id, gone);
+          events.tell('change', gone);
+        }
+      },
       rows: () => [...rows.values()].filter((r) => !r.deleted),
       // Totals over the last `days`, most used first: [{ command, uses, picks, seconds, days, last }]. Never used ones are
       // given too when `known` ids are passed.
