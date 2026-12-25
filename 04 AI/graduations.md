@@ -53,6 +53,20 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 
 ## Next graduations
 
+## Felix skittles → ShimmyCane/Felix-skittles   (started 2026-12-25)
+- [x] 1 Ready check (Claude): paths stay inside the folder (the only outside links were pointers in the schematic and the CLAUDE.md, now fixed); no private/ folder; privacy scan 0 blocking, no findings for the folder; no database, notes stay on the device; the page passes the smoke checks at 390, 768 and 1180 px.
+- [ ] 2 Prepare the folder (Claude, one PR): README, `.nojekyll`, standalone CLAUDE.md, `ai/brief.md` and `ai/lessons.md` copied in. Home section chosen: Games. Repo name: `Felix-skittles` (default). Open items for Jimmy: the new repo's licence (none set yet; the nursery's LICENSE is GPL-3.0 and does not apply to linked repos); `js/app.js` still points its file-only share link at the nursery URL (fixed at step 8 with a version bump).
+- [ ] 3 Copy into its own folder (manual, Jimmy)
+- [ ] 4 Create the public repo and push (manual, Jimmy)
+- [ ] 5 Turn on GitHub Pages (manual, Jimmy)
+- [ ] 6 Database pointers: not needed (no database)
+- [ ] 7 Home page link (Claude): move the Felix skittles tile from Nursery to Games after step 5 is live
+- [ ] 8 Other pointers and THIRD-PARTY.md (Claude): `03 projects_schematic.md`, `04 ai_schematic.md`, `ai_task_tracker.md` (the synthesizer note), `categories/nursery.html`, the share-link constant in `js/app.js`, and the three THIRD-PARTY rows (Tone.js, ZzFX, Salamander), which change from Nursery to "Moved to ShimmyCane/Felix-skittles"
+- [ ] 9 Remove from the nursery (Claude), after steps 5 and 7 are live and merged
+- [ ] 10 Record (Claude)
+
+
+
 ## English Class → ShimmyCane/English-Class   (started 2026-12-12)
 - [x] 1 Ready check (Claude): paths stay inside the folder; no private/ folder; privacy scan has no blocking findings (two DOI numbers flagged, not phone numbers); browser checks pass at 390 and 768 px.
 - [ ] 2 Prepare the folder (Claude, one PR): needs the repo name (default `English-Class`) and the home section (Games, Learning, Family or Architecture).
