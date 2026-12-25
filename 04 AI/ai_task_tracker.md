@@ -6,8 +6,8 @@ Open work across the nursery. Project to-do lists stay in each project (`03 Proj
 
 - [ ] **Drawing on Vellum (repo `ShimmyCane/Drawing-on-Vellum`, 2.1.0):** try it on the iPad, signed in: bring over one project, draw, reload, check it is still there. Then the CAD check: open a DXF in the CAD program. Then the Dropbox, Google Drive and Box ids. Open items are in the repo's `ai/brief.md`.
 - [ ] **Drawing on Vellum (repo), future (asked 2026-12-23, not started):** a viewport into another project to pick a sheet, then bind it or keep it linked (X-ref). With it: detail projects with iterations (CMU parapet), a development sheet of loose details, block underlays.
-- [ ] **Supabase, Architecture:** dashboard, Authentication, then Sign In / Providers, then Email. Turn off "allow new users to sign up". Save.
-- [ ] **Supabase, Family:** same setting as above (Authentication, Sign In / Providers, Email). Turn off "allow new users to sign up". Save.
+- [ ] **Supabase, Architecture:** dashboard, Authentication, then Sign In / Providers, then Email. Turn off "allow new users to sign up". Save. Still open on 2026-12-25 (checked).
+- [x] **Supabase, Family:** new sign-ups are off (read from the project's settings, 2026-12-25).
 - [ ] **Supabase, both projects:** Authentication, then Attack protection or Password security. Turn on leaked-password protection. Save.
 - [ ] **Clean-up go-ahead:** the `/clean-up-databases` report lists candidate tables and rows to remove. Nothing is dropped until Jimmy says so.
 
@@ -44,7 +44,7 @@ Run with `/clean-up-databases`. Report: `01 Planning/clean_up_<date>.md` once ru
 
 ## Recurring (added 2026-11-22)
 
-- [ ] **Monthly checkup** (`/monthly-checkup`). First run 2026-11-23 (`01 Planning/monthly_checkup_2026-11-23.md`). Not scheduled.
+- [ ] **Monthly checkup** (`/monthly-checkup`). Runs: 2026-11-23, 2026-12-11. Skill rebuilt 2026-12-25; the next run waits for Jimmy's word.
 - [ ] **Nursery AI review, monthly** (`04 AI/Reviews/nursery_review_<date>.md`, a new dated file each run, never overwrite). Not scheduled: the scheduling request was denied on 2026-11-22. Run by hand on the 1st: re-read each project's schematic, brief and lessons; check the live SQL read-only; note changes; add one line to `04 ai_schematic.md`; push a branch and open a draft PR.
 
 ## Closed

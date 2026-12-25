@@ -13,6 +13,7 @@ Status: MVP 0.1.0 (2026-12-11; device storage only; `index.html`). Not yet tried
 | `research/` | The topic map (`topics.json`, `index.md`), one note per topic, notes on teaching and on technology. No names |
 | `planning/` | The tutor's charter, first eight weeks, repo map, to-do list, project ideas, proposed repos, tickets |
 | `palace/` | `family_curiosities.json`: the same topics as rooms, to open in Mind-Palace (Build page, *Open a copy*, in a new palace) |
+| `books/` | The shelf of lessons to teach later (plan only, 2026-12-25) |
 | `tools/` | `build_topics.js`: checks `topics.json`, then writes the index and the palace; `--sql` prints the topic rows |
 | `supabase/` | The table design and its access test. Live since 2026-12-22 |
 | `private/` | Gitignored. A working copy of personal profiles, on one machine only |

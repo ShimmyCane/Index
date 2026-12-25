@@ -2,6 +2,12 @@
 
 Newest batch first. Status is copied by hand at each review; the ticket itself is the truth. Checked before opening: no repo below had any earlier ticket, and each idea was compared with that repo's own notes.
 
+## 2026-12-25, asked for by Jimmy (1)
+
+| Repo | Ticket | Status |
+|---|---|---|
+| Mind-Palace | Grow the research shelf: best practice, and a register of stubs (in the ticket table, no GitHub issue) | open |
+
 ## 2026-12-22, second batch (4): records that no longer match
 
 | Repo | Ticket | Status |

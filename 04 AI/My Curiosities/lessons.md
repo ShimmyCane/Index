@@ -26,3 +26,9 @@
 - **Recheck the live state before repeating an old finding.** Another session may have changed it.
 - **Explain git in plain words, one step at a time,** and say first that the owner keeps access.
 - **Sort tickets by who can read them.** A note that locates something personal goes to the private tutor notes; a public issue holds only work that is safe to read.
+
+## 2026-12-25, becoming the caretaker
+- **A ticket nobody can see is not a request.** Tickets were filed in 14 learning repos and none of those repos had a skill that reads them. Check the reading end before writing more.
+- **A checkup that only lists grows.** Items rolled over whole between two runs. Close the old list first and ask for five decisions at most.
+- **Let a script collect and a model judge.** Scanning 14 repos took 21 seconds and no tokens.
+- **Commits show where we worked, not what the family opens.** Do not call a repo "often used" from its history.
