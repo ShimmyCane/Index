@@ -44,6 +44,10 @@ Keep one section per graduation in `04 AI/graduations.md` (create it if missing)
 - **`README.md`** for the repo: one paragraph on what it is, the live link, how to run it, and "Graduated from `ShimmyCane/Index`, `03 Projects/<Project>`, on YYYY-MM-DD."
 - **AI notes travel:** copy `04 AI/<Project>/brief.md` and `lessons.md` into the project as `ai/brief.md` and `ai/lessons.md`. Promote anything reusable to `04 AI/lessons_pool.md` first (it stays in Index).
 - **Project `CLAUDE.md`:** make it stand alone. It must not depend on Index's root `CLAUDE.md` or `04 AI/`. Point at `ai/brief.md`, `ai/lessons.md`, its own convo, todo and SQL. Copy in the few Index rules it needs (public repo, privacy, no secret keys, Supabase publishable key only, the table prefix).
+- **Skill profile:** every graduated repo gets a basic set of skills in `.claude/skills/`, so the repo can review its own notes and tickets without Index. Copy these two, each as a **self-contained** `SKILL.md` (paste the full text, do not link to Index), with the repo name filled in:
+  - `review-notes-and-update`: the process section of `02 Refs/Skills/feedback_loop.md` (section 3), with the project name set to the repo.
+  - `review-tickets`: `02 Refs/Skills/review_tickets.md`, with the repo name set to the repo. Its tickets are filed under the bare repo name in `mc_repo_notes`.
+  Add a line to the repo's `CLAUDE.md` that names both skills. Do not copy the Index-only skills.
 - **Device storage:** the old and new pages share one origin (`shimmycane.github.io`), so `localStorage` carries over. Check the keys have a project prefix so two apps never collide.
 - Merge this PR when Jimmy asks, so `main` has the ready folder.
 

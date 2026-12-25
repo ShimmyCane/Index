@@ -863,8 +863,69 @@
     }
   } catch (e2) { /* no DOM */ }
 
+  /* ---------- notes for improvement (shared table gen_notes, project "Family Priorities") ----------
+     Local first: notes live in the device cache (key "notes") and are written to gen_notes when signed in.
+     A note made while offline stays unsynced and is sent the next time loadNotes() runs. */
+  var NOTE_PROJECT = 'Family Priorities';
+  var notesA = kv.get('notes', []);
+  function saveNotes() { kv.set('notes', notesA); }
+  function noteRow(n) {
+    return { identifier: n.id, project: NOTE_PROJECT, sub_project: n.screen || '', status: n.status, description: n.text,
+      item: n.where || '', identifiers: { author_name: n.author || '', screen: n.screen || '', build: CFG.build || '' },
+      version: n.version || CFG.version || '', noted_at: n.at };
+  }
+  function noteFromRow(r) {
+    var ids = r.identifiers || {};
+    return { id: r.identifier, at: r.noted_at, status: r.status || 'open', text: r.description || '', where: r.item || '',
+      screen: r.sub_project || ids.screen || '', author: ids.author_name || '', version: r.version || '', synced: true };
+  }
+  function notesOut() {
+    return notesA.slice().sort(function (a, b) { return ms(b.at) - ms(a.at); }).map(clone);
+  }
+  function addNote(text, where, screen) {
+    text = String(text || '').trim().slice(0, 2000);
+    if (!text) return fail('Write a note first.', 'notes');
+    var n = { id: 'FP-' + Date.now().toString(36).toUpperCase() + '-' + rnd().slice(0, 3).toUpperCase(), at: nowIso(),
+      status: 'open', text: text, where: String(where || '').slice(0, 200), screen: String(screen || '').slice(0, 60),
+      author: me() || '', version: CFG.version, synced: false };
+    notesA.unshift(n); saveNotes(); emit('change', { what: 'notes' });
+    if (!session) return Promise.resolve(clone(n));
+    return request('POST', 'gen_notes', [noteRow(n)], 'return=minimal').then(function () {
+      n.synced = true; saveNotes(); emit('change', { what: 'notes' }); return clone(n);
+    }, function (e) { emitError('notes', e); return clone(n); });
+  }
+  function setNoteStatus(id, status) {
+    var n = null;
+    notesA.forEach(function (x) { if (x.id === id) n = x; });
+    if (!n) return fail('That note is not on this device.', 'notes');
+    n.status = status === 'done' ? 'done' : 'open'; saveNotes(); emit('change', { what: 'notes' });
+    if (!session || !n.synced) return Promise.resolve(clone(n));
+    return request('PATCH', 'gen_notes?identifier=eq.' + encodeURIComponent(id), { status: n.status }, 'return=minimal')
+      .then(function () { return clone(n); }, function (e) { emitError('notes', e); return clone(n); });
+  }
+  function loadNotes() {
+    if (!session) return Promise.resolve(notesOut());
+    var unsynced = notesA.filter(function (n) { return !n.synced; });
+    var sendAll = Promise.resolve();
+    unsynced.forEach(function (n) {
+      sendAll = sendAll.then(function () {
+        return request('POST', 'gen_notes', [noteRow(n)], 'return=minimal').then(function () { n.synced = true; }, function () { /* try again next time */ });
+      });
+    });
+    return sendAll.then(function () {
+      return dbGet('gen_notes?select=identifier,sub_project,status,description,item,identifiers,version,noted_at&project=eq.' +
+        encodeURIComponent(NOTE_PROJECT) + '&order=noted_at.desc&limit=200');
+    }).then(function (rows) {
+      var keep = notesA.filter(function (n) { return !n.synced; });
+      notesA = keep.concat(rows.map(noteFromRow));
+      saveNotes(); emit('change', { what: 'notes' });
+      return notesOut();
+    }, function (e) { emitError('notes', e); return notesOut(); });
+  }
+
   window.FP.store = {
     init: init, mode: function () { return mode; }, user: user, signIn: signIn, signOut: signOut,
+    notes: notesOut, addNote: addNote, setNoteStatus: setNoteStatus, loadNotes: loadNotes,
     members: function () { return clone(roster()); },
     me: me, partner: partner, setMe: setMe, setPartner: setPartner,
     setting: setting, setSetting: setSetting,
