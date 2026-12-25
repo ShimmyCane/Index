@@ -4,7 +4,7 @@ Track: A (touch targets, ⚙️ drawer, offline first), with a **quiet look**: o
 
 Purpose: a shared task list for two partners. Each sees their own top five and the other's at a glance. A task is handed over by swipe and has to be accepted, instead of being nagged about.
 
-Status: MVP 0.1.0 built (2026-12-21). Works on the device without sign-in; database applied to the Family project 2026-12-21 (tested first, then verified read-only). Decisions are in `convo/convo v0.2.md`. Read that first.
+Status: 0.1.7 (2026-12-25) adds the Calendar tab and the notes-for-improvement box. MVP 0.1.0 built (2026-12-21). Works on the device without sign-in; database applied to the Family project 2026-12-21 (tested first, then verified read-only). Decisions are in `convo/convo v0.2.md`. Read that first.
 
 ## What it is, and is not
 - For new things the two of you want from each other. **Not** for repeating chores (Family Habits).
@@ -20,6 +20,7 @@ Status: MVP 0.1.0 built (2026-12-21). Works on the device without sign-in; datab
 4. **Options sheet** (swipe right): Completed, Abandoned, Snooze until a date, Move to another list, Delete for good. Completed and Abandoned ask for an optional reason.
 5. **Task detail** (sheet): title, notes, list, start and finish, anticipated hours, relative priority (1 to 5), due date, price, "for" tag. A message thread under it (me on the right, partner on the left). If the task is pending for me: Accept, or Send back with a note.
 6. **Done.** Completed and abandoned tasks, newest first, with reason and date, plus a "Snoozed" group. Reopen button.
+6b. **Calendar** (0.1.7). A month grid, weeks starting Monday. Filters, remembered on the device: whose (**Mine** or **All family**) and what (**Events**, **Due dates**, or **All items** = both). An event runs from its start date to its end date (or one day); a due date is one day. Only open and handed-over tasks show. Tap a day for its items; tap an item for its detail sheet. The reading of the filters was taken from the request; change it if it is not what was meant.
 7. **Shopping.** Add, tick, clear ticked.
 8. **⚙️ drawer** (lower right): Who are you, Planning with, Show full lists, Due-date window (days, default 3), sign in or out, Show errors (errors appear at the bottom only when on), database check, version and build.
 
@@ -53,10 +54,12 @@ js/app.js           window.FP.app     shell, router, top of mind, lists, done, s
 js/gestures.js      window.FP.gestures  swipe left/right and drag reorder
 js/detail.js        window.FP.detail    task detail sheet and thread
 js/shopping.js      window.FP.shopping  shopping page
+js/calview.js        window.FP.calview   the Calendar screen (0.1.7)
+js/notes.js          window.FP.notes     the notes-for-improvement box in ⚙️ (0.1.7)
 supabase/           test_001_fp.sql, 001_fp.sql, verify_001_fp.sql
 database.json, version log.md, todo.md
 ```
-Script order in `index.html`: config, store, gestures, detail, shopping, app. Plain ES5-style JavaScript like English Class (var, function, no modules, no build step, no libraries, no CDN). Plain `fetch` against `/rest/v1` and `/auth/v1`, like `03 Projects/English Class/js/app.js` (see its `headers`, `dbGet`, `dbPost`, `signIn` and `refreshSession`). Built with DOM calls, never `innerHTML` on user text.
+Script order in `index.html`: config, store, gestures, detail, shopping, calendar (ICS), calview, notes, quickadd, app. Plain ES5-style JavaScript like English Class (var, function, no modules, no build step, no libraries, no CDN). Plain `fetch` against `/rest/v1` and `/auth/v1`, like `03 Projects/English Class/js/app.js` (see its `headers`, `dbGet`, `dbPost`, `signIn` and `refreshSession`). Built with DOM calls, never `innerHTML` on user text.
 
 ## Build contract: `window.FP.store`
 All data objects use camelCase. The store converts to and from the snake_case columns. IDs are strings. Dates are `YYYY-MM-DD` strings or `null`; timestamps are ISO strings. Methods that change data apply to the in-memory state at once (optimistic), save the cache to localStorage, then write to the database when signed in and online, and return a Promise that resolves to the changed object. Read methods are synchronous and read the in-memory state.
@@ -122,6 +125,11 @@ Off-white page (`--paper`), grey-ink text, one calm accent (a muted blue-green),
 
 ## Lessons to apply
 Candidates are in `04 AI/Family Priorities/brief.md`: W1, W7, W12, W21, S3, S4, S11, S14, F11 (adjusted: quiet look, not the family look).
+
+## Notes for improvement (0.1.7)
+- Table: `gen_notes` (existing, shared, Family project). No new table. Fields: `identifier` (FP-…, never changed), `project` = `Family Priorities`, `sub_project` = the screen, `description` = the text, `item` = where in the app (for example "Calendar" or "Lists · Work"), `identifiers` = `{author_name, screen, build}`, `status` (open or done), `version`, `noted_at`. The family login may insert, read and update status (existing policies).
+- Device cache: key `notes` in localStorage. A note made offline stays unsynced and is sent on "Refresh from database" or when the ⚙️ drawer opens while signed in.
+- Store methods: `notes()`, `addNote(text, where, screen)`, `setNoteStatus(id, status)`, `loadNotes()`.
 
 ## Not in this build
 Calendar link, What to Cook link, private tasks, reminders, notifications, repeat tasks, separate logins.
