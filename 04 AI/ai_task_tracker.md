@@ -37,6 +37,7 @@ Run with `/clean-up-databases`. Report: `01 Planning/clean_up_<date>.md` once ru
 
 - **Cheetah Simulator:** next items in its `todo.md`.
 - **Massage Map:** link the family login to Ying and Jimmy in `mm_members` (needs the login id from Jimmy); close check of back, hand and leg dots; foot and ankle muscles and tendons; merge PR #293 once CI is green. Brief: `04 AI/Massage Map/brief.md`.
+- **Critical Chinese Reader:** waiting on convo v0.1 (four questions); then process one essay in `private/` and build phase 1.
 - **Shimmy Specs:** see its `todo.md`; first real section template.
 - **My Curiosities (the tutor):** `03 Projects/My Curiosities/planning/todo.md`; database waits for a confirmation; 18 tickets in the learning repos.
 - **Graduated projects:** their to-dos live in their own repos.
