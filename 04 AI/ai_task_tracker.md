@@ -13,7 +13,7 @@ Open work across the nursery. Project to-do lists stay in each project (`03 Proj
 
 ## Later projects (wanted, not started)
 
-- [ ] **Synthesizer of our own** (asked 2026-12-24): a separate project for creating music. Starting points: `03 Projects/Felix skittles/research/synthesizer/later synth project.md`.
+- [ ] **Synthesizer of our own** (asked 2026-12-24): a separate project for creating music. Starting points: `research/synthesizer/later synth project.md` in `ShimmyCane/Felix-skittle-piano`.
 
 ## Database clean-up (added 2026-12-11)
 
