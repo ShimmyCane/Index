@@ -34,7 +34,7 @@ Keep one section per graduation in `04 AI/graduations.md` (create it if missing)
 ### 1. Ready check (Claude)
 - Read the project's `schematic.md`, `CLAUDE.md`, latest convo, and `04 AI/<Project>/brief.md`. Note open questions and unapplied SQL; they travel with the project.
 - **Runtime independence:** grep the project for paths that leave its folder (`../`, `03 Projects/`, `03%20Projects`, `04 AI/`). Every file the page loads must be inside the folder. Copy shared files in (vendored libraries with their licences) rather than linking out.
-- **Privacy:** the new repo is public too. Run `02 Refs/Skills/scripts/privacy_scan.sh` and check its findings for this folder; read convo and notes files for private details. A `private/` folder never travels; say so if one exists.
+- **Privacy:** the new repo is public too. Check place and list names too, not just people: a list name can point to a place. Reword those in the published copy only, and say so in the checklist. Run `02 Refs/Skills/scripts/privacy_scan.sh` and check its findings for this folder; read convo and notes files for private details. A `private/` folder never travels; say so if one exists.
 - **Smoke test** (`04 AI/Skills/smoke_test.md`) from the project folder as if it were a site root.
 - Report blockers to Jimmy before going on.
 
@@ -63,6 +63,7 @@ Keep one section per graduation in `04 AI/graduations.md` (create it if missing)
 - Claude does not create a repo unless Jimmy asks for it. A private repo may be created through the API only when Jimmy asks for private in so many words.
 
 ### 5. Turn on GitHub Pages (manual, Jimmy)
+- **Lessons from Family Priorities (2026-12-25):** the Pages address is case-sensitive, so check the exact repo name. A new site can answer 404 for a few minutes after it is switched on; retry before calling it broken. Check the live site at 375, 768 and 1180 px, with no page errors and no horizontal scroll.
 - Repo Settings → Pages → Build and deployment → Source: **Deploy from a branch** → Branch **main**, folder **/ (root)** → Save.
 - Wait a minute or two, then open `https://shimmycane.github.io/<Repo>/`.
 - **Claude checks:** the URL answers 200 and the smoke test passes against it (if the network allows; otherwise Jimmy confirms on the iPad). Microphone, database sign-in and downloads need the real Pages site, not a preview.
