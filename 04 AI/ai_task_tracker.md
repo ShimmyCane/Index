@@ -4,7 +4,7 @@ Open work across the nursery. Project to-do lists stay in each project (`03 Proj
 
 ## Waiting on Jimmy
 
-- [ ] **Drawing on Vellum (repo `ShimmyCane/Drawing-on-Vellum`):** try 1.5.0 on the iPad and a keyboard (CAD tools, a lens on a section bubble, the shield, ⓘ tutorial, shortcuts and Save to database; 1.4.0's stacks, rescale, underlay) and answer convo v1.0. Later: wind; earthquake with the 3-D model. Convo v0.4, v0.5, v0.7 and v0.8 are still open.
+- [ ] **Drawing on Vellum (repo `ShimmyCane/Drawing-on-Vellum`, 2.1.0):** try it on the iPad, signed in: bring over one project, draw, reload, check it is still there. Then the CAD check: open a DXF in the CAD program. Then the Dropbox, Google Drive and Box ids. Open items are in the repo's `ai/brief.md`.
 - [ ] **Drawing on Vellum (repo), future (asked 2026-12-23, not started):** a viewport into another project to pick a sheet, then bind it or keep it linked (X-ref). With it: detail projects with iterations (CMU parapet), a development sheet of loose details, block underlays.
 - [ ] **Supabase, Architecture:** dashboard, Authentication, then Sign In / Providers, then Email. Turn off "allow new users to sign up". Save.
 - [ ] **Supabase, Family:** same setting as above (Authentication, Sign In / Providers, Email). Turn off "allow new users to sign up". Save.
