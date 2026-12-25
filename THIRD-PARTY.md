@@ -40,6 +40,9 @@ This list covers components that passed through the nursery. It does not cover w
 | Tone.js 15.1.22 (build includes standardized-audio-context and automation-events, MIT; tslib, 0BSD) | MIT | https://github.com/Tonejs/Tone.js | `research/synthesizer/vendor/tone` in `ShimmyCane/Felix-skittle-piano` | Moved to `ShimmyCane/Felix-skittle-piano` |
 | ZzFX 1.4.0 (micro build) | MIT | https://github.com/KilledByAPixel/ZzFX | `research/synthesizer/vendor/zzfx` in `ShimmyCane/Felix-skittle-piano` | Moved to `ShimmyCane/Felix-skittle-piano` |
 | Salamander Grand Piano V3 samples, 12 notes, by Alexander Holm (MP3 copies from npm `@audio-samples/piano-mp3-velocity8` 1.0.5) | CC BY 3.0, credit required | https://archive.org/details/SalamanderGrandPianoV3 | `vendor/salamander` in `ShimmyCane/Felix-skittle-piano` (see `CREDITS.md`) | Moved to `ShimmyCane/Felix-skittle-piano` |
+| CC-CEDICT dictionary (from npm `cedict-json` 1.3.20251213), cut into 64 files | CC BY-SA 4.0, credit required | https://cc-cedict.org and https://www.mdbg.net/chinese/dictionary?page=cc-cedict | `Critical Chinese Reader/data/dict` | Nursery |
+| OpenCC character table, traditional to simplified (from `opencc-python-reimplemented` 0.1.7) | Apache-2.0 | https://github.com/BYVoid/OpenCC | `Critical Chinese Reader/data/dict/ts.js` | Nursery |
+| pinyin-pro 3.29.5 | MIT | https://github.com/zh-lx/pinyin-pro | `Critical Chinese Reader/vendor` (licence: `LICENSE-pinyin-pro.txt`) | Nursery |
 
 ## Loaded from the internet when a page runs (not stored here)
 

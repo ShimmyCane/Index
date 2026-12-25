@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Critical Chinese Reader</title>
+  <link rel="stylesheet" href="css/reader.css?v=0.1.0">
+</head>
+<body>
+  <header class="top" id="top">
+    <button class="round" id="openLibrary" aria-label="Library">📚</button>
+    <h1 id="title" lang="zh"></h1>
+    <div class="seg modes" id="modes" role="group" aria-label="Reading mode">
+      <button data-mode="compare">Compare</button><button data-mode="chinese">Chinese</button><button data-mode="pinyin">Pinyin</button>
+    </div>
+    <button class="pill" id="checkPill" hidden></button>
+    <button class="pill" id="syncPill"></button>
+  </header>
+
+  <main id="page" lang="zh"></main>
+
+  <section class="dock" id="dock" hidden aria-live="polite" aria-label="Selected word"></section>
+
+  <section class="sheet" id="library" hidden aria-label="Library">
+    <div class="sheetHead"><h2>Library</h2><button class="round" data-close="library" aria-label="Close">✖</button></div>
+    <div id="shelf"></div>
+    <h3>Paste a text</h3>
+    <p class="hint">Copy Chinese text from a PDF, an e-book or anywhere else. It gets pinyin and definitions on this device. English comes in a second step.</p>
+    <input id="pasteTitle" type="text" maxlength="200" placeholder="Title (optional)" aria-label="Title">
+    <textarea id="pasteText" rows="7" placeholder="在这里粘贴中文…" aria-label="Chinese text" lang="zh"></textarea>
+    <button class="big" id="pasteGo">Read this</button>
+    <p class="hint" id="pasteMsg" role="status"></p>
+  </section>
+
+  <button class="gear" id="gear" aria-label="Settings" aria-expanded="false" aria-controls="drawer">⚙️</button>
+  <aside class="drawer" id="drawer" hidden aria-label="Settings">
+    <div class="sheetHead"><h2>Settings</h2><button class="round" data-close="drawer" aria-label="Close">✖</button></div>
+    <p>Read the writer's own words. English, pinyin and definitions are here when you want them.</p>
+
+    <h3>Reading</h3>
+    <div class="row"><span>English</span><div class="seg" data-key="en"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+    <div class="row"><span>Pinyin</span><div class="seg" data-key="py"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+    <div class="row"><span>Characters in Pinyin mode</span><div class="seg" data-key="hz"><button data-v="1">Small</button><button data-v="0">Hidden</button></div></div>
+    <div class="row"><span>Text size</span><div class="seg" data-key="size"><button data-v="s">S</button><button data-v="m">M</button><button data-v="l">L</button><button data-v="xl">XL</button></div></div>
+    <div class="row"><span>Mark words to check</span><div class="seg" data-key="marks"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+
+    <div id="translateBox" hidden>
+      <h3>English for this text</h3>
+      <p class="hint">1. Copy the request. 2. Paste it into the AI chat you use (the text goes to that service). 3. Paste the reply here.</p>
+      <button class="big" id="trCopy">Copy the request</button>
+      <textarea id="trReply" rows="4" placeholder="p01s1 | English…" aria-label="Reply from the AI chat"></textarea>
+      <button class="big" id="trApply">Add the English</button>
+      <p class="hint" id="trMsg" role="status"></p>
+    </div>
+
+    <h3>Private library</h3>
+    <form id="signForm">
+      <p class="hint">Sign in with the family account. Texts are kept on this device after the first load.</p>
+      <input id="email" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+      <button class="big" type="submit">Sign in</button>
+    </form>
+    <div id="signedIn" hidden>
+      <button class="big" id="refresh">Refresh from the database</button>
+      <button class="big" id="dbCheck">Check the database</button>
+      <button class="big" id="signOut">Sign out and clear private texts from this device</button>
+    </div>
+    <p class="hint" id="dbMsg" role="status"></p>
+
+    <label class="toggle"><input type="checkbox" id="showErrors"> Show errors</label>
+
+    <h3>Notes for improvement</h3>
+    <p class="hint" id="noteWhere"></p>
+    <textarea id="noteText" rows="3" placeholder="What would make this better?" aria-label="Note"></textarea>
+    <button class="big" id="noteSave">Save note</button>
+    <button class="big" id="noteCopy">Copy all notes</button>
+    <ul id="noteList"></ul>
+
+    <h3>Version</h3>
+    <p id="version"></p>
+    <h3>About</h3>
+    <p class="hint">Definitions: <a href="https://cc-cedict.org/">CC-CEDICT</a>, CC BY-SA 4.0, cut into small files. Pinyin for pasted texts: pinyin-pro, MIT. Character table: OpenCC, Apache-2.0. The sample text is invented.</p>
+  </aside>
+  <div id="errorsPanel" class="errorsPanel" hidden></div>
+
+  <script src="data/sample.js?v=0.1.0"></script>
+  <script src="js/settings.js?v=0.1.0"></script>
+  <script src="js/store.js?v=0.1.0"></script>
+  <script src="js/draft.js?v=0.1.0"></script>
+  <script src="js/reader.js?v=0.1.0"></script>
+  <script src="js/app.js?v=0.1.0"></script>
+</body>
+</html>

@@ -34,3 +34,10 @@ Four Haiku agents read one repo each. Items marked ✓ were checked again in the
 
 ## From our own test (2026-12-25)
 - **Automatic pinyin is a draft.** Common words were wrong (很长, 得), with nothing to show doubt. List the characters with several readings and have a person confirm them.
+
+## From the first build (2026-12-25)
+- **Two tools can agree and both be wrong.** Comparing pinyin engines caught some errors; others showed up only when a reader went through the lines. Keep the read-through.
+- **On a phone, a long paragraph needs its English under each sentence.** Under the paragraph, it is a full screen away.
+- **A sandbox proxy can sign requests for you.** A "public key only" request came back with rows, because the proxy replaced the key. Test access inside the database, by setting the role.
+- **A test's secret must be a unique string.** The password "good" was found in storage, inside a dictionary entry.
+- **Do not publish what describes a private text.** A font subset, a word list or a question about a line would give parts of it away.

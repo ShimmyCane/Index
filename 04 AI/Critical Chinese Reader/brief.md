@@ -1,6 +1,6 @@
 # Critical Chinese Reader: brief
 
-Status: idea (2026-12-25). Folders, schematic and first questions written. Nothing built. Waiting on `convo/convo v0.1.md`.
+Status: MVP 0.1.0 (2026-12-25). Phase 1 built; one real chapter prepared and in the private database. Not yet read on an iPad.
 
 ## What it is
 
@@ -9,13 +9,16 @@ A reader for a writer's original Chinese, with English, pinyin and definitions a
 ## Decisions so far
 
 - From the brief: the writer is the destination; three modes in one reader; three kinds of note; four separate stores; four phases; first milestone is one real essay read on the iPad.
-- Set here, open to change: Track A with a quiet adult look; no build step, so the brief's folder tree is flattened; essays private by default and opened from the device; machine draft, then a person checks.
+- Set here, open to change: Track A with a quiet adult look; no build step, so the brief's folder tree is flattened; device fonts only.
+- From convo v0.1: texts in the private database and kept on the device; paste a text live; Jimmy reads first, other adults and children later; a machine drafts, a machine checks, Jimmy checks.
 
 ## Verified and not verified
 
 - Tried: jieba, pypinyin and OpenCC on nine invented sentences. Results in `schematic.md`, The processor.
-- Seen on npm only: `cedict-json` 1.3.20251213 (CC-CEDICT, CC BY-SA 4.0). Not installed or tested.
-- Not tried: any real essay, any page, any iPad, the database.
+- Tables: rolled-back test 9 of 9; on the live tables, no sign-in is refused and another account sees no rows. Stored texts match the files by hash.
+- Page: `tests/smoke.js` 59 of 59 with the sample, and again with the real chapter (privately), at iPad and phone sizes with a fake database.
+- Not tried: a real iPad or iPhone, a real sign-in from the page, Safari's own word breaks for pasted text.
+- The translation was written by Claude and read by nobody else yet.
 
 ## Lessons to apply
 
@@ -46,11 +49,12 @@ A reader for a writer's original Chinese, with English, pinyin and definitions a
 | H8 | Prefix storage keys | `ccr.` |
 | S3, S4, S5, S8, S9 | Database rules | Phase 2, with owner or role policies |
 | T3 | Zero errors, assert numbers | Token count on screen equals the article's |
-| T13 | Font subset and licence | WenKai subset for the sample; system font for private text |
+| T13 | Font subset and licence | Not used: device fonts, so no character list of a private text is published |
 | A10 | Build number on every link | From the first build |
 
 ## Next
 
-1. Jimmy answers convo v0.1.
-2. Process one essay in `private/`, and confirm the doubtful readings.
-3. Build phase 1, smoke-test, add the home page tile in the same change.
+1. Jimmy reads the chapter on the iPad and works through the words to check.
+2. Read his notes and checks (`ccr_checks`, `gen_notes`), and put general fixes into `tools/prepare.py`.
+3. Cut and prepare the next chapters when he asks.
+4. Open a PDF directly; then phase 2.

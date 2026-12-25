@@ -1,10 +1,10 @@
 # Critical Chinese Reader
 
-Track: A. Family (Family database, ⚙️ drawer, 48 px targets), with one exception to confirm in convo v0.1: this is a reading page for an adult, so the look is quiet and the text leads. No game styling.
+Track: A. Family (Family database, ⚙️ drawer, 48 px targets), with one exception: this is a reading page for an adult first (convo v0.1), children later, so the look is quiet and the text leads. No game styling.
 
 Purpose: Read a writer's original Chinese closely enough to meet their thinking, with English, pinyin and definitions as aids that can be put away.
 
-Status: idea (2026-12-25; design written, nothing built, convo v0.1 open)
+Status: MVP 0.1.0 (2026-12-25; phase 1 built, one chapter prepared; headless-tested, not yet read on a real iPad)
 
 ## The idea
 
@@ -35,7 +35,7 @@ One page, one settings object. A mode is a preset, not a separate app.
 
 | Mode | iPad landscape | iPhone and iPad portrait |
 |---|---|---|
-| Compare 对照 | Chinese left, English right, paragraph rows lined up | English under each Chinese paragraph |
+| Compare 对照 | Chinese left, English right, paragraph rows lined up | English under each Chinese sentence |
 | Chinese 中文 | Chinese fills the full width; pinyin optional | the same, one column |
 | Pinyin 拼音 | Pinyin leads; characters small or tap to show | the same |
 
@@ -86,29 +86,32 @@ Tried on nine invented sentences on 2026-12-25 (jieba 0.42.1, pypinyin 0.56.0, O
 - **Pinyin had real errors.** 很长 came out as *hěn zhǎng* (should be *cháng*). 得好好庆祝 came out as *dé* (should be *děi*), 跑得快 as *dé* (should be *de*). Tone changes were applied to some words and not others (*búyào*, but *bùduàn*).
 - The tools were given simplified text. Traditional text needs converting for the lookup, with the original kept for display.
 
-So the machine makes a draft and a person checks it:
+So a machine drafts, a machine checks, and Jimmy checks what is left (convo v0.1):
 
 1. Split into paragraphs and sentences. The joined text must equal the original exactly.
 2. Draft word breaks and pinyin with the tools. Claude, in a session, then corrects both in context and writes the translation and the meaning in this sentence.
-3. List doubtful places (characters with several readings: 长 得 还 行 重 了 着 为) for a person to confirm.
-4. Run the validator. Publish only if it passes.
+3. `tools/prepare.py` compares two pinyin tools and the dictionary. It stops if the words do not rebuild the original, and it turns any open disagreement into a question.
+4. The reader underlines those words. Jimmy taps "It is right" or "Fix it". His checks are kept apart from the draft (`ccr_checks`).
+
+**Pasted text** gets word breaks (from the browser) and pinyin (pinyin-pro) on the device, marked "not checked". English comes from any AI chat: copy the request, paste the reply. Broken PDF lines are joined. Limit 20,000 characters at a time.
 
 No AI key goes in the page. Dictionary: CC-CEDICT (CC BY-SA 4.0, credit needed), cut down to the words in the article. Add it to `THIRD-PARTY.md` when it comes in.
 
 ## Private essays, public code
 
-The repo and its Pages site are public. The essays are treated as private until Jimmy decides (convo v0.1, question 1).
+The repo and its Pages site are public. The essays are private (convo v0.1).
 
-- Phase 1: the page opens an article file from the device (Files on the iPad) and keeps it in that browser. Nothing is uploaded. The repo ships one invented sample so the page always works.
-- Later: a private table or bucket in the Family database, so all devices see it. The policy must check the **owner or a role**. Adventure and Speech Therapy let any signed-in account read and write everything, which is too open for this.
-- Browser storage can be cleared by the device, so the article file stays the master copy, and notes need an export from the day they exist.
+- Texts are in `ccr_articles` in the Family database. The policy checks the **owner role**, not only "signed in". The original text cannot be changed from the browser.
+- The family shares one sign-in, and it holds the owner role. Anyone with that password can read the texts. A separate reader sign-in is the fix if that matters.
+- After the first load a copy stays on the device and opens without a network. "Sign out" clears it.
+- The repo ships one invented sample, so the page always works.
 
 ## Phases
 
 **Phase 1, working reader.** One essay; three modes; word tap; sentence highlight; text size; remembered place; the processor and its validator. Notes-for-improvement box in ⚙️.
 Done when: Jimmy has read one real essay on the iPad and says whether it was a meaningful reading.
 
-**Phase 2, critical reading.** Phrase alignment; the three kinds of note; questions and discussion; reading history. Database starts here.
+**Phase 2, critical reading.** Phrase alignment; the three kinds of note; questions and discussion; reading history. Open a PDF or e-book directly.
 
 **Phase 3, personal learning.** Vocabulary across articles; lookup counts; spaced review; worksheets.
 
@@ -127,25 +130,30 @@ Record behaviour and leave the judgement open. A lookup may be curiosity, checki
 
 Familiarity says "not yet established" until there is recall evidence.
 
-## Files (planned)
+## Files
 
 The brief suggested `app/`, `components/`, `engine/`, `data/` and `practice/`. This keeps the same separation in plain HTML, CSS and JS with no build step (Index convention). Folders appear when their phase starts.
 
 ```
 index.html                the reader
 css/reader.css
-js/settings.js            one settings object
-js/store.js               articles, place, later notes and vocabulary; the only file that touches storage
-js/reader.js              modes, paragraphs, selection
-js/inspector.js           the word panel
-data/sample.js            invented sample (classic script, opens from a file)
-tools/                    process, validate
+js/settings.js            version, one settings object, errors
+js/store.js               device storage, private tables, sync
+js/draft.js               pasted text to article; dictionary lookup
+js/reader.js              text, modes, word panel, checks
+js/app.js                 library, settings, sign-in, notes
+data/sample.*             invented sample and its marked source
+data/dict/                CC-CEDICT in 64 files, loaded on a tap
+vendor/                   pinyin-pro (pasted text only)
+supabase/                 tables and rolled-back test
+tools/                    prepare.py, build_dict.py
+tests/smoke.js            headless check
 private/                  real essays (git-ignored, never committed)
 ```
 
 ## Look
 
-Warm paper background, dark ink, one soft accent for the selected word. Large Kai or Song style characters with generous line height, pinyin above the characters by default, at least 48 px between tappable lines. The font subset is made from the characters used, but a private essay can hold any character, so the system Chinese font is the fallback and must look acceptable.
+Warm paper background, dark ink, one soft accent for the selected word. Large Kai or Song style characters with generous line height, pinyin above the characters by default, at least 48 px between tappable lines. Fonts are the device's own (Kaiti on an iPad), because a private text can hold any character and a list of its characters should not be public.
 
 ## Lessons to apply
 
@@ -156,16 +164,16 @@ From the lessons index (Track one family app, plus database) and the four linked
 - P1 One gear · P3 Hidden is not removed · P4 One settings object · P6 `minmax(0, 1fr)` · P8 Phone width check · P13 Lock the size of content that swaps · P15 48 px targets · P19 Layout suits the device
 - H1 GitHub Pages · H4 No AI keys in the browser · H5 Bundled copy · H6 Classic scripts · H8 Prefix storage keys (`ccr.`)
 - S3 RLS with the table · S4 Revoke anon · S5 No email in SQL · S8 Publishable key only · S9 Rolled-back security test (all from phase 2)
-- T3 Zero errors, assert numbers · T13 Font subset and licence · A10 Build number on every link
+- T3 Zero errors, assert numbers · A10 Build number on every link
 
 **Should never happen:** an essay reaches the public repo; the original text is altered; wrong pinyin is shown as checked; a note moves to other words; the app says a word is known or unknown on the strength of one tap.
 
 ## Plans
 
-- **Database:** none in phase 1. From phase 2, Family project, prefix `ccr_` (check it is free first), `database.json` written then.
+- **Database:** Family project, prefix `ccr_`, two tables live (`database.json`).
 - **Feedback:** notes box in ⚙️ from the first build, tagged with article, paragraph, word and mode.
 - **Controls:** not a game; none.
 
 ## Open questions
 
-`convo/convo v0.1.md`, questions 1 to 4.
+None open. Next choice: how to cut the rest of the text, when Jimmy asks.
