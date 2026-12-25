@@ -1,6 +1,6 @@
 # Third-party code and data
 
-A **running record** of third-party code, fonts, data and services used by projects built in this nursery. A row stays after its project graduates. Updated 2026-12-24.
+A **running record** of third-party code, fonts, data and services used by projects built in this nursery. A row stays after its project graduates. Updated 2026-12-25.
 
 ## Hub and spoke: what the licence covers
 
@@ -19,8 +19,8 @@ This list covers components that passed through the nursery. It does not cover w
 
 | Component | Licence | Source | Where | Now |
 |---|---|---|---|---|
-| three.js r160 (0.160.0) | MIT | https://github.com/mrdoob/three.js | `Drawing on Vellum/vendor/three`, `Drawing on Vellum/v1.7.0/vendor/three` and `v1/vendor/three` | Nursery |
-| Spark 2.4.0 (`@sparkjsdev/spark`, splat renderer), bundled with three.js 0.187.0 | MIT, MIT | https://github.com/sparkjsdev/spark, https://github.com/mrdoob/three.js | `Drawing on Vellum/v1.7.0/vendor/spark` (licences: `LICENSES/`; bundle copied from `ShimmyCane/Shimmy-Splat-Scan`) | Nursery |
+| three.js r160 (0.160.0) | MIT | https://github.com/mrdoob/three.js | `vendor/three` in `ShimmyCane/Drawing-on-Vellum` (2.1.0, licence file included); also `v1.7.0/vendor/three` and `v1/vendor/three` in the Index history | Moved to `ShimmyCane/Drawing-on-Vellum` |
+| Spark 2.4.0 (`@sparkjsdev/spark`, splat renderer), bundled with three.js 0.187.0 | MIT, MIT | https://github.com/sparkjsdev/spark, https://github.com/mrdoob/three.js | `v1.7.0/vendor/spark` in the Index history only (licences: `LICENSES/`; bundle copied from `ShimmyCane/Shimmy-Splat-Scan`). Not used by 2.1.0 | Left with the 1.7.0 archive in the Index history |
 | three.js r160 (0.160.0) | MIT | same | `Make 3D/vendor/three` and `V1/`; `Make-3D x Construct/vendor/three` and an archived copy; `Growth/vendor`; `Paper Again/vendor` | `ShimmyCane/Make-3D`, `ShimmyCane/Make-3D-x-Construct`, `ShimmyCane/Growth` (with Paper Again) |
 | three.js r128 | MIT | same | `Athena's world/lib`; `Generate Clouds/js/vendor`; `Mind Palace/js/vendor` | `ShimmyCane/Athena-s-world`, `ShimmyCane/Generate-Clouds`, `ShimmyCane/Mind-Palace` |
 | three.js 0.150.1 (classic `build/three.min.js`) | MIT | https://github.com/mrdoob/three.js | `Felix dice game/vendor` (licence: `THREE-LICENSE.txt`) | Nursery |
@@ -32,7 +32,7 @@ This list covers components that passed through the nursery. It does not cover w
 | kokoro-js 1.2.1 | Apache-2.0 | https://github.com/hexgrad/kokoro | `Voice/lib` (the bundle includes its own dependencies) | `ShimmyCane/Voice` |
 | kokoro-js 1.2.1 (copy) | Apache-2.0 | https://github.com/hexgrad/kokoro | `Listen to Dad/lib` and `Listen to Dad/js/live.js`, `live_worker.js` (copied from `Voice`) | Nursery |
 | pdf.js (pdfjs-dist) 3.11.174 | Apache-2.0 | https://github.com/mozilla/pdf.js | `QC keynotes/vendor` | `ShimmyCane/QC-keynotes` |
-| pdf.js (pdfjs-dist) 3.11.174 | Apache-2.0 | https://github.com/mozilla/pdf.js | `03 Projects/Drawing on Vellum/vendor/pdfjs` and `03 Projects/Drawing on Vellum/v1.7.0/vendor/pdfjs` | |
+| pdf.js (pdfjs-dist) 3.11.174 | Apache-2.0 | https://github.com/mozilla/pdf.js | `vendor/pdfjs` in `ShimmyCane/Drawing-on-Vellum` (2.1.0, licence file included); also `v1.7.0/vendor/pdfjs` in the Index history | |
 | pdf-lib 1.17.1 | MIT | https://github.com/Hopding/pdf-lib | `QC keynotes/vendor` | `ShimmyCane/QC-keynotes` |
 | Natural Earth 1:50m land (via `world-atlas` 2.0.2) | Public domain (Natural Earth); `world-atlas` is ISC | https://www.naturalearthdata.com and https://github.com/topojson/world-atlas | `Felix Continents/js/coast.js` | `ShimmyCane/Felix-Continents` |
 | Historical boundaries (aourednik/historical-basemaps) | GPL-3.0 | https://github.com/aourednik/historical-basemaps | `Felix Continents/js/history_geo.js` | `ShimmyCane/Felix-Continents` |
