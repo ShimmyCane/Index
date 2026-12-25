@@ -50,3 +50,10 @@ Run with `/clean-up-databases`. Report: `01 Planning/clean_up_<date>.md` once ru
 
 - **2026-11-25:** skills and indexes brought in line; feedback loop merged into one skill; home page styles and scripts moved to `03 Projects/Index/`; `THIRD-PARTY.md` became a running record. Merged to `main` the same day.
 - PRs #107 and #119: closed without merging (checked 2026-11-25).
+
+## Decisions, 2026-12-25 (Jimmy)
+- **Deleted:** Salmon Leap and Drafting. Their lessons are in `04 AI/lessons_pool.md`, and their project lessons are kept in `04 AI/Salmon Leap/lessons.md` and `04 AI/Drafting/lessons.md`. Drafting's critique idea is parked: useful, but AI will be able to critique without a framework, so no critique build for now. Drawing on Vellum and the CAD MCP plus the detail libraries cover the drafting work.
+- **Next:** My Curiosities.
+- **Still baking:** Shimmy Specs, Future Architect, Felix dice game.
+- **Not going anywhere:** Massage Map (no action until Jimmy decides).
+- **Left alone for now:** Felix skittles and Drawing on Vellum, both graduating in separate PRs. Listen to Dad, its problems to be addressed later.
