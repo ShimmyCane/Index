@@ -69,7 +69,7 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 
 ## English Class → ShimmyCane/English-Class   (started 2026-12-12)
 - [x] 1 Ready check (Claude): paths stay inside the folder; no private/ folder; privacy scan has no blocking findings (two DOI numbers flagged, not phone numbers); browser checks pass at 390 and 768 px.
-- [x] 2 Prepare the folder (Claude, merged in #449): needs the repo name (default `English-Class`) and the home section (Games, Learning, Family or Architecture).
+- [ ] 2 Prepare the folder (Claude, one PR): needs the repo name (default `English-Class`) and the home section (Games, Learning, Family or Architecture).
 - [ ] 3 Copy into its own folder (manual, Jimmy)
 - [ ] 4 Create the public repo and push (manual, Jimmy)
 - [ ] 5 Turn on GitHub Pages (manual, Jimmy); live at https://shimmycane.github.io/English-Class/
