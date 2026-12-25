@@ -55,11 +55,12 @@ Keep one section per graduation in `04 AI/graduations.md` (create it if missing)
 - Copy the **contents** of `03 Projects/<Project>/` (not the folder itself) into a new local folder named `<Repo>`, so `index.html` sits at its top level.
 - Do not copy `private/`.
 
-### 4. Create the public repo (manual, Jimmy)
-- On GitHub: New repository → owner `ShimmyCane`, name `<Repo>`, **Public**, no README or licence (the folder has its own).
-- Push the folder: `git init`, `git add .`, `git commit -m "Graduate from Index"`, `git branch -M main`, `git remote add origin https://github.com/ShimmyCane/<Repo>.git`, `git push -u origin main`.
+### 4. Create the public repo (Jimmy chooses Public on the form)
+- Claude calls `offer_new_repository` with the repo name from the input. This opens GitHub's new-repository form with the name filled in. Jimmy picks **Public** on that form and signs in with his own GitHub account. Claude never creates a public repo itself, and never picks the visibility for him.
+- Owner `ShimmyCane`. No README or licence on the form (the folder has its own).
+- Then Jimmy copies the folder contents in (step 3) and pushes: `git init`, `git add .`, `git commit -m "Graduate from Index"`, `git branch -M main`, `git remote add origin https://github.com/ShimmyCane/<Repo>.git`, `git push -u origin main`.
 - If Claude should work on it later: install or extend the Claude GitHub App to the new repo (github.com/apps/claude).
-- Claude does not create repos unless Jimmy asks for it in so many words.
+- Claude does not create a repo unless Jimmy asks for it. A private repo may be created through the API only when Jimmy asks for private in so many words.
 
 ### 5. Turn on GitHub Pages (manual, Jimmy)
 - Repo Settings → Pages → Build and deployment → Source: **Deploy from a branch** → Branch **main**, folder **/ (root)** → Save.
@@ -110,7 +111,7 @@ Only after step 5 is checked live and step 7 is merged.
 - Tell Jimmy: the live URL, the repo, what was removed, and anything still manual.
 
 ## Rules
-- Never create a repo, change Pages settings or touch Auth settings unless Jimmy asks in so many words; give him the exact clicks instead.
+- Never create a public repo, change Pages settings or touch Auth settings. Repos are created only through the `offer_new_repository` form (Jimmy chooses visibility there), and Pages and Auth are set by Jimmy with the exact clicks given.
 - Never delete the nursery copy before the new site is checked live.
 - Never move or rename database tables to graduate a project.
 - Never edit `readme.md`. Edit `index.html` only as step 7 says.
