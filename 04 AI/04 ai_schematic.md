@@ -27,7 +27,6 @@ Current projects with notes:
 - Shimmy Specs/: spec-writing process app; MVP with accounts and cloud saving. Questions in `03 Projects/Shimmy Specs/convo/convo v0.3.md`.
 - Cheetah Simulator/: 0.4.0, stages 1 and 2. Nested notes: `V2 Gibbon Swing/`, `V3 Sea Turtle Race/`, `V4 Golden Eagle Dive/` (ideas, nothing built).
 - Felix dice game/: idea; planning only. `brief.md` holds the lessons to apply. Convo v0.1 is open.
-- Felix skittles/: 0.5.0 (2026-12-24), Candy Composer. `brief.md` (decisions, smoke test), `lessons.md`.
 - Massage Map/: dot map on Gray's plates; one family sign-in with an active-person toggle; six family migrations applied; checks at five places. See `Massage Map/brief.md`.
 - Salmon Leap/: V1 to V5 built.
 - Listen to Dad/: MVP 0.1.0 built (device storage only). See `Listen to Dad/brief.md`.
@@ -35,7 +34,7 @@ Current projects with notes:
 - My Curiosities/: the family tutor. App MVP 0.1.0 (2026-12-11), device storage only. Research, planning and 18 tickets added 2026-12-22; database live since 2026-12-22 and a 20 Questions page (0.2.0). See `My Curiosities/brief.md` and `lessons.md`.
 - Athena's Sing Along/: MVP 0.1.0 (2026-12-14); Track A; listening-first vocal practice; device storage, database planned. Graduated 2026-12-21 to `ShimmyCane/Athena-s-Piano-Companion` (`sing/ai/brief.md`).
 
-Graduated/ holds: Adventure, Athena's Piano Companion, Better Parenting, Critique Detail, Felix Continents, Felix Gear Wars, Felix Stickers, Generate Clouds, Living Room Scene (removed 2026-11-22; lessons only), Make-3D x Construct (also its scene-craft and model-iteration lessons), Mind Palace, Our Family Compass, Paper Airplanes x A-10 Warthog, QC keynotes, Rhythm Sticks, 中文笔画. Whether each repo holds its own copy has not been checked, so nothing was deleted. Older records still name the old paths (`04 AI/<Project>/`).
+Graduated/ holds: Felix skittles (graduated 2026-12-25 to `ShimmyCane/Felix-skittle-piano`; its notes also live in that repo's `ai/`), Adventure, Athena's Piano Companion, Better Parenting, Critique Detail, Felix Continents, Felix Gear Wars, Felix Stickers, Generate Clouds, Living Room Scene (removed 2026-11-22; lessons only), Make-3D x Construct (also its scene-craft and model-iteration lessons), Mind Palace, Our Family Compass, Paper Airplanes x A-10 Warthog, QC keynotes, Rhythm Sticks, 中文笔画. Whether each repo holds its own copy has not been checked, so nothing was deleted. Older records still name the old paths (`04 AI/<Project>/`).
 
 Notes:
 - Lessons in this folder include some from the private ShimmyAI repo's `04 AI/`. Only generic lessons were carried over. Family and personal details were not.
