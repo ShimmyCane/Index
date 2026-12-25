@@ -61,7 +61,7 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 - [x] 5 Turn on GitHub Pages (manual, Jimmy): live at https://shimmycane.github.io/Felix-skittle-piano/ (200, version 0.5.0, checked 2026-12-25)
 - [ ] 6 Database pointers: not needed (no database)
 - [x] 7 Home page link (Claude): tile moved from Nursery to Games, pointing at the new site (also categories/games.html; removed from categories/nursery.html)
-- [x] 8 Other pointers and THIRD-PARTY.md (Claude; the three rows now say Moved to ShimmyCane/Felix-skittle-piano; the ai_task_tracker synthesizer note points at the new repo). Still open: the share-link address in the app, which is fixed in the new repo, not in Index: `03 projects_schematic.md`, `04 ai_schematic.md`, `ai_task_tracker.md` (the synthesizer note), `categories/nursery.html`, the share-link constant in `js/app.js`, and the three THIRD-PARTY rows (Tone.js, ZzFX, Salamander), which change from Nursery to "Moved to ShimmyCane/Felix-skittles"
+- [x] 8 Other pointers and THIRD-PARTY.md (Claude, 2026-12-25): the three THIRD-PARTY rows now say Moved to ShimmyCane/Felix-skittle-piano; the ai_task_tracker synthesizer note points at the new repo; categories/nursery.html entry removed. Still open, in the new repo: the share-link address in `js/app.js` still names the nursery URL (a file-only fallback).
 - [ ] 9 Remove from the nursery (Claude), after steps 5 and 7 are live and merged
 - [ ] 10 Record (Claude)
 
