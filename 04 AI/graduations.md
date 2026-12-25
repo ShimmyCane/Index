@@ -93,3 +93,16 @@ Merged into the existing Piano Companion repo, now named Athena's Musical Compan
 - [ ] 8 Other pointers (Claude): done here: projects schematic, AI schematic, before-merge checklist. Not changed: `04 AI/lessons_pool.md`, `patterns.md`, old reviews (history). Not needed: `THIRD-PARTY.md` has no Sing rows. Still open: PR #408 (the earlier Sing tile) is superseded and closed.
 - [ ] 9 Remove from the nursery (Claude): next PR, after this one is merged and checked: `03 Projects/Athena's Sing Along` and `04 AI/Athena's Sing Along`.
 - [ ] 10 Record (Claude): after step 9.
+
+## Family Priorities → ShimmyCane/Family-Priorities   (started 2026-12-25)
+Public repo created by Jimmy on the GitHub form (visibility chosen there). Files pushed straight to `main` by Claude, as Jimmy asked.
+- [x] 1 Ready check (Claude): no link leaves the folder; privacy scan of the published files: 0 block, 0 review; one list name reworded in the published to-do (not in the nursery copy).
+- [x] 2 Prepare the folder (Claude): app at version 0.1.7 (build 2026-12-25-1), standalone CLAUDE.md, README, `.nojekyll`, `ai/` (brief, lessons), self-contained skills `review-notes-and-update` and `review-tickets`.
+- [x] 3 Copy into its own folder (Claude, into the clone): contents only, no `private/` (none exists).
+- [x] 4 Create the public repo and push: repo created by Jimmy; pushed to `main` as 131d191. Headless check of the published copy at 375 px: no errors beyond the favicon request, no horizontal scroll.
+- [ ] 5 Turn on GitHub Pages (Jimmy): Settings → Pages → Deploy from a branch → `main`, folder `/ (root)` → Save. Live check on 2026-12-25 at 03:40 UTC: `https://shimmycane.github.io/Family-Priorities/` returns 404 (not on yet).
+- [x] 6 Database pointers (Claude): six `app_table_registry` rows for app `family-priorities` now name `ShimmyCane/Family-Priorities`. Tables, data and policies unchanged. Origin is the same, so no auth change.
+- [ ] 7 Home page link (Claude): needs the section Jimmy chooses (Games, Learning, Family or Architecture) and the live check from step 5.
+- [ ] 8 Other pointers and THIRD-PARTY.md (Claude): schematic paths to Index are history and stay; check `04 AI/Supabase/brief.md` and the two schematics after step 9.
+- [ ] 9 Remove from the nursery (Claude), after step 5 is live and step 7 is merged: `03 Projects/Family Priorities` and `04 AI/Family Priorities`.
+- [ ] 10 Record (Claude): after step 9.

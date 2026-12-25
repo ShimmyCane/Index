@@ -452,3 +452,9 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - A colour that marks a state (new, proposed) should be a switch, off by default once it can cover the whole screen.
 - Test a view on the person's own data before calling it done; keep that data out of the repo.
 - When a step is done at every merge or for every check, write it as a script in the project's `tools/`.
+
+## From Family Priorities graduation (2026-12-25)
+- **A repo's Pages address is case-sensitive in its path.** Check the link with the repo's exact name; a lowercase copy of the same name gave 404 while the real one gave 200.
+- **A new Pages site can answer 404 for a few minutes after it is switched on.** Retry on a timer before calling it broken.
+- **Let the owner choose visibility on the GitHub form.** An agent that creates a public repo on its own is not what the owner asked for; the form lets them pick Public themselves.
+- **Check a published copy for personal details, names of places included,** and reword in the published copy only, with a note in the checklist.
