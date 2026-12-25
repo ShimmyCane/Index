@@ -1,7 +1,7 @@
 Purpose:
 Claude's working folder for the Index nursery: consolidated lessons, cross-project patterns, preferences, tool notes, and per-project briefs and lessons.
 
-Updated 2026-12-11.
+Updated 2026-12-25.
 
 Layout:
 - 04 ai_schematic.md: this file.
@@ -14,7 +14,7 @@ Layout:
 - ai_task_tracker.md: open work across projects.
 - graduations.md: what left the nursery, and what is still manual.
 - Personal Preferences/jimmy_preferences.md: design and workflow preferences. Auto-loaded through the root `CLAUDE.md`.
-- Skills/: working copies of eight skills, with `index.md`.
+- Skills/: working copies of eight skills, with `index.md`. `monthly_checkup/` also holds its scripts (`scan_repos.py`, `measure_repos.py`).
 - Supabase/: `brief.md` (rules and state), `lessons.md`, `lessons_learned_log.md`, `platform_owner.sql`, `supabase_registry_template.sql`, and `access/` (request-only access and roles).
 - Tools/: `artifacts.md` (claude.ai Artifact limits), `playwright_headless.md`, `windows_local.md`.
 - Reviews/: dated reviews: `project_review_2026-11-03.md`, `nursery_review_2026-11-22.md`. New dated reviews go here.

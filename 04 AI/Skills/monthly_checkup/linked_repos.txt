@@ -9,6 +9,7 @@ Chinese-Character-Sudoku
 Coins
 Critique-Detail
 Detail-Library
+Drawing-on-Vellum
 Expansion-Wars
 Exponents
 Family-Habits
@@ -16,6 +17,7 @@ Felix-Checkers
 Felix-Continents
 Felix-Gear-Wars
 Felix-Maze
+Felix-skittle-piano
 Felix-Stickers
 Fishes
 Generate-Clouds
