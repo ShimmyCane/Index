@@ -55,7 +55,7 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 
 ## Felix skittles → ShimmyCane/Felix-skittles   (started 2026-12-25)
 - [x] 1 Ready check (Claude): paths stay inside the folder (the only outside links were pointers in the schematic and the CLAUDE.md, now fixed); no private/ folder; privacy scan 0 blocking, no findings for the folder; no database, notes stay on the device; the page passes the smoke checks at 390, 768 and 1180 px.
-- [ ] 2 Prepare the folder (Claude, one PR): README, `.nojekyll`, standalone CLAUDE.md, `ai/brief.md` and `ai/lessons.md` copied in. Home section chosen: Games. Repo name: `Felix-skittles` (default). Open items for Jimmy: the new repo's licence (none set yet; the nursery's LICENSE is GPL-3.0 and does not apply to linked repos); `js/app.js` still points its file-only share link at the nursery URL (fixed at step 8 with a version bump).
+- [x] 2 Prepare the folder (Claude, merged in #449): README, `.nojekyll`, standalone CLAUDE.md, `ai/brief.md` and `ai/lessons.md` copied in. Home section chosen: Games. Repo name: `Felix-skittles` (default). Open items for Jimmy: the new repo's licence (none set yet; the nursery's LICENSE is GPL-3.0 and does not apply to linked repos); `js/app.js` still points its file-only share link at the nursery URL (fixed at step 8 with a version bump).
 - [ ] 3 Copy into its own folder (manual, Jimmy)
 - [ ] 4 Create the public repo and push (manual, Jimmy)
 - [ ] 5 Turn on GitHub Pages (manual, Jimmy)
@@ -69,7 +69,7 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 
 ## English Class → ShimmyCane/English-Class   (started 2026-12-12)
 - [x] 1 Ready check (Claude): paths stay inside the folder; no private/ folder; privacy scan has no blocking findings (two DOI numbers flagged, not phone numbers); browser checks pass at 390 and 768 px.
-- [ ] 2 Prepare the folder (Claude, one PR): needs the repo name (default `English-Class`) and the home section (Games, Learning, Family or Architecture).
+- [x] 2 Prepare the folder (Claude, merged in #449): needs the repo name (default `English-Class`) and the home section (Games, Learning, Family or Architecture).
 - [ ] 3 Copy into its own folder (manual, Jimmy)
 - [ ] 4 Create the public repo and push (manual, Jimmy)
 - [ ] 5 Turn on GitHub Pages (manual, Jimmy); live at https://shimmycane.github.io/English-Class/
