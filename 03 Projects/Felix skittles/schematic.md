@@ -98,7 +98,7 @@ Pastel background, bold 3 px borders, offset shadows. The candy colours are the 
 
 ## Lessons to apply
 
-Chosen from `04 AI/lessons_index/` (family play track). `smoke-test` checks each one before the first build is called done.
+Chosen for the family play track (the nursery's lesson index is not copied here). `smoke-test` checks each one before the first build is called done.
 
 - W1 Clarify before building: convo v0.1 first.
 - W7 Track set first: family play.
