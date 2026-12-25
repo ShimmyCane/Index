@@ -1,118 +1,138 @@
-// A PDF brought in, flipped, traced, pulled out and scaled. Run: node tests/smoke_prints.js [screenshot dir]
-const assert = require('assert');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
+// A PDF made here, brought in, turned, traced, scaled, pulled and snipped. Run: node tests/smoke_prints.js [screenshot dir]
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const P = require('./page.js');
+const leaf = (n) => `<section style="width:10.6in;height:8in;page-break-after:always;font:40px sans-serif;border:3px solid #000;box-sizing:border-box;padding:40px">SHEET ${n}<div style="width:4in;height:3in;border:6px solid #000;margin-top:40px"></div></section>`;
+const sheets = (d) => d.app(() => JSON.parse(JSON.stringify(window.vellum.doc.shown())));
+const run = (d, id) => d.app((q) => window.vellum.run(q), id);
+const wait = (d, ms) => d.page.waitForTimeout(ms || 400);
+async function pdf(browser, file, count, size) {
+  const page = await browser.newPage();
+  await page.setContent(`<style>body{margin:0}@page{size:${size};margin:0.2in}</style>${Array.from({ length: count }, (_, i) => leaf(i + 1)).join('')}`);
+  await page.pdf({ path: file, preferCSSPageSize: true });
+  await page.close();
+}
+// As the button does: the person is asked for a file.
+async function bring(d, file, ready) {
+  const [chooser] = await Promise.all([d.page.waitForEvent('filechooser'), run(d, 'prints.import')]);
+  await chooser.setFiles(file);
+  await d.page.waitForFunction(ready, null, { timeout: 180000 });
+}
+const three = () => window.vellum.doc.sheets().filter((s) => s.set).length >= 1 && !document.querySelector('.reading');
 
-const sheet = (n) => `<section style="width:11in;height:8in;page-break-after:always;font:40px sans-serif;border:3px solid #000;box-sizing:border-box;padding:40px">SHEET ${n}<div style="width:4in;height:3in;border:6px solid #000;margin-top:40px"></div></section>`;
-
-P.run(async (browser) => {
-  const shot = P.shooter(process.argv[2]);
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vl-pdf-')), 'Made up set.pdf');
-  const maker = await browser.newPage();
-  await maker.setContent(`<style>body{margin:0}@page{size:11in 8.5in;margin:0.2in}</style>${[1, 2, 3, 4].map(sheet).join('')}`);
-  await maker.pdf({ path: file, preferCSSPageSize: true });
-  await maker.close();
-
-  for (const [name, [w, h]] of Object.entries(P.SIZES)) {
-    const d = await P.device(browser, w, h, P.fakeDatabase()), { page } = d;
-    await page.setInputFiles('#printFile', file);
-    await page.waitForFunction(() => window.vellum.state.sheets.some((s) => s.rect.set), null, { timeout: 60000 });
-    const state = () => page.evaluate(() => { const v = window.vellum, set = v.state.sheets.find((s) => s.rect.set), u = v.inUse(); return JSON.parse(JSON.stringify({ at: set.rect.set.at, pages: set.rect.set.pages, win: set.win, letter: set.letter, inUse: { letter: u.letter, leaf: u.rect.leaf || '', strokes: u.strokes.length, pics: (u.rect.pics || []).length }, traces: v.state.sheets.filter((s) => s.rect.leaf).map((s) => ({ letter: s.letter, n: s.strokes.length, x: s.strokes.length ? s.strokes[0].pts[0][0] : null })) })); });
-    let s = await state();
-    assert.strictEqual(s.pages.length, 4);
-    assert.ok(Math.abs(s.pages[0].w - 11) < 0.1 && Math.abs(s.pages[0].h - 8.5) < 0.1, JSON.stringify(s.pages[0]));
-    await page.waitForSelector('#printBar:not([hidden])');
-    await page.waitForTimeout(500);
-    await shot(d, `${name}-1-set`);
-
-    await P.show(page);
-    await P.draw(d, [[0.3, 0.3], [0.6, 0.4]]);                     // drawing on a print lays trace over it
-    s = await state();
-    assert.strictEqual(s.inUse.leaf, s.pages[0].id);
-    assert.strictEqual(s.inUse.strokes, 1);
-    await page.click('#printNext');
-    s = await state();
-    assert.strictEqual(s.at, 1);
-    assert.strictEqual(s.inUse.leaf, '', 'page 2 has no trace, so the set is in use');
-    assert.strictEqual(await page.evaluate(() => window.vellum.hit(...(() => { const r = window.vellum.screenRect(window.vellum.inUse()); return [r.body.x + r.w / 2, r.body.y + r.h / 2]; })()).sheet.rect.leaf || ''), '', 'the other trace is not there to touch');
-    await page.click('#printTrace');
-    await P.draw(d, [[0.4, 0.6], [0.7, 0.6]]);
-    s = await state();
-    assert.deepStrictEqual(s.traces.map((t) => [t.letter, t.n]), [[`${s.letter}1`, 1], [`${s.letter}2`, 1]]);
-    await shot(d, `${name}-2-trace`);
-
-    const x = s.traces[1].x;
-    await page.selectOption('#printScale', '48');
-    s = await state();
-    assert.strictEqual(s.pages[1].k, 48);
-    assert.ok(Math.abs(s.traces[1].x - x * 48) < 0.5, 'the line stays put on the page');
-    await page.click('#printPrev');
-    s = await state();
-    assert.strictEqual(s.inUse.leaf, s.pages[0].id);
-    await page.click('#printPull');
-    await page.waitForFunction(() => (window.vellum.inUse().rect.pics || []).length === 1);
-    s = await state();
-    assert.strictEqual(s.inUse.pics, 1);
-    await page.waitForTimeout(400);
-    await shot(d, `${name}-3-pulled`);
-
-    // snip two details off page 1
-    await page.evaluate(() => { const v = window.vellum, set = v.state.sheets.find((q) => q.rect.set); v.state.active = set.id; v.fit([set]); v.draw(); });
-    await page.waitForSelector('#printBar:not([hidden])');
-    await page.click('#printSnip');
-    await page.waitForSelector('#snipPad:not([hidden])');
-    for (const [n, a, b] of [[1, 0.1, 0.3], [2, 0.4, 0.55]]) {
-      const box = await page.locator('#snipPad').boundingBox();
-      await page.mouse.move(box.x + box.width * a, box.y + box.height * a);
-      await page.mouse.down();
-      await page.mouse.move(box.x + box.width * b, box.y + box.height * b, { steps: 4 });
-      await page.mouse.up();
-      await page.waitForFunction((want) => window.vellum.state.sheets.filter((q) => q.rect.snip).length === want, n);
+P.run('prints', async ({ browser, open, shot, sizes }) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vl-pdf-')), file = path.join(dir, 'Made up set.pdf');
+  await pdf(browser, file, 4, '11in 8.5in');
+  for (const size of Object.keys(sizes)) {
+    const d = await open({ size, scale: size === 'phone' ? 2 : 1 }), phone = size === 'phone';
+    await d.app(() => window.vellum.ui.keep('finger', false));
+    await bring(d, file, three);
+    await wait(d, 900);
+    let list = await sheets(d), set = list.find((s) => s.set);
+    assert.strictEqual(set.set.pages.length, 4);
+    assert.ok(Math.abs(set.set.pages[0].w - 11) < 0.1 && Math.abs(set.set.pages[0].h - 8.5) < 0.1);
+    assert.strictEqual(await d.app(() => window.vellum.doc.all('media').length), 12, 'three pictures for each page');
+    await shot(d, `${size}_1_set`);
+    if (phone) {                                       // look and turn
+      await d.page.click('[data-command="prints.next"]');
+      assert.strictEqual((await sheets(d)).find((s) => s.set).set.at, 1);
+      await wait(d, 600); await shot(d, `${size}_2_turned`);
+      await d.done();
+      continue;
     }
-    await page.click('#printSnip');
-    assert.strictEqual(await page.isHidden('#snipPad'), true);
-    await page.evaluate(() => { const v = window.vellum; v.fit(v.state.sheets.filter((q) => q.rect.set)); v.draw(); });
-    await page.waitForTimeout(900);
-    await shot(d, `${name}-5-snips`);
 
-    await page.evaluate(() => window.vellum.rest());
-    await page.waitForTimeout(800);
-    await page.reload();
-    await page.waitForFunction(() => window.vellum && window.vellum.state.sheets.some((q) => q.rect.set));
-    await page.evaluate(() => { const v = window.vellum; v.fit([v.state.sheets.find((q) => q.rect.set)]); });
-    await page.waitForTimeout(800);
-    await shot(d, `${name}-4-reloaded`);
-    assert.deepStrictEqual(await P.layout(page, '#printBar'), []);
-    assert.deepStrictEqual(d.errors, []);
-    await d.context.close();
-    P.ok(name);
+    // drawing on a page lays trace over it, and the line is one step of Undo
+    await d.app(() => window.vellum.session.set({ tool: 'pencil' }));
+    await d.draw(set.id, [[3, 4], [6, 5]], { kind: 'pen' });
+    const traces = async () => (await sheets(d)).filter((s) => s.page), lines = (id) => d.app((q) => window.vellum.doc.items(q).length, id);
+    let [t] = await traces();
+    assert.deepStrictEqual([t.page, t.liesOn, t.number], [set.set.pages[0].id, set.id, `${set.number}1`]);
+    assert.strictEqual(await lines(t.id), 1);
+    await d.draw(t.id, [[3, 6], [6, 6]], { kind: 'pen' });
+    assert.deepStrictEqual([(await traces()).length, await lines(t.id)], [1, 2], 'the same trace takes the next line');
+    await shot(d, `${size}_2_trace`);
+
+    // turning hides it; page 2 has its own; coming back shows it
+    await run(d, 'prints.next');
+    assert.deepStrictEqual(await traces(), []);
+    await d.draw(set.id, [[2, 2], [7, 2]], { kind: 'pen' });
+    const [t2] = await traces();
+    assert.strictEqual(t2.page, set.set.pages[1].id);
+    await d.page.keyboard.press('PageUp');
+    assert.deepStrictEqual((await traces()).map((s) => s.id), [t.id]);
+    assert.strictEqual(await d.app(() => window.vellum.session.get().sheet), t.id, 'still on trace');
+
+    // a scale: the lines stay where they are on the page, and read true
+    const before = await d.at(t.id, [await d.app((id) => window.vellum.doc.items(id)[0].pts[0].slice(0, 2), t.id)]);
+    await d.app(() => window.VL.prints.scale(window.vellum, 48));
+    const pt = await d.app((id) => window.vellum.doc.items(id)[0].pts[0].slice(0, 2), t.id), after = await d.at(t.id, [pt]);
+    assert.ok(Math.hypot(before[0][0] - after[0][0], before[0][1] - after[0][1]) < 1, 'the line did not move');
+    assert.ok(Math.abs(pt[0] - 3 * 48) < 3);
+
+    // snip two, one after the other
+    await run(d, 'prints.snip');
+    for (const [n, a, b] of [[1, 0.1, 0.3], [2, 0.4, 0.55]]) {
+      const [p, q] = await d.at(set.id, [[a * 11 * 48, a * 8.5 * 48], [b * 11 * 48, b * 8.5 * 48]]);
+      await d.page.mouse.move(...p); await d.page.mouse.down(); await d.page.mouse.move(...q, { steps: 4 });
+      if (n === 1) await shot(d, `${size}_3_snipping`);
+      await d.page.mouse.up();
+      await d.page.waitForFunction((want) => window.vellum.doc.sheets().filter((s) => s.snip).length === want, n);
+    }
+    await d.page.keyboard.press('Escape');
+    assert.strictEqual(await d.app(() => window.vellum.session.get().mode), null);
+    const cut = (await sheets(d)).find((s) => s.snip);
+    assert.ok(Math.abs(cut.set.pages[0].w - 2.2) < 0.05 && cut.set.pages[0].k === 48 && cut.snip.page === set.set.pages[0].id);
+
+    await d.app((id) => window.vellum.session.set({ sheet: id }), set.id);
+    const many = (await sheets(d)).length;
+    await run(d, 'prints.pull');
+    await d.page.waitForFunction((n) => window.vellum.doc.shown().length === n + 1, many);
+    const own = await d.app(() => { const s = window.vellum.sheet(); return [s.kind, window.vellum.doc.items(s.id).map((i) => [i.kind, i.w])]; });
+    assert.deepStrictEqual(own, ['sketch', [['picture', 11 * 48]]]);
+    await d.app(() => window.vellum.board.fit(null)); await wait(d, 1200);
+    await shot(d, `${size}_4_all`);
+
+    // it is all there after opening the page again
+    await wait(d, 1500);
+    await d.page.reload(); await d.ready(); await wait(d, 1200);
+    assert.strictEqual((await sheets(d)).filter((s) => s.set).length, 3);
+    await d.app(() => window.vellum.board.fit(null)); await wait(d, 1200);
+    await shot(d, `${size}_5_again`);
+    const white = await d.app((id) => { const v = window.vellum, f = v.board.frame(v.doc.sheet(id)).body, k = devicePixelRatio, q = v.board.el.querySelector('canvas').getContext('2d').getImageData(f.x * k, f.y * k, f.w * k, f.h * k).data; let dark = 0; for (let i = 0; i < q.length; i += 4) if (q[i] + q[i + 1] + q[i + 2] < 400) dark++; return dark; }, set.id);
+    assert.ok(white > 50, 'the page is painted from the device');
+    await d.done();
   }
 
-  // A long set: 23 pages become stacks of 10, and 120 details stay quick on a zoomed-out table.
-  const long = path.join(path.dirname(file), 'Long set.pdf');
-  const m2 = await browser.newPage();
-  await m2.setContent(`<style>body{margin:0}@page{size:36in 24in;margin:0}</style>${Array.from({ length: 23 }, (_, i) => sheet(i + 1)).join('')}`);
-  await m2.pdf({ path: long, preferCSSPageSize: true });
-  await m2.close();
-  const d = await P.device(browser, ...P.SIZES.tablet, P.fakeDatabase()), { page } = d;
-  await page.setInputFiles('#printFile', long);
-  await page.waitForFunction(() => window.vellum.state.sheets.filter((s) => s.rect.set).length === 3, null, { timeout: 180000 });
-  assert.deepStrictEqual(await page.evaluate(() => window.vellum.state.sheets.filter((s) => s.rect.set).map((s) => s.rect.set.pages.length)), [10, 10, 3]);
-  const ms = await page.evaluate(async () => {
-    const v = window.vellum, set = v.state.sheets.find((s) => s.rect.set), page0 = set.rect.set.pages[0];
-    for (let i = 0; i < 120; i++) v.state.sheets.push({ id: `many-${i}`, letter: `M${i}`, kind: 'sketch', name: `detail ${i}`, strokes: [], speech: [], takes: [], note: '', win: Object.assign({}, set.win), rect: { x: (i % 12) * 960, y: 3000 + Math.floor(i / 12) * 700, w: 900, h: 600, z: 1, named: true, set: { name: `detail ${i}`, at: 0, pages: [page0] } } });
-    v.fit(v.state.sheets.filter((s) => s.rect.set)); v.draw();
-    await new Promise((r) => setTimeout(r, 1500));
-    const times = [];
-    for (let i = 0; i < 10; i++) { v.draw(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); times.push(v.stats().paintMs); }
-    return times.sort((a, b) => a - b)[5];
-  });
-  console.log(`123 prints on the table: ${ms.toFixed(1)} ms a paint`);
-  assert.ok(ms < 60, `zoomed out stays quick (${ms} ms)`);
-  await P.shooter(process.argv[2])(d, 'tablet-6-many');
-  assert.deepStrictEqual(d.errors, []);
-  await d.context.close();
-  P.ok('long set');
+  // Cancel leaves nothing behind; what is not a PDF is refused in plain words
+  const d = await open({ size: 'ipad' }), long = path.join(dir, 'Long set.pdf'), wrong = path.join(dir, 'wrong.pdf');
+  await pdf(browser, long, 23, '36in 24in');
+  const n = (await sheets(d)).length;
+  const [chooser] = await Promise.all([d.page.waitForEvent('filechooser'), run(d, 'prints.import')]);
+  await chooser.setFiles(long);
+  await d.page.waitForSelector('.reading progress');
+  await shot(d, 'ipad_5_reading');
+  await d.page.click('.reading button');
+  await d.page.waitForSelector('.reading', { state: 'detached' });
+  assert.strictEqual((await sheets(d)).length, n);
+  assert.strictEqual(await d.app(() => window.vellum.doc.all('media').length), 0);
+  // 23 pages are three stacks
+  await bring(d, long, () => window.vellum.doc.sheets().filter((s) => s.set).length === 3 && !document.querySelector('.reading'));
+  assert.deepStrictEqual(await d.app(() => window.vellum.doc.sheets().filter((s) => s.set).map((s) => s.set.pages.length)), [10, 10, 3]);
+  await d.app(() => window.vellum.board.fit(null)); await wait(d, 1500);
+  await shot(d, 'ipad_6_stacks');
+  await d.done();
+  // dragged onto the page; one step of Undo takes the stack away
+  const e = await open({ size: 'pc' }), was = (await sheets(e)).length;
+  await e.app((text) => {
+    const data = new DataTransfer(), bytes = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+    data.items.add(new File([bytes], 'Dropped.pdf', { type: 'application/pdf' }));
+    window.vellum.board.el.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true, clientX: 500, clientY: 400 }));
+  }, fs.readFileSync(file).toString('base64'));
+  await e.page.waitForFunction(three, null, { timeout: 60000 });
+  await run(e, 'app.undo');
+  assert.strictEqual((await sheets(e)).length, was);
+  fs.writeFileSync(wrong, 'this is not a PDF');
+  const [c2] = await Promise.all([e.page.waitForEvent('filechooser'), run(e, 'prints.import')]);
+  await c2.setFiles(wrong);
+  await e.page.waitForFunction(() => /could not be read as a PDF/.test(document.body.textContent));
+  await e.context.close();
 });

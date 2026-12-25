@@ -93,3 +93,25 @@
 - **A snip is a one-page set.** It then gets trace, scale, saving, deleting and light drawing for free.
 - **Three picture sizes, chosen by screen pixels.** Draw prints straight from the decoded picture, with no canvas cache. 123 prints painted in about 9 ms in headless Chromium (not measured on an iPad).
 - **Read a big PDF through `PDFDataRangeTransport`** over `file.slice`, not one `arrayBuffer()`.
+
+## 2026-12-24 (planning the 2.1.0 rewrite)
+- **Archive the version that is live, unchanged.** Bumping the live page just to link to its archive would make the archive a copy of something else.
+- **Check that an archive stands alone.** The test fails if the frozen page asks for any file outside its folder.
+- **Count before redesigning.** Notes stop at 1.4.0, so counts of saved sheets, text and hatches showed what the drawings need. Say which counts come from Claude's own tracing.
+
+## 2026-12-24 (building 2.1.0 with four builders)
+- **Write the contract and the shared core before starting agents.** Records, one way to change them and the command list were done and tested first; the four then built at once in one folder with no merge.
+- **One owner for each file, one marked block each in `index.html`.** No two agents wrote the same file.
+- **Ask each agent to put a rough working version in place first.** The others could then test on the real page instead of on stand-ins.
+- **Let agents message each other.** Passing every request through the lead cost turns until they had each other's addresses.
+- **Make the stand-in database as strict as the real one.** Checking `not null` as well as column names caught that a deleted record would have been refused.
+- **One entry for each command** gives the button, key, help, search and usage count together.
+- **One row for each line** in place of one row for a sheet: two devices can draw on one sheet, and no sheet's save grows with its age.
+- **A usage limit can stop all agents at once.** Commit a snapshot, set a wake-up, resume them by message; they keep their context.
+- **Check unreviewed agent work before committing it:** outside addresses, network calls, private names, files outside the project.
+- **Look at the owner's real work in the old and new version side by side** (a private copy, never committed). Counts and boxes all matched, yet words were 40% too large, capitals were lost and square corners were rounded. Only the pictures showed it.
+- **"Closed while busy" needs its own test.** Work in progress (a line half drawn, a recording, a large save on its way to the device) was lost when the page closed or another project opened. A `leaving` event, told while the old project is still open, gave every part one place to finish.
+- **Let a checker try to lose work before anything else,** and report each finding at once instead of at the end.
+- **Two devices and a deletion:** send the deletion of a container (sheet, project) after what was in it. Whoever sees it gone then knows that anything left is new work, and can bring it back.
+- **Fixed ids on example data mix two people's projects** once both sign in. Give each look at an example its own id.
+- **A test that fails now and then is telling the truth about something.** One passed only because it landed in the middle of another save.

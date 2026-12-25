@@ -5,8 +5,8 @@
 // Nominal 8 x 16 in modules: a length that is not a multiple of 8 in (half a block), or a height or head that is not
 // a whole course, is reported. It lays out sizes; it designs nothing structural.
 'use strict';
-const V = require('../js/model.js');
-require('../js/derive.js');
+const V = require('../js/core/model.js');
+require('../js/core/views.js');
 
 const COURSE = 8, HALF = 8, LINTEL = 8, BEARING = 8;
 
@@ -50,7 +50,7 @@ module.exports = { wall };
 
 if (require.main === module) {
   const args = process.argv.slice(2), got = { openings: [] };
-  const length = (t) => { const n = V.parseLength(t); if (n === null) throw new Error(`"${t}" is not a length`); return n; };
+  const length = (t) => { const n = V.units.parse(t); if (n === null) throw new Error(`"${t}" is not a length`); return n; };
   try {
     for (let i = 0; i < args.length; i += 2) {
       const key = args[i].replace(/^--/, ''), value = args[i + 1];

@@ -1,0 +1,32 @@
+/* Drawing on Vellum: colours, sizes and the few things every part shares. */
+:root {
+  --paper: #edf4f6;            /* the page behind everything; tools/bump_version.js tints it with each version */
+  --card: #fffefa;             /* bars and panels */
+  --ink: #2d2a26;
+  --soft: #6a645b;             /* second words; 4.5 to 1 on --card */
+  --hair: #d9d3c6;             /* thin lines between things */
+  --line: #2d2a26;             /* the edge of a thing to press */
+  --sun: #ffe3a3;              /* chosen */
+  --mint: #cfe8da;             /* on, fine */
+  --rose: #f6cdc6;             /* careful */
+  --danger: #a8372b;
+  --focus: #2a6f97;
+  --touch: 48px;
+  --edge: 2px;
+  --round: 12px;
+  --drop: 0 3px 0 rgba(45, 42, 38, .9);
+  --lift: 0 6px 20px rgba(45, 42, 38, .18);
+  --side: 72px;                /* the tools, and the strip of panels */
+  --top: 56px;
+  --words: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --title: Georgia, "Times New Roman", serif;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--paper); color: var(--ink); font: 16px/1.4 var(--words); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

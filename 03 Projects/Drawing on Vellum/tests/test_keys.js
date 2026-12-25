@@ -1,47 +1,70 @@
-// node tests/test_keys.js — keyboard shortcuts: naming a key press, one key per command, and profiles
-'use strict';
-const assert = require('assert');
-require('../js/tools.js');
-require('../js/keys.js');
-const V = globalThis.VL, K = V.keys;
-const ok = (name, fn) => { fn(); console.log('ok', name); };
-const press = (key, more) => K.keyName(Object.assign({ key, code: '' }, more));
+// The rules behind shortcuts, Find and "What I use". Run: node --test tests/test_keys.js
+const test = require('node:test'), assert = require('node:assert');
+const V = require('../js/ui/keyrules.js');
+const fs = require('fs'), path = require('path'), vm = require('vm');
+// find.js and usage.js also add commands; here they get a page that takes them and does nothing.
+const world = { VL: Object.assign({ command() {}, feature() {}, things: { GROUPS: [] }, commands: {} }, V) };
+world.window = world;
+for (const f of ['find', 'usage']) vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'features', `${f}.js`), 'utf8'), world);
+const same = (a, b) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b);
 
-ok('a key press has one name', () => {
-  assert.deepStrictEqual([press('p'), press('P', { shiftKey: true }), press('z', { ctrlKey: true }), press('Z', { metaKey: true, shiftKey: true })], ['P', 'Shift+P', 'Ctrl+Z', 'Ctrl+Shift+Z']);
-  assert.deepStrictEqual([press('?', { shiftKey: true }), press(' '), press('ArrowLeft', { shiftKey: true }), press('π', { altKey: true, code: 'KeyP' })], ['?', 'Space', 'Shift+Left', 'Alt+P']);
-  assert.deepStrictEqual([press('Shift', { shiftKey: true }), press('Control', { ctrlKey: true }), press('Meta')], ['', '', '']);
+const R = V.keyRules, LIST = [{ id: 'a', keys: ['P'] }, { id: 'b', keys: ['Ctrl+Z'] }, { id: 'c', keys: ['Left'] }, { id: 'd', keys: ['Left', 'X'] }, { id: 'e' }];
+const ev = (key, o) => Object.assign({ key, code: '' }, o);
+
+test('a key press has one name', () => {
+  assert.strictEqual(R.nameOf(ev('p')), 'P');
+  assert.strictEqual(R.nameOf(ev('P', { shiftKey: true })), 'Shift+P');
+  assert.strictEqual(R.nameOf(ev('z', { metaKey: true })), 'Ctrl+Z', 'the Command key is Ctrl');
+  assert.strictEqual(R.nameOf(ev('Z', { ctrlKey: true, shiftKey: true })), 'Ctrl+Shift+Z');
+  assert.strictEqual(R.nameOf(ev('?', { shiftKey: true })), '?');
+  assert.strictEqual(R.nameOf(ev('ArrowLeft', { shiftKey: true })), 'Shift+Left');
+  assert.strictEqual(R.nameOf(ev('π', { altKey: true, code: 'KeyP' })), 'Alt+P', 'Alt changes the letter on a Mac');
+  assert.strictEqual(R.nameOf(ev('Shift', { shiftKey: true })), '');
 });
-ok('every command names a tool or an action once, and no standard key is used twice', () => {
-  const ids = K.GROUPS.flatMap(([, l]) => l.map(([id]) => id));
-  assert.strictEqual(new Set(ids).size, ids.length);
-  for (const id of ids.filter((i) => i.startsWith('tool:'))) assert.ok(id === 'tool:pencil' || id === 'tool:hand' || id === 'tool:erase' || V.tools.known(id.slice(5)), id);
-  for (const t of Object.keys(V.tools.TOOLS)) assert.ok(t === 'red' || t === 'rubber' || ids.includes(`tool:${t}`), `${t} can have a key`);
-  const std = K.GROUPS.flatMap(([, l]) => l.flatMap(([, , k]) => k));
-  assert.strictEqual(new Set(std).size, std.length);
-  assert.ok(std.every((k) => !K.RESERVED.has(k)));
+test('standard keys, and one that two may share', () => {
+  const m = R.effective(LIST, null);
+  same(R.lookup(m, 'Left'), ['c', 'd']);
+  same(m.e, []);
 });
-ok('a key given to one command is taken from the other, and only the changes are kept', () => {
-  const a = K.assign({}, 'do:talk', 'P');
-  assert.deepStrictEqual([a.from, a.keys], ['tool:pencil', { 'tool:pencil': [], 'do:talk': ['P'] }]);
-  const map = K.effective(a.keys);
-  assert.deepStrictEqual([K.lookup(map, 'P'), K.lookup(map, 'R'), K.lookup(map, 'E'), map['tool:pencil']], ['do:talk', '', 'tool:erase', []]);
-  const back = K.assign(K.assign(a.keys, 'do:talk', 'R').keys, 'tool:pencil', 'P');
-  assert.deepStrictEqual(back.keys, {});
-  assert.deepStrictEqual(K.assign({}, 'tool:erase', '').keys, { 'tool:erase': [] });
+test('a chosen key is taken from whoever had it', () => {
+  const got = R.assign(LIST, {}, 'e', 'P');
+  same(got.from, ['a']);
+  const m = R.effective(LIST, got.keys);
+  same([m.a, m.e], [[], ['P']]);
 });
-ok('a choice beats a standard key, so a command added later cannot take it', () => {
-  assert.strictEqual(K.lookup(K.effective({ 'do:sag': ['V'] }), 'V'), 'do:sag');
-  assert.deepStrictEqual(K.effective({ 'do:sag': ['V'] })['tool:select'], []);
+test('a set keeps only what differs, and a key can be taken away and given back', () => {
+  let own = R.assign(LIST, {}, 'a', '').keys;
+  same(own, { a: [] });
+  own = R.assign(LIST, own, 'a', 'P').keys;
+  same(own, {});
 });
-ok('a new device takes the profile marked for it; one that has chosen keeps its own', () => {
-  const fresh = K.device(undefined);
-  assert.deepStrictEqual([fresh.chosen, fresh.list.length, fresh.use], [false, 1, 'main']);
-  const rows = [{ id: 'kp1', name: 'Studio', keys: { 'do:talk': ['Q'] }, default_at: null, updated_at: '2030-02-02' }, { id: 'kp2', name: 'Laptop', keys: { 'do:talk': ['G'] }, default_at: '2030-01-01', updated_at: '2030-01-01' }];
-  const got = K.take(fresh, rows, true);
-  assert.deepStrictEqual([got.use, got.chosen, got.list.map((p) => p.name)], ['kp2', true, ['Studio', 'Laptop']]);
-  const mine = K.device({ use: 'main', chosen: true, list: [{ id: 'main', name: 'My keys', keys: { 'do:talk': ['J'] } }] });
-  const more = K.take(mine, rows, false);
-  assert.deepStrictEqual([more.use, more.list.length], ['main', 3]);
-  assert.deepStrictEqual(K.profile({ id: 'x', keys: { 'no:such': ['A'], 'tool:pencil': 'P' } }).keys, {});
+test('a new command arrives with its key in an old set; a broken set is passed over', () => {
+  const m = R.effective(LIST.concat({ id: 'new', keys: ['N'] }), { a: ['Q'], gone: ['G'], b: 'nonsense' });
+  same([m.a, m.b, m.new], [['Q'], ['Ctrl+Z'], ['N']]);
+  same(R.trim(LIST, { gone: ['G'], a: ['Q'] }), { a: ['Q'] });
+});
+
+test('Find: number before name before words; every word must be there', () => {
+  const { search, score, piece } = world.VL.finding;
+  const s = (id, number, name, more) => ({ sheet: { id }, texts: [{ text: number, as: 'number' }, { text: name, as: 'name' }, ...(more || [])] });
+  const all = [s('1', 'B', 'A perch'), s('2', 'A', 'Front'), s('3', 'C', 'Plan', [{ text: 'cedar shingles on the roof', as: 'on it' }])];
+  same(search(all, 'a').map((r) => r.sheet.id).slice(0, 2), ['2', '1']);
+  same(search(all, 'a front').map((r) => r.sheet.id), ['2']);
+  same(search(all, 'shingles').map((r) => [r.sheet.id, r.as]), [['3', 'on it']]);
+  same(search(all, '   '), []);
+  same(search(all, '(*['), []);
+  assert(score('Front', ['front']) > score('Front porch', ['front']));
+  assert(piece(`${'x '.repeat(80)}cedar ${'y '.repeat(80)}`, ['cedar']).includes('cedar'));
+});
+
+test('What I use: used first, never used apart, held time in words, a table to copy', () => {
+  const { sort, table, held } = world.VL.usageRules;
+  const row = (command, uses, picks, seconds) => ({ command, uses, picks, seconds, days: 1, last: '2026-12-01' });
+  const things = new Map([['tool:pencil', { name: 'Pencil', group: 'draw' }], ['tool:move', { name: 'Move', group: 'look' }], ['x', { name: 'A | B', group: 'app' }]]);
+  const got = sort([row('tool:pencil', 9, 2, 300), row('tool:move', 0, 4, 10), row('x', 0, 0, 0), row('old.one', 1, 0, 0)], things);
+  same(got.used.map((r) => [r.name, r.count]), [['Pencil', 9], ['Move', 4], ['old.one', 1]]);
+  same(got.never.map((r) => r.command), ['x']);
+  same([held(10), held(300), held(7200)], ['', '5 min', '2.0 h']);
+  const t = table(got, { build: '2.1.0', span: '30 days', devices: 1, groupName: (g) => g });
+  assert(t.includes('| Pencil | draw | 9 | 2 | 5.0 | 1 | 2026-12-01 |') && t.includes('Not used: A | B.'));
 });
