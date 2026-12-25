@@ -17,3 +17,6 @@ Open `index.html` in a browser, or visit the live link. Sign-in with the family 
 - `ai/`: the project brief and lessons learned.
 
 Graduated from `ShimmyCane/Index`, `03 Projects/English Class`, on 2026-12-12.
+
+## Story steps (K-5)
+`kids/index.html`. Edit `content/k5.json`, then run `python3 -I tools/build_k5.py`.

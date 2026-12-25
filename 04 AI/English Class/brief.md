@@ -1,6 +1,6 @@
 # English Class: AI brief
 
-**Updated:** 2026-12-11 · **Status:** MVP build 2026-12-12-21 on `main` (see `03 Projects/English Class/`). Lessons: `lessons.md`.
+**Updated:** 2026-12-11 · **Status:** Build 2026-12-23-23 (see `03 Projects/English Class/`). Lessons: `lessons.md`.
 
 ## What it is
 A family-track applet for one learner: reading and writing with AI as a diagnostic editor. Generic content (passages, prompts, drills, rubric) lives in the repo. The learner's own record and tutoring plan live in the Family database (`ec_*`).
@@ -71,3 +71,5 @@ A family-track applet for one learner: reading and writing with AI as a diagnost
 - Error ledger counts are per device; across devices they would need a merge (noted in code).
 - Week 2 model paragraph and passages are original text, not from published sources.
 - The family sign-in link must be inserted by hand (`ec_members`) before any row can be written.
+- **Story steps (2026-12-22):** K-5 lessons at `kids/`, data in `content/k5.json`. Not yet tried by a child or on an iPad; the reading levels are unmeasured.
+- **Look (2026-12-23):** plain reading look, overriding the pastel family style for this app at Jimmy's request.

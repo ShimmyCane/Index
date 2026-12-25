@@ -1,6 +1,6 @@
 /* English Class: family look (ink, paper, sun), offset shadows, asymmetric radii. */
 :root {
-  --paper: #fff6e3;
+  --paper: #fff5e6;
   --ink: #2b2a33;
   --sage: #b9d8b0;
   --peach: #ffc9a8;
@@ -178,3 +178,44 @@ textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
 body.band-little { font-size: 1.15rem; }
 body.band-little .hint, body.band-little .how { display: none; }
 .welcome[hidden], .today[hidden], .wstep[hidden] { display: none !important; }
+
+a.big { display: block; text-align: center; text-decoration: none; color: var(--ink); }
+a.big[hidden] { display: none; }
+
+/* ---------- Plain reading look (2026-12-23): the words are the picture ---------- */
+:root {
+  --paper: #fbfaf6; --ink: #222; --rule: #cfccc3;
+  --sage: #fff; --peach: #fff; --mint: #fff; --sun: #efede6; --coral: #8c2f22;
+  --line: 1px solid var(--rule); --shadow: none;
+}
+body { font-family: 'Andika', system-ui, sans-serif; background-image: none; line-height: 1.55; }
+h1, h2, h3, b, button, .tagline, .phead, .big { font-family: 'Andika', system-ui, sans-serif; }
+h1 { font-size: 1.7rem; } h3 { font-size: 1.2rem; }
+.tagline { font-size: 1rem; }
+.card, .card:nth-child(n), .panel, .big, .gear, .chip, .lcard, .lcard:nth-child(n), .story, .step, .grown, .pill, .opt, .tile { border-radius: 8px; box-shadow: none; }
+.gear { border-radius: 50%; background: var(--paper); }
+.card { min-height: 72px; grid-template-columns: 1fr; }
+.card .emo { display: none; }
+.card b { font-size: 1.2rem; font-weight: 700; }
+.phead { font-size: 1.2rem; border-bottom: 0; background: #fff; }
+.phead[aria-expanded="true"] { border-bottom: var(--line); }
+.big { font-size: 1.1rem; background: #fff; border-color: var(--ink); min-height: 56px; }
+.big:active { transform: none; box-shadow: none; background: var(--sun); }
+input, textarea, select { background: #fff; border: 1px solid #8d8a82; border-radius: 6px; }
+
+/* one word at a time */
+.plainBtn { min-height: 48px; min-width: 56px; padding: 6px 16px; background: #fff; border: 1px solid var(--ink); border-radius: 8px; cursor: pointer; }
+.speed { margin: 8px 0; }
+.rsvp { margin: 10px 0; padding: 12px; background: #fff; border: 1px solid var(--rule); border-radius: 8px; }
+.rsvp[hidden] { display: none; }
+.rsvpWord { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; min-height: 64px; font-size: 2.2rem; border-bottom: 2px solid var(--ink); margin-bottom: 10px; }
+.rsvpWord span:first-child { text-align: right; white-space: pre; }
+.rsvpWord span:last-child { text-align: left; white-space: pre; }
+.rsvpWord .focus { color: var(--coral); }
+.rsvpBtns { display: flex; gap: 8px; justify-content: center; }
+.rsvpRate { display: block; margin-top: 10px; }
+.rsvpRate input { width: 100%; }
+.veiled { visibility: hidden; }
+.passage { font-size: 1.25rem; line-height: 1.7; }
+a.chip, .chip, summary, .rsvp, .plainBtn { font-family: 'Andika', system-ui, sans-serif; }
+a.chip { color: var(--ink); text-decoration: none; }

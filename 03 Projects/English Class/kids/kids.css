@@ -1,0 +1,36 @@
+.kids { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+.kids h2 { font-size: 1.35rem; margin: 18px 0 10px; }
+.kids [hidden] { display: none !important; }
+.choices, .grades, .row, .built { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill, .opt, .tile { min-height: var(--tap); min-width: var(--tap); padding: 8px 18px; cursor: pointer; font-size: 1.2rem; background: #fff; border: 1px solid var(--ink); }
+.pill[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.addName { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 8px; }
+.addName .lab { width: 100%; }
+.addName input { flex: 1 1 160px; min-height: var(--tap); }
+.addName .big { width: auto; margin: 0; }
+.lessonList { display: grid; gap: 8px; }
+.lcard { text-align: left; padding: 10px 14px; cursor: pointer; background: #fff; border: var(--line); }
+.lcard b { display: block; font-size: 1.2rem; font-weight: 700; }
+.lcard span { display: block; }
+.goal { margin: 0 0 6px; opacity: .75; }
+.story { margin: 8px 0 20px; }
+.storyTools { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.storyTools .speed { display: contents; }
+.storyTools .rsvp { order: 3; width: 100%; }
+#passage { padding: 8px 0; border-top: var(--line); border-bottom: var(--line); margin-top: 8px; }
+.line { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; border-radius: 6px; padding: 4px 2px; font-size: 1.55rem; line-height: 1.6; }
+.line.tappable { border-color: var(--rule); cursor: pointer; padding: 6px 10px; margin: 6px 0; }
+.step { margin: 12px 0; }
+.opts { display: grid; gap: 10px; margin-top: 12px; }
+.opt { text-align: left; }
+.opt.right, .line.right { background: #e4efdd; border-color: #47702f; }
+.opt.wrong, .line.wrong { background: #f6e3df; border-color: var(--coral); }
+.built { min-height: 68px; border-bottom: 2px solid var(--ink); padding: 6px 0; margin: 10px 0; }
+.built.joined { gap: 0; }
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--ink); }
+.dots i.on { background: var(--ink); }
+.say { font-size: 1.2rem; min-height: 1.5em; }
+.step textarea { width: 100%; font-size: 1.25rem; }
+.grown { border: var(--line); padding: 8px 14px; background: #fff; }
+.stars { font-size: 1.3rem; margin: 4px 0; }
