@@ -1,0 +1,11 @@
+{
+  "project": "Critical Chinese Reader",
+  "database": { "name": "Family", "project_id": "twvqvutrcobedvuhnzxq", "app_slug": "critical-chinese-reader" },
+  "updated": "2026-12-25",
+  "tables": [
+    { "name": "ccr_articles", "intent": "Private texts: the original (never changed from the browser) and the prepared article the reader opens. A chapter points to its book. Written by the processor and by the owner when pasting.", "access": "owner role read, add and update (not the original text); no delete", "status": "applied", "applied": "2026-12-25", "rows": 2, "files": ["supabase/001_ccr_tables.sql", "supabase/test_001_ccr_tables.sql"] },
+    { "name": "ccr_checks", "intent": "The owner's checks and corrections of pinyin and meaning, one row per word in a sentence. Newest wins.", "access": "owner role read, add and update; no delete", "status": "applied", "applied": "2026-12-25", "rows": 0, "files": ["supabase/001_ccr_tables.sql"] }
+  ],
+  "functions": [],
+  "notes": "Policies ask family_role() = 'owner'. The Family project has one shared sign-in and it holds that role, so anyone who knows the family password can read these texts. Notes for improvement go to gen_notes, project 'Critical Chinese Reader'."
+}

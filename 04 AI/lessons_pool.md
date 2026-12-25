@@ -488,3 +488,10 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 
 ## Supabase sign-up (2026-12-25)
 - **A publishable key plus open sign-up means anyone can be "signed in".** When setting up or checking a project, read `/auth/v1/settings` for `disable_signup`, and gate family tables on a role check, not on `authenticated`.
+
+## From planning the Critical Chinese Reader (2026-12-25)
+- **A matching count does not prove a match.** Data derived from a text (timings, alignment, audio) carries a hash of that text. Comparing the number of paragraphs lets an edit inside a paragraph pass. _(Felix Gear Wars Lore)_
+- **Notes on a text need stored ids and the quoted words.** Array positions shift when a paragraph is inserted. Keep the quote, so a note that no longer matches is flagged instead of moved.
+- **Automatic pinyin is a draft.** Tools misread common words (长, 得) with no sign of doubt. List the characters with several readings and have a person confirm them.
+- **Test access rules inside the database, by role.** In a cloud session the proxy can replace the key on a request, so a "public key only" call may succeed and prove nothing.
+- **What is derived from a private text is private too:** a font subset, a word list, a screenshot, a question about one line.
