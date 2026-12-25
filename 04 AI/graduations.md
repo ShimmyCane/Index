@@ -62,8 +62,8 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 - [ ] 6 Database pointers: not needed (no database)
 - [x] 7 Home page link (Claude): tile moved from Nursery to Games, pointing at the new site (also categories/games.html; removed from categories/nursery.html)
 - [x] 8 Other pointers and THIRD-PARTY.md (Claude, 2026-12-25): the three THIRD-PARTY rows now say Moved to ShimmyCane/Felix-skittle-piano; the ai_task_tracker synthesizer note points at the new repo; categories/nursery.html entry removed. Still open, in the new repo: the share-link address in `js/app.js` still names the nursery URL (a file-only fallback).
-- [ ] 9 Remove from the nursery (Claude), after steps 5 and 7 are live and merged
-- [ ] 10 Record (Claude)
+- [x] 9 Remove from the nursery (Claude, 2026-12-25): `03 Projects/Felix skittles` removed; its AI notes moved to `04 AI/Graduated/Felix skittles/`; both schematics updated
+- [x] 10 Record (Claude, 2026-12-25): this section; the live site and the removal are in the PR for step 9
 
 
 
