@@ -30,7 +30,6 @@ Current projects with notes:
 - Massage Map/: dot map on Gray's plates; one family sign-in with an active-person toggle; six family migrations applied; checks at five places. See `Massage Map/brief.md`.
 - Salmon Leap/: V1 to V5 built.
 - Listen to Dad/: MVP 0.1.0 built (device storage only). See `Listen to Dad/brief.md`.
-- Drafting/: MVP 0.2; not yet opened in AutoCAD or Revit.
 - My Curiosities/: the family tutor. App MVP 0.1.0 (2026-12-11), device storage only. Research, planning and 18 tickets added 2026-12-22; database live since 2026-12-22 and a 20 Questions page (0.2.0). See `My Curiosities/brief.md` and `lessons.md`.
 - Athena's Sing Along/: MVP 0.1.0 (2026-12-14); Track A; listening-first vocal practice; device storage, database planned. Graduated 2026-12-21 to `ShimmyCane/Athena-s-Piano-Companion` (`sing/ai/brief.md`).
 
