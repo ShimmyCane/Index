@@ -479,3 +479,9 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Cloud sessions reach the GitHub REST API, not GraphQL.** `gh pr create` and GraphQL calls are refused; open a draft with `gh api repos/{owner}/{repo}/pulls -F draft=true`. The Pages settings API is also refused, so check the site with `curl` on a page and a deployed file.
 - **Set the registry's repo column to the GitHub name, then check `app_table_unregistered`** for the app's table prefix.
 - **A requested commit trailer can conflict with a harness rule.** When the owner's trailer names a model and the harness forbids model names in commits, use the generic trailer and say so in the report.
+
+## From the Drawing on Vellum hand-over (2026-12-25)
+- **A review hold on a git command is not cleared by repeating it.** Two identical retries were held in the same session. A fresh session with the repo attached was able to push. Check that each step works alone (a dry-run commit, then the push) before blaming the whole command.
+- **Brief a child session on its branch and its limits.** The child pushed to a side branch and opened a draft pull request in Index that was not asked for. Name the branch, say which repos it may write to, and say that it may not open pull requests.
+- **Do not link a page before it is live.** A draft pull request switched the home page tile to a Pages site that was not yet on. Change the link only after the live check passes, which is step 7 after step 5.
+- **Keep one copy of each source.** The nursery copy, the repo and the old-version archives each drifted once. Before a graduation, decide which copy is the source and what is left out (here, the old versions, which stay in Index history).
