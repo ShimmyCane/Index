@@ -4,8 +4,8 @@ Open work across the nursery. Project to-do lists stay in each project (`03 Proj
 
 ## Waiting on Jimmy
 
-- [ ] **Drawing on Vellum:** try 1.5.0 on the iPad and a keyboard (CAD tools, a lens on a section bubble, the shield, ⓘ tutorial, shortcuts and Save to database; 1.4.0's stacks, rescale, underlay) and answer convo v1.0. Later: wind; earthquake with the 3-D model. Convo v0.4, v0.5, v0.7 and v0.8 are still open.
-- [ ] **Drawing on Vellum, future (asked 2026-12-23, not started):** a viewport into another project to pick a sheet, then bind it or keep it linked (X-ref). With it: detail projects with iterations (CMU parapet), a development sheet of loose details, block underlays.
+- [ ] **Drawing on Vellum (repo `ShimmyCane/Drawing-on-Vellum`):** try 1.5.0 on the iPad and a keyboard (CAD tools, a lens on a section bubble, the shield, ⓘ tutorial, shortcuts and Save to database; 1.4.0's stacks, rescale, underlay) and answer convo v1.0. Later: wind; earthquake with the 3-D model. Convo v0.4, v0.5, v0.7 and v0.8 are still open.
+- [ ] **Drawing on Vellum (repo), future (asked 2026-12-23, not started):** a viewport into another project to pick a sheet, then bind it or keep it linked (X-ref). With it: detail projects with iterations (CMU parapet), a development sheet of loose details, block underlays.
 - [ ] **Supabase, Architecture:** dashboard, Authentication, then Sign In / Providers, then Email. Turn off "allow new users to sign up". Save.
 - [ ] **Supabase, Family:** same setting as above (Authentication, Sign In / Providers, Email). Turn off "allow new users to sign up". Save.
 - [ ] **Supabase, both projects:** Authentication, then Attack protection or Password security. Turn on leaked-password protection. Save.
@@ -56,4 +56,4 @@ Run with `/clean-up-databases`. Report: `01 Planning/clean_up_<date>.md` once ru
 - **Next:** My Curiosities.
 - **Still baking:** Shimmy Specs, Future Architect, Felix dice game.
 - **Not going anywhere:** Massage Map (no action until Jimmy decides).
-- **Left alone for now:** Felix skittles and Drawing on Vellum, both graduating in separate PRs. Listen to Dad, its problems to be addressed later.
+- **Left alone for now:** Felix skittles and Drawing on Vellum, both graduated; Drawing's nursery copy was removed 2026-12-25. Listen to Dad, its problems to be addressed later.

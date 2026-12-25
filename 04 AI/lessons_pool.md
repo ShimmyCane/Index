@@ -469,3 +469,13 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Input from a pen is a sketch, not a trace.** Read each shape for its intent and redraw it, then check the redraw against the original. Count doubled strokes before drawing.
 - **Search every sibling repo before writing "not built".** A search of one repo can miss earlier work in another; search all of them, history folders included.
 - **Check each version's rules when one branch serves two versions.** A field that is legal in one version can break the other.
+
+## From Drawing on Vellum graduation (2026-12-25)
+- **Search for an old folder in every spelling before you remove it.** Plain name, URL-encoded (`%20`) and relative (`../`) forms, in docs and in command lines. A first search of the plain name missed three kinds of pointer.
+- **Keep the GitHub casing in links.** A repo created in lowercase can come back under a mixed-case name; the lowercase Pages URL answered 404 while the GitHub-cased one answered 200.
+- **A vendored component keeps its licence row when its project leaves.** If its only copy sat in an excluded archive, the row points to where that copy now lives, and it says whether the new repo uses it.
+- **Wait for an animation to settle before a tap in a test.** A fixed 100 ms wait let a test tap a layer still moving after a drag. Wait for the settle time, then tap; a failure that passes when run alone is a timing fault to fix, not a rerun.
+- **Run the full browser suite before calling a graduation checked.** The logic tests passed while one browser test failed.
+- **Cloud sessions reach the GitHub REST API, not GraphQL.** `gh pr create` and GraphQL calls are refused; open a draft with `gh api repos/{owner}/{repo}/pulls -F draft=true`. The Pages settings API is also refused, so check the site with `curl` on a page and a deployed file.
+- **Set the registry's repo column to the GitHub name, then check `app_table_unregistered`** for the app's table prefix.
+- **A requested commit trailer can conflict with a harness rule.** When the owner's trailer names a model and the harness forbids model names in commits, use the generic trailer and say so in the report.
