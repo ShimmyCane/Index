@@ -53,12 +53,12 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 
 ## Next graduations
 
-## Felix skittles → ShimmyCane/Felix-skittles   (started 2026-12-25)
+## Felix skittles → ShimmyCane/Felix-skittle-piano   (started 2026-12-25)
 - [x] 1 Ready check (Claude): paths stay inside the folder (the only outside links were pointers in the schematic and the CLAUDE.md, now fixed); no private/ folder; privacy scan 0 blocking, no findings for the folder; no database, notes stay on the device; the page passes the smoke checks at 390, 768 and 1180 px.
-- [x] 2 Prepare the folder (Claude, merged in #449): README, `.nojekyll`, standalone CLAUDE.md, `ai/brief.md` and `ai/lessons.md` copied in. Home section chosen: Games. Repo name: `Felix-skittles` (default). Open items for Jimmy: the new repo's licence (none set yet; the nursery's LICENSE is GPL-3.0 and does not apply to linked repos); `js/app.js` still points its file-only share link at the nursery URL (fixed at step 8 with a version bump).
-- [ ] 3 Copy into its own folder (manual, Jimmy)
-- [ ] 4 Create the public repo and push (manual, Jimmy)
-- [ ] 5 Turn on GitHub Pages (manual, Jimmy)
+- [x] 2 Prepare the folder (Claude, merged in #449): README, `.nojekyll`, standalone CLAUDE.md, `ai/brief.md` and `ai/lessons.md` copied in. Home section chosen: Games. Repo name: `Felix-skittle-piano` (chosen by Jimmy, created from chat). Open items for Jimmy: the new repo's licence (none set yet; the nursery's LICENSE is GPL-3.0 and does not apply to linked repos); `js/app.js` still points its file-only share link at the nursery URL (fixed at step 8 with a version bump).
+- [x] 3 Copy into its own folder (done by Claude, 2026-12-25, from the merged folder)
+- [x] 4 Create the public repo and push (repo created by Jimmy; pushed by Claude to `main`, commit 6d2cacd)
+- [ ] 5 Turn on GitHub Pages (manual, Jimmy): Settings → Pages → Deploy from a branch, `main`, `/ (root)`. Not on yet (404 on 2026-12-25)
 - [ ] 6 Database pointers: not needed (no database)
 - [ ] 7 Home page link (Claude): move the Felix skittles tile from Nursery to Games after step 5 is live
 - [ ] 8 Other pointers and THIRD-PARTY.md (Claude): `03 projects_schematic.md`, `04 ai_schematic.md`, `ai_task_tracker.md` (the synthesizer note), `categories/nursery.html`, the share-link constant in `js/app.js`, and the three THIRD-PARTY rows (Tone.js, ZzFX, Salamander), which change from Nursery to "Moved to ShimmyCane/Felix-skittles"
