@@ -485,3 +485,6 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Brief a child session on its branch and its limits.** The child pushed to a side branch and opened a draft pull request in Index that was not asked for. Name the branch, say which repos it may write to, and say that it may not open pull requests.
 - **Do not link a page before it is live.** A draft pull request switched the home page tile to a Pages site that was not yet on. Change the link only after the live check passes, which is step 7 after step 5.
 - **Keep one copy of each source.** The nursery copy, the repo and the old-version archives each drifted once. Before a graduation, decide which copy is the source and what is left out (here, the old versions, which stay in Index history).
+
+## Supabase sign-up (2026-12-25)
+- **A publishable key plus open sign-up means anyone can be "signed in".** When setting up or checking a project, read `/auth/v1/settings` for `disable_signup`, and gate family tables on a role check, not on `authenticated`.
