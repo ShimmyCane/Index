@@ -458,3 +458,14 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **A new Pages site can answer 404 for a few minutes after it is switched on.** Retry on a timer before calling it broken.
 - **Let the owner choose visibility on the GitHub form.** An agent that creates a public repo on its own is not what the owner asked for; the form lets them pick Public themselves.
 - **Check a published copy for personal details, names of places included,** and reword in the published copy only, with a note in the checklist.
+
+## From Drafting (2026-11-18 to 2026-12-08), extracted before the project was removed
+- **A test that checks the wrong place fails for the wrong reason.** Put the probe where the code will read it, and check where it lands before you read a failure as a bug in the code.
+- **Read the file back, not the source.** Check the output the way a reader will see it, and count what was written against what was read. The cheap count guards the next change to the writer.
+- **Use an outside validator for files you hand-write.** It can run in the test step and stay out of the page. A passing validator still does not prove the target program opens the file; say so.
+- **A rule that is never triggered is not a test.** Build one case that must trip the rule, with a known answer, and check the rule fires.
+- **Say what a sample score proves.** A sample that scores well can pass while the branch behind it never ran. Name the branch the number actually tested.
+- **Write the unit rule before any code.** Real units and paper units differ by the scale factor. A converter that multiplies by it by mistake is off by the scale in the final file.
+- **Input from a pen is a sketch, not a trace.** Read each shape for its intent and redraw it, then check the redraw against the original. Count doubled strokes before drawing.
+- **Search every sibling repo before writing "not built".** A search of one repo can miss earlier work in another; search all of them, history folders included.
+- **Check each version's rules when one branch serves two versions.** A field that is legal in one version can break the other.
