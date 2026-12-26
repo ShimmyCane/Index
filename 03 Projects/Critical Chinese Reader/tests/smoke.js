@@ -45,7 +45,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await p.locator('.w', { hasText: '意' }).first().click(); await p.waitForSelector('.ddef'); ok('definition from a file', true); await p.close(); }
 
   await Promise.all([['ipad-land', 1180, 820, true], ['ipad-port', 768, 1024, true], ['phone', 390, 844, true]].map(async ([name, w, h, touch]) => {
-    const c = await br.newContext({ viewport: { width: w, height: h }, hasTouch: touch }), p = await c.newPage(); watch(p); await mock(p); await p.goto(URL_);
+    const c = await br.newContext({ viewport: { width: w, height: h }, hasTouch: touch }), p = await c.newPage(); watch(p); await mock(p); await p.goto(URL_); await p.waitForSelector('.w');
     const text = await p.evaluate(() => [...document.querySelectorAll('.zh')].map(z => [...z.querySelectorAll('.s .c b, .s .z')].map(e => e.textContent).join('')).join('\n'));
     ok(name + ': characters on screen equal the text', text === ctx.window.CCR_SAMPLE.paragraphs.map(x => x.sentences.map(s => s.zh).join('')).join('\n'));
     ok(name + ': no sideways scroll', await noside(p));
@@ -78,6 +78,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight * .5)); await p.waitForTimeout(400); const y = await p.evaluate(() => CCR.reader.where().paragraph), gets = db.gets;
   await p.click('[data-mode=pinyin]'); ok('changing mode keeps the paragraph', await p.evaluate(() => CCR.reader.where().paragraph) === y);
   await p.waitForTimeout(350); await p.reload(); await p.waitForTimeout(500); ok('reload returns to the paragraph', await p.evaluate(() => CCR.reader.where().paragraph) === y); ok('second load uses the copy on the device', db.gets === gets, [gets, db.gets]);
+  ok('the copy is in the large store, not localStorage', !(await p.evaluate(() => Object.keys(localStorage).join())).includes('ccr.a.'));
   db.down = true; await p.reload(); await p.waitForTimeout(400); ok('opens offline', await p.locator('#title').textContent() === chapter.title); db.down = false;
   // Notes dropped on the text
   const V = () => Object.values(db.voice), wait = f => p.waitForFunction(f), settle = () => p.waitForTimeout(350);
@@ -117,6 +118,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await p.fill('#trReply', ids.map(i => i + ' | English for ' + i).join('\n')); await p.click('#trApply'); await p.waitForTimeout(300); ok('English from an AI chat is added and saved', await p.locator('.e:visible').count() === ids.length && db.articles[2].body.paragraphs[0].sentences[0].en === 'English for p01s1');
   await p.fill('#noteText', 'A note'); await p.click('#noteSave'); await p.waitForTimeout(200); ok('a note is sent with its place', db.notes.length === 1 && db.notes[0].project === 'Critical Chinese Reader');
   await p.click('#signOut'); await p.waitForTimeout(300); ok('signing out clears private texts', !/ccr\.(a|voice)\./.test(await p.evaluate(() => Object.keys(localStorage).join())) && await p.locator('#title').textContent() === '雨天', await p.evaluate(() => Object.keys(localStorage)));
+  ok('nothing private is left in the large store', await p.evaluate(() => new Promise(done => { const r = indexedDB.open('ccr-text'); r.onsuccess = () => { const q = r.result.transaction('text').objectStore('text').getAllKeys(); q.onsuccess = () => { done(q.result.every(k => k === 'sample')); r.result.close(); }; }; })));
   if (body) { const q = await br.newPage({ viewport: { width: 390, height: 844 } }); await mock(q); await q.goto(URL_); await q.click('#gear'); await q.fill('#email', 'a@example.com'); await q.fill('#password', 'x'); await q.click('#signForm button'); await q.waitForFunction(t => document.getElementById('title').textContent === t, chapter.title); await q.evaluate(() => { document.getElementById('p05').scrollIntoView(); CCR.reader.select(236); }); await q.waitForSelector('.ddef'); await q.waitForTimeout(300); await shot(q, 'chapter-phone'); }
   ok('no page errors', !errs.length, errs);
   console.log(pass + ' passed, ' + fail + ' failed'); await br.close(); srv.close(); process.exit(fail ? 1 : 0);

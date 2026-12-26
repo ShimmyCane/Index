@@ -167,7 +167,15 @@
   }
   function go(pl) {
     var e = pl && document.getElementById(pl.p); if (!e) { scrollTo(0, 0); return; }
-    var r = e.getBoundingClientRect(); scrollBy(0, r.top + (pl.f || 0) * r.height - document.getElementById('top').offsetHeight);
+    /* Rows off screen have guessed heights until they are drawn, so aim again over the next frames. A touch or a wheel ends it. */
+    var left = 12, still = 0, stop = function () { left = 0; }, top = document.getElementById('top');
+    ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(function (n) { addEventListener(n, stop, { once: true, passive: true }); });
+    (function aim() {
+      if (!e.isConnected) return;
+      var r = e.getBoundingClientRect(), d = r.top + (pl.f || 0) * r.height - top.offsetHeight;
+      if (Math.abs(d) > 1) { still = 0; scrollBy(0, d); } else still++;
+      if (--left > 0 && still < 3) requestAnimationFrame(aim);
+    })();
   }
   CCR.keepPlace = function (fn) { var pl = A && scrollY > 0 ? place() : null; fn(); if (pl) go(pl); countChecks(); if (list[cur]) panel(list[cur]); };
   var timer; addEventListener('scroll', function () { clearTimeout(timer); timer = setTimeout(function () { if (A) CCR.local.set('ccr.place.' + A.id, place()); }, 250); }, { passive: true });

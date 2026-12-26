@@ -1,6 +1,6 @@
 # Critical Chinese Reader: brief
 
-Status: 0.2.0 (2026-12-26). Phase 1 and voice notes built; one real chapter prepared and in the private database. Not yet read on an iPad.
+Status: 0.3.0 (2026-12-26). Phase 1 and voice notes built; all six parts in the private library (28 words for Jimmy to check); one real chapter prepared and in the private database. Not yet read on an iPad.
 
 ## What it is
 

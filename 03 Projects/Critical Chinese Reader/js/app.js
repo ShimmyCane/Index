@@ -36,7 +36,7 @@
     S.list().concat([{ id: 'sample', title: '雨天', prepared: 'sample' }]).forEach(function (a) {
       var b = document.createElement('button'), t = document.createElement('b'), n = document.createElement('span');
       b.className = 'book' + (a.id === now ? ' on' : ''); b.disabled = a.prepared === 'none'; t.textContent = a.title; t.lang = 'zh';
-      n.textContent = { none: 'Stored in full. Not cut into chapters yet.', device: 'Pasted. Pinyin not checked.', checked: 'Prepared and machine-checked.', sample: 'Invented sample.' }[a.prepared] + (a.cloud ? ' ☁️' : '');
+      n.textContent = { none: S.list().some(function (c) { return c.parent === a.id; }) ? 'The whole text, stored. Read it by the chapters below.' : 'Stored in full. Not cut into chapters yet.', device: 'Pasted. Pinyin not checked.', checked: 'Prepared and machine-checked.', sample: 'Invented sample.' }[a.prepared] + (a.cloud ? ' ☁️' : '');
       b.append(t, n); b.addEventListener('click', function () { open(a.id).then(function () { toggle('library', false); }); }); box.append(b);
     });
   }
@@ -76,7 +76,7 @@
   function sync(fresh) {                       // fresh: just signed in, so leave the sample for the real library
     status('☁️ …');
     var was = R.article(), before = was && CCR.local.get('ccr.at.' + was.id, '');
-    return S.pushAdded().then(S.pullList).then(function (l) {
+    return started.then(S.pushAdded).then(S.pullList).then(function (l) {
       var now = R.article().id, row = l.find(function (a) { return a.id === now; }), first = l.find(function (a) { return a.cloud && a.prepared !== 'none'; });
       S.pushNotes().catch(function (e) { CCR.error('Notes not sent: ' + e.message); });
       if (fresh && now === 'sample' && first) return open(first.id);
@@ -112,6 +112,6 @@
 
   /* Start: what is on this device first, then the database. */
   CCR.applySettings(); status();
-  var last = CCR.local.get('ccr.last', 'sample');
-  open(S.cached(last) ? last : 'sample').then(function () { if (S.signedIn()) sync().catch(function () { /* already logged; the copy on this device is open */ }); });
+  var started = S.ready.then(function () { var last = CCR.local.get('ccr.last', 'sample'); return open(S.cached(last) ? last : 'sample'); });
+  started.then(function () { if (S.signedIn()) sync().catch(function () { /* already logged; the copy on this device is open */ }); });
 })();

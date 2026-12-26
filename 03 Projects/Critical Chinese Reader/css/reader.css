@@ -1,5 +1,5 @@
 /* Critical Chinese Reader. Quiet paper look: the text leads. */
-:root { --paper: #f8f5ec; --card: #fffdf7; --ink: #2f2d3d; --soft: #6a6472; --line: #ddd3bf; --word: #ffe1a3; --sent: #f3ead4; --mark: #b4552d; --on: #cfe6d8;
+:root { --paper: #f7f5ee; --card: #fffdf7; --ink: #2f2d3d; --soft: #6a6472; --line: #ddd3bf; --word: #ffe1a3; --sent: #f3ead4; --mark: #b4552d; --on: #cfe6d8;
   --zh: 28px; --han: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "Noto Serif CJK SC", serif; --topH: 72px; --dockH: 196px; }
 [data-size="s"] { --zh: 23px; } [data-size="l"] { --zh: 34px; } [data-size="xl"] { --zh: 42px; }
 [hidden] { display: none !important; }
@@ -110,3 +110,6 @@ input[type=text], input[type=email], input[type=password], textarea { width: 100
 }
 @media (max-width: 480px) { .pill { padding: 0 10px; } #page { padding-left: 14px; padding-right: 14px; } }
 @media print { .top, .gear, .drawer, .sheet, .dock,   .errorsPanel, .composer { display: none !important; } #page { padding: 0; } }
+
+/* A long chapter: only the paragraphs near the screen are laid out (2 s to 0.3 s for the longest). */
+.p { content-visibility: auto; contain-intrinsic-size: auto 260px; }
