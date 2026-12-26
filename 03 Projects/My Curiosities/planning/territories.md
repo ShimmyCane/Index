@@ -33,6 +33,10 @@ Move up a layer only on evidence. A big set at layer 3 is still layer 3.
 - **Research is thin in the same way everywhere.** Several repos note that sources were found by search and not opened.
 - **The same thing is being built several times:** the bank of sayings for sheets and the two-sided print step each exist in Strokes, Kangaroo and Learning-to-Draw. One shared copy would do.
 
+## Feedback from paper
+
+Jimmy has been reviewing sheets by hand and will photograph them for review (2026-12-26). The photos stay out of every repo: they can show a name, handwriting or a score. What we learn goes here in general words: what was finished, skipped, misread or enjoyed, by sheet code only.
+
 ## Research to look for
 
 What practice helps, and how much; worked examples that fade; spacing and mixing; how to ask a child for feedback; what models get wrong in children's material. Requested from Mind-Palace on 2026-12-25 (`tickets.md`).
