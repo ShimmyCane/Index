@@ -48,3 +48,9 @@ Four Haiku agents read one repo each. Items marked ✓ were checked again in the
 - **Store sound as bytes, not as a blob,** in the browser database, and save it before any network call.
 - **Keep the quoted words with the place.** Sentence numbers can shift when a text is prepared again; the quote shows when a note no longer fits.
 - **faster-whisper 1.2.1 needs `av` below 17.**
+
+## The whole book (2026-12-26)
+- **Parallel translators need one brief and one name list,** and still differ on new names. Search the joined text for variants and fix them before loading.
+- **localStorage is too small for a book** (and shared by every page on the site). Keep texts in IndexedDB; then nothing may assume the page is drawn as soon as it loads.
+- **`content-visibility: auto` made a long chapter eight times faster to draw,** but off-screen heights are guesses: aim at the saved place again for a few frames.
+- **A fix made in a joined file is lost on the next join.** Fix the chunk.

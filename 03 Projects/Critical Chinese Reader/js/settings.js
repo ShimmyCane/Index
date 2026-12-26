@@ -1,7 +1,8 @@
 /* Critical Chinese Reader: version, one settings object, opt-in errors. */
 window.CCR = {
-  version: '0.2.0', build: '2026-12-26',
-  log: ['0.2.0 (2026-12-26): voice, spoken and typed notes, dropped on a word, a sentence or a paragraph.',
+  version: '0.3.0', build: '2026-12-26',
+  log: ['0.3.0 (2026-12-26): long chapters open quickly, stay on the device, and keep your place.',
+    '0.2.0 (2026-12-26): voice, spoken and typed notes, dropped on a word, a sentence or a paragraph.',
     '0.1.0 (2026-12-25): first reader. Three modes, word panel, checks, private library, paste a text.']
 };
 (function () {

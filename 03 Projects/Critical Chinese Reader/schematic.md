@@ -4,7 +4,7 @@ Track: A. Family (Family database, ⚙️ drawer, 48 px targets), with one excep
 
 Purpose: Read a writer's original Chinese closely enough to meet their thinking, with English, pinyin and definitions as aids that can be put away.
 
-Status: 0.2.0 (2026-12-26; phase 1 and voice notes built, one chapter prepared; headless-tested, not yet read on a real iPad)
+Status: 0.3.0 (2026-12-26; phase 1 and voice notes built, all six parts of the first book prepared; headless-tested, not yet read on a real iPad)
 
 ## The idea
 
