@@ -495,3 +495,4 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Automatic pinyin is a draft.** Tools misread common words (长, 得) with no sign of doubt. List the characters with several readings and have a person confirm them.
 - **Test access rules inside the database, by role.** In a cloud session the proxy can replace the key on a request, so a "public key only" call may succeed and prove nothing.
 - **What is derived from a private text is private too:** a font subset, a word list, a screenshot, a question about one line.
+- **Newest-wins sync needs a clock guard:** stamp an edit as the later of now and the version it changes plus 1 ms, or a device with a fast clock undoes it.

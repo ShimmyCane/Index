@@ -4,7 +4,7 @@ Track: A. Family (Family database, ⚙️ drawer, 48 px targets), with one excep
 
 Purpose: Read a writer's original Chinese closely enough to meet their thinking, with English, pinyin and definitions as aids that can be put away.
 
-Status: MVP 0.1.0 (2026-12-25; phase 1 built, one chapter prepared; headless-tested, not yet read on a real iPad)
+Status: 0.2.0 (2026-12-26; phase 1 and voice notes built, one chapter prepared; headless-tested, not yet read on a real iPad)
 
 ## The idea
 
@@ -111,7 +111,7 @@ The repo and its Pages site are public. The essays are private (convo v0.1).
 **Phase 1, working reader.** One essay; three modes; word tap; sentence highlight; text size; remembered place; the processor and its validator. Notes-for-improvement box in ⚙️.
 Done when: Jimmy has read one real essay on the iPad and says whether it was a meaningful reading.
 
-**Phase 2, critical reading.** Phrase alignment; the three kinds of note; questions and discussion; reading history. Open a PDF or e-book directly.
+**Phase 2, critical reading.** Notes on a place in the text, by voice or typing, in three kinds (built in 0.2.0). Still to come: phrase alignment; questions and discussion; reading history. Open a PDF or e-book directly.
 
 **Phase 3, personal learning.** Vocabulary across articles; lookup counts; spaced review; worksheets.
 
@@ -140,13 +140,14 @@ css/reader.css
 js/settings.js            version, one settings object, errors
 js/store.js               device storage, private tables, sync
 js/draft.js               pasted text to article; dictionary lookup
+js/voice.js               notes dropped on the text: record, speak, type
 js/reader.js              text, modes, word panel, checks
 js/app.js                 library, settings, sign-in, notes
 data/sample.*             invented sample and its marked source
 data/dict/                CC-CEDICT in 64 files, loaded on a tap
 vendor/                   pinyin-pro (pasted text only)
 supabase/                 tables and rolled-back test
-tools/                    prepare.py, build_dict.py
+tools/                    prepare.py, transcribe.py, build_dict.py
 tests/smoke.js            headless check
 private/                  real essays (git-ignored, never committed)
 ```

@@ -41,8 +41,10 @@
     });
   }
   function open(id) {
+    if (CCR.voice.busy()) return Promise.reject(new Error('Finish the voice note first.'));
     return S.open(id).then(function (body) { CCR.local.set('ccr.last', id); R.show(body); status(); }, function (e) { CCR.error(e.message); $('pasteMsg').textContent = e.message; throw e; });
   }
+  addEventListener('online', function () { var a = R.article(); if (a && S.signedIn()) CCR.voice.sync(a.id).catch(function (e) { CCR.error('Notes: ' + e.message); }); });
   $('pasteGo').addEventListener('click', function () {
     var btn = this, src = $('pasteText').value.trim(), msg = $('pasteMsg');
     if (!src) { msg.textContent = 'Paste some Chinese text first.'; return; }
@@ -78,7 +80,8 @@
       var now = R.article().id, row = l.find(function (a) { return a.id === now; }), first = l.find(function (a) { return a.cloud && a.prepared !== 'none'; });
       S.pushNotes().catch(function (e) { CCR.error('Notes not sent: ' + e.message); });
       if (fresh && now === 'sample' && first) return open(first.id);
-      if (was === R.article() && row && row.at !== before) return open(now);       // redraw only when the text changed
+      if (was === R.article() && row && row.at !== before) return open(now);
+      CCR.voice.sync(now).catch(function (e) { CCR.error('Notes: ' + e.message); });       // redraw only when the text changed
     }).then(function () { status(); return true; }, function (e) { CCR.error('Database: ' + e.message); status(S.signedIn() ? '💾 offline' : ''); throw e; });
   }
   $('signForm').addEventListener('submit', function (e) {
@@ -88,7 +91,15 @@
   });
   $('refresh').addEventListener('click', function () { sync().then(function () { $('dbMsg').textContent = 'Up to date.'; }, function (e) { $('dbMsg').textContent = e.message; }).then(fillDrawer); });
   $('dbCheck').addEventListener('click', function () { S.dbCheck().then(function (l) { $('dbMsg').textContent = l.join('  '); }); });
-  $('signOut').addEventListener('click', function () { S.signOut(); $('dbMsg').textContent = 'Signed out. Private texts are off this device.'; open('sample').then(fillDrawer); });
+  $('signOut').addEventListener('click', function () {
+    var b = this;
+    function out() { delete b.dataset.sure; b.textContent = 'Sign out and clear private texts from this device'; S.signOut(); $('dbMsg').textContent = 'Signed out. Private texts and notes are off this device.'; open('sample').then(fillDrawer); }
+    if (b.dataset.sure) { out(); return; }
+    S.sendAll().catch(function (e) { CCR.error('Sending before sign-out: ' + e.message); }).then(function () {
+      var n = S.unsent(); if (!n) { out(); return; }
+      b.dataset.sure = 1; b.textContent = 'Sign out and lose ' + n + ' unsent'; $('dbMsg').textContent = n + ' notes or checks are only on this device. Try again when online, or tap once more to lose them.';
+    });
+  });
 
   /* Notes */
   $('noteSave').addEventListener('click', function () {

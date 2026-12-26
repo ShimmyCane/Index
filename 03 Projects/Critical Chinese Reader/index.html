@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <title>Critical Chinese Reader</title>
-  <link rel="stylesheet" href="css/reader.css?v=0.1.0">
+  <link rel="stylesheet" href="css/reader.css?v=0.2.0">
 </head>
 <body>
   <header class="top" id="top">
@@ -33,6 +33,10 @@
     <p class="hint" id="pasteMsg" role="status"></p>
   </section>
 
+  <button class="gear mic" id="mic" aria-label="Leave a note here. Tap, or drag onto the text.">🎙</button>
+  <div class="ghost" id="ghost" hidden aria-hidden="true">📍</div>
+  <section class="composer" id="composer" hidden aria-label="Note"></section>
+
   <button class="gear" id="gear" aria-label="Settings" aria-expanded="false" aria-controls="drawer">⚙️</button>
   <aside class="drawer" id="drawer" hidden aria-label="Settings">
     <div class="sheetHead"><h2>Settings</h2><button class="round" data-close="drawer" aria-label="Close">✖</button></div>
@@ -44,6 +48,9 @@
     <div class="row"><span>Characters in Pinyin mode</span><div class="seg" data-key="hz"><button data-v="1">Small</button><button data-v="0">Hidden</button></div></div>
     <div class="row"><span>Text size</span><div class="seg" data-key="size"><button data-v="s">S</button><button data-v="m">M</button><button data-v="l">L</button><button data-v="xl">XL</button></div></div>
     <div class="row"><span>Mark words to check</span><div class="seg" data-key="marks"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+
+    <div class="row"><span>My notes in the text</span><div class="seg" data-key="notes"><button data-v="1">Show</button><button data-v="0">Hide</button></div></div>
+    <p class="hint">Drag 🎙 onto a word, a sentence or a paragraph to leave a note there. Or tap a word, then 🎙.</p>
 
     <div id="translateBox" hidden>
       <h3>English for this text</h3>
@@ -84,11 +91,12 @@
   </aside>
   <div id="errorsPanel" class="errorsPanel" hidden></div>
 
-  <script src="data/sample.js?v=0.1.0"></script>
-  <script src="js/settings.js?v=0.1.0"></script>
-  <script src="js/store.js?v=0.1.0"></script>
-  <script src="js/draft.js?v=0.1.0"></script>
-  <script src="js/reader.js?v=0.1.0"></script>
-  <script src="js/app.js?v=0.1.0"></script>
+  <script src="data/sample.js?v=0.2.0"></script>
+  <script src="js/settings.js?v=0.2.0"></script>
+  <script src="js/store.js?v=0.2.0"></script>
+  <script src="js/draft.js?v=0.2.0"></script>
+  <script src="js/voice.js?v=0.2.0"></script>
+  <script src="js/reader.js?v=0.2.0"></script>
+  <script src="js/app.js?v=0.2.0"></script>
 </body>
 </html>

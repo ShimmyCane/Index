@@ -1,6 +1,6 @@
 # Critical Chinese Reader: brief
 
-Status: MVP 0.1.0 (2026-12-25). Phase 1 built; one real chapter prepared and in the private database. Not yet read on an iPad.
+Status: 0.2.0 (2026-12-26). Phase 1 and voice notes built; one real chapter prepared and in the private database. Not yet read on an iPad.
 
 ## What it is
 
@@ -17,6 +17,7 @@ A reader for a writer's original Chinese, with English, pinyin and definitions a
 - Tried: jieba, pypinyin and OpenCC on nine invented sentences. Results in `schematic.md`, The processor.
 - Tables: rolled-back test 9 of 9; on the live tables, no sign-in is refused and another account sees no rows. Stored texts match the files by hash.
 - Page: `tests/smoke.js` 59 of 59 with the sample, and again with the real chapter (privately), at iPad and phone sizes with a fake database.
+- Voice notes: rolled-back test 8 of 8; page test 78 of 78 with a fake microphone; one English clip went through the live bucket, Whisper and the table correctly, then was removed. Chinese speech is not tested.
 - Not tried: a real iPad or iPhone, a real sign-in from the page, Safari's own word breaks for pasted text.
 - The translation was written by Claude and read by nobody else yet.
 
