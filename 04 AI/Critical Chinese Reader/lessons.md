@@ -41,3 +41,10 @@ Four Haiku agents read one repo each. Items marked ✓ were checked again in the
 - **A sandbox proxy can sign requests for you.** A "public key only" request came back with rows, because the proxy replaced the key. Test access inside the database, by setting the role.
 - **A test's secret must be a unique string.** The password "good" was found in storage, inside a dictionary entry.
 - **Do not publish what describes a private text.** A font subset, a word list or a question about a line would give parts of it away.
+
+## Voice notes (2026-12-26)
+- **Record first, words later.** A tablet cannot record and run speech recognition at once, so the sound is kept and Whisper writes the words afterwards.
+- **Newest wins needs a clock guard.** A row written by a machine whose clock runs ahead undid a delete on the device. An edit's time is now always later than the version it changes.
+- **Store sound as bytes, not as a blob,** in the browser database, and save it before any network call.
+- **Keep the quoted words with the place.** Sentence numbers can shift when a text is prepared again; the quote shows when a note no longer fits.
+- **faster-whisper 1.2.1 needs `av` below 17.**

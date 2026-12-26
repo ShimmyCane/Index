@@ -1,13 +1,14 @@
 /* Critical Chinese Reader: version, one settings object, opt-in errors. */
 window.CCR = {
-  version: '0.1.0', build: '2026-12-25',
-  log: ['0.1.0 (2026-12-25): first reader. Three modes, word panel, checks, private library, paste a text.']
+  version: '0.2.0', build: '2026-12-26',
+  log: ['0.2.0 (2026-12-26): voice, spoken and typed notes, dropped on a word, a sentence or a paragraph.',
+    '0.1.0 (2026-12-25): first reader. Three modes, word panel, checks, private library, paste a text.']
 };
 (function () {
   'use strict';
   var KEY = 'ccr.settings';
-  var DEFAULTS = { mode: 'compare', en: 1, py: 1, hz: 1, size: 'm', marks: 1, showErrors: 0 };
-  var ALLOWED = { mode: ['compare', 'chinese', 'pinyin'], en: [0, 1], py: [0, 1], hz: [0, 1], size: ['s', 'm', 'l', 'xl'], marks: [0, 1], showErrors: [0, 1] };
+  var DEFAULTS = { mode: 'compare', en: 1, py: 1, hz: 1, size: 'm', marks: 1, notes: 1, showErrors: 0 };
+  var ALLOWED = { mode: ['compare', 'chinese', 'pinyin'], en: [0, 1], py: [0, 1], hz: [0, 1], size: ['s', 'm', 'l', 'xl'], marks: [0, 1], notes: [0, 1], showErrors: [0, 1] };
   var PRESETS = { compare: { en: 1, py: 1 }, chinese: { en: 0 }, pinyin: { en: 0, py: 1 } };   // a mode is a preset of the same page
 
   CCR.local = {
@@ -32,7 +33,7 @@ window.CCR = {
 
   CCR.applySettings = function () {
     var s = CCR.settings, d = document.documentElement.dataset;
-    ['mode', 'en', 'py', 'hz', 'size', 'marks'].forEach(function (k) { d[k] = s[k]; });
+    ['mode', 'en', 'py', 'hz', 'size', 'marks', 'notes'].forEach(function (k) { d[k] = s[k]; });
     document.querySelectorAll('.seg[data-key] button').forEach(function (b) {
       var on = String(s[b.parentElement.dataset.key]) === b.dataset.v;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);

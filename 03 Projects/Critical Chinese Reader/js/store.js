@@ -1,5 +1,5 @@
 /* Critical Chinese Reader: everything that is kept. This device first, then the private tables when signed in.
-   Tables ccr_articles and ccr_checks (owner only), gen_notes. Publishable key only; the password is never stored. */
+   Tables ccr_articles, ccr_checks and ccr_voice_notes, bucket ccr-voice (owner only), gen_notes. Publishable key only; the password is never stored. */
 (function () {
   'use strict';
   var URL_ = 'https://twvqvutrcobedvuhnzxq.supabase.co', KEY = 'sb_publishable_eqUo8HEdEB1hMQM4CpSVqA_9i6b0qCo';
@@ -27,9 +27,16 @@
     }).finally(function () { refreshing = null; });
     return refreshing;
   }
-  function db(method, path, body, headers) {
-    if (!session) return Promise.reject(new Error('Not signed in'));
-    return (session.until - Date.now() < 60000 ? refresh() : Promise.resolve()).then(function () { return call(method, '/rest/v1/' + path, body, headers, session.a); });
+  function ready() { return !session ? Promise.reject(new Error('Not signed in')) : session.until - Date.now() < 60000 ? refresh() : Promise.resolve(); }
+  function db(method, path, body, headers) { return ready().then(function () { return call(method, '/rest/v1/' + path, body, headers, session.a); }); }
+  /* Sound in the private bucket. GET gives a Blob. No short timeout: a long note on a slow line needs its time. */
+  function file(method, path, blob, type) {
+    return ready().then(function () {
+      return fetch(URL_ + '/storage/v1/object/' + (method === 'GET' ? 'authenticated/' : '') + 'ccr-voice/' + path, { method: method, body: blob, headers: Object.assign({ apikey: KEY, Authorization: 'Bearer ' + session.a }, type ? { 'Content-Type': type } : {}) });
+    }).then(function (r) {
+      if (r.ok) return method === 'GET' ? r.blob() : null;
+      return r.text().then(function (t) { var m = t; try { m = JSON.parse(t).message || t; } catch (e) { /* not JSON */ } var err = new Error(m || 'HTTP ' + r.status); err.status = r.status; throw err; });
+    });
   }
 
   /* An article from anywhere is checked before it is drawn. */
@@ -44,13 +51,17 @@
   }
 
   var S = CCR.store = {
-    valid: valid,
+    valid: valid, db: db, file: file,
+    isCloud: function (id) { return S.list().some(function (a) { return a.id === id && a.cloud; }); },
+    /* Checks and notes that are only on this device. Signing out would lose them. */
+    unsent: function () { return S.list().filter(function (a) { return a.cloud; }).reduce(function (n, a) { var c = S.checks(a.id); return n + CCR.voice.unsent(a.id) + Object.keys(c).filter(function (k) { return c[k].dirty; }).length; }, 0); },
+    sendAll: function () { return Promise.all(S.list().filter(function (a) { return a.cloud; }).map(function (a) { return Promise.all([CCR.voice.sync(a.id), S.syncChecks(a.id)]); })); },
     signedIn: function () { return !!session; },
     signIn: function (email, password) { return call('POST', '/auth/v1/token?grant_type=password', { email: email, password: password }).then(keep); },
     signOut: function () {
       if (session) call('POST', '/auth/v1/logout?scope=local', {}, null, session.a).catch(function () { /* offline: the token still leaves this device */ });
       session = null; L.del('ccr.session');
-      S.list().forEach(function (a) { if (a.cloud) { L.del('ccr.a.' + a.id); L.del('ccr.checks.' + a.id); L.del('ccr.place.' + a.id); } });
+      S.list().forEach(function (a) { if (a.cloud) { L.del('ccr.a.' + a.id); L.del('ccr.checks.' + a.id); L.del('ccr.place.' + a.id); CCR.voice.forget(a.id); } });
       L.set('ccr.list', S.list().filter(function (a) { return !a.cloud; }));
     },
 
@@ -151,7 +162,7 @@
       }, Promise.resolve());
     },
     dbCheck: function () {
-      return Promise.all(['ccr_articles?select=id&limit=1', 'ccr_checks?select=word&limit=1', 'gen_notes?select=identifier&limit=1'].map(function (q) {
+      return Promise.all(['ccr_articles?select=id&limit=1', 'ccr_checks?select=word&limit=1', 'ccr_voice_notes?select=id&limit=1', 'gen_notes?select=identifier&limit=1'].map(function (q) {
         var name = q.split('?')[0];
         return db('GET', q).then(function (r) { return '✅ ' + name + (r.length ? '' : ' (empty, or this account may not read it)'); }, function (e) { return '❌ ' + name + ': ' + e.message; });
       }));
