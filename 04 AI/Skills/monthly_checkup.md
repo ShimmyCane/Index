@@ -69,7 +69,7 @@ A work order is a row in `mc_repo_notes` (`status = 'open'`, title `Work order <
 
 Mark work that a cheaper model can do from the text alone. Nothing about a person goes in a work order. Never change another ticket's title or body. Do not issue a second order while the first is open.
 
-Then give Jimmy one line to paste into each repo's session:
+Ask Jimmy which orders to run. For each one approved, start one session for that one repo on a cheaper model. It copies in the ticket skill if missing (`04 AI/Skills/repo_kit/README.md`), does the order and opens a draft pull request. Name its branch and its limits in the prompt. If Jimmy would rather start it himself, give him this line to paste:
 
 > Read this repo's open tickets in `public.mc_repo_notes` (Family Supabase project `twvqvutrcobedvuhnzxq`, `repo = '<NAME>'`), start with the work order, and report back on the row.
 
