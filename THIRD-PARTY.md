@@ -26,6 +26,7 @@ This list covers components that passed through the nursery. It does not cover w
 | three.js 0.150.1 (classic `build/three.min.js`) | MIT | https://github.com/mrdoob/three.js | `Felix dice game/vendor` (licence: `THREE-LICENSE.txt`) | Nursery |
 | supabase-js 2.45.4 (bundled) | MIT | https://github.com/supabase/supabase-js | `Make 3D/vendor/supabase`; `Make-3D x Construct/vendor/supabase` | `ShimmyCane/Make-3D`, `ShimmyCane/Make-3D-x-Construct` |
 | marked 12.0.2 | MIT | https://github.com/markedjs/marked | `Adventure/lib` | `ShimmyCane/Adventure` |
+| LXGW WenKai subset (copy) | SIL OFL 1.1 | https://github.com/lxgw/LxgwWenKai | `Chinese Worksheets/templates/template_c/wenkai-subset.woff2` | `ShimmyCane/Index` |
 | Hanzi Writer 3.7.3 | MIT | https://github.com/chanind/hanzi-writer | `Chinese Character Sudoku/js/vendor`; `中文笔画/js/vendor` | `ShimmyCane/Chinese-Character-Sudoku`, `ShimmyCane/Chinese-Character-Strokes` |
 | Stroke data from `hanzi-writer-data` 2.0.1 (Make Me a Hanzi, derived from Arphic fonts) | Arphic Public License | https://github.com/chanind/hanzi-writer-data | The same two projects, subsets only | the same two repos |
 | LXGW WenKai 1.7.0 (font subset) | SIL OFL 1.1 | https://github.com/lxgw/LxgwWenKai | The same two projects, `assets/fonts` | the same two repos |
