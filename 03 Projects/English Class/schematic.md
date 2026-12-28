@@ -237,7 +237,7 @@ To ensure any LLM session immediately understands the learner without re-reading
 
 - **Modules:** A (intake: two passages, cold sample, logic check, taste inventory), B (critique by paste loop, no AI key in the page), C (sprint 1, four weeks, local throat-clearing detector), D (rubric check-in), record (submissions, habits, reading log).
 - **Where things live:** the applet and content in the repo (`index.html`, `css/`, `js/`, `content/lessons.json`, `tools/build_content.py`); the learner's record in the Family database (`ec_*`).
-- **Lessons to apply:** see `04 AI/English Class/brief.md`.
+- **Lessons to apply:** see `ai/brief.md`.
 - **People:** one record and profile per family member. The shared family login can work on any of them.
 - **Feedback notes:** built in the ⚙️ drawer, each with a learner (or framework scope), an author and a lesson reference (convo v0.4); saved on the device, and sent to the family `gen_notes` table when signed in.
 

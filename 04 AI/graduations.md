@@ -69,12 +69,12 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 
 ## English Class → ShimmyCane/English-Class   (started 2026-12-12)
 - [x] 1 Ready check (Claude): paths stay inside the folder; no private/ folder; privacy scan has no blocking findings (two DOI numbers flagged, not phone numbers); browser checks pass at 390 and 768 px.
-- [ ] 2 Prepare the folder (Claude, one PR): needs the repo name (default `English-Class`) and the home section (Games, Learning, Family or Architecture).
-- [ ] 3 Copy into its own folder (manual, Jimmy)
-- [ ] 4 Create the public repo and push (manual, Jimmy)
-- [ ] 5 Turn on GitHub Pages (manual, Jimmy); live at https://shimmycane.github.io/English-Class/
-- [ ] 6 Database pointers (Claude): registry rows for app `english-class` move from `ShimmyCane/Index` to the new repo; `04 AI/Supabase/brief.md` paths updated
-- [ ] 7 Home page link (Claude): move the English Class tile from Nursery to the chosen section
+- [x] 2 Prepare the folder (Claude, #349; refreshed 2026-12-28 for Story steps and the books, with the two review skills). Repo name `English-Class`; home section Learning (both chosen by Jimmy).
+- [x] 3 Copy into its own folder (done by Claude, 2026-12-28, from the refreshed folder)
+- [x] 4 Create the public repo and push (repo created by Jimmy; pushed by Claude to `main`, commit b7b4ad1)
+- [x] 5 Turn on GitHub Pages (manual, Jimmy): live at https://shimmycane.github.io/English-Class/ (200, checked 2026-12-28)
+- [x] 6 Database pointers (Claude, 2026-12-28): 10 `ec_*` registry rows now name `ShimmyCane/English-Class`; sign-in is password based, so no redirect URL to add
+- [x] 7 Home page link (Claude, 2026-12-28): tile moved from Nursery to Learning (also categories/learning.html and nursery.html)
 - [ ] 8 Other pointers and THIRD-PARTY.md (Claude): rows change to "Moved to ShimmyCane/English-Class"; the Gutenberg and Google Fonts rows stay
 - [ ] 9 Remove from the nursery (Claude), after step 5 is live and step 7 is merged
 - [ ] 10 Record (Claude)
@@ -100,9 +100,9 @@ Public repo created by Jimmy on the GitHub form (visibility chosen there). Files
 - [x] 2 Prepare the folder (Claude): app at version 0.1.7 (build 2026-12-25-1), standalone CLAUDE.md, README, `.nojekyll`, `ai/` (brief, lessons), self-contained skills `review-notes-and-update` and `review-tickets`.
 - [x] 3 Copy into its own folder (Claude, into the clone): contents only, no `private/` (none exists).
 - [x] 4 Create the public repo and push: repo created by Jimmy; pushed to `main` as 131d191. Headless check of the published copy at 375 px: no errors beyond the favicon request, no horizontal scroll.
-- [ ] 5 Turn on GitHub Pages (Jimmy): Settings → Pages → Deploy from a branch → `main`, folder `/ (root)` → Save. Live check on 2026-12-25 at 03:40 UTC: `https://shimmycane.github.io/Family-Priorities/` returns 404 (not on yet).
+- [x] 5 Turn on GitHub Pages (manual, Jimmy): live at https://shimmycane.github.io/English-Class/ (200, checked 2026-12-28)
 - [x] 6 Database pointers (Claude): six `app_table_registry` rows for app `family-priorities` now name `ShimmyCane/Family-Priorities`. Tables, data and policies unchanged. Origin is the same, so no auth change.
-- [ ] 7 Home page link (Claude): needs the section Jimmy chooses (Games, Learning, Family or Architecture) and the live check from step 5.
+- [x] 7 Home page link (Claude, 2026-12-28): tile moved from Nursery to Learning (also categories/learning.html and nursery.html)
 - [ ] 8 Other pointers and THIRD-PARTY.md (Claude): schematic paths to Index are history and stay; check `04 AI/Supabase/brief.md` and the two schematics after step 9.
 - [ ] 9 Remove from the nursery (Claude), after step 5 is live and step 7 is merged: `03 Projects/Family Priorities` and `04 AI/Family Priorities`.
 - [ ] 10 Record (Claude): after step 9.
