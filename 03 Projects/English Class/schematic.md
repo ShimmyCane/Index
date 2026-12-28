@@ -255,3 +255,6 @@ To ensure any LLM session immediately understands the learner without re-reading
 - Learners: the children in the family list (role `kid`, cached on sign-in) or a first name added on the device.
 - Saves: stars in `ec.v1.k5`; writing as `drill` rows with `prompt_ref` `K5-<lesson>` in `ec.v1.submissions`, sent by the home page's sync. No new tables.
 - No AI on the child's side.
+
+## Book worksheets (2026-12-28)
+- `books/`: printable sheets (five levels and a book report), built by `tools/build_book_sheets.py`. Add a book by adding an entry there. Original questions only; never copy text from a book.
