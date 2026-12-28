@@ -24,6 +24,7 @@ Keep one section per graduation in `04 AI/graduations.md` (create it if missing)
 - [ ] 5 Turn on GitHub Pages (manual) — live at https://shimmycane.github.io/<Repo>/
 - [ ] 6 Database pointers (Claude)
 - [ ] 7 Home page link (Claude)
+- [ ] 7b Tile sweep: no graduated project's tile left in Nursery (Claude)
 - [ ] 8 Other places that point at the old folder, and THIRD-PARTY.md (Claude)
 - [ ] 9 Remove from the nursery (Claude)
 - [ ] 10 Record (Claude)
@@ -83,10 +84,12 @@ Only if the project uses Supabase (Family project `twvqvutrcobedvuhnzxq` unless 
 - Update `04 AI/Supabase/brief.md`: SQL paths now name the repo (`the ShimmyCane/<Repo> repo, supabase/`).
 
 ### 7. Home page link (Claude)
-Running this skill counts as Jimmy asking for this `index.html` change, and only this one.
+Running this skill counts as Jimmy asking for this project's tile move, and for the tile sweep below. Nothing else on the page changes.
 - Move the project's tile from the **Nursery** section to the section Jimmy chose.
 - Change its `href` from `03%20Projects/<Project>/…` to `https://shimmycane.github.io/<Repo>/`.
 - Keep its shape class, colour and size; change nothing else on the page.
+- Mirror the change in `categories/<section>.html` and `categories/nursery.html`.
+- **Tile sweep:** list every graduated repo in `04 AI/graduations.md` and check that none of their tiles is still in the **Nursery** section (the home page nursery wall and `categories/nursery.html`). Move any found, to the section Jimmy chose or, if he hasn't said, to the one that fits the project best, and say which in the checklist. Found on 2026-12-28: Drawing on Vellum, graduated 2026-12-25, was still in Nursery because no step checked the other graduates.
 
 ### 8. Other places that point at the old folder (Claude)
 Grep Index for the folder name (plain and URL-encoded) and fix live pointers; leave history alone.

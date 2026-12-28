@@ -515,3 +515,7 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 ## From English Class graduation (2026-12-28)
 - **Recheck a folder that kept changing after it was "ready".** New pages and new graduation rules meant step 2 had to be done again.
 - **A view needs a registry row too.** The unregistered check at step 6 found one.
+
+## From Family Priorities, second graduation (2026-12-28)
+- A graduation record can be copied from an earlier entry and keep the wrong facts (Pages address, home section). Check each ticked step against main, the registry and the live URL before ticking it.
+- Before removing a nursery folder, diff its app code against the repo. Only the rewritten standalone docs should differ; anything else means the copy is not safe to delete.
