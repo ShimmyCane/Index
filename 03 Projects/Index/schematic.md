@@ -26,6 +26,7 @@
 | `tools/build_categories.js` | Builds `categories/<slug>.html` from the sections of `index.html`. Run on every merge to `main` by `.github/workflows/index-categories.yml`, which commits the result. |
 | `categories/*.html` (repo root) | Generated: Games, Learning, Family, Architecture and Nursery, each with only its own tiles. Do not edit by hand. |
 | `index_summary.html` | Code summary made by `/summarize-code`. Rebuild it after a change to the files above. |
+| `version log.md` | One line per merged change. The links in `index.html` carry the same `?v=`. |
 | `schematic.md`, `CLAUDE.md` | This note and the Claude Code pointer. |
 
 There are no image, font or audio assets. Colours come from the palettes in `js/tile-colors.js`; the `--c` on each tile in `index.html` is only the fallback if that script does not run.
