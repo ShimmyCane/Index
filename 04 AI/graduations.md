@@ -53,9 +53,9 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 
 ## Next graduations
 
-## Colores Azules → ShimmyCane/Colores-Azules (repo name and home section not yet confirmed)   (started 2026-12-28)
+## Colores Azules → ShimmyCane/Colores-Azules   (started 2026-12-28; home section Architecture, chosen by Jimmy; repo name is the default, not yet confirmed)
 - [x] 1 Ready check (Claude, 2026-12-28): no link leaves the folder (only a pointer in its own CLAUDE.md to `04 AI/Colores Azules/`, which does not exist yet, so step 2 creates `ai/`); privacy scan of the folder: 0 block, nothing flagged; headless check from file:// at 1180, 768 and 390 px: zero page or console errors, no horizontal scroll. No `private/` folder. Database: Architecture Supabase project (`xabgankckrcuhcgdolrg`), owner-only sign-in, `ca_*` tables live per the schematic, publishable key only. Open for Jimmy before step 2: repo name (default `Colores-Azules`), home section (Games, Learning, Family or Architecture), and the convo v0.3 questions (anchor, styles, palette size, dominance, calibration, merge). Photo licences are still open.
-- [ ] 2 Prepare the folder (Claude)
+- [x] 2 Prepare the folder (Claude, 2026-12-28, branch claude/friendly-planck-0yt5gs): README, `.nojekyll`, standalone CLAUDE.md, `ai/brief.md` and `ai/lessons.md`, self-contained skills `review-notes-and-update` and `review-tickets` (repo name `Colores-Azules`). Page unchanged.
 - [ ] 3 Copy into its own folder (manual)
 - [ ] 4 Create the public repo and push (manual)
 - [ ] 5 Turn on GitHub Pages (manual) — live at https://shimmycane.github.io/Colores-Azules/
