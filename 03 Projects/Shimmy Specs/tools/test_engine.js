@@ -12,7 +12,7 @@ globalThis.localStorage = {
   setItem: (k, v) => localStore.set(k, String(v)),
   removeItem: (k) => localStore.delete(k)
 };
-['template', 'recommend', 'draft', 'decisions', 'flags', 'import', 'outputs', 'store']
+['template', 'recommend', 'draft', 'decisions', 'flags', 'check', 'import', 'outputs', 'store']
   .forEach((f) => require(path.join(ROOT, 'js', f + '.js')));
 const SS = globalThis.SS;
 const read = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
@@ -259,6 +259,52 @@ test('store: export then restore keeps answers, decisions and flags', () => {
   assert.deepStrictEqual(back.choices, p.choices);
   assert.strictEqual(back.decisions.length, p.decisions.length);
   assert.strictEqual(back.flags.length, p.flags.length);
+});
+
+// ---- decision coverage ------------------------------------------------------
+function demoBook() {
+  const p = newProject();
+  p.sections['00 00 00'] = { status: 'accepted' };
+  p.choices['00 00 00'] = { thk: '060', attach: 'mech', fastener: 'f2' };
+  return p;
+}
+test('coverage: each answer shows where it is in the text', () => {
+  const p = demoBook();
+  const rows = SS.check.coverage(p, data);
+  const by = Object.fromEntries(rows.map((r) => [r.qid, r]));
+  assert.strictEqual(by.thk.status, 'in_text');
+  assert.strictEqual(by.thk.where.length, 2);
+  assert.strictEqual(by.attach.status, 'in_text');
+  assert.strictEqual(by.fastener.status, 'in_text');
+  assert.ok(!by.seam, 'a question whose condition is off is not listed');
+});
+test('coverage: an unanswered question is open', () => {
+  const p = demoBook();
+  delete p.choices['00 00 00'].thk;
+  const r = SS.check.coverage(p, data).find((x) => x.qid === 'thk');
+  assert.strictEqual(r.status, 'open');
+});
+test('coverage: a hand edit that drops the answer is edited_out and raises one review flag', () => {
+  const p = demoBook();
+  const tpl = data.templates['_demo.json'];
+  const ctx = { drivers: SS.recommend.drivers(p, data), answers: p.choices['00 00 00'] };
+  const d = SS.draft.build(tpl, '00 00 00', ctx, {});
+  const para = d.parts.flatMap((pt) => pt.articles).flatMap((a) => a.paras).find((x) => x.chips.some((c) => c.qid === 'attach'));
+  p.edits['00 00 00/' + para.key] = { text: 'Attachment: per manufacturer.', basedOn: SS.draft.hash(para.generated), original: para.generated };
+  const r = SS.check.coverage(p, data).find((x) => x.qid === 'attach');
+  assert.strictEqual(r.status, 'edited_out');
+  assert.strictEqual(SS.check.raiseFlags(p, data).length, 1);
+  assert.strictEqual(SS.check.raiseFlags(p, data).length, 0, 'not raised twice while open');
+  assert.strictEqual(p.flags[0].kind, 'coverage');
+});
+test('coverage: a hand edit that keeps the chosen words stays in_text', () => {
+  const p = demoBook();
+  const tpl = data.templates['_demo.json'];
+  const ctx = { drivers: SS.recommend.drivers(p, data), answers: p.choices['00 00 00'] };
+  const d = SS.draft.build(tpl, '00 00 00', ctx, {});
+  const para = d.parts.flatMap((pt) => pt.articles).flatMap((a) => a.paras).find((x) => x.chips.some((c) => c.qid === 'attach'));
+  p.edits['00 00 00/' + para.key] = { text: 'Attachment: Mechanically attached (demo), with plates.', basedOn: SS.draft.hash(para.generated), original: para.generated };
+  assert.strictEqual(SS.check.coverage(p, data).find((x) => x.qid === 'attach').status, 'in_text');
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ', some FAILED' : ''}`);

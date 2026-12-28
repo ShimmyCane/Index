@@ -32,6 +32,11 @@ A web app that guides the process of writing CSI specifications (architectural s
 - State in localStorage, export/import as `shimmy-state/1` JSON. The current project id is kept so a reload reopens it.
 - Deviations from `mvp schematic.md`: paragraph edits use a textarea, not contenteditable; screens live in one file instead of one per screen.
 
+## Decision coverage (2026-12-28)
+
+- `js/check.js` (no DOM): `coverage(project, data)` gives one row per answered question in each book section with its status and where it sits in the text; `raiseFlags` adds a review flag (`kind: coverage`) when a hand edit took the chosen words out. Called from `store.touch()` after `flags.reconcile`. 4 tests in `tools/test_engine.js`.
+- Not yet shown as its own panel; the flags board shows the review flags. A coverage table on the Decisions or a future Check screen is the next step if wanted.
+
 ## Verified vs. unverified
 
 - Verified: Architecture Supabase project exists and is healthy; its `table_index` layout (read-only query, 2026-10-28). `validate_data`, `test_engine` (20) and `smoke` pass in headless Chromium.

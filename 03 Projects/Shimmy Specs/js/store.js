@@ -158,6 +158,7 @@
 
     touch: function () {
       SS.flags.reconcile(this.current, this.data);
+      if (SS.check) SS.check.raiseFlags(this.current, this.data);
       this.save();
     },
 
