@@ -94,18 +94,18 @@ Merged into the existing Piano Companion repo, now named Athena's Musical Compan
 - [x] 9 Remove from the nursery (Claude, 2026-12-28): folder removed after the copy was compared file by file; AI notes in `04 AI/Graduated/English Class/`
 - [x] 10 Record (Claude, 2026-12-28). Open: the new repo has no licence file.
 
-## Family Priorities → ShimmyCane/Family-Priorities   (started 2026-12-25)
-Public repo created by Jimmy on the GitHub form (visibility chosen there). Files pushed straight to `main` by Claude, as Jimmy asked.
-- [x] 1 Ready check (Claude): no link leaves the folder; privacy scan of the published files: 0 block, 0 review; one list name reworded in the published to-do (not in the nursery copy).
+## Family Priorities → ShimmyCane/Family-Priorities   (started 2026-12-25; finished 2026-12-28)
+Public repo created by Jimmy on the GitHub form (visibility chosen there). Files pushed straight to `main` by Claude, as Jimmy asked. Section chosen by Jimmy on 2026-12-28: Family. (An earlier version of this section said Learning and quoted another project's Pages address; both were wrong and are corrected here.)
+- [x] 1 Ready check (Claude): no link leaves the folder; no `private/` folder; privacy scan of the folder: 0 block, nothing flagged for it; one list name reworded in the published to-do (not in the nursery copy).
 - [x] 2 Prepare the folder (Claude): app at version 0.1.7 (build 2026-12-25-1), standalone CLAUDE.md, README, `.nojekyll`, `ai/` (brief, lessons), self-contained skills `review-notes-and-update` and `review-tickets`.
 - [x] 3 Copy into its own folder (Claude, into the clone): contents only, no `private/` (none exists).
-- [x] 4 Create the public repo and push: repo created by Jimmy; pushed to `main` as 131d191. Headless check of the published copy at 375 px: no errors beyond the favicon request, no horizontal scroll.
-- [x] 5 Turn on GitHub Pages (manual, Jimmy): live at https://shimmycane.github.io/English-Class/ (200, checked 2026-12-28)
-- [x] 6 Database pointers (Claude): six `app_table_registry` rows for app `family-priorities` now name `ShimmyCane/Family-Priorities`. Tables, data and policies unchanged. Origin is the same, so no auth change.
-- [x] 7 Home page link (Claude, 2026-12-28): tile moved from Nursery to Learning (also categories/learning.html and nursery.html)
-- [x] 8 Other pointers and THIRD-PARTY.md (Claude, 2026-12-28): rows say Moved; `ec_people` view was unregistered and is now registered
-- [x] 9 Remove from the nursery (Claude, 2026-12-28): folder removed after the copy was compared file by file; AI notes in `04 AI/Graduated/English Class/`
-- [x] 10 Record (Claude, 2026-12-28). Open: the new repo has no licence file.
+- [x] 4 Create the public repo and push: repo created by Jimmy; pushed to `main` as 131d191 (checked 2026-12-28 with `git ls-remote`: HEAD is 131d191).
+- [x] 5 Turn on GitHub Pages (manual, Jimmy): live at https://shimmycane.github.io/Family-Priorities/ (HTTP 200 on 2026-12-28; keep the repo's capital letters in the address).
+- [x] 6 Database pointers (Claude): six `app_table_registry` rows for app `family-priorities` name `ShimmyCane/Family-Priorities` (checked 2026-12-28). Tables, data and policies unchanged. Origin is the same, so no auth change.
+- [x] 7 Home page link (Claude, 2026-12-28): tile moved from Nursery to Family in `index.html`, with `categories/family.html` added and `categories/nursery.html` entry removed. Shape, colour and size unchanged.
+- [x] 8 Other pointers (Claude, 2026-12-28): both schematics and the Graduated note updated. THIRD-PARTY.md: no rows for this project (it has no vendored code and no web fonts). Open: the migration SQL in the nursery (`supabase/001_fp.sql`, `test_001_fp.sql`) names `ShimmyCane/Index` in its registry rows; the live registry is already correct. The repo copy of the SQL is not changed here, because this session cannot push to that repo.
+- [x] 9 Remove from the nursery (Claude, 2026-12-28): `03 Projects/Family Priorities` removed after the copy was compared file by file (app code, CSS and `index.html` identical; `CLAUDE.md`, `schematic.md` and `todo.md` differ only by the standalone rewrite and the reworded list name). AI notes moved to `04 AI/Graduated/Family Priorities/`.
+- [ ] 10 Record (Claude, 2026-12-28): this section. Open for Jimmy: choose a licence for the repo (none set; the nursery's LICENSE is GPL-3.0 and does not apply to linked repos).
 
 ## Drawing on Vellum → ShimmyCane/Drawing-on-Vellum   (started 2026-12-25)
 - [x] 1 Ready check (Claude): no `private/` folder; privacy scan of the published files clean (no emails beyond example.com test addresses, no secret keys; the publishable key is only in `js/data/cloud.js`).
