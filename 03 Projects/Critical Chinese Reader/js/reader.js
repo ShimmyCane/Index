@@ -145,7 +145,7 @@
   });
 
   page.addEventListener('click', function (e) {
-    if (e.target.closest('.dock')) return;
+    if (e.target.closest('.dock, .vnotes')) return;
     if (String(getSelection())) return;                     // the reader is selecting text to copy
     var w = e.target.closest('.w'), s = e.target.closest('.e');
     if (w) select(+w.dataset.i === cur ? -1 : +w.dataset.i);
@@ -167,19 +167,37 @@
   }
   function go(pl) {
     var e = pl && document.getElementById(pl.p); if (!e) { scrollTo(0, 0); return; }
-    var r = e.getBoundingClientRect(); scrollBy(0, r.top + (pl.f || 0) * r.height - document.getElementById('top').offsetHeight);
+    /* Rows off screen have guessed heights until they are drawn, so aim again over the next frames. A touch or a wheel ends it. */
+    var left = 12, still = 0, stop = function () { left = 0; }, top = document.getElementById('top');
+    ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(function (n) { addEventListener(n, stop, { once: true, passive: true }); });
+    (function aim() {
+      if (!e.isConnected) return;
+      var r = e.getBoundingClientRect(), d = r.top + (pl.f || 0) * r.height - top.offsetHeight;
+      if (Math.abs(d) > 1) { still = 0; scrollBy(0, d); } else still++;
+      if (--left > 0 && still < 3) requestAnimationFrame(aim);
+    })();
   }
   CCR.keepPlace = function (fn) { var pl = A && scrollY > 0 ? place() : null; fn(); if (pl) go(pl); countChecks(); if (list[cur]) panel(list[cur]); };
   var timer; addEventListener('scroll', function () { clearTimeout(timer); timer = setTimeout(function () { if (A) CCR.local.set('ccr.place.' + A.id, place()); }, 250); }, { passive: true });
 
   CCR.reader = {
     show: function (body) {
-      draw(body); go(CCR.local.get('ccr.place.' + body.id, null));
+      draw(body); CCR.voice.show(body.id); go(CCR.local.get('ccr.place.' + body.id, null));
       CCR.store.syncChecks(body.id).then(function () { if (A !== body) return; checks = CCR.store.checks(body.id); list.forEach(function (x) { if (checks[keyOf(x)]) drawWord(x); }); countChecks(); })
         .catch(function (e) { CCR.error('Checks not synced: ' + e.message); });
     },
     article: function () { return A; },
     where: function () { var x = list[cur], pl = place(); return { article: A && A.id, paragraph: x ? x.s.id : pl && pl.p, word: x ? x.tok.t : '', mode: CCR.settings.mode }; },
+    /* What a note lands on: a word, a sentence or a paragraph, with the writer's words kept as a quote. */
+    spot: function (e) {
+      if (!A) return null;
+      var w = e ? e.closest('.w') : list[cur] && list[cur].el, s = e && e.closest('[data-s]'), p = e && e.closest('.p');
+      if (w) { var x = list[+w.dataset.i]; return { article: A.id, p: x.p.id, s: x.s.id, i: x.at, quote: x.tok.t }; }
+      if (s) return { article: A.id, p: s.dataset.s.split('s')[0], s: s.dataset.s, i: -1, quote: A.paragraphs.flatMap(function (q) { return q.sentences; }).find(function (q) { return q.id === s.dataset.s; }).zh };
+      if (p) return { article: A.id, p: p.id, s: '', i: -1, quote: A.paragraphs.find(function (q) { return q.id === p.id; }).sentences[0].zh };
+      return null;
+    },
+    wordAt: function (sid, at) { var x = list.find(function (y) { return y.s.id === sid && y.at === at; }); return x ? x.el : null; },
     select: select, words: function () { return list.length; }
   };
 })();
