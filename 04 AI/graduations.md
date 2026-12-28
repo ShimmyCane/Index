@@ -130,9 +130,9 @@ Section: Learning (chosen by Jimmy on 2026-12-28). Repo name is the default, con
 - [x] 6 Database pointers (Claude, 2026-12-28): five `app_table_registry` rows for `critical-chinese-reader` (`ccr_articles`, `ccr_checks`, `ccr_voice_notes`, `family_role`, `gen_notes`) now name `ShimmyCane/Critical-Chinese-Reader`. Tables, data and policies unchanged. Origin is the same, so no auth change. Not checked: the unregistered list for `ccr_` tables.
 - [x] 7 Home page link (Claude, 2026-12-28, this PR): tile moved from Nursery to Learning, href to the Pages site; `categories/learning.html` gains it; `categories/nursery.html` loses it.
 - [x] 7b Tile sweep (Claude, 2026-12-28): no tile of a graduated project is left in Nursery; Nursery now holds only projects that have not graduated.
-- [ ] 8 Other pointers and THIRD-PARTY.md: THIRD-PARTY rows for CC-CEDICT, OpenCC and pinyin-pro now say Moved (this PR). Schematics and the Graduated note follow with step 9.
-- [ ] 9 Remove from the nursery (Claude): after the tile PR merges
-- [ ] 10 Record (Claude)
+- [x] 8 Other pointers and THIRD-PARTY.md (Claude, 2026-12-28): the three THIRD-PARTY rows say Moved (rows kept); the Supabase brief names the repo; both schematics and the Graduated note updated; `ai_task_tracker.md` points at the repo.
+- [x] 9 Remove from the nursery (Claude, 2026-12-28): `03 Projects/Critical Chinese Reader` removed after every file was compared with the repo (only `CLAUDE.md` differs, rewritten to stand alone). AI notes in `04 AI/Graduated/Critical Chinese Reader/`.
+- [x] 10 Record (Claude, 2026-12-28): this section. No new lesson for the pool from this graduation beyond what `ai/lessons.md` already holds. Open for Jimmy: the family-password note under step 1.
 
 ## Drawing on Vellum → ShimmyCane/Drawing-on-Vellum   (started 2026-12-25)
 - [x] 1 Ready check (Claude): no `private/` folder; privacy scan of the published files clean (no emails beyond example.com test addresses, no secret keys; the publishable key is only in `js/data/cloud.js`).
