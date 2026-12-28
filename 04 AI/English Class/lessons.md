@@ -38,3 +38,7 @@ Project-specific lessons, dated. General lessons are promoted to `04 AI/lessons_
 ## 2026-12-28
 
 1. **A worksheet for a young reader is short.** Draw and circle first, a line or two of writing. Deeper questions belong to the grown-up, as talk.
+2. **First drafts were too big.** Eight pages, then four with writing, then level 0 and 1 only. Ask the reader's age and stamina before making anything for a child.
+3. **One data file per book.** Page, sheets and shelf come from it, so the next book is writing, not coding.
+4. **A level check needs a stated rule** (on her own / with help / not yet), and says it is not a test.
+5. **Second pass on facts and voice.** Gender-neutral "they" for a named story character confused a child's sentence; answers she is marked on must be checked against the book.

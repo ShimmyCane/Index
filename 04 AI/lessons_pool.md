@@ -446,3 +446,8 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Time a canvas frame, not the script.** The script can take under 1 ms while the frame takes 40. Read one pixel back to force the work, at `deviceScaleFactor` 2, and compare with the version before. Keep a background that does not change as a picture.
 - **An old test that starts failing may have found something real.** A time limit in a test failed because drawing had become slow; measure before raising the limit.
 - **When a coordinate origin moves, move everything measured from it in one function.** Lines moved and photos stayed behind.
+
+## Worksheets and lessons for children (English Class, 2026-12-28)
+- Ask age and stamina first; start smaller than you think. Paper carries the lowest level; deeper questions are talk for the grown-up.
+- Keep one content file per unit and generate the page and the printables from it. Fail the print step if a side overflows.
+- Bundle the early-reader font with printables, so the PDF has the right letter shapes.

@@ -257,5 +257,7 @@ To ensure any LLM session immediately understands the learner without re-reading
 - No AI on the child's side.
 
 ## Books read together (2026-12-28)
-- `books/`: per book, a grown-ups page with talk questions (`*-guide.html`) and a four-side large-print worksheet set (`*.pdf`), built by `tools/build_book_sheets.py`, then printed to PDF with a browser.
-- Keep sheets short and light; the deeper levels are talk, not writing. Original wording only.
+- One file per book: `content/books/<id>.json`. `tools/build_books.py` writes the lesson page, the sheets and the shelf (`books/index.html`); `tools/print_sheets.js` makes the PDFs. Steps: `books/README.md`.
+- On paper only level 0 (words and names) and level 1 (what happened). Levels 2 to 5 are talk.
+- "Check her work" on the lesson page suggests whether to try level 2. It is our own rough check, not a reading assessment.
+- Photos of a child's work never go into this repo.
