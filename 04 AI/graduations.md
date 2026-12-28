@@ -114,7 +114,7 @@ Public repo created by Jimmy on the GitHub form (visibility chosen there). Files
 - [x] 4 Create the public repo and push: repo created by Jimmy; pushed to `main` (0d0e099), then fixes 39d88a4 and the test fix b9d26a2.
 - [x] 5 Turn on GitHub Pages (Jimmy): live at https://shimmycane.github.io/Drawing-on-Vellum/ (HTTP 200 on 2026-12-25; the lowercase address is 404, so keep the GitHub casing).
 - [x] 6 Database pointers (Claude): 15 `app_table_registry` rows for `drawing-on-vellum` now name `ShimmyCane/Drawing-on-Vellum`; `app_table_unregistered` shows no `vl` table. Tables, data and policies unchanged.
-- [x] 7 Home page link (Claude): `href` changed in `index.html` and `categories/nursery.html` (PR #461, merged). The tile still sits in the Nursery section; choosing another section is Jimmy's call.
+- [x] 7 Home page link (Claude): `href` changed in `index.html` and `categories/nursery.html` (PR #461, merged). Tile moved from Nursery to Architecture on 2026-12-28 (draft PR, section chosen by Claude for Jimmy to confirm).
 - [x] 8 Other pointers and THIRD-PARTY.md (Claude): both schematics, `04 AI/ai_task_tracker.md`; THIRD-PARTY rows for three.js and pdf.js point to the new repo (both licence files are there); the Spark row stays and says its only copy is in the 1.7.0 archive, not used by 2.1.0. No `04 AI/Supabase/brief.md` pointer existed.
 - [x] 9 Remove from the nursery (Claude): `03 Projects/Drawing on Vellum` and `04 AI/Drawing on Vellum` removed (history stays in git). Re-run of the pointer grep: no live pointer left.
 - [x] 10 Record (Claude): lessons added to `04 AI/lessons_pool.md` and to the repo's `ai/lessons.md`.
