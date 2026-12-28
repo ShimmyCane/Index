@@ -2,14 +2,17 @@
 
 **This project folder is for the main website:** the nursery home page of this repository. It is not a nursery seed, it will not graduate, and it has no tile of its own.
 
-**Status:** in use · **Updated:** 2026-12-23
+**Status:** in use · **Updated:** 2026-12-28
 
 ## Files
 
 | File | What it holds |
 |---|---|
 | `index.html` (repo root) | The page itself: the settings panel, the sections and the tiles. It stays at the root so GitHub Pages serves it as the home page. |
-| `css/index.css` | All styles, including the six tile styles and the phone layout. |
+| `css/index.css` | Shared styles, six of the tile styles and the phone layout. |
+| `css/voronoi.css` | The Voronoi style (default). |
+| `js/voronoi.js` | Voronoi: each section is a map of cells whose area is 1 + √visits (at most 5). Bigger cells get bigger lettering. |
+| `js/visits.js` | Counts opens of each tile on this device (`index-visits`), in every style. Starts from the old Nursery counts. |
 | `js/style-switcher.js` | The ⚙️ panel and the style picker. Saves the choice in `localStorage` as `index-style`. |
 | `js/nursery-order.js` | Orders the Nursery tiles by clicks on this device (`nursery-clicks` in `localStorage`); the first tile gets the larger size. The ⚙️ switch "Reorder & favourites" (pull request #279) turns this off and restores the written order and sizes (`nursery-reorder`). It does not control the Reorder button or the hearts. |
 | `js/masonry.js` | The Polygonal Masonry style: one wall for the whole page around a twelve-angled title stone. Stones are packed on a hidden grid; steps, notches and tongues move grid cells between neighbours so stones interlock; shared corners are nudged. Thin dark joints. A wider pale seam marks where categories meet; arrangements are tried until each category is one patch. Flat colour. Phones add plain packing stones beside the big one. Lends packing helpers to `bauhaus.js`. |
@@ -17,7 +20,7 @@
 | `js/bauhaus-edit.js` | The ✏️ Edit blocks button: drag, Shape, Flip, Bigger, Smaller, Colour, Picture (next picture for that section), Undo, Start over. Arrow keys nudge. Saved on this device, one set for wide screens and one for phones. Links do not open while editing. |
 | `js/tile-colors.js` | Colours all styles like countries on a map: touching tiles never share a colour. Holds one palette per style. It also rebuilds the walls on a style change, a Nursery reorder or a width change. |
 | `js/arrange.js` | The ↕️ Reorder button (every style except Bauhaus): drag a tile onto another in the same category. Arrow keys too. Undo and Original order. Saved in `index-order` and used by every style. |
-| `js/favorites.js` | A heart in each tile's upper right, placed inside the shape and clear of the words (on stickers, pinned on the corner). Saved in `index-favs`. |
+| `js/favorites.js` | A heart in each tile's upper right, placed inside the shape and clear of the words (on stickers, pinned on the corner). Saved in `index-favs`. Hidden until ⚙️ Hearts is on (`index-hearts`). |
 | `css/categories.css` | The five category pages: one background per category (set by `body[data-category]`), the shared tile shapes, and the ⚙️ panel. Gradients only, no image files. |
 | `js/categories.js` | The ⚙️ panel of a category page: Pattern or Plain background, saved in `cat-bg`. |
 | `tools/build_categories.js` | Builds `categories/<slug>.html` from the sections of `index.html`. Run on every merge to `main` by `.github/workflows/index-categories.yml`, which commits the result. |
@@ -37,9 +40,10 @@ Each section heading on the home page links to its own page, so a person can be 
 - **Build:** `node "03 Projects/Index/tools/build_categories.js"`. The category pages stamp a build version (`BUILD` in the script) on their CSS and JS links; bump it when those files change.
 - **Not in the category pages:** the home page's arrangement, hearts and Bauhaus or Masonry styles. Category pages show the written order.
 
-## Styles (Jimmy, 2026-11-25)
+## Styles (Jimmy, 2026-11-25; Voronoi 2026-12-28)
 
-- **Geometric Shapes** (default): keep its shapes; the number across follows the width, four on a laptop.
+- **Voronoi** (default): projects opened more on this device grow. Hearts are hidden by default. A saved "geometric" from before counts as not chosen.
+- **Geometric Shapes:** keep its shapes; the number across follows the width, four on a laptop.
 - **Paper Stickers:** no changes to the look.
 - **Polygonal Masonry:** much more visual interlocking; the little boundaries mark the categories. No inner bevel line, no corner numbers, no oval knobs. Bright colours, no shading. Reference photos: https://theperuchannel.com/cuscos-12-angled-stone-reality-and-mythology/ (none stored). _Superseded: hexagon rows; the version with bevel lines, numbers and knobs._
 - **Bauhaus Blocks:** the wooden toy look; more overall pictures than boats; many shapes; the edit mode is liked. _Superseded: all ships; the QC keynotes scheme._
@@ -53,7 +57,7 @@ Each section heading on the home page links to its own page, so a person can be 
 - No scripts or style blocks in `index.html`: add them to this folder.
 - Paths from the root page are written like `03%20Projects/Index/css/index.css`.
 - Plain HTML, CSS and JavaScript. No build step. It also opens by double-click.
-- The scripts are classic scripts at the end of `<body>`, in this order: style-switcher, nursery-order, arrange, masonry, bauhaus, tile-colors, bauhaus-edit, favorites.
+- The scripts are classic scripts at the end of `<body>`, in this order: visits, style-switcher, nursery-order, arrange, masonry, bauhaus, voronoi, tile-colors, bauhaus-edit, favorites.
 
 ## Page layout
 

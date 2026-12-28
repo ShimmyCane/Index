@@ -21,3 +21,4 @@
 - "Merge main into my branch" is not "merge my branch into main". Check with `git log origin/main` and a file on the live site.
 - A category page built from the home page should read the home page's sections, not keep a second list: one source, and the build runs on merge, so the pages cannot drift.
 - Turning a section heading into a link: scripts that read `h2.textContent` still work, because the link is inside the heading; add a negative margin so the bigger tap area does not move the layout.
+- Weighted Voronoi: nudge site weights toward target areas, then fit each name by testing its line boxes against the cell. A saved default (`index-style` written on every load) hides whether someone chose it; store the choice only on a tap.

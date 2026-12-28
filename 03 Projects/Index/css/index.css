@@ -615,6 +615,8 @@ body[data-style="polygonal"] { background: #fffdf6; }
     box-shadow: 0 0 0 2px #d3152b;
 }
 
+body:not(.hearts-on) .heart { display: none; }
+
 .heart:focus-visible { outline: 3px solid #17171c; outline-offset: -6px; border-radius: 50%; }
 .ship-editing .heart, .reordering .heart, .reorder-ghost .heart { display: none; }
 
