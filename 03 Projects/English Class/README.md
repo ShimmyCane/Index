@@ -16,7 +16,10 @@ Open `index.html` in a browser, or visit the live link. Sign-in with the family 
 - `research/`: the research behind the practice exercises, with sources and how sure each finding is.
 - `ai/`: the project brief and lessons learned.
 
-Graduated from `ShimmyCane/Index`, `03 Projects/English Class`, on 2026-12-12.
+Graduated from `ShimmyCane/Index`, `03 Projects/English Class`, on 2026-12-28.
 
 ## Story steps (K-5)
 `kids/index.html`. Edit `content/k5.json`, then run `python3 -I tools/build_k5.py`.
+
+## Books we read together
+`books/index.html`: a lesson per book with large-print worksheets. See `books/README.md`.
