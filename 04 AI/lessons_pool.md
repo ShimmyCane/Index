@@ -505,3 +505,9 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 ## Long texts in a browser (Critical Chinese Reader, 2026-12-26)
 - localStorage holds only a few million characters for a whole site. Use IndexedDB for long content.
 - `content-visibility: auto` speeds long pages greatly; re-aim after scrolling to a saved place.
+
+## Changing a worksheet template (Chinese Worksheets, 2026-12-28)
+- **A colour-coded sketch labels parts, not print colours.** For print, default to black, white and grey, or ask.
+- **Find the project's real home before prototyping.** A graduated project is built in its own repo; a prototype here gets thrown away.
+- **One drawing file per layout makes a switch cheap.** Where a second layout had its own code and pages, most of the work was unhooking it.
+- **A new layout changes sheet counts and codes.** Check everything keyed by code (footer lines, indexes other apps read).
