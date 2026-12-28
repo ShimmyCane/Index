@@ -6,9 +6,10 @@
 (function () {
   'use strict';
 
-  var BUILD = '2026-12-23-23';
+  var BUILD = '2026-12-28-24';
   /* Version log, newest first. Every merge that changes the app adds a line here and bumps BUILD and the ?b= labels in index.html. */
   var VERSION_LOG = [
+    ['2026-12-28-24', 'A book page for reading The Hundred Dresses together, with four short worksheet sides.'],
     ['2026-12-23-23', 'Plain reading look. One word at a time (speed reading) on passages and Story steps.'],
     ['2026-12-22-22', 'Story steps: lessons for kindergarten to grade 5, with read-to-me, and a note for the grown-up.'],
     ['2026-12-12-21', 'Practice page: ten ideas to try (pick one, link two, same-day check, and seven more), each with a yes or no.'],

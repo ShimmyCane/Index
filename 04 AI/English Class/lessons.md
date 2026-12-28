@@ -34,3 +34,7 @@ Project-specific lessons, dated. General lessons are promoted to `04 AI/lessons_
 
 1. **For reading work, keep the frame plain.** Colour, shape and stars competed with the words.
 2. **Copy a working feature from the other repo before designing a new one,** and carry its research note with it.
+
+## 2026-12-28
+
+1. **A worksheet for a young reader is short.** Draw and circle first, a line or two of writing. Deeper questions belong to the grown-up, as talk.

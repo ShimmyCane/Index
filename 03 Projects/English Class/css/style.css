@@ -184,7 +184,7 @@ a.big[hidden] { display: none; }
 
 /* ---------- Plain reading look (2026-12-23): the words are the picture ---------- */
 :root {
-  --paper: #fbfaf6; --ink: #222; --rule: #cfccc3;
+  --paper: #fbfaf4; --ink: #222; --rule: #cfccc3;
   --sage: #fff; --peach: #fff; --mint: #fff; --sun: #efede6; --coral: #8c2f22;
   --line: 1px solid var(--rule); --shadow: none;
 }

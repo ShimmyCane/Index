@@ -256,5 +256,6 @@ To ensure any LLM session immediately understands the learner without re-reading
 - Saves: stars in `ec.v1.k5`; writing as `drill` rows with `prompt_ref` `K5-<lesson>` in `ec.v1.submissions`, sent by the home page's sync. No new tables.
 - No AI on the child's side.
 
-## Book worksheets (2026-12-28)
-- `books/`: printable sheets (five levels and a book report), built by `tools/build_book_sheets.py`. Add a book by adding an entry there. Original questions only; never copy text from a book.
+## Books read together (2026-12-28)
+- `books/`: per book, a grown-ups page with talk questions (`*-guide.html`) and a four-side large-print worksheet set (`*.pdf`), built by `tools/build_book_sheets.py`, then printed to PDF with a browser.
+- Keep sheets short and light; the deeper levels are talk, not writing. Original wording only.
