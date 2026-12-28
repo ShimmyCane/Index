@@ -511,3 +511,7 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Find the project's real home before prototyping.** A graduated project is built in its own repo; a prototype here gets thrown away.
 - **One drawing file per layout makes a switch cheap.** Where a second layout had its own code and pages, most of the work was unhooking it.
 - **A new layout changes sheet counts and codes.** Check everything keyed by code (footer lines, indexes other apps read).
+
+## From English Class graduation (2026-12-28)
+- **Recheck a folder that kept changing after it was "ready".** New pages and new graduation rules meant step 2 had to be done again.
+- **A view needs a registry row too.** The unregistered check at step 6 found one.

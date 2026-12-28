@@ -75,9 +75,9 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 - [x] 5 Turn on GitHub Pages (manual, Jimmy): live at https://shimmycane.github.io/English-Class/ (200, checked 2026-12-28)
 - [x] 6 Database pointers (Claude, 2026-12-28): 10 `ec_*` registry rows now name `ShimmyCane/English-Class`; sign-in is password based, so no redirect URL to add
 - [x] 7 Home page link (Claude, 2026-12-28): tile moved from Nursery to Learning (also categories/learning.html and nursery.html)
-- [ ] 8 Other pointers and THIRD-PARTY.md (Claude): rows change to "Moved to ShimmyCane/English-Class"; the Gutenberg and Google Fonts rows stay
-- [ ] 9 Remove from the nursery (Claude), after step 5 is live and step 7 is merged
-- [ ] 10 Record (Claude)
+- [x] 8 Other pointers and THIRD-PARTY.md (Claude, 2026-12-28): rows say Moved; `ec_people` view was unregistered and is now registered
+- [x] 9 Remove from the nursery (Claude, 2026-12-28): folder removed after the copy was compared file by file; AI notes in `04 AI/Graduated/English Class/`
+- [x] 10 Record (Claude, 2026-12-28). Open: the new repo has no licence file.
 
 Open items that travel with the project: the 24 new passage questions need a person's spot-check; the reading grade estimates are rough; the live build has not been checked from the build session.
 
@@ -90,9 +90,9 @@ Merged into the existing Piano Companion repo, now named Athena's Musical Compan
 - [x] 5 Turn on GitHub Pages: already on for that repo. Checked 2026-12-21: `/`, `/sing/index.html` and `/sing/play%20along/index.html` return 200 with no page errors at 390 px.
 - [x] 6 Database pointers (Claude): `app_table_registry` rows for app `sing-along` (`sg_notes`, `sg_version_log`) now name `ShimmyCane/Athena-s-Piano-Companion`. Tables, data and policies unchanged. No auth redirect change needed (the origin is the same).
 - [x] 7 Home page link (Claude): the Athena section tile is now "Athena's Musical Companion" (same address). The Sing Along tile in Learning is removed: the Sing along page is a tile inside the Musical Companion's home.
-- [ ] 8 Other pointers (Claude): done here: projects schematic, AI schematic, before-merge checklist. Not changed: `04 AI/lessons_pool.md`, `patterns.md`, old reviews (history). Not needed: `THIRD-PARTY.md` has no Sing rows. Still open: PR #408 (the earlier Sing tile) is superseded and closed.
-- [ ] 9 Remove from the nursery (Claude): next PR, after this one is merged and checked: `03 Projects/Athena's Sing Along` and `04 AI/Athena's Sing Along`.
-- [ ] 10 Record (Claude): after step 9.
+- [x] 8 Other pointers and THIRD-PARTY.md (Claude, 2026-12-28): rows say Moved; `ec_people` view was unregistered and is now registered
+- [x] 9 Remove from the nursery (Claude, 2026-12-28): folder removed after the copy was compared file by file; AI notes in `04 AI/Graduated/English Class/`
+- [x] 10 Record (Claude, 2026-12-28). Open: the new repo has no licence file.
 
 ## Family Priorities → ShimmyCane/Family-Priorities   (started 2026-12-25)
 Public repo created by Jimmy on the GitHub form (visibility chosen there). Files pushed straight to `main` by Claude, as Jimmy asked.
@@ -103,9 +103,9 @@ Public repo created by Jimmy on the GitHub form (visibility chosen there). Files
 - [x] 5 Turn on GitHub Pages (manual, Jimmy): live at https://shimmycane.github.io/English-Class/ (200, checked 2026-12-28)
 - [x] 6 Database pointers (Claude): six `app_table_registry` rows for app `family-priorities` now name `ShimmyCane/Family-Priorities`. Tables, data and policies unchanged. Origin is the same, so no auth change.
 - [x] 7 Home page link (Claude, 2026-12-28): tile moved from Nursery to Learning (also categories/learning.html and nursery.html)
-- [ ] 8 Other pointers and THIRD-PARTY.md (Claude): schematic paths to Index are history and stay; check `04 AI/Supabase/brief.md` and the two schematics after step 9.
-- [ ] 9 Remove from the nursery (Claude), after step 5 is live and step 7 is merged: `03 Projects/Family Priorities` and `04 AI/Family Priorities`.
-- [ ] 10 Record (Claude): after step 9.
+- [x] 8 Other pointers and THIRD-PARTY.md (Claude, 2026-12-28): rows say Moved; `ec_people` view was unregistered and is now registered
+- [x] 9 Remove from the nursery (Claude, 2026-12-28): folder removed after the copy was compared file by file; AI notes in `04 AI/Graduated/English Class/`
+- [x] 10 Record (Claude, 2026-12-28). Open: the new repo has no licence file.
 
 ## Drawing on Vellum → ShimmyCane/Drawing-on-Vellum   (started 2026-12-25)
 - [x] 1 Ready check (Claude): no `private/` folder; privacy scan of the published files clean (no emails beyond example.com test addresses, no secret keys; the publishable key is only in `js/data/cloud.js`).

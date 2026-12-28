@@ -59,7 +59,7 @@ js/notes.js          window.FP.notes     the notes-for-improvement box in ⚙️
 supabase/           test_001_fp.sql, 001_fp.sql, verify_001_fp.sql
 database.json, version log.md, todo.md
 ```
-Script order in `index.html`: config, store, gestures, detail, shopping, calendar (ICS), calview, notes, quickadd, app. Plain ES5-style JavaScript like English Class (var, function, no modules, no build step, no libraries, no CDN). Plain `fetch` against `/rest/v1` and `/auth/v1`, like `03 Projects/English Class/js/app.js` (see its `headers`, `dbGet`, `dbPost`, `signIn` and `refreshSession`). Built with DOM calls, never `innerHTML` on user text.
+Script order in `index.html`: config, store, gestures, detail, shopping, calendar (ICS), calview, notes, quickadd, app. Plain ES5-style JavaScript like English Class (var, function, no modules, no build step, no libraries, no CDN). Plain `fetch` against `/rest/v1` and `/auth/v1`, like `js/app.js` in `ShimmyCane/English-Class` (see its `headers`, `dbGet`, `dbPost`, `signIn` and `refreshSession`). Built with DOM calls, never `innerHTML` on user text.
 
 ## Build contract: `window.FP.store`
 All data objects use camelCase. The store converts to and from the snake_case columns. IDs are strings. Dates are `YYYY-MM-DD` strings or `null`; timestamps are ISO strings. Methods that change data apply to the in-memory state at once (optimistic), save the cache to localStorage, then write to the database when signed in and online, and return a Promise that resolves to the changed object. Read methods are synchronous and read the in-memory state.
