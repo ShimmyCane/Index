@@ -1,0 +1,44 @@
+{
+  "id": "hundred-dresses",
+  "title": "The Hundred Dresses",
+  "by": "By Eleanor Estes, pictures by Louis Slobodkin. First published 1944; a Newbery Honor book.",
+  "about": "Wanda wears the same faded blue dress every day, yet says she has a hundred dresses at home. Peggy makes a game of teasing Wanda. Maddie, Peggy's best friend, goes along and wishes she had not.",
+  "ready": [
+    "The quiet watcher is the heart of it, more than the teaser. It can sit heavily.",
+    "Wanda is teased about her family name and where she comes from, including a slur for Polish people. Decide ahead how you will explain it.",
+    "Not everything gets fixed. Let that stand.",
+    "Do not ask her to confess anything. If she brings up something of her own, listen first.",
+    "Some editions have a note about the childhood episode behind the story. Keep it for after the end."
+  ],
+  "how": [
+    "Read it aloud to her. She can read a line or two when she wants to.",
+    "One part at a sitting. Stop while it is still fun.",
+    "Answer a question yourself first now and then: a time you stayed quiet."
+  ],
+  "lessons": [
+    ["1", "Before the book", "Look at the cover. Guess together.", "Side 1: words"],
+    ["2", "The beginning", "Read aloud. One talk question.", "Side 2: who is who"],
+    ["3", "The middle", "Read aloud. Talk only.", "none"],
+    ["4", "The end", "Read aloud. Talk, and let it sit.", "Side 3: yes or no, and order"],
+    ["5", "Tell it back", "She tells the story; you listen.", "Side 4: first, then, at the end"]
+  ],
+  "talk": [
+    ["The beginning", ["What did you notice about Wanda?", "Is the game funny? Who is it funny for?"]],
+    ["The middle", ["Why does Maddie stay quiet?", "Did your idea about Wanda change?"]],
+    ["The end", ["How does Maddie feel now? How do you know?", "Can saying sorry still help when someone has left?"]]
+  ],
+  "spoken": [
+    ["Level 2: why they did it", ["Why do you think Wanda talked about the dresses?", "Did Peggy think she was being mean?"]],
+    ["Level 3: me and the story", ["Who do you feel most like today: Wanda, Maddie or Peggy? Why?"]],
+    ["Level 4: the author's choices", ["We hear what Maddie thinks, much less what Wanda thinks. Why would the author do that?"]],
+    ["Level 5: my version", ["If Maddie had spoken up at the start, what happens next?"]]
+  ],
+  "sheets": {
+    "words": ["dress", "blue", "school", "friend", "game", "draw"],
+    "who": [["Wanda", "says she has a hundred dresses"], ["Peggy", "starts the game"], ["Maddie", "is Peggy's friend and stays quiet"]],
+    "whoOrder": [1, 2, 0],
+    "truefalse": [["Wanda wore a blue dress to school.", "yes"], ["Maddie started the game.", "no"], ["Wanda drew a hundred dresses.", "yes"], ["The girls were kind to Wanda all along.", "no"]],
+    "order": ["The girls tease Wanda about dresses.", "Wanda's drawings win the contest.", "Maddie and Peggy go to find Wanda.", "A letter comes from Wanda."],
+    "orderShown": [2, 0, 3, 1]
+  }
+}

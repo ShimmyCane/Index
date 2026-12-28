@@ -248,3 +248,16 @@ To ensure any LLM session immediately understands the learner without re-reading
 
 ## 9. Quick practice (2026-12-11)
 - `practice/index.html` and `practice/practice.js`: three five-minute exercises for capturing and recalling ideas (catch it, name it, recall it). Saved on the device under `ec.v1.practice`. The research behind them is in `research/capture-and-recall.md`.
+
+## 10. Story steps, K-5 (2026-12-22)
+- `kids/`: a separate page for children. Six grades, four lessons each. Research, the level ladder and the lesson flow are in `research/k5-reading-writing.md`; every lesson plan is in `lessons/k5_lesson_plans.md`.
+- Content: `content/k5.json` → `python3 -I tools/build_k5.py` → `js/k5.js` and the lesson plans.
+- Learners: the children in the family list (role `kid`, cached on sign-in) or a first name added on the device.
+- Saves: stars in `ec.v1.k5`; writing as `drill` rows with `prompt_ref` `K5-<lesson>` in `ec.v1.submissions`, sent by the home page's sync. No new tables.
+- No AI on the child's side.
+
+## Books read together (2026-12-28)
+- One file per book: `content/books/<id>.json`. `tools/build_books.py` writes the lesson page, the sheets and the shelf (`books/index.html`); `tools/print_sheets.js` makes the PDFs. Steps: `books/README.md`.
+- On paper only level 0 (words and names) and level 1 (what happened). Levels 2 to 5 are talk.
+- "Check her work" on the lesson page suggests whether to try level 2. It is our own rough check, not a reading assessment.
+- Photos of a child's work never go into this repo.

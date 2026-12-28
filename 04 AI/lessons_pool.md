@@ -448,6 +448,11 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **An old test that starts failing may have found something real.** A time limit in a test failed because drawing had become slow; measure before raising the limit.
 - **When a coordinate origin moves, move everything measured from it in one function.** Lines moved and photos stayed behind.
 
+## Worksheets and lessons for children (English Class, 2026-12-28)
+- Ask age and stamina first; start smaller than you think. Paper carries the lowest level; deeper questions are talk for the grown-up.
+- Keep one content file per unit and generate the page and the printables from it. Fail the print step if a side overflows.
+- Bundle the early-reader font with printables, so the PDF has the right letter shapes.
+
 ## Cuts, status colours and scripts (Drawing on Vellum 1.6.0, 2026-12-24)
 - A colour that marks a state (new, proposed) should be a switch, off by default once it can cover the whole screen.
 - Test a view on the person's own data before calling it done; keep that data out of the repo.
