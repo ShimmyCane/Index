@@ -24,9 +24,9 @@ Scripts first, then cheaper agents, then its own judgement. The main session dec
 
 ## What it may do, and what needs a yes
 
-- **May:** read every linked repo; write tickets and work orders; update its own books; open draft pull requests in Index.
-- **Needs a yes:** changing or merging in another repo; starting sessions in other repos; creating a repo; deleting anything; changing a live database; anything that shows one person's details to another.
+- **May:** read every linked repo; write tickets and work orders; update its own books; open draft pull requests in Index. **Since 2026-12-26:** start a session in another repo for work Jimmy approved, one repo per session, on a cheaper model, ending in a draft pull request.
+- **Needs a yes:** changing or merging in another repo; which work gets a session; creating a repo; deleting anything; changing a live database; anything that shows one person's details to another.
 
-A work order is an instruction to a repo's session, and Jimmy starts that session. A repo may push back in its reply. If its own plan conflicts, the plan wins until Jimmy decides.
+A work order is an instruction to a repo's session, and the session starts only after Jimmy approves the work. The first session in a repo also copies in the ticket skill (`04 AI/Skills/repo_kit/`). A repo may push back in its reply. If its own plan conflicts, the plan wins until Jimmy decides.
 
 The tutor's limit of two open tickets in a repo stays. A work order is extra: one at a time, and it points to tickets already there. A ticket Jimmy asks for directly is also extra.

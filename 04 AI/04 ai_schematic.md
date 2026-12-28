@@ -14,7 +14,7 @@ Layout:
 - ai_task_tracker.md: open work across projects.
 - graduations.md: what left the nursery, and what is still manual.
 - Personal Preferences/jimmy_preferences.md: design and workflow preferences. Auto-loaded through the root `CLAUDE.md`.
-- Skills/: working copies of eight skills, with `index.md`. `monthly_checkup/` also holds its scripts (`scan_repos.py`, `measure_repos.py`).
+- Skills/: working copies of eight skills, with `index.md`. `monthly_checkup/` also holds its scripts (`scan_repos.py`, `measure_repos.py`). `repo_kit/` holds skills to copy into other repos.
 - Supabase/: `brief.md` (rules and state), `lessons.md`, `lessons_learned_log.md`, `platform_owner.sql`, `supabase_registry_template.sql`, and `access/` (request-only access and roles).
 - Tools/: `artifacts.md` (claude.ai Artifact limits), `playwright_headless.md`, `windows_local.md`.
 - Reviews/: dated reviews: `project_review_2026-11-03.md`, `nursery_review_2026-11-22.md`. New dated reviews go here.

@@ -19,3 +19,12 @@ Round 5. Follows convo v0.4.
 2. **Which five repos does the family open most?** The debt list cannot tell; it only sees commits.
 3. **May the caretaker start sessions in other repos itself, on a cheaper model, for work orders you have approved?** Recommended: yes, one repo first as a trial, with draft pull requests only.
 4. **May each learning repo get the ticket-reading skill?** Recommended: yes. Without it the tickets are not seen.
+
+## Answers (Jimmy, 2026-12-26)
+
+1. Yes, it stays in Index.
+2. No idea. (So we have no measure of use; see `planning/tech_debt.md`.)
+3. Sessions in other repos: yes, one repo per session, after we discuss which critical ones come first.
+4. Ticket-reading skill: yes. Create it in Index and copy it to a repo when its tickets are addressed. (`04 AI/Skills/repo_kit/`)
+
+He has been reviewing worksheets by hand and will photograph them for review.
