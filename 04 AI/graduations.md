@@ -107,6 +107,20 @@ Public repo created by Jimmy on the GitHub form (visibility chosen there). Files
 - [x] 9 Remove from the nursery (Claude, 2026-12-28): `03 Projects/Family Priorities` removed after the copy was compared file by file (app code, CSS and `index.html` identical; `CLAUDE.md`, `schematic.md` and `todo.md` differ only by the standalone rewrite and the reworded list name). AI notes moved to `04 AI/Graduated/Family Priorities/`.
 - [ ] 10 Record (Claude, 2026-12-28): this section. Open for Jimmy: choose a licence for the repo (none set; the nursery's LICENSE is GPL-3.0 and does not apply to linked repos).
 
+## Critical Chinese Reader → ShimmyCane/Critical-Chinese-Reader   (started 2026-12-28)
+Section: Learning (chosen by Jimmy on 2026-12-28). Repo name is the default; Jimmy to confirm on the GitHub form.
+- [x] 1 Ready check (Claude, 2026-12-28): entry page `index.html` at the root; no `private/` folder; privacy scan of the folder: 0 block, 0 review; no path leaves the folder; smoke test 80 of 80. Essay text is not in the repo; the notes hold no essay text or family details. Open for Jimmy: the database notes say anyone with the family password can read private texts (owner role = family login); the public repo does not expose them, but check before sharing the page widely.
+- [x] 2 Prepare the folder (Claude, PR #481 draft): README, `.nojekyll`, `.gitignore`, standalone CLAUDE.md, `ai/` (brief, lessons), licence notices for CC-CEDICT and OpenCC (the CC BY-SA text is the copy in the `cedict-json` package; creativecommons.org is not reachable from this session), self-contained skills `review-notes-and-update` and `review-tickets`.
+- [ ] 3 Copy into its own folder (manual, Jimmy)
+- [ ] 4 Create the public repo and push (manual, Jimmy chooses Public)
+- [ ] 5 Turn on GitHub Pages (manual, Jimmy): live at https://shimmycane.github.io/Critical-Chinese-Reader/
+- [ ] 6 Database pointers (Claude): five `app_table_registry` rows for `critical-chinese-reader` still name `ShimmyCane/Index` (`ccr_articles`, `ccr_checks`, `ccr_voice_notes`, `family_role`, `gen_notes`)
+- [ ] 7 Home page link (Claude): tile from Nursery to Learning
+- [ ] 7b Tile sweep (Claude)
+- [ ] 8 Other pointers and THIRD-PARTY.md (Claude): three rows (CC-CEDICT, OpenCC, pinyin-pro) say "Nursery"; change them to "Moved to `ShimmyCane/Critical-Chinese-Reader`"
+- [ ] 9 Remove from the nursery (Claude)
+- [ ] 10 Record (Claude)
+
 ## Drawing on Vellum → ShimmyCane/Drawing-on-Vellum   (started 2026-12-25)
 - [x] 1 Ready check (Claude): no `private/` folder; privacy scan of the published files clean (no emails beyond example.com test addresses, no secret keys; the publishable key is only in `js/data/cloud.js`).
 - [x] 2 Prepare the folder (Claude): README, `.nojekyll`, standalone CLAUDE.md, `ai/` (brief, lessons), skills `review-notes-and-update` and `review-tickets`. The 1.7.0 and 0.12.0 folders stay in the Index history.
