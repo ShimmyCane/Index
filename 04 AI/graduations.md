@@ -70,8 +70,8 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 ## English Class → ShimmyCane/English-Class   (started 2026-12-12)
 - [x] 1 Ready check (Claude): paths stay inside the folder; no private/ folder; privacy scan has no blocking findings (two DOI numbers flagged, not phone numbers); browser checks pass at 390 and 768 px.
 - [x] 2 Prepare the folder (Claude, #349; refreshed 2026-12-28 for Story steps and the books, with the two review skills). Repo name `English-Class`; home section Learning (both chosen by Jimmy).
-- [ ] 3 Copy into its own folder (manual, Jimmy)
-- [ ] 4 Create the public repo and push (manual, Jimmy)
+- [x] 3 Copy into its own folder (done by Claude, 2026-12-28, from the refreshed folder)
+- [x] 4 Create the public repo and push (repo created by Jimmy; pushed by Claude to `main`, commit b7b4ad1)
 - [ ] 5 Turn on GitHub Pages (manual, Jimmy); live at https://shimmycane.github.io/English-Class/
 - [ ] 6 Database pointers (Claude): registry rows for app `english-class` move from `ShimmyCane/Index` to the new repo; `04 AI/Supabase/brief.md` paths updated
 - [ ] 7 Home page link (Claude): move the English Class tile from Nursery to the chosen section
