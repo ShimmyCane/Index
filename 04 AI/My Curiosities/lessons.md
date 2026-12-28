@@ -37,3 +37,6 @@
 - **Say "do not push to main" in the prompt.** A session was started with a branch name set, and its record still showed `main` as the target. Check the branch after it starts.
 - **Read the diff, and also what the session chose to leave.** One left something the ticket was meant to remove, in a code comment, and reported it as code. The report was honest; the ticket was not finished.
 - **Pair each deletion with the habit that caused it.** Old recordings piled up because a written lesson said to keep every set. Change the rule in the same pull request.
+- **Check that a research session can reach its sources before starting it.** The network settings blocked every research site and the session stood still for an hour at a permission prompt. Open two or three of the sites first, then start.
+- **Tell a session which tools it does not need.** Two prompts nobody was there to answer (reading the environment, scheduling a check) stopped it. Name them in the first message.
+- **Check a research note against the paper, not the abstract.** The sampled numbers were right; one group in a study was mislabelled, and one comparison the paper made was left out.

@@ -30,3 +30,4 @@ Used often × what is wrong × how cheap it is to fix. **We cannot measure "used
 | 2026-12-25 | all | List started |
 | 2026-12-28 | Felix-Gear-Wars | Paid off: old narration removed, 164 MB less, and new recordings now replace old ones |
 | 2026-12-28 | Family-Habits | Paid off: public wording fix; first trial of a caretaker session |
+| 2026-12-28 | Mind-Palace | Five research notes and a list of 40 next ideas with a top ten, in draft pull request 5, waiting for Jimmy. Found on the way: the Mansion's topic-closeness table covers 13 of its 25 topics, and the session reports one Mansion test that also fails on `main` |
