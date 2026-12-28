@@ -53,6 +53,19 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 
 ## Next graduations
 
+## Colores Azules → ShimmyCane/Colores-Azules   (started 2026-12-28; home section Architecture, chosen by Jimmy; repo name is the default, not yet confirmed)
+- [x] 1 Ready check (Claude, 2026-12-28): no link leaves the folder (only a pointer in its own CLAUDE.md to `04 AI/Colores Azules/`, which does not exist yet, so step 2 creates `ai/`); privacy scan of the folder: 0 block, nothing flagged; headless check from file:// at 1180, 768 and 390 px: zero page or console errors, no horizontal scroll. No `private/` folder. Database: Architecture Supabase project (`xabgankckrcuhcgdolrg`), owner-only sign-in, `ca_*` tables live per the schematic, publishable key only. Open for Jimmy before step 2: repo name (default `Colores-Azules`), home section (Games, Learning, Family or Architecture), and the convo v0.3 questions (anchor, styles, palette size, dominance, calibration, merge). Photo licences are still open.
+- [x] 2 Prepare the folder (Claude, 2026-12-28, branch claude/friendly-planck-0yt5gs): README, `.nojekyll`, standalone CLAUDE.md, `ai/brief.md` and `ai/lessons.md`, self-contained skills `review-notes-and-update` and `review-tickets` (repo name `Colores-Azules`). Page unchanged.
+- [x] 3 Copy into its own folder (done, 2026-12-28, by Claude into a clone of the new repo)
+- [x] 4 Create the public repo and push (repo created by Jimmy; pushed to `main` as 861cee3, commit "Graduate from Index")
+- [x] 5 Turn on GitHub Pages (manual, Jimmy): live at https://shimmycane.github.io/Colores-Azules/ (200 on 2026-12-28; no page errors and no horizontal scroll at 375, 768 and 1180 px)
+- [x] 6 Database pointers (Claude, 2026-12-28): Architecture project, not Family. Its registry is `table_index` (no repo column), and `ca_batches`, `ca_choices`, `ca_duels`, `ca_taste` are already registered as project "Colores Azules". Sign-in is password based, so no Auth redirect change.
+- [x] 7 Home page link (Claude, 2026-12-28): tile moved from Nursery to Architecture in `index.html`, `categories/architecture.html` and `categories/nursery.html`, pointing at the new site. Merged in #478, version 2026.12.28b.
+- [x] 8 Other places that point at the old folder, and THIRD-PARTY.md (Claude, 2026-12-28): `04 AI/Supabase/brief.md` names the repo; no THIRD-PARTY rows (no vendored code); the nursery schematic line stays until step 9
+- [ ] 9 Remove from the nursery (Claude; waits for the merge of step 7)
+- [ ] 10 Record (Claude)
+
+
 ## Felix skittles → ShimmyCane/Felix-skittle-piano   (started 2026-12-25)
 - [x] 1 Ready check (Claude): paths stay inside the folder (the only outside links were pointers in the schematic and the CLAUDE.md, now fixed); no private/ folder; privacy scan 0 blocking, no findings for the folder; no database, notes stay on the device; the page passes the smoke checks at 390, 768 and 1180 px.
 - [x] 2 Prepare the folder (Claude, merged in #449): README, `.nojekyll`, standalone CLAUDE.md, `ai/brief.md` and `ai/lessons.md` copied in. Home section chosen: Games. Repo name: `Felix-skittle-piano` (chosen by Jimmy, created from chat). Open items for Jimmy: the new repo's licence (none set yet; the nursery's LICENSE is GPL-3.0 and does not apply to linked repos); `js/app.js` still points its file-only share link at the nursery URL (fixed at step 8 with a version bump).
