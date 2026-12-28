@@ -4,7 +4,7 @@ Each folder is complete on its own: it finds the repo's name itself and needs no
 
 | Skill | What it does | Copied to |
 |---|---|---|
-| `review-tickets/` | Reads that repo's tickets, does the approved ones, reports back | Family-Habits, Felix-Gear-Wars (both 2026-12-28); Mind-Palace (in its draft pull request 5) |
+| `review-tickets/` | Reads that repo's tickets, does the approved ones, reports back | Family-Habits, Felix-Gear-Wars, Mind-Palace (all 2026-12-28) |
 
 **When to copy.** Not all at once. A repo gets it in the same session, and the same draft pull request, as its first ticket (Jimmy, 2026-12-26).
 
