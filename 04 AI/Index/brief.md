@@ -4,6 +4,8 @@
 
 **State (2026-11-25, fifth round).** `index.html` holds content only; styles and eight scripts are in `03 Projects/Index/`. Geometric shows four across on a laptop. Every tile has a favourite heart. Reorder (drag within a category) works in all styles but Bauhaus, which has its block editor with a Picture button and a different picture per section. Polygonal Masonry is a heavily interlocked wall with pale category seams. Merged to `main` on 2026-11-25 together with pull requests #278 to #280, which had changed the old single-file page; #279's switch was moved into `nursery-order.js`, and the QC keynotes tile is a plain triangle.
 
+**Voronoi (2026-12-28).** New default style: cell area follows opens on this device (`js/visits.js`, `index-visits`); category pages don't count opens. Hearts hidden until ⚙️ Hearts is on. Checked in headless Chromium at 1280, 820, 390 and 320 wide; not on a real iPad or Safari. `index_summary.html` not rebuilt.
+
 **Category pages (2026-12-23).** Each home section heading links to `categories/<slug>.html`: Games, Learning, Family, Architecture, Nursery. Generated from `index.html` by `03 Projects/Index/tools/build_categories.js`; `.github/workflows/index-categories.yml` rebuilds and commits them on every merge to `main`. Each category has its own background in `css/categories.css` and a ⚙️ Pattern or Plain choice (`cat-bg`). Asked by Jimmy: a shareable games-only page without the family or architecture tiles.
 
 **Architecture.** Static page, no build. Device storage only: `index-style`, `nursery-clicks`, `index-order`, `index-favs`, `index-ship-v1`. Human-only: change on request.

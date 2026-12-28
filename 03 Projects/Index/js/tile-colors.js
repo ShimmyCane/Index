@@ -4,6 +4,7 @@
 (function () {
     var BRIGHT = ['#ff6b6b', '#ffb02e', '#ff6fb2', '#2ec4a0', '#a193f7', '#5aa2ff', '#b6e34a'];
     var PALETTES = {
+        voronoi: BRIGHT,
         geometric: BRIGHT,
         sticker: BRIGHT,
         stamps: BRIGHT,
@@ -47,7 +48,8 @@
             // offset values ignore the tilt and hover transforms
             var box = { x: li.offsetLeft, y: li.offsetTop, w: li.offsetWidth, h: li.offsetHeight };
             // the stone wall knows exactly who touches whom; elsewhere, measure the boxes
-            var exact = window.Masonry && window.Masonry.neighbours && window.Masonry.neighbours.get(li);
+            var built = window.Voronoi && window.Voronoi.neighbours ? window.Voronoi : window.Masonry;
+            var exact = built && built.neighbours && built.neighbours.get(li);
             var near = placed.filter(function (p) { return exact ? exact.indexOf(p.li) >= 0 : touching(box, p, reach); });
             var seed = hash(li.textContent.trim());
             var best = 0, bestScore = Infinity;
@@ -71,7 +73,7 @@
     function refresh() {
         var style = document.body.getAttribute('data-style');
         var walls = Array.prototype.slice.call(document.querySelectorAll('.wall'));
-        var builders = [window.Masonry, window.Bauhaus].filter(Boolean);
+        var builders = [window.Masonry, window.Bauhaus, window.Voronoi].filter(Boolean);
         // clear every built layout first, then build the one for this style
         walls.forEach(function (wall) { builders.forEach(function (b) { b.reset(wall); }); });
         builders.forEach(function (b) { b.apply(); });

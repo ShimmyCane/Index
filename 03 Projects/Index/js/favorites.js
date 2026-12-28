@@ -1,4 +1,5 @@
 // Home page: a heart in the upper right of every tile. Your favourites are saved on this device.
+// Hearts are hidden until you turn them on in ⚙️.
 window.Hearts = (function () {
     var STORE = 'index-favs';
     var HALF = 17;   // half the heart's tap area, as set in the stylesheet
@@ -108,11 +109,29 @@ window.Hearts = (function () {
         });
     });
 
-    function placeAll() { tiles.forEach(place); }
+    var SHOW = 'index-hearts';
+    var toggle = document.getElementById('hearts-toggle');
+    var shown = false;
+    try { shown = localStorage.getItem(SHOW) === 'on'; } catch (e) { /* storage blocked */ }
+
+    function placeAll() { if (shown) tiles.forEach(place); }
+    function showAll(next) {
+        shown = next;
+        document.body.classList.toggle('hearts-on', shown);
+        if (toggle) {
+            toggle.setAttribute('aria-pressed', String(shown));
+            toggle.textContent = 'Hearts: ' + (shown ? 'on' : 'off');
+        }
+        placeAll();
+    }
+    if (toggle) toggle.addEventListener('click', function () {
+        showAll(!shown);
+        try { localStorage.setItem(SHOW, shown ? 'on' : 'off'); } catch (e) { /* storage blocked */ }
+    });
     document.addEventListener('tiles-drawn', placeAll);
     window.addEventListener('load', placeAll);
     window.addEventListener('resize', function () { setTimeout(placeAll, 90); });
-    placeAll();
+    showAll(shown);
 
     return { place: place, placeAll: placeAll };
 })();
