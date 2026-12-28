@@ -32,3 +32,8 @@
 - **A checkup that only lists grows.** Items rolled over whole between two runs. Close the old list first and ask for five decisions at most.
 - **Let a script collect and a model judge.** Scanning 14 repos took 21 seconds and no tokens.
 - **Commits show where we worked, not what the family opens.** Do not call a repo "often used" from its history.
+
+## 2026-12-28, the first sessions in other repos
+- **Say "do not push to main" in the prompt.** A session was started with a branch name set, and its record still showed `main` as the target. Check the branch after it starts.
+- **Read the diff, and also what the session chose to leave.** One left something the ticket was meant to remove, in a code comment, and reported it as code. The report was honest; the ticket was not finished.
+- **Pair each deletion with the habit that caused it.** Old recordings piled up because a written lesson said to keep every set. Change the rule in the same pull request.

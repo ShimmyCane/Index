@@ -9,7 +9,7 @@ Kept by the caretaker, re-ranked at each checkup. Started 2026-12-25 from a scan
 | 1 | **Learning-Kangaroo** | Busiest of the 14 (34 commits since 2026-12-11). Results carry no skill id, so nothing can be brought back later. The README links to two removed pages | Skill id on each question, then the README | medium |
 | 2 | **Test-Bank** | The same gap: results are not kept by topic. Best done with Kangaroo, using one format | Agree the format with number 1 | medium |
 | 3 | **Learning-to-Draw** | 32 commits, 80 sheets, all in the archive, so the public wall is empty. This one needs a choice, not code | Approve five sheets | small, yours |
-| 4 | **Felix-Gear-Wars** | 773 MB on 2026-12-26, up from 679 MB on 2026-12-11. GitHub Pages sites have a 1 GB limit. Story narration is 471 MB: Book 4 is 247 MB (526 clips, about 9 hours) and 163 MB is old recordings in `audio/lore/archive/`. Campaign 4 planning maps are another 94 MB | Move the old recordings out of the live folder, after checking nothing plays them | medium |
+| 4 | **Felix-Gear-Wars** | 609 MB after the old narration was removed on 2026-12-28 (it was 773 MB; GitHub Pages sites have a 1 GB limit). Campaign 4 planning maps are 94 MB of what is left | Ask whether the planning maps need to be on the live site | small |
 | 5 | **Speech-Therapy** | The label says "No code yet" for a working app | Correct the status line | minutes |
 
 **Quick wins:** Growth (two dead links), and the small wording fixes filed on 2026-12-25 in the ticket table.
@@ -28,3 +28,5 @@ Used often × what is wrong × how cheap it is to fix. **We cannot measure "used
 | Date | Repo | What was found or paid off |
 |---|---|---|
 | 2026-12-25 | all | List started |
+| 2026-12-28 | Felix-Gear-Wars | Paid off: old narration removed, 164 MB less, and new recordings now replace old ones |
+| 2026-12-28 | Family-Habits | Paid off: public wording fix; first trial of a caretaker session |
