@@ -7,7 +7,7 @@ Schematic:
 - 02 refs_schematic.md: this index.
 - Skills/: skills we work on together. These files are the source of truth (eight are stubs that point to working copies in `04 AI/Skills/`). `.claude/skills/<name>/SKILL.md` wrappers run them as `/name`.
   - index.md: the full list. Start here.
-  - Active here: ai_consolidate, ai_json_loop, bake_cache, claude_review_project, feedback_loop, graduate_project, ipad_website, pc_website, privacy_check, research_topic, simplify_code, start_project.
+  - Active here: ai_consolidate, ai_json_loop, bake_cache, claude_review_project, feedback_loop, graduate_project, ipad_website, pc_website, privacy_check, research_topic, review_tickets, simplify_code, start_project.
   - Stubs: access_requests, game_controls, monthly_checkup, remix, settings_gear, smoke_test, summarize_code, supabase_setup.
   - deprecated/: retired skills, listed in `deprecated/index.md`.
   - scripts/: privacy_scan.sh, sql_paste_check.py; anim_capture.js, frames_to_gif.py and sticker_cut.py (only retired skills use these).

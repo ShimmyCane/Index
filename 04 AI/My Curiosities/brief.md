@@ -1,5 +1,7 @@
 # My Curiosities: brief
 
+**Second job (2026-12-25).** Also the caretaker of the repos (`planning/caretaker.md`); it stays in Index for that reason. `/monthly-checkup` was rebuilt: a scan script, two helper agents, one work order per repo. Tested on 14 learning repos, not yet run in full. New books: `tech_debt.md`, `territories.md`, `books/`. Next: the first full round, on Jimmy's word.
+
 **Now (2026-12-22).** This is the tutor's project, above the learning repos. Start with `03 Projects/My Curiosities/planning/tutor_charter.md` and `planning/todo.md`.
 
 - **Built:** `research/` (16 topics from one `topics.json`, 2 teaching notes), `planning/`, `palace/family_curiosities.json`, `tools/build_topics.js`. The app is unchanged at 0.1.0.

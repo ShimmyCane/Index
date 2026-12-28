@@ -25,3 +25,9 @@
 - Database applied 2026-12-21 after the rolled-back test passed on the live project (the earlier attempt's confirmation went unanswered; the retry worked).
 - Known surprise: dragging a pending or due-soon task appears to snap back, because the ordering rule floats those above the rest.
 - Unverified: real phone, live sign-in, live database, polling.
+
+## Build 0.1.7 (2026-12-25)
+- Added the Calendar tab (month grid, Mine or All family, Events or Due dates or All items) and the notes-for-improvement box in ⚙️.
+- Notes use the shared `gen_notes` table with project `Family Priorities` (same shape as English Class). No migration.
+- Read the request as: "my events / due dates / items" = the What filter; "all family's" = the Whose filter. Stated in the schematic so Jimmy can redirect.
+- Checked headless at 375 px (demo data, a test event, a saved note): no page errors, no horizontal overflow. Not checked: a real phone, a live write to `gen_notes`.

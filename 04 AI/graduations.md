@@ -53,6 +53,20 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 
 ## Next graduations
 
+## Felix skittles → ShimmyCane/Felix-skittle-piano   (started 2026-12-25)
+- [x] 1 Ready check (Claude): paths stay inside the folder (the only outside links were pointers in the schematic and the CLAUDE.md, now fixed); no private/ folder; privacy scan 0 blocking, no findings for the folder; no database, notes stay on the device; the page passes the smoke checks at 390, 768 and 1180 px.
+- [x] 2 Prepare the folder (Claude, merged in #449): README, `.nojekyll`, standalone CLAUDE.md, `ai/brief.md` and `ai/lessons.md` copied in. Home section chosen: Games. Repo name: `Felix-skittle-piano` (chosen by Jimmy, created from chat). Open items for Jimmy: the new repo's licence (none set yet; the nursery's LICENSE is GPL-3.0 and does not apply to linked repos); `js/app.js` still points its file-only share link at the nursery URL (fixed at step 8 with a version bump).
+- [x] 3 Copy into its own folder (done by Claude, 2026-12-25, from the merged folder)
+- [x] 4 Create the public repo and push (repo created by Jimmy; pushed by Claude to `main`, commit 6d2cacd)
+- [x] 5 Turn on GitHub Pages (manual, Jimmy): live at https://shimmycane.github.io/Felix-skittle-piano/ (200, version 0.5.0, checked 2026-12-25)
+- [ ] 6 Database pointers: not needed (no database)
+- [x] 7 Home page link (Claude): tile moved from Nursery to Games, pointing at the new site (also categories/games.html; removed from categories/nursery.html)
+- [x] 8 Other pointers and THIRD-PARTY.md (Claude, 2026-12-25): the three THIRD-PARTY rows now say Moved to ShimmyCane/Felix-skittle-piano; the ai_task_tracker synthesizer note points at the new repo; categories/nursery.html entry removed. Still open, in the new repo: the share-link address in `js/app.js` still names the nursery URL (a file-only fallback).
+- [x] 9 Remove from the nursery (Claude, 2026-12-25): `03 Projects/Felix skittles` removed; its AI notes moved to `04 AI/Graduated/Felix skittles/`; both schematics updated
+- [x] 10 Record (Claude, 2026-12-25): this section; the live site and the removal are in the PR for step 9
+
+
+
 ## English Class → ShimmyCane/English-Class   (started 2026-12-12)
 - [x] 1 Ready check (Claude): paths stay inside the folder; no private/ folder; privacy scan has no blocking findings (two DOI numbers flagged, not phone numbers); browser checks pass at 390 and 768 px.
 - [ ] 2 Prepare the folder (Claude, one PR): needs the repo name (default `English-Class`) and the home section (Games, Learning, Family or Architecture).
@@ -79,3 +93,28 @@ Merged into the existing Piano Companion repo, now named Athena's Musical Compan
 - [ ] 8 Other pointers (Claude): done here: projects schematic, AI schematic, before-merge checklist. Not changed: `04 AI/lessons_pool.md`, `patterns.md`, old reviews (history). Not needed: `THIRD-PARTY.md` has no Sing rows. Still open: PR #408 (the earlier Sing tile) is superseded and closed.
 - [ ] 9 Remove from the nursery (Claude): next PR, after this one is merged and checked: `03 Projects/Athena's Sing Along` and `04 AI/Athena's Sing Along`.
 - [ ] 10 Record (Claude): after step 9.
+
+## Family Priorities → ShimmyCane/Family-Priorities   (started 2026-12-25)
+Public repo created by Jimmy on the GitHub form (visibility chosen there). Files pushed straight to `main` by Claude, as Jimmy asked.
+- [x] 1 Ready check (Claude): no link leaves the folder; privacy scan of the published files: 0 block, 0 review; one list name reworded in the published to-do (not in the nursery copy).
+- [x] 2 Prepare the folder (Claude): app at version 0.1.7 (build 2026-12-25-1), standalone CLAUDE.md, README, `.nojekyll`, `ai/` (brief, lessons), self-contained skills `review-notes-and-update` and `review-tickets`.
+- [x] 3 Copy into its own folder (Claude, into the clone): contents only, no `private/` (none exists).
+- [x] 4 Create the public repo and push: repo created by Jimmy; pushed to `main` as 131d191. Headless check of the published copy at 375 px: no errors beyond the favicon request, no horizontal scroll.
+- [ ] 5 Turn on GitHub Pages (Jimmy): Settings → Pages → Deploy from a branch → `main`, folder `/ (root)` → Save. Live check on 2026-12-25 at 03:40 UTC: `https://shimmycane.github.io/Family-Priorities/` returns 404 (not on yet).
+- [x] 6 Database pointers (Claude): six `app_table_registry` rows for app `family-priorities` now name `ShimmyCane/Family-Priorities`. Tables, data and policies unchanged. Origin is the same, so no auth change.
+- [ ] 7 Home page link (Claude): needs the section Jimmy chooses (Games, Learning, Family or Architecture) and the live check from step 5.
+- [ ] 8 Other pointers and THIRD-PARTY.md (Claude): schematic paths to Index are history and stay; check `04 AI/Supabase/brief.md` and the two schematics after step 9.
+- [ ] 9 Remove from the nursery (Claude), after step 5 is live and step 7 is merged: `03 Projects/Family Priorities` and `04 AI/Family Priorities`.
+- [ ] 10 Record (Claude): after step 9.
+
+## Drawing on Vellum → ShimmyCane/Drawing-on-Vellum   (started 2026-12-25)
+- [x] 1 Ready check (Claude): no `private/` folder; privacy scan of the published files clean (no emails beyond example.com test addresses, no secret keys; the publishable key is only in `js/data/cloud.js`).
+- [x] 2 Prepare the folder (Claude): README, `.nojekyll`, standalone CLAUDE.md, `ai/` (brief, lessons), skills `review-notes-and-update` and `review-tickets`. The 1.7.0 and 0.12.0 folders stay in the Index history.
+- [x] 3 Copy into its own folder (Claude, into the clone).
+- [x] 4 Create the public repo and push: repo created by Jimmy; pushed to `main` (0d0e099), then fixes 39d88a4 and the test fix b9d26a2.
+- [x] 5 Turn on GitHub Pages (Jimmy): live at https://shimmycane.github.io/Drawing-on-Vellum/ (HTTP 200 on 2026-12-25; the lowercase address is 404, so keep the GitHub casing).
+- [x] 6 Database pointers (Claude): 15 `app_table_registry` rows for `drawing-on-vellum` now name `ShimmyCane/Drawing-on-Vellum`; `app_table_unregistered` shows no `vl` table. Tables, data and policies unchanged.
+- [x] 7 Home page link (Claude): `href` changed in `index.html` and `categories/nursery.html` (PR #461, merged). The tile still sits in the Nursery section; choosing another section is Jimmy's call.
+- [x] 8 Other pointers and THIRD-PARTY.md (Claude): both schematics, `04 AI/ai_task_tracker.md`; THIRD-PARTY rows for three.js and pdf.js point to the new repo (both licence files are there); the Spark row stays and says its only copy is in the 1.7.0 archive, not used by 2.1.0. No `04 AI/Supabase/brief.md` pointer existed.
+- [x] 9 Remove from the nursery (Claude): `03 Projects/Drawing on Vellum` and `04 AI/Drawing on Vellum` removed (history stays in git). Re-run of the pointer grep: no live pointer left.
+- [x] 10 Record (Claude): lessons added to `04 AI/lessons_pool.md` and to the repo's `ai/lessons.md`.

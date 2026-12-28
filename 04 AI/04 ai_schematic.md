@@ -1,7 +1,7 @@
 Purpose:
 Claude's working folder for the Index nursery: consolidated lessons, cross-project patterns, preferences, tool notes, and per-project briefs and lessons.
 
-Updated 2026-12-11.
+Updated 2026-12-25.
 
 Layout:
 - 04 ai_schematic.md: this file.
@@ -14,7 +14,7 @@ Layout:
 - ai_task_tracker.md: open work across projects.
 - graduations.md: what left the nursery, and what is still manual.
 - Personal Preferences/jimmy_preferences.md: design and workflow preferences. Auto-loaded through the root `CLAUDE.md`.
-- Skills/: working copies of eight skills, with `index.md`.
+- Skills/: working copies of eight skills, with `index.md`. `monthly_checkup/` also holds its scripts (`scan_repos.py`, `measure_repos.py`). `repo_kit/` holds skills to copy into other repos.
 - Supabase/: `brief.md` (rules and state), `lessons.md`, `lessons_learned_log.md`, `platform_owner.sql`, `supabase_registry_template.sql`, and `access/` (request-only access and roles).
 - Tools/: `artifacts.md` (claude.ai Artifact limits), `playwright_headless.md`, `windows_local.md`.
 - Reviews/: dated reviews: `project_review_2026-11-03.md`, `nursery_review_2026-11-22.md`. New dated reviews go here.
@@ -22,19 +22,17 @@ Layout:
 - <Project>/brief.md and lessons.md: current nursery projects.
 
 Current projects with notes:
-- Drawing on Vellum/: test build v1.3.0 (2026-12-23); `brief.md`, `lessons.md`.
 - Index/: the main website.
 - Shimmy Specs/: spec-writing process app; MVP with accounts and cloud saving. Questions in `03 Projects/Shimmy Specs/convo/convo v0.3.md`.
 - Cheetah Simulator/: 0.4.0, stages 1 and 2. Nested notes: `V2 Gibbon Swing/`, `V3 Sea Turtle Race/`, `V4 Golden Eagle Dive/` (ideas, nothing built).
+- Critical Chinese Reader/: 0.3.0, voice notes and the whole first book (2026-12-26), tables `ccr_*` live. `brief.md` holds state and lessons to apply, `lessons.md` what was gathered from four linked repos and the first build.
 - Felix dice game/: idea; planning only. `brief.md` holds the lessons to apply. Convo v0.1 is open.
 - Massage Map/: dot map on Gray's plates; one family sign-in with an active-person toggle; six family migrations applied; checks at five places. See `Massage Map/brief.md`.
-- Salmon Leap/: V1 to V5 built.
 - Listen to Dad/: MVP 0.1.0 built (device storage only). See `Listen to Dad/brief.md`.
-- Drafting/: MVP 0.2; not yet opened in AutoCAD or Revit.
 - My Curiosities/: the family tutor. App MVP 0.1.0 (2026-12-11), device storage only. Research, planning and 18 tickets added 2026-12-22; database live since 2026-12-22 and a 20 Questions page (0.2.0). See `My Curiosities/brief.md` and `lessons.md`.
 - Athena's Sing Along/: MVP 0.1.0 (2026-12-14); Track A; listening-first vocal practice; device storage, database planned. Graduated 2026-12-21 to `ShimmyCane/Athena-s-Piano-Companion` (`sing/ai/brief.md`).
 
-Graduated/ holds: Adventure, Athena's Piano Companion, Better Parenting, Critique Detail, Felix Continents, Felix Gear Wars, Felix Stickers, Generate Clouds, Living Room Scene (removed 2026-11-22; lessons only), Make-3D x Construct (also its scene-craft and model-iteration lessons), Mind Palace, Our Family Compass, Paper Airplanes x A-10 Warthog, QC keynotes, Rhythm Sticks, 中文笔画. Whether each repo holds its own copy has not been checked, so nothing was deleted. Older records still name the old paths (`04 AI/<Project>/`).
+Graduated/ holds: Drawing on Vellum (graduated 2026-12-25 to `ShimmyCane/Drawing-on-Vellum`; its notes live in that repo's `ai/`), Felix skittles (graduated 2026-12-25 to `ShimmyCane/Felix-skittle-piano`; its notes also live in that repo's `ai/`), Adventure, Athena's Piano Companion, Better Parenting, Critique Detail, Felix Continents, Felix Gear Wars, Felix Stickers, Generate Clouds, Living Room Scene (removed 2026-11-22; lessons only), Make-3D x Construct (also its scene-craft and model-iteration lessons), Mind Palace, Our Family Compass, Paper Airplanes x A-10 Warthog, QC keynotes, Rhythm Sticks, 中文笔画. Whether each repo holds its own copy has not been checked, so nothing was deleted. Older records still name the old paths (`04 AI/<Project>/`).
 
 Notes:
 - Lessons in this folder include some from the private ShimmyAI repo's `04 AI/`. Only generic lessons were carried over. Family and personal details were not.

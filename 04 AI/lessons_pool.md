@@ -319,6 +319,7 @@ Full build rules: `02 Refs/Skills/settings_gear.md` (run as `/settings-gear`).
 
 ## Low-lag sound in web apps (from Rhythm Sticks 0.2.0)
 - Build the audio engine at page start (it stays suspended), resume it inside the first touch, play one silent sound then, and also try touchend and mousedown for Safari. Act on pointer-down. Compute nothing per sound that can be computed once (cache plucked-string buffers).
+- **iPhone: declare playback, and wake on finger-up.** Set `navigator.audioSession.type = 'playback'`, or the silent switch mutes Web Audio (a PC has no such switch, so desktop tests pass). A finger going down does not count as permission to start sound: call `resume()` on `touchend`, `pointerup`, `click` and keys, every time, not once. _(Rhythm Sticks 0.3.0; missed again in Felix skittles 0.1.0)_
 - Microphone onsets: detect on the audio thread with an AudioWorklet (blocks of ~3 ms) rather than per animation frame, require a jump over the last ~12 ms so breath and speech do not trigger, and ignore a short window after the app's own noisy sounds.
 - Whatever remains is the device: microphone plus speaker is tens of milliseconds, and Bluetooth adds 100 to 200. Give the user a measuring button instead of guessing.
 
@@ -451,3 +452,56 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - Ask age and stamina first; start smaller than you think. Paper carries the lowest level; deeper questions are talk for the grown-up.
 - Keep one content file per unit and generate the page and the printables from it. Fail the print step if a side overflows.
 - Bundle the early-reader font with printables, so the PDF has the right letter shapes.
+
+## Cuts, status colours and scripts (Drawing on Vellum 1.6.0, 2026-12-24)
+- A colour that marks a state (new, proposed) should be a switch, off by default once it can cover the whole screen.
+- Test a view on the person's own data before calling it done; keep that data out of the repo.
+- When a step is done at every merge or for every check, write it as a script in the project's `tools/`.
+
+## From Family Priorities graduation (2026-12-25)
+- **A repo's Pages address is case-sensitive in its path.** Check the link with the repo's exact name; a lowercase copy of the same name gave 404 while the real one gave 200.
+- **A new Pages site can answer 404 for a few minutes after it is switched on.** Retry on a timer before calling it broken.
+- **Let the owner choose visibility on the GitHub form.** An agent that creates a public repo on its own is not what the owner asked for; the form lets them pick Public themselves.
+- **Check a published copy for personal details, names of places included,** and reword in the published copy only, with a note in the checklist.
+
+## From Drafting (2026-11-18 to 2026-12-08), extracted before the project was removed
+- **A test that checks the wrong place fails for the wrong reason.** Put the probe where the code will read it, and check where it lands before you read a failure as a bug in the code.
+- **Read the file back, not the source.** Check the output the way a reader will see it, and count what was written against what was read. The cheap count guards the next change to the writer.
+- **Use an outside validator for files you hand-write.** It can run in the test step and stay out of the page. A passing validator still does not prove the target program opens the file; say so.
+- **A rule that is never triggered is not a test.** Build one case that must trip the rule, with a known answer, and check the rule fires.
+- **Say what a sample score proves.** A sample that scores well can pass while the branch behind it never ran. Name the branch the number actually tested.
+- **Write the unit rule before any code.** Real units and paper units differ by the scale factor. A converter that multiplies by it by mistake is off by the scale in the final file.
+- **Input from a pen is a sketch, not a trace.** Read each shape for its intent and redraw it, then check the redraw against the original. Count doubled strokes before drawing.
+- **Search every sibling repo before writing "not built".** A search of one repo can miss earlier work in another; search all of them, history folders included.
+- **Check each version's rules when one branch serves two versions.** A field that is legal in one version can break the other.
+
+## From Drawing on Vellum graduation (2026-12-25)
+- **Search for an old folder in every spelling before you remove it.** Plain name, URL-encoded (`%20`) and relative (`../`) forms, in docs and in command lines. A first search of the plain name missed three kinds of pointer.
+- **Keep the GitHub casing in links.** A repo created in lowercase can come back under a mixed-case name; the lowercase Pages URL answered 404 while the GitHub-cased one answered 200.
+- **A vendored component keeps its licence row when its project leaves.** If its only copy sat in an excluded archive, the row points to where that copy now lives, and it says whether the new repo uses it.
+- **Wait for an animation to settle before a tap in a test.** A fixed 100 ms wait let a test tap a layer still moving after a drag. Wait for the settle time, then tap; a failure that passes when run alone is a timing fault to fix, not a rerun.
+- **Run the full browser suite before calling a graduation checked.** The logic tests passed while one browser test failed.
+- **Cloud sessions reach the GitHub REST API, not GraphQL.** `gh pr create` and GraphQL calls are refused; open a draft with `gh api repos/{owner}/{repo}/pulls -F draft=true`. The Pages settings API is also refused, so check the site with `curl` on a page and a deployed file.
+- **Set the registry's repo column to the GitHub name, then check `app_table_unregistered`** for the app's table prefix.
+- **A requested commit trailer can conflict with a harness rule.** When the owner's trailer names a model and the harness forbids model names in commits, use the generic trailer and say so in the report.
+
+## From the Drawing on Vellum hand-over (2026-12-25)
+- **A review hold on a git command is not cleared by repeating it.** Two identical retries were held in the same session. A fresh session with the repo attached was able to push. Check that each step works alone (a dry-run commit, then the push) before blaming the whole command.
+- **Brief a child session on its branch and its limits.** The child pushed to a side branch and opened a draft pull request in Index that was not asked for. Name the branch, say which repos it may write to, and say that it may not open pull requests.
+- **Do not link a page before it is live.** A draft pull request switched the home page tile to a Pages site that was not yet on. Change the link only after the live check passes, which is step 7 after step 5.
+- **Keep one copy of each source.** The nursery copy, the repo and the old-version archives each drifted once. Before a graduation, decide which copy is the source and what is left out (here, the old versions, which stay in Index history).
+
+## Supabase sign-up (2026-12-25)
+- **A publishable key plus open sign-up means anyone can be "signed in".** When setting up or checking a project, read `/auth/v1/settings` for `disable_signup`, and gate family tables on a role check, not on `authenticated`.
+
+## From planning the Critical Chinese Reader (2026-12-25)
+- **A matching count does not prove a match.** Data derived from a text (timings, alignment, audio) carries a hash of that text. Comparing the number of paragraphs lets an edit inside a paragraph pass. _(Felix Gear Wars Lore)_
+- **Notes on a text need stored ids and the quoted words.** Array positions shift when a paragraph is inserted. Keep the quote, so a note that no longer matches is flagged instead of moved.
+- **Automatic pinyin is a draft.** Tools misread common words (长, 得) with no sign of doubt. List the characters with several readings and have a person confirm them.
+- **Test access rules inside the database, by role.** In a cloud session the proxy can replace the key on a request, so a "public key only" call may succeed and prove nothing.
+- **What is derived from a private text is private too:** a font subset, a word list, a screenshot, a question about one line.
+- **Newest-wins sync needs a clock guard:** stamp an edit as the later of now and the version it changes plus 1 ms, or a device with a fast clock undoes it.
+
+## Long texts in a browser (Critical Chinese Reader, 2026-12-26)
+- localStorage holds only a few million characters for a whole site. Use IndexedDB for long content.
+- `content-visibility: auto` speeds long pages greatly; re-aim after scrolling to a saved place.

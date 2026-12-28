@@ -1,0 +1,26 @@
+@p01 h1
+雨天{a rainy day}
+= A Rainy Day
+@p02 h2
+一条/很/长[cháng]{long}/的/路
+= A Very Long Road
+@p03
+今天/下雨/，/我/走/了/很/长[cháng]{long}/的/路/。
+= It rained today, and I walked a very long way.
+路上/没有/人/，/只[zhǐ]{only}/听得见[tīng de jiàn]{can hear}/雨/的/声音/。
+= There was no one on the road. I could hear only the sound of the rain.
+@p04
+我/想起{call to mind}/小时候/，/奶奶/说/：/“/慢慢/走/，/不要/急/。/”
+= I remembered how, when I was small, my grandmother used to say, "Walk slowly, don't hurry."
+现在/我/长大[zhǎng dà]{grown up}/了/，/才{only then}/明白/她/的/意思[yì si]{what she meant}/。
+= Now that I am grown, I finally understand what she meant.
+@p05 h2
+回家
+= Coming Home
+@p06
+到家/的/时候/，/天/已经/黑/了/。
+= By the time I got home, it was already dark.
+我/得[děi]{have to, must;;得 has three readings: dé, de and děi. Is "must" right here?}/先/把/衣服/晾/好{done properly}/，/再/坐/下来/喝茶/。
+= I had to hang up my clothes first, and only then sit down to tea.
+人生{a person's life}/需要/不断{without stopping}/学习/，/也/需要/慢慢/走/。
+= Life asks us to keep learning, and also to walk slowly.

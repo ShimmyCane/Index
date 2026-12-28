@@ -566,6 +566,7 @@
     }
     if (state.screen === 'lists') { renderLists(main); }
     else if (state.screen === 'done') { renderDone(main); }
+    else if (state.screen === 'calendar') { FP.calview.render(main); }
     else { renderTop(main); }
     var sc = main.querySelector('.screen');
     if (sc) {
@@ -605,7 +606,12 @@
     if (open === undefined) { open = d.hidden; }
     d.hidden = !open;
     g.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) { renderDrawer(); }
+    if (open) {
+      renderDrawer();
+      if (S && S.mode() === 'live') {
+        S.loadNotes().then(refreshDrawer, function () { /* the store reports the error */ });
+      }
+    }
   }
 
   function selectField(label, names, value, fn) {
@@ -701,14 +707,33 @@
     tools.appendChild(out);
     wrap.appendChild(tools);
 
+    if (FP.notes && FP.notes.render) { wrap.appendChild(FP.notes.render()); }
+
     var v = S.version() || {};
     wrap.appendChild(el('div', 'muted section', 'Version ' + (v.version || '?') + (v.build ? ' \u00B7 build ' + v.build : '')));
     d.appendChild(wrap);
   }
 
   /* ---------- start ---------- */
+  /* Where the user is, in words, for a notes-for-improvement entry. "Lists · Work" or "Calendar". */
+  function context() {
+    var names = { top: 'Top of mind', lists: 'Lists', done: 'Done', calendar: 'Calendar' };
+    var label = names[state.screen] || 'Top of mind';
+    if (state.screen === 'lists' && state.listId) {
+      if (state.listId === 'shopping') { label += ' \u00B7 Shopping'; }
+      else if (state.listId === 'none') { label += ' \u00B7 No list'; }
+      else if (S) {
+        var ls = S.lists().filter(function (l) { return l.id === state.listId; });
+        if (ls[0]) { label += ' \u00B7 ' + ls[0].name; }
+      }
+    }
+    return label;
+  }
+  function refreshDrawer() { if (drawerOpen()) { renderDrawer(); } }
+
   function go(screen) {
     if (state.screen === screen && !(screen === 'lists' && state.listId)) { return; }
+    if (screen === 'calendar' && FP.calview) { FP.calview.resetToToday(); }
     state.screen = screen; state.listId = null;
     lsSet('fp.screen', screen);
     render();
@@ -718,7 +743,7 @@
     S = FP.store;
     if (!S) { $('main').textContent = 'The data layer did not load.'; return; }
     var sc = lsGet('fp.screen', 'top');
-    state.screen = (sc === 'lists' || sc === 'done') ? sc : 'top';
+    state.screen = (sc === 'lists' || sc === 'done' || sc === 'calendar') ? sc : 'top';
     state.tab = lsGet('fp.tab', 'mine') === 'partner' ? 'partner' : 'mine';
 
     var nav = $('nav').querySelectorAll('button');
@@ -752,5 +777,5 @@
     });
   }
 
-  FP.app = { start: start, render: render };
+  FP.app = { start: start, render: render, context: context, refreshDrawer: refreshDrawer };
 }());

@@ -22,6 +22,7 @@ This repository is GPL-3.0 (`LICENSE`). Third-party files keep their own licence
 | `04 AI/` | Claude's working folder: `lessons_pool.md` (consolidated lessons), `patterns.md`, preferences, tools notes, per-project `brief.md` + `lessons.md` | Claude |
 | `03 Projects/Index/` | Not a nursery seed: the styles and scripts of the home page (root `index.html`) | Same rule as `index.html` |
 | `.claude/skills/` | Thin wrappers pointing to `02 Refs/Skills/*.md`, so skills run as `/name` | Claude, when a skill is added in 02 |
+| `.claude/agents/` | Helper agents on cheaper models: `repo-scout` (reads repos for the checkup), `lessons-librarian` (files lessons learned) | Claude |
 | `01 Planning/` | Dated check-up reports (`monthly_checkup_<date>.md`) and repo size snapshots (`repo_sizes_*`, `repo_sizes_history.csv`) | Claude, via `/monthly-checkup` |
 
 `readme.md` is human-only. Never edit it.
@@ -59,7 +60,7 @@ This repository is GPL-3.0 (`LICENSE`). Third-party files keep their own licence
 
 Run as `/name`. Each wraps `02 Refs/Skills/<name>.md`, which is the version to edit, except the eight working copies in `04 AI/Skills/` (access_requests, game_controls, monthly_checkup, remix, settings_gear, smoke_test, summarize_code, supabase_setup). Those are edited in `04 AI/Skills/`, and their `02 Refs` files are stubs. See `02 Refs/Skills/index.md`; retired skills are in `02 Refs/Skills/deprecated/index.md`.
 
-`start-project` · `ipad-website` · `pc-website` · `settings-gear` · `game-controls` · `research-topic` · `summarize-code` · `simplify-code` · `smoke-test` · `privacy-check` · `bake-cache` · `supabase-setup` · `access-requests` · `feedback-loop` (with `feedback-notes` to capture and `review-notes-and-update` to process) · `ai-json-loop` · `convo-applet` (answer a convo round on a page) · `ai-consolidate` · `claude-review-project` · `remix` · `graduate-project` · `monthly-checkup` · `tutor-notes` (notes from the tutor for this repo) · `pm-check` (lives in Shimmy Specs)
+`start-project` · `ipad-website` · `pc-website` · `settings-gear` · `game-controls` · `research-topic` · `summarize-code` · `simplify-code` · `smoke-test` · `privacy-check` · `bake-cache` · `supabase-setup` · `access-requests` · `feedback-loop` (with `feedback-notes` to capture and `review-notes-and-update` to process) · `ai-json-loop` · `convo-applet` (answer a convo round on a page) · `ai-consolidate` · `claude-review-project` · `remix` · `graduate-project` · `monthly-checkup` · `tutor-notes` (notes from the tutor for this repo) · `review-tickets` (tickets other programs and sessions left for this repo) · `pm-check` (lives in Shimmy Specs)
 
 Workflow guides (not runnable skills), in `02 Refs/Workflow/`: `new project workflow.md`, `project_track.md` (decision guide), `family_project_track.md`, `architecture_project_track.md`, `database workflow.md` (how a project's database is set up; each project keeps a `database.json` of its tables and intents), `data checks workflow.md` (how data is checked at each entry point).
 

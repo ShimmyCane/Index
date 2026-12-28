@@ -19,3 +19,16 @@
 - **Ask a new tool early whether it works here.** Saving a plugin to the account does not work from a cloud session; it goes as a file with a Save button.
 - **Verify a stale-record claim against the code before a ticket.** Count the sheets or scenarios, open the folder.
 - **Per-person wording stays in the database.** The public page carries only a general set; tailored questions never enter the repo.
+
+## 2026-12-25, privacy clean-up
+- **Ask where the owner wants to keep a thing before removing it.** Copy it to its private home and compare the copies, then clear the public one.
+- **Deleting a file does not remove it from git history.** Rename the old repo, make it private, and publish a clean copy with fresh history under the old name. The owner keeps everything.
+- **Recheck the live state before repeating an old finding.** Another session may have changed it.
+- **Explain git in plain words, one step at a time,** and say first that the owner keeps access.
+- **Sort tickets by who can read them.** A note that locates something personal goes to the private tutor notes; a public issue holds only work that is safe to read.
+
+## 2026-12-25, becoming the caretaker
+- **A ticket nobody can see is not a request.** Tickets were filed in 14 learning repos and none of those repos had a skill that reads them. Check the reading end before writing more.
+- **A checkup that only lists grows.** Items rolled over whole between two runs. Close the old list first and ask for five decisions at most.
+- **Let a script collect and a model judge.** Scanning 14 repos took 21 seconds and no tokens.
+- **Commits show where we worked, not what the family opens.** Do not call a repo "often used" from its history.
