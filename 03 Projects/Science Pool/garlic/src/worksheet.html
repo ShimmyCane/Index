@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=850">
+<title>The Mystery of the Blue-Green Garlic</title>
+<style>
+/*FONTS*/
+:root{--ink:#2b2a33;--paper:#fffdf7;--sage:#d5ead2;--mint:#cdeee3;--peach:#ffe0cc;--coral:#ffb8a8;--vanilla:#fff2c4;--sky:#d3e8fb;--lilac:#e6dcf7;--blue:#8fbdf0;--yellow:#ffe27a;--green:#a8d98a}
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:letter;margin:0}
+body{font-family:Andika,"Comic Sans MS",sans-serif;color:var(--ink);background:#d9d6cf;font-size:15px;line-height:1.42;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:8.5in;height:11in;margin:18px auto;background:var(--paper);padding:.42in .46in .5in;position:relative;overflow:hidden;box-shadow:0 4px 14px #0003;display:flex;flex-direction:column;gap:11px}
+@media print{body{background:none}.page{margin:0;box-shadow:none;break-after:page}.noprint{display:none}}
+.head{display:flex;align-items:center;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:7px}
+.badge{border:3px solid var(--ink);border-radius:14px 8px 14px 8px;padding:2px 12px;font-weight:700;white-space:nowrap;box-shadow:0 3px 0 var(--ink);background:var(--vanilla)}
+h1{font-size:40px;line-height:1.1;text-align:center}
+h2{font-size:23px;line-height:1.15}
+h3{font-size:17px;margin-bottom:3px}
+.box{border:2.5px solid var(--ink);border-radius:16px 10px 16px 10px;padding:9px 13px;background:#fff}
+.sage{background:var(--sage)}.mint{background:var(--mint)}.peach{background:var(--peach)}.vanilla{background:var(--vanilla)}.sky{background:var(--sky)}.lilac{background:var(--lilac)}
+.cols{display:flex;gap:11px}.cols>*{flex:1;min-width:0}
+.line{border-bottom:2px solid #77737f;height:30px}
+.blank{display:inline-block;min-width:110px;border-bottom:2px solid var(--ink)}
+.star{font-weight:700}
+.tick{display:inline-block;width:17px;height:17px;border:2.5px solid var(--ink);border-radius:4px;vertical-align:-3px;margin-right:5px;background:#fff}
+svg{display:block;width:100%;height:auto;font-family:Andika,"Comic Sans MS",sans-serif}
+svg text{fill:var(--ink);font-size:14px}
+svg .b{font-weight:700}
+svg .big{font-size:17px;font-weight:700}
+svg .sm{font-size:12px}
+table{border-collapse:collapse;width:100%;background:#fff}
+td,th{border:2.5px solid var(--ink);padding:5px 8px;text-align:center}
+th{background:var(--vanilla)}
+.foot{position:absolute;left:.46in;right:.46in;bottom:.2in;display:flex;justify-content:space-between;font-size:11px;color:#66626d}
+.grow{flex:1}
+.page>*{flex-shrink:0}
+.print-btn{position:fixed;right:18px;bottom:18px;font:700 18px Andika,sans-serif;padding:14px 22px;border:3px solid var(--ink);border-radius:18px;background:var(--mint);box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+<defs>
+  <pattern id="pBlue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#a9cdf5"/><line x1="0" y1="0" x2="0" y2="8" stroke="#3b73b8" stroke-width="3"/></pattern>
+  <pattern id="pYellow" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#ffe98f"/><circle cx="5" cy="5" r="1.6" fill="#a37b00"/></pattern>
+  <pattern id="pGreen" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#b9e39c"/><path d="M0 5H10M5 0V10" stroke="#4d8a33" stroke-width="1.4"/></pattern>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2b2a33"/></marker>
+  <!-- one garlic clove, 60 x 80 -->
+  <path id="clove" d="M30 2 C33 18 58 30 58 54 C58 72 46 78 30 78 C14 78 2 72 2 54 C2 30 27 18 30 2Z"/>
+  <!-- jar outline, 120 x 160 -->
+  <path id="jar" d="M24 22 H96 V34 Q112 44 112 60 V140 Q112 156 96 156 H24 Q8 156 8 140 V60 Q8 44 24 34 Z"/>
+</defs>
+</svg>
+
+<!-- ============ PAGE 1 ============ -->
+<section class="page">
+  <div style="text-align:center"><span class="badge">🔍 Science Detective Case File No. 1</span></div>
+  <h1>The Mystery of the<br>Blue-Green Garlic</h1>
+  <p style="text-align:center;font-size:17px">Detective: <span class="blank" style="min-width:230px"></span> &nbsp; Date: <span class="blank" style="min-width:130px"></span></p>
+
+  <div class="box sky">
+    <h3>📣 The case</h3>
+    We put <b>white</b> garlic into a jar of vinegar. We waited a couple of days. Some of the garlic turned <b>a little green and a little blue!</b> Nobody added paint. <b>Where did the color come from?</b>
+  </div>
+
+  <svg viewBox="0 0 728 210" role="img" aria-label="Three jars: white garlic on day 0, a little blue on day 2, blue-green on day 4">
+    <g stroke="#2b2a33" stroke-width="3">
+      <g transform="translate(50,0)"><use href="#jar" fill="#fdf3d6"/><rect x="22" y="8" width="76" height="16" rx="5" fill="#ffb8a8"/>
+        <use href="#clove" transform="translate(20,80) scale(.75)" fill="#fff"/><use href="#clove" transform="translate(58,92) scale(.75) rotate(14)" fill="#fff"/></g>
+      <g transform="translate(304,0)"><use href="#jar" fill="#fdf3d6"/><rect x="22" y="8" width="76" height="16" rx="5" fill="#ffb8a8"/>
+        <use href="#clove" transform="translate(20,80) scale(.75)" fill="#fff"/><use href="#clove" transform="translate(58,92) scale(.75) rotate(14)" fill="url(#pBlue)"/></g>
+      <g transform="translate(558,0)"><use href="#jar" fill="#fdf3d6"/><rect x="22" y="8" width="76" height="16" rx="5" fill="#ffb8a8"/>
+        <use href="#clove" transform="translate(20,80) scale(.75)" fill="url(#pGreen)"/><use href="#clove" transform="translate(58,92) scale(.75) rotate(14)" fill="url(#pBlue)"/></g>
+    </g>
+    <path d="M186 90H286" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/><path d="M440 90H540" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/>
+    <g text-anchor="middle"><text class="big" x="110" y="182">Day 0</text><text x="110" y="201">all white</text>
+    <text class="big" x="364" y="182">Day 2</text><text x="364" y="201">hmm… a bit blue (stripes)</text>
+    <text class="big" x="618" y="182">Day 4</text><text x="618" y="201">blue and green (squares)</text></g>
+  </svg>
+
+  <div class="box vanilla">
+    <h3>💭 My first guess (scientists call this a <b>hypothesis</b>: “hi-POTH-uh-sis”)</h3>
+    I think the garlic turns blue-green because …
+    <div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div>
+    <p style="margin-top:6px">It is OK to guess wrong. Good detectives change their minds when they find new clues!</p>
+  </div>
+
+  <div class="box">
+    <h3>🗺️ The clues you will collect. Tick each one when you finish it.</h3>
+    <div class="cols">
+      <div><span class="tick"></span>1. Meet the garlic<br><span class="tick"></span>2. Zoom in really close<br><span class="tick"></span>3. Two things kept apart<br><span class="tick"></span>4. The tiny helper</div>
+      <div><span class="tick"></span>5. What vinegar does<br><span class="tick"></span>6. Building a color<br><span class="tick"></span>7. Why blue and green?<br><span class="tick"></span>🧪 My own experiment</div>
+    </div>
+  </div>
+  <div class="foot"><span>Blue-Green Garlic</span><span>page 1</span></div>
+</section>
+
+<!-- ============ PAGE 2 ============ -->
+<section class="page">
+  <div class="head"><span class="badge">Clue 1</span><h2>Meet the garlic</h2></div>
+  <p>A whole head of garlic is called a <b>bulb</b>. Each little piece inside is a <b>clove</b>. A bulb is like a plant’s <b>lunchbox</b>: it stores food under the ground so a new plant can grow.</p>
+
+  <svg viewBox="0 0 728 300" role="img" aria-label="A garlic bulb and a clove cut in half">
+    <g stroke="#2b2a33" stroke-width="3" fill="#fff">
+      <path d="M180 20 C184 62 300 100 296 180 C293 232 244 250 180 250 C116 250 67 232 64 180 C60 100 176 62 180 20Z" fill="#fbf0ea"/>
+      <path d="M180 46 C140 110 110 170 138 248 M180 46 C222 110 250 170 222 248 M180 46 V250" fill="none"/>
+      <path d="M130 250 Q180 268 230 250" fill="#e7d3ab"/>
+      <path d="M145 259 q-8 20 -18 28 M165 262 q-4 22 -10 32 M190 262 q4 22 12 30 M213 259 q8 18 20 26" fill="none"/>
+      <use href="#clove" transform="translate(430,30) scale(3)" stroke-width="1.1" fill="#fff8e6"/>
+      <path d="M520 100 C536 135 538 180 520 224 C502 180 504 135 520 100Z" fill="url(#pGreen)"/>
+      <rect x="492" y="240" width="56" height="12" rx="6" fill="#e7d3ab"/>
+    </g>
+    <g stroke="#2b2a33" stroke-width="2" fill="none">
+      <path d="M90 105 L44 70 M250 150 L330 130 M190 290 L300 285 M525 150 L630 110 M596 200 L640 205"/>
+    </g>
+    <g class="labels">
+      <rect x="4" y="42" width="112" height="28" fill="#fff" stroke="#2b2a33" stroke-width="2"/><text x="10" y="39" class="sm">A</text>
+      <rect x="332" y="114" width="92" height="28" fill="#fff" stroke="#2b2a33" stroke-width="2"/><text x="334" y="111" class="sm">B</text>
+      <rect x="302" y="270" width="112" height="28" fill="#fff" stroke="#2b2a33" stroke-width="2"/><text x="304" y="267" class="sm">C</text>
+      <rect x="622" y="82" width="104" height="28" fill="#fff" stroke="#2b2a33" stroke-width="2"/><text x="624" y="79" class="sm">D</text>
+      <rect x="640" y="190" width="86" height="28" fill="#fff" stroke="#2b2a33" stroke-width="2"/><text x="642" y="187" class="sm">E</text>
+      <text class="b" x="180" y="14" text-anchor="middle">a bulb</text>
+      <text class="b" x="520" y="20" text-anchor="middle">one clove, cut in half</text>
+    </g>
+  </svg>
+
+  <div class="box mint" style="text-align:center"><b>Word bank:</b> &nbsp; skin (papery coat) &nbsp;•&nbsp; roots &nbsp;•&nbsp; baby sprout &nbsp;•&nbsp; food store &nbsp;•&nbsp; one clove
+    <br><span style="font-size:13px">Write a word in each box A to E.</span></div>
+
+  <div class="cols">
+    <div class="box peach">
+      <h3>🛡️ Garlic has a secret weapon</h3>
+      A plant cannot run away! When a bug or a mouse <b>bites</b> garlic, the garlic makes a strong, stinky smell that says: <i>“Yuck! Go away!”</i><br>
+      That smell uses a yellow element called <b>sulfur</b>. Sulfur is also part of the smell of eggs.<br>
+      <b>Remember sulfur.</b> It is a big clue!
+    </div>
+    <div class="box">
+      <h3>✏️ Draw it</h3>
+      A bug takes a bite of garlic. Draw what happens next.
+      <svg viewBox="0 0 320 180"><rect x="3" y="3" width="314" height="174" rx="14" fill="none" stroke="#2b2a33" stroke-width="2" stroke-dasharray="8 7"/></svg>
+    </div>
+  </div>
+
+  <div class="box sky">
+    <h3>👃 Think about it</h3>
+    Does a garlic clove smell strong while it is still whole, with no cuts? <span class="tick"></span>yes <span class="tick"></span>no
+    <br>I will check by sniffing one! What I noticed: <span class="blank" style="min-width:380px"></span>
+  </div>
+  <div class="foot"><span>Blue-Green Garlic</span><span>page 2</span></div>
+</section>
+
+<!-- ============ PAGE 3 ============ -->
+<section class="page">
+  <div class="head"><span class="badge">Clue 2</span><h2>Zoom in really, really close</h2></div>
+  <p>Pretend you have a magic magnifying glass. Every time you zoom in, you see smaller and smaller parts.</p>
+
+  <svg viewBox="0 0 728 215" role="img" aria-label="Zooming from a clove to cells to one cell to molecules">
+    <g stroke="#2b2a33" stroke-width="3" fill="#fff">
+      <use href="#clove" transform="translate(20,40) scale(1.6)" stroke-width="2" fill="#fff8e6"/>
+      <circle cx="265" cy="100" r="72" fill="#eef7e6"/>
+      <path d="M215 72h42v30h-42z M260 66h46v34h-46z M208 106h36v34h-36z M248 106h44v30h-44z M296 104h32v30h-32z M222 40h50v24h-50z M240 140h48v26h-48z" stroke-width="2"/>
+      <circle cx="455" cy="100" r="72" fill="#eef7e6"/>
+      <rect x="405" y="55" width="100" height="90" rx="16" stroke-width="5"/>
+      <ellipse cx="465" cy="95" rx="30" ry="26" fill="#d3e8fb"/>
+      <circle cx="428" cy="125" r="11" fill="#e6dcf7"/>
+      <circle cx="645" cy="100" r="72" fill="#eef7e6"/>
+      <g stroke-width="2.5"><path d="M615 80L640 70L660 90M640 70L635 45M620 130L648 135L670 118" fill="none"/>
+      <circle cx="615" cy="80" r="11" fill="#fff"/><circle cx="640" cy="70" r="13" fill="url(#pYellow)"/><circle cx="660" cy="90" r="11" fill="#aaa"/><circle cx="635" cy="45" r="9" fill="#fff"/>
+      <circle cx="620" cy="130" r="10" fill="#aaa"/><circle cx="648" cy="135" r="12" fill="#fff"/><circle cx="670" cy="118" r="13" fill="url(#pYellow)"/></g>
+    </g>
+    <path d="M120 100H180" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/><path d="M342 100H372" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/><path d="M532 100H562" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/>
+    <g text-anchor="middle"><text class="big" x="68" y="195">1. clove</text><text class="sm" x="68" y="211">you can hold it</text>
+    <text class="big" x="265" y="195">2. cells</text><text class="sm" x="265" y="211">need a microscope</text>
+    <text class="big" x="455" y="195">3. one cell</text><text class="sm" x="455" y="211">a tiny room</text>
+    <text class="big" x="645" y="195">4. molecules</text><text class="sm" x="645" y="211">tinier than tiny</text></g>
+  </svg>
+
+  <div class="cols">
+    <div class="box sage"><h3>🏠 Cells</h3>All living things are made of <b>cells</b>. A cell is like a tiny <b>room</b> with walls. Garlic has millions and millions of these rooms.</div>
+    <div class="box lilac"><h3>🧱 Molecules</h3>Everything is made of <b>molecules</b> (“MOL-uh-kyools”). They are like tiny <b>LEGO® models</b>. When pieces snap apart or join up, you get something <b>new</b>.</div>
+  </div>
+
+  <div class="box">
+    <h3>A garlic cell, cut open</h3>
+    <svg viewBox="0 0 700 225" role="img" aria-label="A plant cell with wall, skin, watery filling, storage bubble and nucleus">
+      <rect x="180" y="8" width="330" height="208" rx="34" fill="#cfe8bd" stroke="#2b2a33" stroke-width="3"/>
+      <rect x="194" y="22" width="302" height="180" rx="24" fill="#fffbe8" stroke="#2b2a33" stroke-width="2.5" stroke-dasharray="7 4"/>
+      <ellipse cx="390" cy="105" rx="82" ry="66" fill="#d3e8fb" stroke="#2b2a33" stroke-width="3"/>
+      <circle cx="250" cy="155" r="30" fill="#e6dcf7" stroke="#2b2a33" stroke-width="3"/>
+      <g stroke="#2b2a33" stroke-width="2" fill="none"><path d="M182 40H150M197 85H150M250 155L150 160M445 90L540 50M330 180L540 170"/></g>
+      <text class="b" x="0" y="36">wall</text><text class="sm" x="0" y="52">strong outside</text>
+      <text class="b" x="0" y="86">membrane</text><text class="sm" x="0" y="102">a thin, soft “skin”</text>
+      <text class="b" x="0" y="155">nucleus</text><text class="sm" x="0" y="171">the instruction book</text>
+      <text class="b" x="545" y="45">storage bubble</text><text class="sm" x="545" y="61">called a vacuole</text><text class="sm" x="545" y="77">(“VAK-yoo-ole”)</text>
+      <text class="b" x="545" y="168">watery filling</text><text class="sm" x="545" y="184">called cytoplasm</text><text class="sm" x="545" y="200">(“SY-toe-plaz-um”)</text>
+    </svg>
+  </div>
+
+  <div class="box vanilla">
+    <h3>🔢 Detective puzzle</h3>
+    Put these in order from <b>biggest (1)</b> to <b>smallest (4)</b>:
+    <p style="margin-top:6px;text-align:center">____ molecule &nbsp;&nbsp;&nbsp; ____ garlic bulb &nbsp;&nbsp;&nbsp; ____ cell &nbsp;&nbsp;&nbsp; ____ clove</p>
+    <p style="margin-top:6px">A cell is like a <span class="blank"></span> . A molecule is like a <span class="blank"></span> model.</p>
+  </div>
+  <div class="foot"><span>Blue-Green Garlic</span><span>page 3</span></div>
+</section>
+
+<!-- ============ PAGE 4 ============ -->
+<section class="page">
+  <div class="head"><span class="badge">Clue 3</span><h2>Two things kept apart</h2></div>
+  <p>Inside a garlic cell, two important things live in <b>different places</b>. They cannot touch while the “skins” inside the cell are whole.</p>
+
+  <div class="cols">
+    <div class="box sky"><h3>▲ The ingredient: <b>alliin</b></h3>Say “AL-ee-in”. It has <b>sulfur</b> in it. It waits in the <b>watery filling</b>. It has no strong smell.</div>
+    <div class="box peach"><h3>● The helper: <b>alliinase</b></h3>Say “al-LIN-aze”. It waits inside the <b>storage bubble</b>. Words ending in <b>-ase</b> are often helpers.</div>
+  </div>
+
+  <svg viewBox="0 0 728 265" role="img" aria-label="Whole cell keeps triangles and circles apart; a broken cell lets them mix and make allicin">
+    <rect x="10" y="30" width="270" height="200" rx="28" fill="#fffbe8" stroke="#2b2a33" stroke-width="5"/>
+    <circle cx="180" cy="130" r="66" fill="#d3e8fb" stroke="#2b2a33" stroke-width="3"/>
+    <g fill="#ffb8a8" stroke="#2b2a33" stroke-width="2.5"><circle cx="158" cy="108" r="13"/><circle cx="200" cy="124" r="13"/><circle cx="168" cy="155" r="13"/></g>
+    <g fill="url(#pYellow)" stroke="#2b2a33" stroke-width="2.5"><path d="M40 62l14 24h-28z M76 120l14 24h-28z M46 175l14 24h-28z M112 58l14 24h-28z M118 182l14 24h-28z"/></g>
+    <path d="M448 60 Q448 30 480 30 H600 M660 30 H690 Q718 30 718 60 V150 M718 190 V202 Q718 230 690 230 H560 M510 230 H476 Q448 230 448 202 V120" fill="none" stroke="#2b2a33" stroke-width="5"/>
+    <path d="M580 68 Q514 76 516 138 M545 188 Q600 208 640 168" fill="none" stroke="#2b2a33" stroke-width="3" stroke-dasharray="8 8"/>
+    <g fill="#ffb8a8" stroke="#2b2a33" stroke-width="2.5"><circle cx="528" cy="100" r="13"/><circle cx="640" cy="130" r="13"/><circle cx="566" cy="180" r="13"/></g>
+    <g fill="url(#pYellow)" stroke="#2b2a33" stroke-width="2.5"><path d="M528 66l14 24h-28z M664 120l14 24h-28z M578 140l14 24h-28z M620 60l14 24h-28z M486 180l14 24h-28z"/></g>
+    <path d="M295 130H430" stroke="#2b2a33" stroke-width="5" marker-end="url(#arr)"/>
+    <g text-anchor="middle">
+      <text class="big" x="362" y="100">✂️ CUT!</text><text class="sm" x="362" y="115">or squish, or bite</text>
+      <text class="b" x="145" y="254">Whole cell: kept apart, quiet</text>
+      <text class="b" x="583" y="254">Broken cell: they meet!</text>
+      <text class="sm" x="145" y="20">▲ = alliin &nbsp; ● = alliinase</text>
+    </g>
+  </svg>
+
+  <div class="box lilac" style="text-align:center;font-size:17px">
+    ▲ alliin &nbsp; + &nbsp; ● alliinase &nbsp; ➜ &nbsp; 👃 <b>allicin</b> (“AL-ih-sin”) = <b>the strong garlic smell!</b>
+  </div>
+
+  <div class="box">
+    <h3>🧪 Try it now: the sniff test (a grown-up does any cutting)</h3>
+    <table>
+      <tr><th style="width:34%">Clove</th><th>How strong is the smell? Circle the noses.</th></tr>
+      <tr><td>whole</td><td style="font-size:22px">👃 &nbsp; 👃👃 &nbsp; 👃👃👃</td></tr>
+      <tr><td>cut in half</td><td style="font-size:22px">👃 &nbsp; 👃👃 &nbsp; 👃👃👃</td></tr>
+      <tr><td>squished</td><td style="font-size:22px">👃 &nbsp; 👃👃 &nbsp; 👃👃👃</td></tr>
+    </table>
+    <p style="margin-top:6px">The smelliest one was <span class="blank"></span> because more cells were <span class="blank"></span> .</p>
+  </div>
+
+  <div class="box vanilla">
+    <h3>⭐ Super detective challenge</h3>
+    Why is it smart for garlic to keep the two things apart until something bites it?
+    <div class="line"></div><div class="line"></div>
+  </div>
+  <div class="foot"><span>Blue-Green Garlic</span><span>page 4</span></div>
+</section>
+
+<!-- ============ PAGE 5 ============ -->
+<section class="page">
+  <div class="head"><span class="badge">Clue 4</span><h2>The tiny helper: an enzyme</h2></div>
+  <p>Alliinase is an <b>enzyme</b> (“EN-zime”). An enzyme is a helper molecule that makes a change happen <b>much faster</b>. It can snap something apart or stick things together. Then it lets go and does it <b>again and again</b>. It does not get used up!</p>
+
+  <svg viewBox="0 0 728 215" role="img" aria-label="An enzyme holds a molecule, snaps it, and lets go">
+    <g stroke="#2b2a33" stroke-width="3">
+      <path d="M20 90 H65 L85 122 L105 90 H150 V155 Q150 172 133 172 H37 Q20 172 20 155Z" fill="#ffb8a8"/>
+      <path d="M62 20 H108 V46 L85 82 L62 46Z" fill="url(#pYellow)"/>
+      <path d="M300 90 H345 L365 122 L385 90 H430 V155 Q430 172 413 172 H317 Q300 172 300 155Z" fill="#ffb8a8"/>
+      <path d="M342 58 H388 V84 L365 120 L342 84Z" fill="url(#pYellow)"/>
+      <path d="M580 90 H625 L645 122 L665 90 H710 V155 Q710 172 693 172 H597 Q580 172 580 155Z" fill="#ffb8a8"/>
+      <path d="M590 25 H620 V55 L605 75 L590 55Z M672 20 H704 V60 L672 45Z" fill="url(#pYellow)"/>
+    </g>
+    <path d="M180 120H275" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/><path d="M458 120H553" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/>
+    <path d="M336 72 L394 72" stroke="#2b2a33" stroke-width="3" stroke-dasharray="6 5"/>
+    <path d="M636 188 C500 218 220 218 92 188" fill="none" stroke="#2b2a33" stroke-width="3" marker-end="url(#arr)"/>
+    <g text-anchor="middle"><text class="b" x="85" y="148">enzyme</text><text class="b" x="365" y="148">fits like a</text><text class="b" x="365" y="164">puzzle piece</text><text class="b" x="645" y="148">ready again!</text>
+    <text class="sm" x="85" y="13">molecule arrives</text><text class="sm" x="365" y="46">snap!</text><text class="sm" x="645" y="13">two new pieces</text><text class="sm" x="365" y="200">and round again</text></g>
+  </svg>
+
+  <div class="box sky">
+    <h3>🧩 Which piece fits? An enzyme only works on the shape that fits. Circle it.</h3>
+    <svg viewBox="0 0 700 100">
+      <g stroke="#2b2a33" stroke-width="3">
+        <path d="M10 30 H60 V55 Q85 90 110 55 V30 H160 V90 H10Z" fill="#ffb8a8"/>
+        <g fill="url(#pYellow)"><path d="M240 25h50v30h-50z"/><path d="M365 25h50l-25 42z"/><path d="M490 25h50v10q-25 55 -50 0z"/><path d="M615 25h50l-10 20 10 20h-50l10-20z"/></g>
+      </g>
+      <g text-anchor="middle"><text x="265" y="95">A</text><text x="390" y="95">B</text><text x="515" y="95">C</text><text x="640" y="95">D</text><text class="b" x="85" y="18">enzyme</text></g>
+    </svg>
+  </div>
+
+  <div class="cols">
+    <div class="box peach">
+      <h3>🔥 Heat bends the helper</h3>
+      Cooking changes the enzyme’s shape, so the molecule <b>no longer fits</b>.
+      <svg viewBox="0 0 320 102"><g stroke="#2b2a33" stroke-width="3"><path d="M20 20h30l20 30 20-30h30v55H20z" fill="#ffb8a8"/><path d="M200 45q20-30 38-6q18 22 34-10q22 6 24 28q-4 22-40 18q-30 14-56-4z" fill="#ffb8a8"/></g><path d="M135 48H182" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/><text x="160" y="35" text-anchor="middle">🔥</text><text class="sm" x="70" y="98" text-anchor="middle">raw: works</text><text class="sm" x="255" y="98" text-anchor="middle">cooked: stops</text></svg>
+      So will cooked garlic turn blue? <span class="tick"></span>yes <span class="tick"></span>no
+    </div>
+    <div class="box sage">
+      <h3>🍞 You have enzymes too!</h3>
+      Your spit has an enzyme that snaps starch into sugar.<br>
+      <b>Try it:</b> chew a plain cracker for a long time, without swallowing right away. How does the taste change?
+      <div class="line"></div>
+    </div>
+  </div>
+
+  <div class="box vanilla">
+    <h3>⭐ Math challenge</h3>
+    Pretend one enzyme can snap <b>10</b> molecules every second.<br>
+    In 6 seconds it snaps <span class="blank" style="min-width:80px"></span> . &nbsp; In 1 minute it snaps <span class="blank" style="min-width:80px"></span> .<br>
+    How about 3 enzymes working for 1 minute? <span class="blank" style="min-width:80px"></span>
+  </div>
+  <div class="foot"><span>Blue-Green Garlic</span><span>page 5</span></div>
+</section>
+
+<!-- ============ PAGE 6 ============ -->
+<section class="page">
+  <div class="head"><span class="badge">Clue 5</span><h2>What does vinegar do?</h2></div>
+  <p>Vinegar is mostly <b>water</b>, with a little bit of <b>acetic acid</b> (“uh-SEE-tik”). An <b>acid</b> is a kind of substance that often tastes <b>sour</b>, like lemon juice.</p>
+
+  <div class="box">
+    <h3>What is in vinegar? Count the squares.</h3>
+    <svg viewBox="0 0 700 74">
+      <g stroke="#2b2a33" stroke-width="2.5" fill="#d3e8fb"><path d="M10 6h32v30H10zM44 6h32v30H44zM78 6h32v30H78zM112 6h32v30h-32zM146 6h32v30h-32zM180 6h32v30h-32zM214 6h32v30h-32zM248 6h32v30h-32zM282 6h32v30h-32zM316 6h32v30h-32zM350 6h32v30h-32zM384 6h32v30h-32zM418 6h32v30h-32zM452 6h32v30h-32zM486 6h32v30h-32zM520 6h32v30h-32zM554 6h32v30h-32zM588 6h32v30h-32zM622 6h32v30h-32z"/><path d="M656 6h32v30h-32z" fill="url(#pYellow)"/></g>
+      <text x="10" y="62">Plain squares = water. The dotted square = acid. Out of 20 squares, ______ are water and ______ is acid.</text>
+    </svg>
+  </div>
+
+  <div class="box">
+    <h3>📏 The sour ruler (scientists call it <b>pH</b>: say “P, H”)</h3>
+    <svg viewBox="0 0 700 140">
+      <defs><linearGradient id="ph"><stop offset="0" stop-color="#ff9b8a"/><stop offset=".5" stop-color="#c9ecac"/><stop offset="1" stop-color="#b9a6ee"/></linearGradient></defs>
+      <rect x="20" y="52" width="660" height="30" rx="8" fill="url(#ph)" stroke="#2b2a33" stroke-width="3"/>
+      <g stroke="#2b2a33" stroke-width="2"><path d="M20 82v8M67 82v8M114 82v8M161 82v8M209 82v8M256 82v8M303 82v8M350 82v8M397 82v8M444 82v8M491 82v8M539 82v8M586 82v8M633 82v8M680 82v8"/></g>
+      <g text-anchor="middle" class="sm"><text x="20" y="106">0</text><text x="67" y="106">1</text><text x="114" y="106">2</text><text x="161" y="106">3</text><text x="209" y="106">4</text><text x="256" y="106">5</text><text x="303" y="106">6</text><text x="350" y="106">7</text><text x="397" y="106">8</text><text x="444" y="106">9</text><text x="491" y="106">10</text><text x="539" y="106">11</text><text x="586" y="106">12</text><text x="633" y="106">13</text><text x="680" y="106">14</text></g>
+      <path d="M137 52V36 M350 52V36 M491 52V36" stroke="#2b2a33" stroke-width="2.5"/>
+      <g text-anchor="middle"><text class="b" x="137" y="28">🍋 vinegar, lemon</text><text class="b" x="350" y="28">💧 water</text><text class="b" x="491" y="28">🧼 soap</text>
+      <text class="b" x="100" y="133">⬅ more acid</text><text class="b" x="350" y="133">in the middle</text><text class="b" x="590" y="133">more basic ➡</text></g>
+    </svg>
+    <p>Vinegar’s number is about <span class="blank" style="min-width:60px"></span> . Water’s number is <span class="blank" style="min-width:60px"></span> . Which is more acid? <span class="blank"></span></p>
+  </div>
+
+  <div class="box sage">
+    <h3>🚪 Vinegar makes the cell “skins” leaky</h3>
+    <svg viewBox="0 0 700 190">
+      <g fill="#fffbe8" stroke="#2b2a33" stroke-width="3"><rect x="20" y="10" width="220" height="140" rx="24"/><rect x="460" y="10" width="220" height="140" rx="24"/></g>
+      <circle cx="160" cy="80" r="46" fill="#d3e8fb" stroke="#2b2a33" stroke-width="3"/>
+      <circle cx="600" cy="80" r="46" fill="#d3e8fb" stroke="#2b2a33" stroke-width="3" stroke-dasharray="14 11"/>
+      <g fill="#ffb8a8" stroke="#2b2a33" stroke-width="2"><circle cx="150" cy="65" r="10"/><circle cx="178" cy="92" r="10"/><circle cx="145" cy="100" r="10"/><circle cx="535" cy="55" r="10"/><circle cx="595" cy="95" r="10"/><circle cx="520" cy="110" r="10"/></g>
+      <g fill="url(#pYellow)" stroke="#2b2a33" stroke-width="2"><path d="M55 30l11 19H44z M70 100l11 19H59z M210 115l11 19h-22z M505 70l11 19h-22z M585 55l11 19h-22z M650 108l11 19h-22z"/></g>
+      <path d="M260 92H435" stroke="#2b2a33" stroke-width="5" marker-end="url(#arr)"/>
+      <g text-anchor="middle"><text class="b" x="348" y="55">vinegar soaks in</text><text class="sm" x="348" y="70">slowly, over hours and days</text>
+      <text class="b" x="130" y="175">skins whole: apart</text><text class="b" x="570" y="175">skins leaky: they mix!</text></g>
+    </svg>
+    <p><b>So vinegar is not paint.</b> It opens the “doors” so things that were apart can meet.</p>
+  </div>
+
+  <div class="box vanilla">
+    <h3>✏️ Explain it to a grown-up, then write it</h3>
+    Cutting garlic and soaking it in vinegar are alike because both …
+    <div class="line"></div><div class="line"></div>
+  </div>
+  <div class="foot"><span>Blue-Green Garlic</span><span>page 6</span></div>
+</section>
+
+<!-- ============ PAGE 7 ============ -->
+<section class="page">
+  <div class="head"><span class="badge">Clue 6</span><h2>Building a color, piece by piece</h2></div>
+  <p>Garlic has a <b>second</b> sulfur ingredient, a cousin of alliin called <b>isoalliin</b> (“EYE-so-AL-ee-in”). <b>This one is the color starter.</b> Garlic also has <b>amino acids</b> (“uh-MEE-no”), the little blocks that proteins are built from. Follow the steps!</p>
+
+  <svg viewBox="0 0 728 520" role="img" aria-label="Five steps from vinegar to blue-green color">
+    <g stroke="#2b2a33" stroke-width="3">
+      <rect x="4" y="4" width="720" height="84" rx="16" fill="#eef7fd"/>
+      <rect x="4" y="112" width="720" height="84" rx="16" fill="#fffbe8"/>
+      <rect x="4" y="220" width="720" height="84" rx="16" fill="#fdeee4"/>
+      <rect x="4" y="328" width="720" height="84" rx="16" fill="#f1ebfb"/>
+      <rect x="4" y="436" width="720" height="80" rx="16" fill="#eef7e6"/>
+    </g>
+    <path d="M364 89V108" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/><path d="M364 197V216" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/><path d="M364 305V324" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/><path d="M364 413V432" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/>
+    <g fill="#fff" stroke="#2b2a33" stroke-width="3"><circle cx="34" cy="46" r="18"/><circle cx="34" cy="154" r="18"/><circle cx="34" cy="262" r="18"/><circle cx="34" cy="370" r="18"/><circle cx="34" cy="476" r="18"/></g>
+    <g class="big" text-anchor="middle"><text class="big" x="34" y="52">1</text><text class="big" x="34" y="160">2</text><text class="big" x="34" y="268">3</text><text class="big" x="34" y="376">4</text><text class="big" x="34" y="482">5</text></g>
+
+    <text class="big" x="66" y="40">Vinegar makes skins leaky.</text><text x="66" y="62">The ingredients can reach the enzyme.</text>
+    <g stroke="#2b2a33" stroke-width="3" fill="#d3e8fb"><circle cx="630" cy="46" r="30" stroke-dasharray="10 8"/></g><text x="555" y="52">🫙 ➜</text>
+
+    <text class="big" x="66" y="148">The enzyme snaps isoalliin.</text><text x="66" y="170">Out comes a “color starter” piece.</text>
+    <g stroke="#2b2a33" stroke-width="3"><path d="M500 135h26l12 20 12-20h26v44h-76z" fill="#ffb8a8"/><path d="M610 140l18 30h-36z" fill="url(#pYellow)"/><path d="M660 145h40v22h-40z" fill="#ddd"/></g><text x="636" y="161">➜</text>
+
+    <text class="big" x="66" y="256">Starter + amino acid = a ring.</text><text x="66" y="278">A ring with 5 corners, called a <tspan class="b">pyrrole</tspan> (“PEER-ole”).</text>
+    <g stroke="#2b2a33" stroke-width="3"><path d="M500 248h40v24h-40z" fill="#ddd"/><rect x="575" y="246" width="28" height="28" rx="6" fill="#cdeee3"/><path d="M670 238l24 17-9 28h-30l-9-28z" fill="#fff"/></g><text class="big" x="551" y="268">+</text><text class="big" x="618" y="268">➜</text>
+
+    <text class="big" x="66" y="364">Rings link together, with help from allicin.</text><text x="66" y="386">Linked rings can soak up light. Now they have color!</text>
+    <g stroke="#2b2a33" stroke-width="3"><g fill="url(#pBlue)"><path d="M500 350l20 14-7 23h-26l-7-23z"/><path d="M552 350l20 14-7 23h-26l-7-23z"/></g><path d="M521 366h11" /><g fill="url(#pYellow)"><path d="M630 350l20 14-7 23h-26l-7-23z"/><path d="M682 350l20 14-7 23h-26l-7-23z"/></g><path d="M651 366h11"/></g>
+    <g text-anchor="middle" class="sm"><text class="sm" x="526" y="404">blue kind</text><text class="sm" x="656" y="404">yellow kind</text></g>
+
+    <text class="big" x="66" y="470">Many colored molecules pile up.</text><text x="66" y="494">After a day or more, your eyes can see them!</text>
+    <g stroke="#2b2a33" stroke-width="3"><use href="#clove" transform="translate(520,444) scale(.8)" fill="url(#pBlue)"/><use href="#clove" transform="translate(590,444) scale(.8)" fill="url(#pGreen)"/></g>
+  </svg>
+
+  <div class="box vanilla">
+    <h3>🔀 These steps got mixed up! Number them 1 to 4.</h3>
+    <div class="cols">
+      <div>____ Rings link up and make color.<br>____ Vinegar makes the skins leaky.</div>
+      <div>____ Starter joins an amino acid to make a ring.<br>____ The enzyme snaps isoalliin.</div>
+    </div>
+  </div>
+  <p style="font-size:13px">🔬 <b>Real science note:</b> this is a simpler picture of a long, tricky set of changes. Scientists are still studying some of the details!</p>
+  <div class="foot"><span>Blue-Green Garlic</span><span>page 7</span></div>
+</section>
+
+<!-- ============ PAGE 8 ============ -->
+<section class="page">
+  <div class="head"><span class="badge">Clue 7</span><h2>Why blue <i>and</i> green?</h2></div>
+  <p>A <b>pigment</b> is something that has color. Garlic can make <b>several</b> pigments: some <b>blue</b> ones and some <b>yellow</b> ones. You already know what blue and yellow do when they mix!</p>
+
+  <div class="cols">
+    <div class="box">
+      <h3>Color it! Blue, yellow, and what is in the middle?</h3>
+      <svg viewBox="0 0 340 185">
+        <g fill="none" stroke="#2b2a33" stroke-width="3"><circle cx="125" cy="90" r="80"/><circle cx="215" cy="90" r="80"/></g>
+        <g text-anchor="middle"><text class="b" x="88" y="95">BLUE</text><text class="b" x="252" y="95">YELLOW</text><text class="b" x="170" y="95">?</text></g>
+      </svg>
+      Blue + yellow = <span class="blank"></span>
+    </div>
+    <div class="box sky">
+      <h3>🌈 How we see color</h3>
+      White light holds all the colors. A pigment <b>soaks up</b> some colors. The color that <b>bounces</b> to your eye is the one you see.
+      <svg viewBox="0 0 340 110">
+        <text x="20" y="30" style="font-size:24px">☀️</text><text x="285" y="30" style="font-size:24px">👁️</text>
+        <use href="#clove" transform="translate(140,30) scale(1)" fill="url(#pBlue)" stroke="#2b2a33" stroke-width="2.5"/>
+        <path d="M55 30L135 70" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/>
+        <path d="M205 65L275 30" stroke="#3b73b8" stroke-width="4" marker-end="url(#arr)"/>
+        <g class="sm"><text class="sm" x="10" y="80">all colors in</text><text class="sm" x="222" y="85">blue bounces out</text></g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="box sage">
+    <h3>🤔 Why does only <i>some</i> garlic change?</h3>
+    <svg viewBox="0 0 700 150">
+      <g stroke="#2b2a33" stroke-width="3"><use href="#clove" transform="translate(70,15)" fill="#fff"/><rect x="315" y="12" width="70" height="90" rx="10" fill="#d3e8fb"/><path d="M315 45h70"/><use href="#clove" transform="translate(570,15)" fill="url(#pGreen)"/></g>
+      <path d="M160 58H285" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/><path d="M415 58H540" stroke="#2b2a33" stroke-width="4" marker-end="url(#arr)"/>
+      <g text-anchor="middle"><text class="b" x="100" y="120">fresh from the farm</text><text class="sm" x="100" y="138">only a little color starter</text>
+      <text class="b" x="350" y="120">rests somewhere cold</text><text class="sm" x="350" y="138">for weeks, getting ready to sprout</text>
+      <text class="b" x="600" y="120">more color starter</text><text class="sm" x="600" y="138">turns blue-green more easily</text>
+      <text x="350" y="75" style="font-size:22px">❄️</text></g>
+    </svg>
+  </div>
+
+  <div class="box">
+    <h3>🕵️ True clue or false clue? Tick one box.</h3>
+    <table>
+      <tr><th style="width:74%">The clue says…</th><th>true</th><th>false</th></tr>
+      <tr><td style="text-align:left">Someone painted the garlic.</td><td></td><td></td></tr>
+      <tr><td style="text-align:left">The color is made by molecules that came from inside the garlic.</td><td></td><td></td></tr>
+      <tr><td style="text-align:left">This green is the same stuff that makes leaves green (chlorophyll).</td><td></td><td></td></tr>
+      <tr><td style="text-align:left">Fuzzy green spots on the outside are the same thing as this color.</td><td></td><td></td></tr>
+      <tr><td style="text-align:left">A clove that rested in the cold may turn color more easily.</td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="box peach">
+    <h3>✅ Is it safe to eat?</h3>
+    The blue-green color from this kind of change is <b>harmless</b>. But <b>fuzzy</b>, <b>slimy</b> or <b>bad-smelling</b> garlic is a different thing: that can be <b>mold</b> or germs. Do not eat it. When you are not sure, ask a grown-up.
+  </div>
+  <div class="foot"><span>Blue-Green Garlic</span><span>page 8</span></div>
+</section>
+
+<!-- ============ PAGE 9 ============ -->
+<section class="page">
+  <div class="head"><span class="badge">🧪 Lab</span><h2>My own experiment: three jars</h2></div>
+  <div class="cols">
+    <div class="box sage">
+      <h3>You need</h3>
+      3 small clean glass jars with lids<br>3 peeled cloves from the <b>same</b> bulb<br>white vinegar, labels, a pencil<br><b>a grown-up</b> for cutting and cooking
+    </div>
+    <div class="box peach">
+      <h3>⚠️ Safety</h3>
+      Only a grown-up uses the knife and stove.<br>Do not rub your eyes; wash your hands.<br>These jars are for <b>looking, not eating</b>. Throw the garlic away at the end.
+    </div>
+  </div>
+
+  <svg style="width:88%;margin:0 auto" viewBox="0 0 728 205" role="img" aria-label="Jar A whole clove, jar B cut clove, jar C boiled then cut clove">
+    <g stroke="#2b2a33" stroke-width="3">
+      <g transform="translate(62,0)"><use href="#jar" fill="#fdf3d6"/><rect x="22" y="8" width="76" height="16" rx="5" fill="#ffb8a8"/><use href="#clove" transform="translate(36,70) scale(.8)" fill="#fff"/></g>
+      <g transform="translate(304,0)"><use href="#jar" fill="#fdf3d6"/><rect x="22" y="8" width="76" height="16" rx="5" fill="#ffb8a8"/><use href="#clove" transform="translate(24,70) scale(.8)" fill="#fff"/><path d="M48 68V140" stroke-dasharray="6 5"/></g>
+      <g transform="translate(546,0)"><use href="#jar" fill="#fdf3d6"/><rect x="22" y="8" width="76" height="16" rx="5" fill="#ffb8a8"/><use href="#clove" transform="translate(24,70) scale(.8)" fill="#fff"/><path d="M48 68V140" stroke-dasharray="6 5"/><text x="60" y="55" text-anchor="middle" style="font-size:22px;stroke:none">🔥</text></g>
+    </g>
+    <g text-anchor="middle"><text class="big" x="122" y="180">Jar A</text><text x="122" y="199">whole, raw</text>
+    <text class="big" x="364" y="180">Jar B</text><text x="364" y="199">cut in half, raw</text>
+    <text class="big" x="606" y="180">Jar C</text><text x="606" y="199">boiled 5 minutes, cooled, cut</text></g>
+  </svg>
+
+  <div class="box sky">
+    <h3>⚖️ A fair test: change only <b>one</b> thing at a time</h3>
+    A and B are different because of <span class="blank" style="min-width:150px"></span> . &nbsp; B and C are different because of <span class="blank" style="min-width:150px"></span> .<br>
+    Name two things that must stay the <b>same</b> for all jars: <span class="blank" style="min-width:150px"></span> and <span class="blank" style="min-width:150px"></span>
+  </div>
+
+  <div class="box vanilla">
+    <h3>🔮 My prediction</h3>
+    I think jar ______ will turn the most blue-green, because <span class="blank" style="min-width:350px"></span>
+  </div>
+
+  <div class="box">
+    <h3>📓 My lab notebook. Draw or write the color each day. Keep the jars in the same spot.</h3>
+    <table>
+      <tr><th style="width:19%">Day</th><th style="width:27%">Jar A</th><th style="width:27%">Jar B</th><th style="width:27%">Jar C</th></tr>
+      <tr style="height:38px"><td>Start</td><td></td><td></td><td></td></tr>
+      <tr style="height:38px"><td>Day 1</td><td></td><td></td><td></td></tr>
+      <tr style="height:38px"><td>Day 2</td><td></td><td></td><td></td></tr>
+      <tr style="height:38px"><td>Day 4</td><td></td><td></td><td></td></tr>
+      <tr style="height:38px"><td>Day 7</td><td></td><td></td><td></td></tr>
+    </table>
+    <p style="margin-top:5px;font-size:13px">No color? That is a real result too! Write it down. Fresh garlic may stay white.</p>
+  </div>
+  <div class="foot"><span>Blue-Green Garlic</span><span>page 9</span></div>
+</section>
+
+<!-- ============ PAGE 10 ============ -->
+<section class="page">
+  <div class="head"><span class="badge">🏆 Case closed</span><h2>Solve the mystery</h2></div>
+
+  <div class="box sage">
+    <h3>Fill in the story. Words: <i>vinegar · enzyme · cells · rings · blue · green · sulfur</i></h3>
+    <p style="font-size:17px;line-height:2.15">
+    Garlic is made of tiny rooms called <span class="blank"></span> . The <span class="blank"></span> makes the skins inside them leaky. Now an <span class="blank"></span> can reach an ingredient that has <span class="blank"></span> in it. The new pieces join amino acids to make <span class="blank"></span> . Linked together, they make <span class="blank"></span> and yellow colors. Together those can look <span class="blank"></span> !</p>
+  </div>
+
+  <div class="box">
+    <h3>🎬 Draw your own comic of what happened inside the jar</h3>
+    <svg viewBox="0 0 700 160">
+      <g fill="none" stroke="#2b2a33" stroke-width="2.5"><rect x="4" y="4" width="220" height="126" rx="12"/><rect x="240" y="4" width="220" height="126" rx="12"/><rect x="476" y="4" width="220" height="126" rx="12"/></g>
+      <g text-anchor="middle"><text x="114" y="152">1. apart</text><text x="350" y="152">2. they meet</text><text x="586" y="152">3. color!</text></g>
+    </svg>
+  </div>
+
+  <div class="box lilac">
+    <h3>💭 Look back at your first guess on page 1</h3>
+    What did you think then? What do you think now?
+    <div class="line"></div><div class="line"></div>
+  </div>
+
+  <div class="cols">
+    <div class="box peach">
+      <h3>🏮 Laba garlic 腊八蒜 (“LAH-bah swan”)</h3>
+      In northern China, people put garlic into vinegar on <b>Laba</b>, the 8th day of the 12th lunar month (<b>January 15 in 2027</b>). By the Lunar New Year it can be <b>jade green</b>, and they eat it with dumplings. They turn the color on <b>on purpose</b>!
+    </div>
+    <div class="box vanilla">
+      <h3>⭐ Next mysteries to solve</h3>
+      <span class="tick"></span>Why do onions make us cry?<br>
+      <span class="tick"></span>Why does a cut apple turn brown?<br>
+      <span class="tick"></span>Why does red cabbage change color in vinegar?<br>
+      My own question:
+      <div class="line"></div>
+    </div>
+  </div>
+
+  <div class="box sky" style="text-align:center;font-size:17px">🔍 <b>Official Garlic Detective:</b> <span class="blank" style="min-width:260px"></span></div>
+  <div class="foot"><span>Blue-Green Garlic</span><span>page 10</span></div>
+</section>
+
+<button class="print-btn noprint" onclick="window.print()">🖨️ Print</button>
+</body>
+</html>
