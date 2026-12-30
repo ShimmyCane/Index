@@ -1,5 +1,6 @@
 // Build a worksheet: put the fonts inside the HTML, then print it to a Letter PDF.
 // Run from anywhere:  node "03 Projects/Science Pool/tools/build.js" garlic
+// A second page in the same topic:  ... build.js garlic plan   (src/plan.html)
 // Needs Playwright with Chromium.
 const fs = require('fs');
 const path = require('path');
@@ -7,13 +8,14 @@ const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
 const topic = process.argv[2] || 'garlic';
+const name = process.argv[3] || 'worksheet';
 const dir = path.join(root, topic);
 
 const face = w => `@font-face{font-family:Andika;font-weight:${w};src:url(data:font/woff2;base64,${
   fs.readFileSync(path.join(root, 'fonts', `andika-latin-${w}-normal.woff2`)).toString('base64')}) format('woff2')}`;
 
-const out = path.join(dir, `${topic}_worksheet.html`);
-fs.writeFileSync(out, fs.readFileSync(path.join(dir, 'src', 'worksheet.html'), 'utf8')
+const out = path.join(dir, `${topic}_${name}.html`);
+fs.writeFileSync(out, fs.readFileSync(path.join(dir, 'src', `${name}.html`), 'utf8')
   .replace('/*FONTS*/', () => face(400) + face(700)));
 
 (async () => {
@@ -31,7 +33,7 @@ fs.writeFileSync(out, fs.readFileSync(path.join(dir, 'src', 'worksheet.html'), '
     return Math.round(foot - Math.max(...kids.map(c => c.getBoundingClientRect().top + c.scrollHeight || c.getBoundingClientRect().bottom)));
   }));
   console.log('room left per page (px):', room.join(' '));
-  await page.pdf({ path: path.join(dir, `${topic}_worksheet.pdf`), preferCSSPageSize: true, printBackground: true });
+  await page.pdf({ path: path.join(dir, `${topic}_${name}.pdf`), preferCSSPageSize: true, printBackground: true });
   await browser.close();
   if (errors.length) { console.error(errors); process.exit(1); }
 })();

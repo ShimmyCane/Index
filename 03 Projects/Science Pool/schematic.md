@@ -22,5 +22,8 @@ Status: MVP
 |---|---|---|
 | `garlic/` | Why does garlic in vinegar turn blue-green? | 10 |
 
+## Unit method (from 2026-12-30)
+Plan before pages: concept targets, one hands-on experiment per target, then the order that links them (`<topic>/src/plan.html`, built with `build.js <topic> plan`). Each station runs guess, do, see, say it their way, then the science word. Feedback on the first worksheet: diagrams liked, content still too abstract. The worksheet is rebuilt as a lab notebook after the plan is agreed.
+
 ## Ideas for next
 Why onions make us cry; why a cut apple browns; red cabbage in vinegar.
