@@ -6,6 +6,9 @@ Purpose: Turn a "why does that happen?" question from the kitchen or garden into
 
 Status: MVP
 
+## Where it is
+`index.html` here is the project page; the home page Nursery list links to it.
+
 ## Each topic
 `<topic>/src/worksheet.html` is the source. The build makes `<topic>_worksheet.html` (colour, fonts inside, for iPad) and `<topic>_worksheet.pdf`. `answers.html` is the grown-up key, with sources and how sure each claim is.
 

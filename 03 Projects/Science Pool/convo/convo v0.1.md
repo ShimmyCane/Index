@@ -20,4 +20,4 @@ The first worksheet (`garlic/`) is built. Answer under each question, in any wor
 
 5. **Home page.** Add a Science Pool tile to the home page?
 
-   >
+   > Yes (asked in chat 2026-12-30). Added.
