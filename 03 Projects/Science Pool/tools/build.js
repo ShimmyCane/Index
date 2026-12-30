@@ -16,7 +16,8 @@ const face = w => `@font-face{font-family:Andika;font-weight:${w};src:url(data:f
 
 const out = path.join(dir, `${topic}_${name}.html`);
 fs.writeFileSync(out, fs.readFileSync(path.join(dir, 'src', `${name}.html`), 'utf8')
-  .replace('/*FONTS*/', () => face(400) + face(700)));
+  .replace('/*FONTS*/', () => face(400) + face(700))
+  .replace('</body>', '<a class="noprint" href="../index.html" style="position:fixed;left:14px;bottom:14px;font:700 18px Andika,sans-serif;padding:12px 18px;border:3px solid #2b2a33;border-radius:16px;background:#fff2c4;box-shadow:0 4px 0 #2b2a33;color:#2b2a33;text-decoration:none">&larr; Science Pool</a>\n</body>'));
 
 (async () => {
   const browser = await chromium.launch();
