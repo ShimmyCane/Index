@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{--ink:#3b3350;--paper:#fdf8e6;--sage:#cfe8cf;--peach:#ffd9c2;--mint:#c4ecd9;--sun:#ffe9a8;--sky:#d3e8fb}
+:root{--ink:#3b3350;--paper:#fff7ea;--sage:#cfe8cf;--peach:#ffd9c2;--mint:#c4ecd9;--sun:#ffe9a8;--sky:#d3e8fb}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-rounded,"Quicksand","PingFang SC","Noto Sans SC",sans-serif;font-size:18px}
 main{max-width:760px;margin:0 auto;padding:16px 14px 110px;text-align:center}
 h1{font-size:30px;margin:8px 0}h2{font-size:20px;margin:8px 0}

@@ -5,3 +5,4 @@
 | 2026.12.28 | Voronoi `#fffaf0` (was `#fffdfa`) | New default Voronoi style: projects opened more on this device grow. Hearts hidden until turned on in ⚙️. |
 | 2026.12.28b | Voronoi `#fff9ee` (was `#fffaf0`) | Colores Azules moved from Nursery to Architecture and now opens its own site. |
 | 2026.12.30 | Voronoi `#fff8ec` (was `#fff9ee`) | Science Pool tile added to the Nursery. |
+| 2026.12.31 | Voronoi `#fff7ea` (was `#fff8ec`) | Chinese Check tile added to the Nursery. |

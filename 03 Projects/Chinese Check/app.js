@@ -220,7 +220,7 @@
 
   // ---- results ----
   function report() {
-    return ['Chinese check v0.3.0'].concat(SKILLS.map((s) => {
+    return ['Chinese check v0.3.1'].concat(SKILLS.map((s) => {
       const d = save.done[s.id];
       return d ? `${s.en}: stage ${d.level} of 5 (started at ${d.start}, ${d.date}). Missed: ${d.missed.join(', ') || 'none'}` : `${s.en}: not done`;
     })).join('\n');
