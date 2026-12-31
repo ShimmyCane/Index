@@ -6,3 +6,4 @@
 | 2026.12.28b | Voronoi `#fff9ee` (was `#fffaf0`) | Colores Azules moved from Nursery to Architecture and now opens its own site. |
 | 2026.12.30 | Voronoi `#fff8ec` (was `#fff9ee`) | Science Pool tile added to the Nursery. |
 | 2026.12.31 | Voronoi `#fff7ea` (was `#fff8ec`) | Chinese Check tile added to the Nursery. |
+| 2026.12.32 | Voronoi `#fff6e8` (was `#fff7ea`) | Chinese Check tile moved from the Nursery to sit beside Chinese Character Strokes; it opens the new page there. |

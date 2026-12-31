@@ -1,6 +1,6 @@
 # Chinese curriculum: stages for a young learner
 
-A draft (2026-12-31) to be reviewed by a Chinese teacher. It matches the stages of the check in `../../Chinese Check/`. Who is at which stage is private: it goes in the family database, never here.
+A draft (2026-12-31) to be reviewed by a Chinese teacher. It matches the stages of the check in [中文小测](https://shimmycane.github.io/Chinese-Character-Strokes/check.html). Who is at which stage is private: it goes in the family database, never here.
 
 ## Placing a learner
 1. Run the check. Each of 听 说 读 写 gets its own stage; they often differ.

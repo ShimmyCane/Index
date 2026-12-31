@@ -3,7 +3,7 @@
 A draft framework (2026-12-31). The aim is a next step, not a score. Who sounds like what is private and stays out of this folder.
 
 ## Collect
-The Talk tasks in `../../Chinese Check/`: chat, say it again, picture story, retell, you teach. About ten minutes; split over days. Repeat the same tasks every eight weeks.
+The Talk tasks in [中文小测](https://shimmycane.github.io/Chinese-Character-Strokes/check.html): chat, say it again, picture story, retell, you teach. About ten minutes; split over days. Repeat the same tasks every eight weeks.
 
 A whole lesson can be recorded too: see `lesson_loop.md`.
 
