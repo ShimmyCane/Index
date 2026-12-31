@@ -19,7 +19,7 @@ Move up a layer only on evidence. A big set at layer 3 is still layer 3.
 | Territory | Where | Layer | Demand | Supply | Next |
 |---|---|---|---|---|---|
 | Writing Chinese characters | Chinese-Character-Strokes: 334 sheets | 3 | guess: strong | layout and print are reliable; stroke names and word choice need a person; the reading voice is not Mandarin | hear from a child before adding more |
-| Drawing | Learning-to-Draw: 80 sheets, all archived | 3 | unknown | checks on margins and print work; whether a picture is good needs an eye | approve five |
+| Drawing | Learning-to-Draw: 80 sheets, all retired or archived | 3 | unknown | checks on margins and print work; whether a picture is good needs an eye | approve five |
 | Contest maths and logic | Learning-Kangaroo | 3 | guess: strong | questions come easily, but some were wrong or flagged; languages need a native speaker | results by skill |
 | Quizzes and knowledge maps | Test-Bank | 3 | seen: added to on 2026-12-25 | keeping questions apart from the topic map works | results by topic |
 | A map of school maths | Mind-Palace, `mansion/`: 6 live, 19 stubs | 1 to 2 | guess | the map draws itself; how near topics are is judgement | division, then fractions |
@@ -36,6 +36,10 @@ Move up a layer only on evidence. A big set at layer 3 is still layer 3.
 ## Feedback from paper
 
 Jimmy has been reviewing sheets by hand and will photograph them for review (2026-12-26). The photos stay out of every repo: they can show a name, handwriting or a score. What we learn goes here in general words: what was finished, skipped, misread or enjoyed, by sheet code only.
+
+## 2026-12-31
+
+No territory moved up a layer: there is no new record of what a child thought of a sheet. Counted again: Learning-Kangaroo has 210 worksheets.
 
 ## Research to look for
 

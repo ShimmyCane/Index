@@ -845,7 +845,7 @@ Status: Current · Chapter: model · Date: 2026-11-02 · Source: Make 3D shaders
 Boxes of latitude and longitude covered 55% of the sphere; real land is about 29%. Count the share first.
 
 ### A10 Put the build number on every script link
-Status: Current · Chapter: tool · Date: 2026-11-05 · Source: Fishes working process
+Status: Current · Chapter: tool · Date: 2026-11-05 · Source: Fishes working process; Athena-s-Piano-Companion sing/ai/lessons.md
 
 A bug the tests could not reproduce was an old file on the device. Add ?b=<build> to each script and style link and show the build on screen.
 
@@ -953,3 +953,18 @@ A private repo with no Pages site has no address. Before moving an app, settle w
 Status: Current · Chapter: data · Date: 2026-12-31 · Source: Proposal Drafter
 
 A Box or similar folder is an ordinary folder on the computer. A folder picker lets the page read and search it in the browser with no account setup and no upload.
+
+### T15 A command’s enable check tests what it will act on
+Status: Current · Chapter: tool · Date: 2026-12-31 · Source: Drawing-on-Vellum ai/lessons.md
+
+Test the thing the command was asked to act on, not something else, before offering it.
+
+### T16 Render each printed sheet to check layout
+Status: Current · Chapter: tool · Date: 2026-12-31 · Source: Learning-to-Draw 04 AI/lessons.md
+
+A text-width checker cannot measure layout. Render every sheet and look at it.
+
+### W25 Compare an old pull request’s files before closing it
+Status: Current · Chapter: proc · Date: 2026-12-31 · Source: Index 2026-12-31
+
+When the work has moved elsewhere, compare the pull request’s files with the new home, so nothing is left behind.

@@ -87,3 +87,9 @@ Format:
 ## 2026-12-31: Proposal Drafter merge
 - Added: W24 (two-device sync tests), S18 (private repos have no page), A27 (synced folders).
 - Changed: nothing else.
+
+## 2026-12-31: monthly checkup lessons
+- Added: T15 (enable checks), T16 (render printed sheets), W25 (compare files before closing a pull request); volume 4, rules 41 to 43.
+- Merged: the version-on-script-links lesson into the cache-buster rule (new source). "Merged is not on main" was already A14, with the same source.
+- Changed: the bibliography lists three more repos with lesson files.
+- Proposed status changes: none. Conflicts: none.

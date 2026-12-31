@@ -1425,7 +1425,7 @@ chapter: tool
 status: current
 date: 2026-11-05
 tags: builds, cache, device
-source: Fishes working process
+source: Fishes working process; Athena-s-Piano-Companion sing/ai/lessons.md
 example: A device kept the old game.js. Adding ?b=0.11 to the script link made the new file load.
 graphic: graphics/A10.svg
 
@@ -1622,3 +1622,30 @@ tags: documents, files, privacy
 source: Proposal Drafter
 
 A Box or similar folder is an ordinary folder on the computer. A folder picker lets the page read and search it in the browser with no account setup and no upload.
+
+### T15 A command’s enable check tests what it will act on
+chapter: tool
+status: current
+date: 2026-12-31
+tags: commands, testing
+source: Drawing-on-Vellum ai/lessons.md
+
+Test the thing the command was asked to act on, not something else, before offering it.
+
+### T16 Render each printed sheet to check layout
+chapter: tool
+status: current
+date: 2026-12-31
+tags: print, layout, testing
+source: Learning-to-Draw 04 AI/lessons.md
+
+A text-width checker cannot measure layout. Render every sheet and look at it.
+
+### W25 Compare an old pull request’s files before closing it
+chapter: proc
+status: current
+date: 2026-12-31
+tags: pr, merge, git
+source: Index 2026-12-31
+
+When the work has moved elsewhere, compare the pull request’s files with the new home, so nothing is left behind.
