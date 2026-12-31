@@ -19,3 +19,4 @@ GitHub Pages for what needs a device or a database; offline is not an error.
 - **A23** A shared page must be self-contained · hosting, pages, data
 - **A24** Count the requests a page makes · performance, pages
 - **A25** Test a hosted model with local copies · audio, testing
+- **S18** A move to a private repo takes the web page with it · pages, privacy, links

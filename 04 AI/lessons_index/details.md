@@ -938,3 +938,18 @@ A null passed to replaceChildren printed on screen with zero errors. A helper bu
 Status: Current · Chapter: learn · Date: 2026-12-31 · Source: Chinese Check
 
 Starting above the lowest stage, a miss must try the stage below, or the result reads as knowing nothing.
+
+### W24 Test sync with two devices and try to lose data
+Status: Current · Chapter: data · Date: 2026-12-31 · Source: Proposal Drafter
+
+A sync that reads well can still overwrite newer work, undo deletions or remove another device's entries. Run two browser contexts against a fake database, check the second sync sends nothing, and let a re-scan drop only what this device itself added.
+
+### S18 A move to a private repo takes the web page with it
+Status: Current · Chapter: host · Date: 2026-12-31 · Source: Proposal Drafter
+
+A private repo with no Pages site has no address. Before moving an app, settle where it will run, and check that every home page tile answers 200.
+
+### A27 A synced cloud folder needs no API
+Status: Current · Chapter: data · Date: 2026-12-31 · Source: Proposal Drafter
+
+A Box or similar folder is an ordinary folder on the computer. A folder picker lets the page read and search it in the browser with no account setup and no upload.

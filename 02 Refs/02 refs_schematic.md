@@ -21,7 +21,7 @@ Schematic:
 
 Related elsewhere:
 - Personal AI and design preferences: `04 AI/Personal Preferences/jimmy_preferences.md` (loaded automatically through the root `CLAUDE.md`).
-- pm_check lives with its project: `03 Projects/Shimmy Specs/.claude/skills/pm_check.md`.
+- pm_check lives with its project, in `ShimmyCane/Proposal_Drafter`.
 
 Notes:
 - Keep human-written preferences and references here; use this folder for stable, manually curated material.

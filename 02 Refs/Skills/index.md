@@ -50,7 +50,7 @@ Every other active file here is the real thing. Claude edits it only when Jimmy 
 - **monthly_checkup** *(working copy)*: monthly review of status, security, privacy and skills.
 
 ### Lives with its project (1)
-- **pm_check**: `03 Projects/Shimmy Specs/.claude/skills/pm_check.md`; run from the root as `/pm-check`.
+- **pm_check**: lives with Shimmy Specs in `ShimmyCane/Proposal_Drafter`, `.claude/skills/pm-check/`.
 
 ---
 

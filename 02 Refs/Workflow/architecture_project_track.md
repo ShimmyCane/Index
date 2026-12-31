@@ -40,4 +40,4 @@ For architecture, 3-D modelling, specifications, design work, and design documen
 
 ## Examples
 
-Make 3D, Shimmy Specs, Critique Detail.
+Make 3D, Shimmy Specs (in `ShimmyCane/Proposal_Drafter`), Critique Detail.

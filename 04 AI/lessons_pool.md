@@ -530,3 +530,8 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Store a long recording in pieces as it is made** (IndexedDB, every few seconds), and offer it back after a crash. Clear it only when a person says the file is saved.
 - **A tool that labels people from sound proposes; a person confirms.** Mark each result as measured, counted or guessed, and flag doubtful lines without moving them.
 - **Put the analysis behind a plain text file** that a person can correct or type. It can be tested without the models.
+
+## Merging apps, sync and folders (2026-12-31)
+- **Test sync with two devices and try to lose data**, against a fake database. A re-scan drops only what this device added.
+- **A private repo with no Pages site has no address.** Settle where a moved app will run, and check every home tile answers 200.
+- **A synced cloud folder (Box Drive) is just a folder.** A folder picker reads it in the browser with no API or upload.
