@@ -38,6 +38,7 @@ This repository is GPL-3.0 (`LICENSE`). Third-party files keep their own licence
 ## Conventions
 
 - **Conversations:** ask clarifying questions in `03 Projects/<Project>/convo/convo vX.Y.md`. Jimmy answers inline. Never compact or rewrite an old convo; start a new version instead.
+- **Tickets:** "open a ticket" means a database ticket (`/review-tickets`, section 5), not a GitHub issue.
 - **Project boundaries:** deliverables stay inside `03 Projects/<Project>/`. AI notes go in `04 AI/<Project>/`.
 - **Briefs and lessons:** after meaningful work, update `04 AI/<Project>/brief.md` and append to `lessons.md`. Promote anything reusable across projects to `04 AI/lessons_pool.md`.
 - **Indexes:** when adding or moving files, update the folder's schematic (`02 refs_schematic.md`, `03 projects_schematic.md`, `04 ai_schematic.md`).

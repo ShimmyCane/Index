@@ -519,3 +519,14 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 ## From Family Priorities, second graduation (2026-12-28)
 - A graduation record can be copied from an earlier entry and keep the wrong facts (Pages address, home section). Check each ticked step against main, the registry and the live URL before ticking it.
 - Before removing a nursery folder, diff its app code against the repo. Only the rewritten standalone docs should differ; anything else means the copy is not safe to delete.
+
+## Tickets and a placement check (2026-12-31)
+- **"Open a ticket" means a database ticket** (`mc_repo_notes`), not a GitHub issue. _(Jimmy)_
+- **Look at a screenshot even when the test is clean.** `replaceChildren(null)` printed "null" on screen with zero errors.
+- **Do not let a helper button give away the answer:** a "hear it" button showed the character to be written.
+- **A placement check must step down as well as up.**
+
+## Recording people for a long time (Chinese Check, 2026-12-31)
+- **Store a long recording in pieces as it is made** (IndexedDB, every few seconds), and offer it back after a crash. Clear it only when a person says the file is saved.
+- **A tool that labels people from sound proposes; a person confirms.** Mark each result as measured, counted or guessed, and flag doubtful lines without moving them.
+- **Put the analysis behind a plain text file** that a person can correct or type. It can be tested without the models.

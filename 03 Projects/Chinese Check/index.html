@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>中文小测 · Chinese Check</title>
+<link rel="stylesheet" href="style.css?v=0.3.1">
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<button id="gear" type="button" aria-label="Settings" aria-expanded="false">⚙️</button>
+<aside id="drawer" hidden aria-label="Settings">
+  <h2>⚙️ 设置 Settings</h2>
+  <fieldset><legend>Start at stage</legend><div id="startSeg" class="seg"></div></fieldset>
+  <fieldset><legend>Voice 声音</legend><div id="voiceSeg" class="seg"></div>
+    <p id="voiceNote" class="small"></p></fieldset>
+  <button type="button" id="errToggle" class="btn" aria-pressed="false">Show errors</button>
+  <button type="button" id="restart" class="btn">↺ Start again</button>
+  <p class="small">Answers stay on this device. Nothing is sent. A recording is kept only when you save it as a file. A lesson also keeps a backup here until you clear it.<br>v0.3.1</p>
+</aside>
+<pre id="errors" hidden></pre>
+<script src="items.js?v=0.3.1"></script>
+<script src="vendor/hanzi-writer.min.js"></script>
+<script src="vendor/strokes.js"></script>
+<script src="lesson.js?v=0.3.1"></script>
+<script src="app.js?v=0.3.1"></script>
+</body>
+</html>

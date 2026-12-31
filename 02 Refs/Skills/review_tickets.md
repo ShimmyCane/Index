@@ -1,4 +1,4 @@
-# Review tickets (pull a repo's tickets, triage, mark the outcome)
+# Tickets (open, pull, triage, mark the outcome)
 
 **Purpose:** tickets are ideas, fixes, questions and learnings that programs, apps, functions and AI sessions leave for a repo, to be considered later instead of done at once. This skill pulls one repo's open tickets, sorts them, lets Jimmy choose, and records what happened. It does not start any work by itself.
 
@@ -66,14 +66,22 @@ where id in ('<ID>', '<ID>');
 
 Then read the rows back and say which ids changed and to what. Do not change `title`, `body` or `kind`. Those belong to the writer.
 
-## 5. Leave a ticket (when a session finds something for a later date)
+## 5. Open a ticket
 
-Only when the person asks, or when a finding should wait for a decision rather than be fixed now. Check first for a ticket with the same title (the title is unique per repo):
+**"Open a ticket" means a database ticket**: a row in `mc_repo_notes`, not a GitHub issue. Make a GitHub issue only when the person says "GitHub issue".
+
+Open one when the person asks, or when a finding should wait for a decision rather than be fixed now. Opening does not start the work.
+
+1. Name the repo (bare name, or `Index/<folder>`).
+2. Check for an open ticket on the same thing: `select id, title, status from public.mc_repo_notes where lower(repo) = lower('<REPO>');`
+3. Insert, doubling any apostrophe:
 
 ```sql
 insert into public.mc_repo_notes (repo, kind, title, body, status)
 values ('<REPO>', '<idea|fix|question|learning>', '<title, 1 to 160 characters>', '<body, up to 4000>', 'open');
 ```
+
+4. Read the row back and tell the person the repo and title.
 
 ## Rules
 

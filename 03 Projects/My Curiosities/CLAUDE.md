@@ -6,6 +6,9 @@ The family's tutor. It sits above the learning repos: they hold the knowledge, t
 - **Caretaker (second job, 2026-12-25):** `planning/caretaker.md`: the repos, tickets, technical debt and territories. The round is `/monthly-checkup`
 - **Schematic:** `schematic.md` (design and requirements)
 - **Topics:** `research/index.md`. Edit `research/topics.json` or a note, then run `node tools/build_topics.js`
+- **Spoken Chinese at home:** `research/chinese-at-home/` (market, evidence, home plan; 2026-12-31). Outside the topic map
+- **Chinese curriculum:** `planning/chinese_curriculum.md`; placement page: `../Chinese Check/`; listening to recordings: `planning/chinese_speaking.md`; recording a lesson and using the report: `planning/lesson_loop.md`
+- **Learner reports (private, in the database):** how to add one or show a profile: `planning/learner_reports.md`
 - **Plans, to-do, tickets, ideas:** `planning/README.md`
 - **Convo:** `convo/` (Q&A rounds, never compacted)
 - **Future lessons:** `books/README.md` (to teach; lessons learned live in `04 AI/lessons_library/`)

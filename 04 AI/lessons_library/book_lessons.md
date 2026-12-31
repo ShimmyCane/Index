@@ -1568,3 +1568,30 @@ tags: audio, testing
 source: Voice lessons 8
 
 Redirect the model’s files to local copies, and mark any rebuilt file as unverified in the report.
+
+### W23 "Open a ticket" means a database ticket
+chapter: proc
+status: current
+date: 2026-12-31
+tags: process, skills
+source: My Curiosities
+
+File a row in the ticket table. Make a GitHub issue only when asked for one.
+
+### A26 Look at a screenshot even when the test passes
+chapter: tool
+status: current
+date: 2026-12-31
+tags: testing, playwright
+source: Chinese Check
+
+A null passed to replaceChildren printed on screen with zero errors. A helper button also showed the answer.
+
+### L18 A placement check steps down as well as up
+chapter: learn
+status: current
+date: 2026-12-31
+tags: kids, levels, learning
+source: Chinese Check
+
+Starting above the lowest stage, a miss must try the stage below, or the result reads as knowing nothing.

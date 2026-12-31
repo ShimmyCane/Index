@@ -79,3 +79,7 @@ Format:
 - Proposed (waiting for Jimmy): which of the Superseded and Archived calls are right; whether the creative-lessons hook goes into `ai_consolidate`; whether the book stays Markdown and tags, or moves to a searchable file.
 - Lessons in the book: 182 (Current 176, Superseded 4, Archived 2). The advanced volumes hold about 190 rules.
 - Commit or PR: `claude/epic-cori-ogcu9j`, PR #324 (draft).
+
+## 2026-12-31
+
+- Added: W23 (tickets are database tickets), A26 (screenshots), L18 (placement steps down).
