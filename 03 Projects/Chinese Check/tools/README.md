@@ -5,8 +5,10 @@ For a grown-up on a computer. They open no network connection. Keep recordings, 
 | File | Does | Needs |
 |---|---|---|
 | `lesson.py` | one whole lesson: who spoke, what was said, a report | ffmpeg, the packages and models below. From a transcript: Python only |
+| `profile.py` | a learner’s word map, star table and lesson log, drawn from a private JSON file | Python only |
 | `listen.py` | timing and a pitch drawing of a short take | ffmpeg, praat-parselmouth |
 | `test_lesson.py` | checks the report's counts on an invented transcript | Python only |
+| `sample_profile.json` | invented example of the profile format | |
 | `sample_transcript.txt` | the invented transcript, and an example of the format | |
 
 ## Set up once

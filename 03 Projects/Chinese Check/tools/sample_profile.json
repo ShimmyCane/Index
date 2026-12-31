@@ -1,0 +1,15 @@
+{
+  "learner": "Sample learner",
+  "note": "Invented data, to show the format.",
+  "lessons": [
+    {
+      "date": "2000-01-01", "title": "Animals", "source": "invented",
+      "words": [{"w": "猫", "py": "māo", "en": "cat", "theme": "Animals", "status": "well", "evidence": "invented"}],
+      "ratings": {
+        "child": [{"area": "Speaking", "stars": 3, "sure": "invented", "why": "Short sentences."}],
+        "mentor": [{"area": "Wait time", "stars": null, "sure": "invented", "why": "Not observed."}]
+      },
+      "notes": ["Invented."], "report": ["Invented."], "learned": ["Invented."], "next": ["Invented."], "ideas": ["Invented."]
+    }
+  ]
+}

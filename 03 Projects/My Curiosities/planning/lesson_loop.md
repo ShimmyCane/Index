@@ -44,3 +44,9 @@ The lesson was a story about a bear and honey. The report: 蜂蜜 said by adults
 
 ## Limits
 The machine's words are a draft and it hears children less well than adults. It cannot judge tones, mood or whether anyone enjoyed it. A lesson with a recorder on the table is not quite an ordinary lesson.
+
+## Keep a profile
+After each lesson, add one entry to the learner's private profile file (notes, report, stars with the reason, words with a status, lessons learned, next focus) and draw it again with `../../Chinese Check/tools/profile.py`. The word map then shows what is used well, what needs work and what to do next. The file and page never go in a repo.
+
+- Give no stars for what a recording cannot show: reading, writing, tones.
+- A word is "used well" only for meaning and use, not pronunciation, unless a fluent adult listened.
