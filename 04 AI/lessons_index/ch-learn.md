@@ -25,3 +25,4 @@ Content apart from the engine; every answer traceable to its source.
 - **A19** Work backwards from a funnel · story, branching, funnel
 - **A20** A choice should change what happens · story, choices
 - **A21** Grow, cut hard, grow again · story, cutting, draft
+- **L18** A placement check steps down as well as up · kids, levels, learning

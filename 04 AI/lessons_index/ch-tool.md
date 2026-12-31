@@ -22,3 +22,4 @@ Scripts, headless browsers and sandbox quirks.
 - **A11** Compare pixels with and without the answer · testing, pixels
 - **A12** Run a positive control on every detector · testing, detectors
 - **A13** A big response can break a test route · testing, hosting
+- **A26** Look at a screenshot even when the test passes · testing, playwright

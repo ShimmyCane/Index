@@ -30,3 +30,4 @@ How a project is made, from a first idea to a merged change: clarify, verify, me
 - **A15** After a rename, search for the old word · rename, search
 - **A16** Run a publish alone, then regenerate · publish, process
 - **A17** Re-run a check on the current main before you report a bug · merge, testing
+- **W23** "Open a ticket" means a database ticket · process, skills

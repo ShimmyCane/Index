@@ -13,6 +13,6 @@ This repo is public. Profiles, observations and personal plans live in the famil
 
 **Write every line as if the person will read it,** because one day they should.
 
-**Status:** the tables are designed and tested on a local copy. They are not in the live database yet.
+**Status:** the tables are designed and tested on a local copy. They are now in the live database (seen 2026-12-31).
 
 A working copy may sit in `../private/` on one machine. That folder is never committed.

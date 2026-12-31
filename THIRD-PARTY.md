@@ -25,6 +25,8 @@ This list covers components that passed through the nursery. It does not cover w
 | three.js r128 | MIT | same | `Athena's world/lib`; `Generate Clouds/js/vendor`; `Mind Palace/js/vendor` | `ShimmyCane/Athena-s-world`, `ShimmyCane/Generate-Clouds`, `ShimmyCane/Mind-Palace` |
 | three.js 0.150.1 (classic `build/three.min.js`) | MIT | https://github.com/mrdoob/three.js | `Felix dice game/vendor` (licence: `THREE-LICENSE.txt`) | Nursery |
 | supabase-js 2.45.4 (bundled) | MIT | https://github.com/supabase/supabase-js | `Make 3D/vendor/supabase`; `Make-3D x Construct/vendor/supabase` | `ShimmyCane/Make-3D`, `ShimmyCane/Make-3D-x-Construct` |
+| Hanzi Writer 3.7.3 | MIT | https://github.com/chanind/hanzi-writer | `Chinese Check/vendor` (licence included) | Nursery |
+| Stroke data for 18 characters from `hanzi-writer-data` 2.0.1 (Make Me a Hanzi) | Arphic Public License | https://github.com/chanind/hanzi-writer-data | `Chinese Check/vendor/strokes.js` (licence: `ARPHICPL.TXT`) | Nursery |
 | marked 12.0.2 | MIT | https://github.com/markedjs/marked | `Adventure/lib` | `ShimmyCane/Adventure` |
 | LXGW WenKai subset (copy) | SIL OFL 1.1 | https://github.com/lxgw/LxgwWenKai | `Chinese Worksheets/templates/template_c/wenkai-subset.woff2` | `ShimmyCane/Index` |
 | Stroke shapes from `hanzi-writer-data` (Make Me a Hanzi) and an LXGW WenKai subset, embedded in worksheet PDFs | Arphic Public License; SIL OFL 1.1 | https://github.com/chanind/hanzi-writer-data, https://github.com/lxgw/LxgwWenKai | Ying's template PDFs, `print/` | `ShimmyCane/Chinese-Character-Strokes` |
