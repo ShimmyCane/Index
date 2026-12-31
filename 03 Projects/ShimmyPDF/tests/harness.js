@@ -23,8 +23,8 @@ exports.start = async (o) => {
     page, context, url, errors,
     async open(name) {
       const b64 = fs.readFileSync(path.join(__dirname, 'fixtures', name + '.pdf')).toString('base64');
-      await page.evaluate(async ([b, n]) => { await SP.openBytes(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)), n); }, [b64, name + '.pdf']);
-      await page.waitForFunction(() => { const c = document.querySelector('.page canvas'); return c && c.width > 0; });
+      await page.evaluate(async ([b, n]) => { window.painted = false; SP.on('painted', () => { window.painted = true; }); await SP.openBytes(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)), n); }, [b64, name + '.pdf']);
+      await page.waitForFunction(() => !!window.painted);
     },
     // Screen position of a point given in page points.
     async at(pageId, x, y) { return page.evaluate(([id, px, py]) => { const el = SP.viewer.pageEl(id), b = el.getBoundingClientRect(), z = SP.viewer.zoom(); return { x: b.left + px * z, y: b.top + py * z }; }, [pageId, x, y]); },

@@ -1,33 +1,28 @@
 # ShimmyPDF: AI brief
 
-**Started:** 2026-12-31. **Track:** B. **Status:** idea; planning only, nothing built.
+**Started:** 2026-12-31. **Track:** B. **Status:** MVP 0.1.0 (build b1), in draft PR 487.
 
 ## What it is
-A light, online PDF markup tool for reports and architecture sets. Design: `03 Projects/ShimmyPDF/schematic.md`.
+A light online PDF markup tool for reports and architecture sets. Design: `03 Projects/ShimmyPDF/schematic.md`; code contract: `CONTRACT.md`.
 
 ## Next
-1. Read Jimmy's answers to `convo/convo v0.1.md` (form: `convo v0.1.html`); record them in `convo v0.2.md`.
-2. Build 0.1 (view, mark up, undo, save, print) with a home page tile and a smoke test on made-up PDFs.
+1. **Database, not applied.** On 2026-12-31 `apply_migration` timed out on an unanswered confirmation; a read-only check showed nothing was created. With Jimmy's go: apply `supabase/001_spdf.sql`, run `test_001_spdf.sql` (every row true), deploy `supabase/functions/spdf-file` with verify_jwt off, then try sign-in, share, view and live links for real. Update `database.json` and `04 AI/Supabase/brief.md`.
+2. Jimmy tries it on his computer and iPad with a real set (kept off the repo).
+3. A PDF actually marked up in Bluebeam, made from a synthetic sheet, to test the round trip.
+4. Notes for improvement box in ⚙️.
 
-## Reuse
-- `ShimmyCane/Drawing-on-Vellum` (public): `js/features/cloudfiles.js`, `js/data/box.html`, `js/data/services.js` (open a PDF from Dropbox, Drive, Box; no ids yet), PDF import and Snip.
-- QC keynotes (`ShimmyCane/QC-keynotes`, notes in `04 AI/Graduated/QC keynotes/`): pdf.js and pdf-lib vendored, editable annotations on export. Read its code before writing the save step.
+## Known limits
+- Page thumbnails show the PDF only, not markups.
+- Editable saves are not redaction; flattened and shared copies drop cut content.
+- One live link per file; visitors cannot add or remove pages.
+- Compare can miss lines under about 1 pt, very light grey, colour-only changes and wording inside scans.
+- Dropbox, Drive and Box open only, and need app ids (`js/cloud/files.js`); Box also needs a token function. No save-back.
 
 ## Not verified
-- Dropbox save-back and Google Drive from a browser alone: from memory and a short search, not from current official docs.
-- Box without a secret: a search found no PKCE support; check again before building.
+Real iPad, Safari, Pencil; printer; Acrobat or Bluebeam files; 50 to 200 MB sets; live sign-in and sharing.
+
+## Reuse
+`ShimmyCane/Drawing-on-Vellum` (cloud files, share pattern); QC keynotes (PDF markup export).
 
 ## Lessons to apply
-- **W1** Clarify before building: round 1 first.
-- **W2** Verify on the real thing: large made-up set on Jimmy's device.
-- **W3** What should never happen: convo question 11.
-- **W12** Keep the seed small: 0.1 is view, mark up, save.
-- **D2** Show the limits: compare and scale state what they may miss.
-- **D5** Check scale: two-point check before dimensions.
-- **A10** Build number on script links.
-- **A12** Positive control: compare and scale reading run on known inputs.
-- **A26, T3** Screenshot, zero errors, asserted numbers.
-- **P14, T10** Pointer events; a pen stroke is intent.
-- **P17, P3** Collapsed panels keep headers; nothing is removed by hiding.
-- **H6, H8** Classic scripts; `shimmypdf.` storage keys.
-- **H1, S8** GitHub Pages; publishable key only.
+W1, W2, W3, W12, D2, D5, A10, A12, A26, T3, P14, T10, P17, P3, H6, H8, H1, S8 (how each applies: the schematic's table).

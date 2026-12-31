@@ -4,7 +4,7 @@ Track: B, studio design (Jimmy, 2026-12-31): dense, formal, keyboard and pointer
 
 Purpose: a light, clean, online PDF markup tool, lighter than Bluebeam, for reports and architecture sets.
 
-Status: idea. Nothing is built. Round 1 questions are in `convo/convo v0.1.md`; everything marked "proposed" can change with the answers.
+Status: MVP (0.1.0, 2026-12-31). Every function on the list is in the first build (round 1 answers: `convo/convo v0.2.md`). Tried only in headless Chromium on made-up files. The database for share links is written and **not applied**.
 
 ## Used for
 1. PDF reports, text and image based.
@@ -25,7 +25,7 @@ Status: idea. Nothing is built. Round 1 questions are in `convo/convo v0.1.md`; 
 
 Anything not listed is a future goal.
 
-## Proposed design
+## Design
 
 **Hosting.** A static page on GitHub Pages: plain HTML, CSS and classic scripts, no build step. Files are read in the browser.
 
@@ -56,9 +56,11 @@ Anything not listed is a future goal.
 
 Drawing on Vellum (`ShimmyCane/Drawing-on-Vellum`, `js/features/cloudfiles.js`) already opens a PDF from all three, waiting on app ids. It opens only; saving back is new work.
 
-**Database.** None at first. Add it (Architecture project) with share links or multi-user tracking, then write `database.json`.
+**Database.** Architecture project, `spdf_shares`, `spdf_ops`, private bucket `spdf-files`, function `spdf-file` (`supabase/`, `database.json`). Visitors have no account: a view link or a live-markup link, both revocable, and a nickname.
 
-## Proposed build order
+**Code.** Contract and file ownership: `CONTRACT.md`. `js/core` (document log, viewer, frame), `markup`, `measure`, `io`, `review`, `cloud`. Tests: `for f in tests/*.test.js; do node $f; done`.
+
+## Build order first proposed (superseded: all built in 0.1)
 
 | Version | Contents |
 |---|---|
@@ -71,7 +73,7 @@ Drawing on Vellum (`ShimmyCane/Drawing-on-Vellum`, `js/features/cloudfiles.js`) 
 | later | three.js viewport; several users at once |
 
 ## Feedback plan
-Notes for improvement box in ⚙️ in the first build (`/feedback-notes`), kept on the device, tagged by page and tool.
+Notes for improvement box in ⚙️ (`/feedback-notes`), tagged by page and tool. **Not built in 0.1.0.**
 
 ## Screen plan (Track B)
 Page panel left, drawing in the middle, property panel right, tools in one thin top bar, markup list along the bottom. Panels open by default and collapse to their headers. Errors at the bottom, always visible. Full keyboard shortcuts.
@@ -96,4 +98,4 @@ See `04 AI/ShimmyPDF/brief.md`; the same list is here so the design carries it.
 | H1, S8 | GitHub Pages; publishable key only | no secret in the page |
 
 ## Open questions
-`convo/convo v0.1.md`.
+Storage (Q4) was read as: the saved file carries its markup database, plus the cloud database for links. To confirm.

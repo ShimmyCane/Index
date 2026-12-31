@@ -54,12 +54,12 @@
   };
   SP.openFile = async (file) => SP.openBytes(new Uint8Array(await file.arrayBuffer()), file.name);
 
-  UI.command({ id: 'file.open', label: 'Open PDF…', menu: 'File', key: 'mod+o', run: () => document.getElementById('openInput').click() });
-  UI.command({ id: 'edit.undo', label: 'Undo', menu: 'Edit', key: 'mod+z', run: () => SP.store.undo(), enabled: () => SP.store.canUndo() });
-  UI.command({ id: 'edit.redo', label: 'Redo', menu: 'Edit', key: 'mod+shift+z', run: () => SP.store.redo(), enabled: () => SP.store.canRedo() });
-  UI.command({ id: 'view.in', label: 'Zoom in', menu: 'View', key: 'mod+=', run: () => V.zoom(V.zoom() * 1.25) });
-  UI.command({ id: 'view.out', label: 'Zoom out', menu: 'View', key: 'mod+-', run: () => V.zoom(V.zoom() / 1.25) });
-  UI.command({ id: 'view.fit', label: 'Fit page', menu: 'View', key: 'mod+0', run: () => V.fit() });
+  UI.command({ id: 'file.open', order: -1, label: 'Open PDF…', menu: 'File', key: 'mod+o', run: () => document.getElementById('openInput').click() });
+  UI.command({ id: 'edit.undo', order: -1, label: 'Undo', menu: 'Edit', key: 'mod+z', run: () => SP.store.undo(), enabled: () => SP.store.canUndo() });
+  UI.command({ id: 'edit.redo', order: -1, label: 'Redo', menu: 'Edit', key: 'mod+shift+z', run: () => SP.store.redo(), enabled: () => SP.store.canRedo() });
+  UI.command({ id: 'view.in', order: -1, label: 'Zoom in', menu: 'View', key: 'mod+=', run: () => V.zoom(V.zoom() * 1.25) });
+  UI.command({ id: 'view.out', order: -1, label: 'Zoom out', menu: 'View', key: 'mod+-', run: () => V.zoom(V.zoom() / 1.25) });
+  UI.command({ id: 'view.fit', order: -1, label: 'Fit page', menu: 'View', key: 'mod+0', run: () => V.fit() });
   UI.tool({ id: 'pan', icon: '✋', label: 'Pan', key: 'h', pan: true, cursor: 'grab' });
 
   // Page panel: thumbnails, drawn as they scroll into sight.
@@ -73,7 +73,7 @@
         if (!en.isIntersecting) return;
         watch.unobserve(en.target);
         const p = SP.store.get('page:' + en.target.dataset.page);
-        if (p) { try { await V.renderCanvas(p, 120 / p.w, en.target.querySelector('canvas')); } catch (e) { SP.err(e); } }
+        if (p) { try { await V.renderCanvas(p, 120 / p.w, en.target.querySelector('canvas')); } catch (e) { if (e.name !== 'RenderingCancelledException') SP.err(e); } }
       }));
       SP.store.pages().forEach((p, i) => {
         const item = h('button', { type: 'button', class: 'thumb', 'data-page': p.id, 'aria-current': String(p.id === V.current()), onclick: () => V.goTo(p.id) }, h('canvas', { width: 120, height: Math.round(120 * p.h / p.w) }), h('span', null, p.label || String(i + 1)));

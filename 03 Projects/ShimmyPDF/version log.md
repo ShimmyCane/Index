@@ -1,0 +1,3 @@
+# ShimmyPDF version log
+
+- **0.1.0, build b1** (2026-12-31), tint `--paper: #f7f5ef`. First build of the whole list: markup and symbols; scale and dimensions; save, save as, print, Bluebeam-style annotations in and out, page operations, vector snip; markup list, compare with clouds, summary JSON, 3-D viewport; share links and live markup (the database is not applied yet).

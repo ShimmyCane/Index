@@ -56,7 +56,7 @@
     const names = ['File', 'Edit', 'View', 'Sheet', 'Measure', 'Review', 'Share'];
     commands.forEach((c) => { if (c.menu && !names.includes(c.menu)) names.push(c.menu); });
     names.forEach((name) => {
-      const items = commands.filter((c) => c.menu === name);
+      const items = commands.filter((c) => c.menu === name).sort((a, b) => (a.order || 0) - (b.order || 0));
       if (!items.length) return;
       const list = h('div', { class: 'menuList', hidden: true });
       const btn = h('button', { type: 'button', class: 'menuBtn', 'data-menu': name, onclick: (e) => {
@@ -73,7 +73,15 @@
       } }, name);
       top.append(btn, list);
     });
-    document.addEventListener('click', () => document.querySelectorAll('.menuList').forEach((m) => { m.hidden = true; }));
+    const shut = () => document.querySelectorAll('.menuList').forEach((m) => { m.hidden = true; });
+    document.addEventListener('click', shut);
+    // Escape closes an open menu, else the top dialog, wherever the focus is.
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (document.querySelector('.menuList:not([hidden])')) { shut(); e.stopPropagation(); return; }
+      const shade = [...document.querySelectorAll('.shade')].pop();
+      if (shade && !shade.contains(e.target)) { shade.remove(); e.stopPropagation(); }
+    }, true);
   }
   function gear() {
     UI.dialog('⚙️ Settings', (body) => {
@@ -90,9 +98,19 @@
     top.append(h('strong', { class: 'brand' }, 'ShimmyPDF'));
     menus(top);
     const bar = h('div', { class: 'tools', role: 'toolbar' });
-    tools.forEach((t) => bar.append(h('button', { type: 'button', 'data-tool': t.id, title: t.label + (t.key ? ` (${t.key})` : ''), 'aria-label': t.label, onclick: () => UI.use(t.id) }, t.icon)));
+    // Undo, redo, pan and select first, then the tools in groups.
+    const history = (id, icon, label) => h('button', { type: 'button', 'data-run': id, title: label, 'aria-label': label, disabled: true, onclick: () => UI.run(id) }, icon);
+    bar.append(history('edit.undo', '↶', 'Undo (Ctrl+Z)'), history('edit.redo', '↷', 'Redo (Ctrl+Shift+Z)'));
+    const rank = (t) => (t.id === 'select' ? -2 : t.id === 'pan' ? -1 : 0), starts = ['select', 'text', 'rect', 'line', 'stamp', 'dimension', 'snip'];
+    tools.slice().sort((a, b) => rank(a) - rank(b)).forEach((t) => bar.append(h('button', { type: 'button', class: starts.includes(t.id) ? 'gap' : null, 'data-tool': t.id, title: t.label + (t.key ? ` (${t.key})` : ''), 'aria-label': t.label, onclick: () => UI.use(t.id) }, t.icon)));
     top.append(bar);
-    SP.on('tool', (t) => bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(!!t && b.dataset.tool === t.id))));
+    SP.on('tool', (t) => {
+      bar.querySelectorAll('button[data-tool]').forEach((b) => b.setAttribute('aria-pressed', String(!!t && b.dataset.tool === t.id)));
+      const found = t && tools.find((x) => x.id === t.id);
+      document.getElementById('toolName').textContent = found ? found.label.split(/[(:,]/)[0].trim() : '';
+    });
+    const historyState = () => { bar.querySelector('[data-run="edit.undo"]').disabled = !SP.store.canUndo(); bar.querySelector('[data-run="edit.redo"]').disabled = !SP.store.canRedo(); };
+    SP.on('change', historyState); SP.on('nick', historyState);
     panels.forEach(panel);
     const status = document.getElementById('status');
     status.append(h('span', { id: 'statusText' }, 'Open a PDF to start.'), h('span', { id: 'zoomText' }, '100%'), h('span', null, SP.BUILD));

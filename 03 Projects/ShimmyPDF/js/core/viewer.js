@@ -54,7 +54,7 @@
       const canvas = await V.renderCanvas(page, scale);
       rec.canvas.width = canvas.width; rec.canvas.height = canvas.height; rec.canvas.getContext('2d').drawImage(canvas, 0, 0);
       rec.key = want; SP.emit('painted', page.id);
-    } catch (e) { SP.err(e); }
+    } catch (e) { if (!e || e.name !== 'RenderingCancelledException') SP.err(e); }
     rec.busy = false;
     const now = SP.store.get('page:' + page.id);
     if (rec.visible && now && want !== `${now.src}|${now.index}|${zoom}|${now.rotate || 0}`) paint(rec, now);
@@ -161,7 +161,7 @@
     };
     holder().addEventListener('pointerup', end);
     holder().addEventListener('pointercancel', end);
-    holder().addEventListener('dblclick', (event) => { const div = event.target.closest('.page'); if (div) send('dbl', info(event, div.dataset.id)); });
+    holder().addEventListener('dblclick', (event) => { const under = document.elementFromPoint(event.clientX, event.clientY), div = under && under.closest('.page'); if (div) send('dbl', info(event, div.dataset.id)); });
     main().addEventListener('wheel', (event) => { if (event.ctrlKey || event.metaKey) { event.preventDefault(); V.zoom(zoom * Math.exp(-event.deltaY / 300), [event.clientX, event.clientY]); } }, { passive: false });
     main().addEventListener('scroll', () => {
       const mid = main().scrollTop + main().clientHeight / 2;
