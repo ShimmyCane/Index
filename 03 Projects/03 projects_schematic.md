@@ -18,7 +18,6 @@ Main website (not a seed):
 - Index/: this project folder is for the main website. Styles and scripts of the home page (root `index.html`), its code summary, and rules for changing it. (`schematic.md`, `CLAUDE.md`, `css/`, `js/`, `index_summary.html`; the category page builder (`tools/`) and its styles and ⚙️ script (`categories.css`, `categories.js`). The generated category pages are in `categories/` at the repo root.)
 
 Nursery projects:
-- Shimmy Specs/ — status: MVP built (phases 0–4 and P2–P4 in `mvp tasks.md`; P1 summary page not run); accounts and cloud saving built (convo v0.3). A web app that guides the process of writing CSI specs: project summary, code analysis, keynotes and PPD drive the section list; each section gets a schematic of questions; decisions keep their alternatives and impacts; then a three-part draft. Database: Architecture project, six `ss_` tables, all indexed in `table_index`. Open: first section template (roofing), Jimmy's config values in `index.html`, Google/Microsoft sign-in later. Body of knowledge in `knowledge/`, goals in `todo.md`, MVP design in `mvp schematic.md`, build list in `mvp tasks.md`, questions in `convo/convo v0.3.md`. (`schematic.md`, `CLAUDE.md`, `convo/`, `supabase/`)
 - Cheetah Simulator/: status: MVP 0.4.0 (2026-11-26; stages 1 and 2 playable). Track A. A game where a child lives a cheetah's whole life, ten minutes a stage, with a world roll that changes each life and a look that grows up with the cheetah. Female and male paths are designed, not built. Research in `research/`; questions in `convo/convo v0.2.md`; next items in `todo.md`. (`index.html`, `schematic.md`, `CLAUDE.md`, `todo.md`, `research/`, `convo/`)
   - V2 Gibbon Swing/: idea; started 2026-11-25, nothing built. Track A. Swing and jump through the canopy.
   - V3 Sea Turtle Race/: idea; nothing built. Track A. Hatchlings race from nest to sea.
@@ -51,6 +50,7 @@ Notes:
   - 2026-12-28: English-Class, https://shimmycane.github.io/English-Class/.
   - 2026-12-28: Family-Priorities, https://shimmycane.github.io/Family-Priorities/ (home page: Family).
   - 2026-12-28: Critical-Chinese-Reader, https://shimmycane.github.io/Critical-Chinese-Reader/ (home page: Learning).
+  - Shimmy Specs left on 2026-12-31: merged into the private `Proposal_Drafter` repo, with no public page.
   - Steps for the next one: `/graduate-project`. Their AI notes: `04 AI/Graduated/`. Their third-party parts stay listed in `THIRD-PARTY.md`.
 - Home page: the six 2026-11-25 graduates now link to their own sites, under Games, Learning and Architecture.
 - The root `index.html` lists nursery projects in its Nursery section. Add a tile when a project gets a page.
