@@ -32,3 +32,12 @@ window.ITEMS = {
     [ {ch:'木'}, {ch:'手'}, {ch:'羊'} ], [ {ch:'我'}, {ch:'爱'}, {ch:'家'} ]
   ]
 };
+
+// Talk: open tasks recorded as raw audio, for a person (and tools/listen.py) to study later.
+window.TALK = [
+  { id:'chat', title:'聊一聊 Chat', show:'💬', ask:'你喜欢玩什么？为什么？', help:'Ask follow-ups: 然后呢？ 怎么玩？ Wait five seconds. Do not correct.' },
+  { id:'repeat', title:'跟我说 Say it again', show:'🔁', ask:'请跟我说。', help:'Say each sentence once, child repeats: 小狗跑了。／ 我把苹果吃了。／ 妈妈买的那本书很好看。／ 虽然下雨了，可是我们还是去公园。' },
+  { id:'story', title:'看图讲故事 Tell the story', show:'🐱🌳🐦 ➜ 🐱🧗 ➜ 🐦💨 ➜ 🐶🪜', ask:'看这些图，给我讲一个故事。', help:'Let the child tell it alone. Only say 然后呢？' },
+  { id:'retell', title:'再讲一遍 Retell', show:'👂 ➜ 🗣️', ask:'我讲一个故事，你再讲给我听。', help:'Read aloud: 小熊想吃蜂蜜。他爬到树上，可是蜜蜂生气了。小熊赶快跳进河里。后来，朋友给了他一小碗蜂蜜，他很高兴。' },
+  { id:'teach', title:'你当老师 You teach', show:'🧑‍🏫', ask:'教我玩一个你喜欢的游戏。', help:'Play along and make one mistake, so the child has to explain.' }
+];

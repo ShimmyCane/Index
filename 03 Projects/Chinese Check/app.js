@@ -72,6 +72,7 @@
     show(el('h1', {}, '🐼 中文小测'),
       el('p', { class: 'small' }, 'A grown-up sits beside the child. One part at a time; stop whenever it stops being fun.'),
       el('div', { class: 'skills' }, ...cards),
+      btn('🎙️ 说一说 Talk (record)', 'say', () => talk(0)),
       Object.keys(save.done).length ? btn('📋 看结果 Results', 'go', results) : null);
   }
   function begin(skill) {
@@ -172,11 +173,14 @@
     if (recorder && recorder.state === 'recording') recorder.stop();
     recorder = null;
   }
-  function recorderBox() {
+  // with a `name`, the take can also be saved as a file by the grown-up
+  function recorderBox(name) {
     if (!(navigator.mediaDevices && window.MediaRecorder)) return el('p', { class: 'small' }, 'Recording is not available in this browser.');
     const player = el('audio', { controls: '', hidden: '' });
+    const saveLink = el('a', { class: 'btn go', hidden: '' }, '💾 Save this recording');
     const b = btn('🎙️ 录音', '', async () => {
       if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+      b.disabled = true; // no second start while the permission question is open
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         if (!b.isConnected) { stream.getTracks().forEach((t) => t.stop()); return; }
@@ -185,18 +189,36 @@
         recorder.ondataavailable = (e) => parts.push(e.data);
         recorder.onstop = () => {
           stream.getTracks().forEach((t) => t.stop());
-          player.src = URL.createObjectURL(new Blob(parts, { type: parts[0] && parts[0].type })); player.hidden = false;
+          const type = (parts[0] && parts[0].type) || '';
+          player.src = URL.createObjectURL(new Blob(parts, { type })); player.hidden = false;
+          if (name) {
+            const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+            saveLink.href = player.src; saveLink.download = `${name}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${ext}`; saveLink.hidden = false;
+          }
           b.textContent = '🎙️ 录音';
         };
         recorder.start(); b.textContent = '⏹️ 停';
       } catch (e) { logError('microphone: ' + e.message); b.textContent = '🎙️ (no microphone)'; }
+      b.disabled = false;
     });
-    return el('div', {}, b, el('br'), player);
+    return el('div', {}, b, el('br'), player, el('br'), saveLink);
+  }
+
+  // ---- talk: open tasks, raw audio only ----
+  function talk(n) {
+    stopRecording(); run = null;
+    const t = window.TALK[n];
+    show(el('h2', {}, t.title), el('div', { class: 'stagebox talk' }, t.show),
+      btn('🔊 ' + t.ask, 'say', () => say(t.ask)), recorderBox('talk-' + t.id),
+      el('div', { class: 'adult' }, t.help),
+      el('p', { class: 'small' }, 'Save before moving on. A recording that is not saved is gone. Saved files stay on this device until you send them; never put one in a repo.'),
+      el('div', {}, n > 0 ? btn('⬅️', '', () => talk(n - 1)) : null, btn('🏠', '', home),
+        n < window.TALK.length - 1 ? btn('➡️', 'go', () => talk(n + 1)) : null));
   }
 
   // ---- results ----
   function report() {
-    return ['Chinese check v0.1.0'].concat(SKILLS.map((s) => {
+    return ['Chinese check v0.2.0'].concat(SKILLS.map((s) => {
       const d = save.done[s.id];
       return d ? `${s.en}: stage ${d.level} of 5 (started at ${d.start}, ${d.date}). Missed: ${d.missed.join(', ') || 'none'}` : `${s.en}: not done`;
     })).join('\n');

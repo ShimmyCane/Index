@@ -47,3 +47,5 @@ fieldset{border:2px solid var(--ink);border-radius:14px;margin:8px 0}
 @media (max-width:420px){.choices .card{font-size:44px;min-height:140px}.text{font-size:34px}}
 @media print{#gear,#drawer{display:none!important}}
 @media (prefers-reduced-motion:reduce){.m-run,.m-jump,.m-spin,.m-sleep{animation-duration:4s}}
+.stagebox.talk{font-size:40px;flex-wrap:wrap}
+a.btn{display:inline-block;text-decoration:none;line-height:30px}
