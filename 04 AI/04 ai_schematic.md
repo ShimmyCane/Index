@@ -22,6 +22,7 @@ Layout:
 - <Project>/brief.md and lessons.md: current nursery projects.
 
 Current projects with notes:
+- ShimmyPDF/: idea; planning only. `brief.md` holds the lessons to apply and what can be reused. Convo v0.1 is open.
 - Science Pool/: science worksheets; first one built (garlic). Convo v0.1 is open.
 - Index/: the main website.
 - Shimmy Specs/: spec-writing process app; MVP with accounts and cloud saving. Questions in `03 Projects/Shimmy Specs/convo/convo v0.3.md`.
