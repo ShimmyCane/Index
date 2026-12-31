@@ -12,7 +12,7 @@ Sources: `FISH` Fishes, `PA` Paper Airplanes, `FGW` Felix Gear Wars, `M3D` Make 
 2. **Ask which build the device shows before chasing a bug.** A bug that does not reproduce is often a stale file.
    - *Source:* `FISH` working process.
 3. **Bump the version and the cache-buster together.** VERSION stayed at 0.1.0 for eleven rounds, so the player could not tell an update had arrived.
-   - *Source:* `PA` round 11; `PA` round 22 (VERSION and page links drifted apart).
+   - *Source:* `PA` round 11; `PA` round 22 (VERSION and page links drifted apart); `Athena-s-Piano-Companion:sing/ai/lessons.md` (every script link carries the app version, or a phone runs old code unseen).
 4. **Confirm a merged change on the live URL.** The local file is not the live page; GitHub Pages serves `main`.
    - *Source:* `M3D` round 7; the book's own rule H7.
 5. **Count the requests a page makes.** The screen can look ready while a 37 MB script loads behind it.
@@ -102,3 +102,12 @@ Sources: `FISH` Fishes, `PA` Paper Airplanes, `FGW` Felix Gear Wars, `M3D` Make 
     - *Source:* `VOICE` #17.
 40. **Name what was not tested, every time.** Real iPad, real finger, sound, sign-in and print are on the list each time.
     - *Source:* the book's rule W2; `FISH` (device checks).
+
+## G. Added 2026-12-31
+
+41. **A command's enable check tests the thing it was asked to act on.** A check that looks at something else can offer the command when it cannot work.
+    - *Source:* `Drawing-on-Vellum:ai/lessons.md`.
+42. **Render each printed sheet to check its layout.** A text-width checker cannot measure layout.
+    - *Source:* `Learning-to-Draw:04 AI/lessons.md`.
+43. **Before closing an old pull request, compare its files with where the work moved.** Anything that never arrived is easy to lose once it is closed.
+    - *Source:* `Index` 2026-12-31.

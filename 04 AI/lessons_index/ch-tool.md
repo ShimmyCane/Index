@@ -23,3 +23,5 @@ Scripts, headless browsers and sandbox quirks.
 - **A12** Run a positive control on every detector · testing, detectors
 - **A13** A big response can break a test route · testing, hosting
 - **A26** Look at a screenshot even when the test passes · testing, playwright
+- **T15** A command’s enable check tests what it will act on · commands, testing
+- **T16** Render each printed sheet to check layout · print, layout, testing

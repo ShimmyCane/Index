@@ -85,7 +85,7 @@ Refresh `linked_repos.txt` from `index.html`, then:
 ```
 python3 "04 AI/Skills/monthly_checkup/measure_repos.py" <scratch>/clones "01 Planning" <YYYY-MM-DD> "04 AI/Skills/monthly_checkup/linked_repos.txt"
 ```
-It writes the JSON snapshot and adds rows to `repo_sizes_history.csv`. Put the JSON into `treemap_template.html` at `__DATA__` (root `{name, size, children: repos}`), save as `01 Planning/repo_sizes_<date>.html`, and open it headless to check it draws. For a private repo keep the size and hide the folder names (`children: []`, `private_detail_hidden: true`). Report the total, the top five and anything that grew by more than 20%.
+It writes the JSON snapshot and adds rows to `repo_sizes_history.csv`. Put the date into `treemap_template.html` at every `__DATE__` and the JSON at `__DATA__` (root `{name, size, children: repos}`), save as `01 Planning/repo_sizes_<date>.html`, and open it headless to check it draws. For a private repo keep the size and hide the folder names (`children: []`, `private_detail_hidden: true`). Report the total, the top five and anything that grew by more than 20%.
 
 ### 9. Report
 `01 Planning/monthly_checkup_<date>.md`, about one page. If today's file exists, add a dated Update section to it.

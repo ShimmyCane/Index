@@ -31,3 +31,4 @@ How a project is made, from a first idea to a merged change: clarify, verify, me
 - **A16** Run a publish alone, then regenerate · publish, process
 - **A17** Re-run a check on the current main before you report a bug · merge, testing
 - **W23** "Open a ticket" means a database ticket · process, skills
+- **W25** Compare an old pull request’s files before closing it · pr, merge, git
