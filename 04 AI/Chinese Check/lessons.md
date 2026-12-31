@@ -10,3 +10,7 @@
 - Speaker splitting on a synthetic lesson: giving the number of speakers fixed a voice split in two. It still gave the child's one English sentence to an adult; comparing each line's pitch with its speaker's caught it. Flag such lines, do not move them.
 - Speech-to-text turned an English word inside a Chinese sentence into similar-sounding characters. Do not read "no English" from a machine transcript.
 - Keep the analysis on a plain transcript a person can fix or type. It can be tested against hand counts with no models.
+
+## 2026-12-31: moved to the stroke repo
+- It should have started there: the repo already had stroke data, a Mandarin voice setting and a shared ⚙️. Look for the real home before making a nursery page.
+- Pages of one GitHub account share a web address origin, so device storage carries over between repos.

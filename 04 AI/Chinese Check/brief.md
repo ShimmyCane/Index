@@ -1,5 +1,7 @@
 # Chinese Check: brief
 
+**Moved 2026-12-31** to `ShimmyCane/Chinese-Character-Strokes` (`check.html`, `tools/lesson/`, design in `research/chinese-check.md`). The text below is history.
+
 0.3.0 (2026-12-31). A placement check for the Chinese curriculum, recorded talk tasks, and a whole-lesson recorder with an offline report tool. No database; results are copied by hand.
 
 - **Page:** `lesson.js` records in 5-second pieces and keeps them in IndexedDB until the grown-up confirms the file.
