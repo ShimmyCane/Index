@@ -48,6 +48,9 @@ This list covers components that passed through the nursery. It does not cover w
 | CC-CEDICT dictionary (from npm `cedict-json` 1.3.20251213), cut into 64 files | CC BY-SA 4.0, credit required | https://cc-cedict.org and https://www.mdbg.net/chinese/dictionary?page=cc-cedict | `Critical Chinese Reader/data/dict` | Moved to `ShimmyCane/Critical-Chinese-Reader` |
 | OpenCC character table, traditional to simplified (from `opencc-python-reimplemented` 0.1.7) | Apache-2.0 | https://github.com/BYVoid/OpenCC | `Critical Chinese Reader/data/dict/ts.js` | Moved to `ShimmyCane/Critical-Chinese-Reader` |
 | pinyin-pro 3.29.5 | MIT | https://github.com/zh-lx/pinyin-pro | `Critical Chinese Reader/vendor` (licence: `LICENSE-pinyin-pro.txt`) | Moved to `ShimmyCane/Critical-Chinese-Reader` |
+| pdf.js (pdfjs-dist) 3.11.174 | Apache-2.0 | https://github.com/mozilla/pdf.js | `ShimmyPDF/vendor/pdfjs` (licence file included) | Nursery |
+| pdf-lib 1.17.1 | MIT | https://github.com/Hopding/pdf-lib | `ShimmyPDF/vendor/pdflib` (licence file included) | Nursery |
+| three.js r160 (0.160.0) | MIT | https://github.com/mrdoob/three.js | `ShimmyPDF/vendor/three` (licence file included) | Nursery |
 
 ## Loaded from the internet when a page runs (not stored here)
 

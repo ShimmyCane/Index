@@ -1,0 +1,54 @@
+{
+  "project": "ShimmyPDF",
+  "database": {
+    "name": "Architecture",
+    "project_id": "xabgankckrcuhcgdolrg",
+    "app_slug": "shimmypdf"
+  },
+  "updated": "2026-12-31",
+  "tables": [
+    {
+      "name": "spdf_shares",
+      "intent": "One row per share link (view or live markup); only the owner reads or writes it, visitors reach it through token functions.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-31",
+      "rows": 0,
+      "files": [
+        "supabase/001_spdf.sql",
+        "supabase/test_001_spdf.sql"
+      ]
+    },
+    {
+      "name": "spdf_ops",
+      "intent": "Batches of changes made on a live markup link, added and read by token functions; the owner can read them.",
+      "access": "owner write",
+      "status": "applied",
+      "applied": "2026-12-31",
+      "rows": 0,
+      "files": [
+        "supabase/001_spdf.sql",
+        "supabase/test_001_spdf.sql"
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "spdf_push",
+      "intent": "Anyone with a live link token adds batches, within size and rate limits."
+    },
+    {
+      "name": "spdf_pull",
+      "intent": "Anyone with a link token reads the batches after a number."
+    },
+    {
+      "name": "spdf_file_open",
+      "intent": "Service role only: counts a visit and gives the file parts of a live link."
+    },
+    {
+      "name": "spdf-file (edge function, verify_jwt off)",
+      "intent": "Token in, short-lived signed URLs for the parts out."
+    }
+  ],
+  "notes": "Private bucket spdf-files, owner only, 40 MB a file. Sign-ups on this project are open, so every policy is owner only. Applied 2026-12-31 (migration shimmypdf_shares_and_live_markup); function spdf-file deployed with verify_jwt off. Security test: 27 of 27 pass, rolled back. Not yet tried from the app with a real sign-in."
+}
