@@ -29,3 +29,5 @@ Real iPad, Safari, Pencil; printer; Acrobat or Bluebeam files; 50 to 200 MB sets
 
 ## Lessons to apply
 W1, W2, W3, W12, D2, D5, A10, A12, A26, T3, P14, T10, P17, P3, H6, H8, H1, S8 (how each applies: the schematic's table).
+
+- 2026-12-31, build b3: "See more projects" in ⚙️ opens the Architecture category page. ShimmyPDF's home tile is still in Nursery.

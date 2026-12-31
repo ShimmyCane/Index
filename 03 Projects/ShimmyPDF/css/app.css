@@ -1,5 +1,5 @@
 /* Track B: paper and ink. */
-:root { --ink: #1d1d1d; --paper: #f6f5ee; --panel: #fffdf8; --rule: #1d1d1d; --soft: #d9d5c8; --mark: #ffe9a8; --accent: #1f5f8b; }
+:root { --ink: #1d1d1d; --paper: #f5f5ed; --panel: #fffdf8; --rule: #1d1d1d; --soft: #d9d5c8; --mark: #ffe9a8; --accent: #1f5f8b; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
@@ -65,3 +65,4 @@ th, td { border-bottom: 1px solid var(--soft); padding: 3px 6px; text-align: lef
 @media (pointer: coarse) { button, input, select { min-height: 44px; } .tools button { min-width: 44px; padding: 0; } #optbar { height: 52px; } input[type="checkbox"], input[type="radio"] { min-height: 0; width: 22px; height: 22px; } }
 @media (max-width: 800px) { #left .panel[data-collapsed="false"] { width: 140px; } #right .panel[data-collapsed="false"] { width: 220px; } }
 @media print { body > * { display: none !important; } body > #printArea { display: block !important; } }
+#seeMore { display: inline-block; padding: 12px 0; color: var(--accent); font-weight: 600; }

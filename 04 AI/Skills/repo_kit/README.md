@@ -5,6 +5,7 @@ Each folder is complete on its own: it finds the repo's name itself and needs no
 | Skill | What it does | Copied to |
 |---|---|---|
 | `review-tickets/` | Reads that repo's tickets, does the approved ones, reports back | Family-Habits, Felix-Gear-Wars, Mind-Palace (all 2026-12-28) |
+| `see-more-projects/` | Adds a "See more projects" link in an app's settings, to its category page. | ShimmyPDF (done by hand, 2026-12-31) |
 
 **When to copy.** Not all at once. A repo gets it in the same session, and the same draft pull request, as its first ticket (Jimmy, 2026-12-26).
 

@@ -89,6 +89,7 @@
       nick.addEventListener('change', () => { SP.pref('nick', nick.value.trim()); SP.emit('nick'); });
       body.append(h('h3', null, 'Your name on markups'), h('label', null, nick));
       settings.forEach((s) => { const part = h('div', null, h('h3', null, s.title)); body.append(part); try { s.mount(part); } catch (e) { SP.err(e); } });
+      body.append(h('p', null, h('a', { id: 'seeMore', href: SP.MORE, target: '_blank', rel: 'noopener' }, 'See more projects')));
       body.append(h('h3', null, 'About'), h('p', null, 'ShimmyPDF ' + SP.BUILD));
     });
   }
