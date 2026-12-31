@@ -62,8 +62,8 @@ Nursery folders removed in commit 8bdee36. Each Pages site answered 200 on 2026-
 - [x] 6 Database pointers (Claude, 2026-12-28): Architecture project, not Family. Its registry is `table_index` (no repo column), and `ca_batches`, `ca_choices`, `ca_duels`, `ca_taste` are already registered as project "Colores Azules". Sign-in is password based, so no Auth redirect change.
 - [x] 7 Home page link (Claude, 2026-12-28): tile moved from Nursery to Architecture in `index.html`, `categories/architecture.html` and `categories/nursery.html`, pointing at the new site. Merged in #478, version 2026.12.28b.
 - [x] 8 Other places that point at the old folder, and THIRD-PARTY.md (Claude, 2026-12-28): `04 AI/Supabase/brief.md` names the repo; no THIRD-PARTY rows (no vendored code); the nursery schematic line stays until step 9
-- [ ] 9 Remove from the nursery (Claude; waits for the merge of step 7)
-- [ ] 10 Record (Claude)
+- [x] 9 Remove from the nursery (Claude, 2026-12-31): `03 Projects/Colores Azules` removed after checking that every file is in the new repo, which has since moved ahead. AI notes in `04 AI/Graduated/Colores Azules/`.
+- [x] 10 Record (Claude, 2026-12-31).
 
 
 ## Felix skittles → ShimmyCane/Felix-skittle-piano   (started 2026-12-25)

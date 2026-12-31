@@ -5,6 +5,9 @@ Third run, the first since the rebuild. Run by the tutor as caretaker. Steps: `0
 ## In three sentences
 Sign-up is now closed in both databases and the two larger access flags from last time are fixed. What matters now is personal details in a few public files, and status lines that no longer match their apps. Next: run the privacy work orders, then Learning-Kangaroo's.
 
+## Decided 2026-12-31
+Jimmy said yes to all five. Work orders run with one agent per repo, each ending in a draft pull request. Leaked-password protection is a dashboard step and stays with Jimmy.
+
 ## Decisions for you
 
 | # | Decision | Recommendation |
