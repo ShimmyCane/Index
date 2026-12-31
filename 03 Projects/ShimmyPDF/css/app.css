@@ -1,5 +1,5 @@
 /* Track B: paper and ink. */
-:root { --ink: #1d1d1d; --paper: #f7f5ef; --panel: #fffdf8; --rule: #1d1d1d; --soft: #d9d5c8; --mark: #ffe9a8; --accent: #1f5f8b; }
+:root { --ink: #1d1d1d; --paper: #f6f5ee; --panel: #fffdf8; --rule: #1d1d1d; --soft: #d9d5c8; --mark: #ffe9a8; --accent: #1f5f8b; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; }

@@ -4,7 +4,7 @@ Open work across the nursery. Project to-do lists stay in each project (`03 Proj
 
 ## Waiting on Jimmy
 
-- [ ] **ShimmyPDF:** say when to retry the database step (answer the Supabase prompt), then try 0.1.0 on the computer and iPad.
+- [ ] **ShimmyPDF:** try 0.1.0 on the computer and iPad; sign in under ⚙️ and make one view link and one live link.
 - [ ] **Drawing on Vellum (repo `ShimmyCane/Drawing-on-Vellum`, 2.1.0):** try it on the iPad, signed in: bring over one project, draw, reload, check it is still there. Then the CAD check: open a DXF in the CAD program. Then the Dropbox, Google Drive and Box ids. Open items are in the repo's `ai/brief.md`.
 - [ ] **Drawing on Vellum (repo), future (asked 2026-12-23, not started):** a viewport into another project to pick a sheet, then bind it or keep it linked (X-ref). With it: detail projects with iterations (CMU parapet), a development sheet of loose details, block underlays.
 - [ ] **Supabase, Architecture:** dashboard, Authentication, then Sign In / Providers, then Email. Turn off "allow new users to sign up". Save. Still open on 2026-12-25 (checked).

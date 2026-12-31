@@ -4,7 +4,7 @@ Track: B, studio design (Jimmy, 2026-12-31): dense, formal, keyboard and pointer
 
 Purpose: a light, clean, online PDF markup tool, lighter than Bluebeam, for reports and architecture sets.
 
-Status: MVP (0.1.0, 2026-12-31). Every function on the list is in the first build (round 1 answers: `convo/convo v0.2.md`). Tried only in headless Chromium on made-up files. The database for share links is written and **not applied**.
+Status: MVP (0.1.0, 2026-12-31). Every function on the list is in the first build (round 1 answers: `convo/convo v0.2.md`). Tried only in headless Chromium on made-up files. The share-link database is applied and the function deployed; sign-in and sharing are not yet tried from the app.
 
 ## Used for
 1. PDF reports, text and image based.
@@ -73,7 +73,7 @@ Drawing on Vellum (`ShimmyCane/Drawing-on-Vellum`, `js/features/cloudfiles.js`) 
 | later | three.js viewport; several users at once |
 
 ## Feedback plan
-Notes for improvement box in ⚙️ (`/feedback-notes`), tagged by page and tool. **Not built in 0.1.0.**
+Notes for improvement box in ⚙️ (`/feedback-notes`), tagged by page and tool. Built (b2), kept on the device.
 
 ## Screen plan (Track B)
 Page panel left, drawing in the middle, property panel right, tools in one thin top bar, markup list along the bottom. Panels open by default and collapse to their headers. Errors at the bottom, always visible. Full keyboard shortcuts.

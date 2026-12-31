@@ -1,7 +1,7 @@
 /* ShimmyPDF: the one global, SP. Classic scripts so the page also opens from file://. */
 (function (root) {
   'use strict';
-  const SP = root.SP = { BUILD: '0.1.0 b1' };
+  const SP = root.SP = { BUILD: '0.1.0 b2' };
   SP.uid = (p) => (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const handlers = {};
   SP.on = (name, fn) => { (handlers[name] = handlers[name] || []).push(fn); };
