@@ -24,7 +24,6 @@ Run with `/clean-up-databases`. Report: `01 Planning/clean_up_<date>.md` once ru
 - [ ] **Privacy (public repos):** Speech-Therapy (age and daily time), Learning-Kangaroo (grade levels), Map-Photos (campus walk), Adventure (family story content). Proposal_Drafter (private): check for client material. Keep first names only.
 - [ ] **Status fixes:** What to Cook, Better Parenting, Our Family Compass, Make 3D, Speech Therapy. Change only the status line.
 - [ ] **Helper function exposure (Family and Architecture):** `family_role()` is now closed to anonymous visitors. Signed-in access to the policy helpers stays because the policies use them.
-- [ ] **Shimmy Specs:** token checks tested and passing on 2026-12-11; re-test after any change to its `ss_*` functions.
 
 ## Workflow conflicts (found 2026-11-25, not changed)
 
@@ -38,7 +37,6 @@ Run with `/clean-up-databases`. Report: `01 Planning/clean_up_<date>.md` once ru
 - **Cheetah Simulator:** next items in its `todo.md`.
 - **Massage Map:** link the family login to Ying and Jimmy in `mm_members` (needs the login id from Jimmy); close check of back, hand and leg dots; foot and ankle muscles and tendons; merge PR #293 once CI is green. Brief: `04 AI/Massage Map/brief.md`.
 - **Critical Chinese Reader:** graduated 2026-12-28 to `ShimmyCane/Critical-Chinese-Reader` (Learning). Open for Jimmy: read the first chapter on the iPad and check the marked words; the next chapters and a PDF open are work in the repo.
-- **Shimmy Specs:** see its `todo.md`; first real section template.
 - **My Curiosities (the tutor):** `03 Projects/My Curiosities/planning/todo.md`; database waits for a confirmation; 18 tickets in the learning repos.
 - **Graduated projects:** their to-dos live in their own repos.
 
@@ -55,6 +53,6 @@ Run with `/clean-up-databases`. Report: `01 Planning/clean_up_<date>.md` once ru
 ## Decisions, 2026-12-25 (Jimmy)
 - **Deleted:** Salmon Leap and Drafting. Their lessons are in `04 AI/lessons_pool.md`, and their project lessons are kept in `04 AI/Salmon Leap/lessons.md` and `04 AI/Drafting/lessons.md`. Drafting's critique idea is parked: useful, but AI will be able to critique without a framework, so no critique build for now. Drawing on Vellum and the CAD MCP plus the detail libraries cover the drafting work.
 - **Next:** My Curiosities.
-- **Still baking:** Shimmy Specs, Future Architect, Felix dice game.
+- **Still baking:** Future Architect, Felix dice game.
 - **Not going anywhere:** Massage Map (no action until Jimmy decides).
 - **Left alone for now:** Felix skittles and Drawing on Vellum, both graduated; Drawing's nursery copy was removed 2026-12-25. Listen to Dad, its problems to be addressed later.
