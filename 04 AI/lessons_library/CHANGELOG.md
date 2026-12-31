@@ -83,3 +83,7 @@ Format:
 ## 2026-12-31
 
 - Added: W23 (tickets are database tickets), A26 (screenshots), L18 (placement steps down).
+
+## 2026-12-31: Proposal Drafter merge
+- Added: W24 (two-device sync tests), S18 (private repos have no page), A27 (synced folders).
+- Changed: nothing else.

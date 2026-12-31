@@ -17,4 +17,4 @@ Kept for history. Do not run these. Paths inside them are as they were when writ
 | `fix_puzzles.md` | Felix Maze graduated | The `ShimmyCane/Felix-Maze` repo |
 | `make_3d.md`, `simulate_decay.md` | Project-specific | The `ShimmyCane/Make-3D` and `ShimmyCane/Growth` repos |
 
-Retired without a file here: `pm_check` moved to `03 Projects/Shimmy Specs/.claude/skills/pm_check.md` (still active as `/pm-check`).
+Retired without a file here: `pm_check` moved with Shimmy Specs to the `ShimmyCane/Proposal_Drafter` repo (`.claude/skills/pm-check/`).

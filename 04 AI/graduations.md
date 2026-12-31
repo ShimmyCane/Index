@@ -145,3 +145,9 @@ Section: Learning (chosen by Jimmy on 2026-12-28). Repo name is the default, con
 - [x] 8 Other pointers and THIRD-PARTY.md (Claude): both schematics, `04 AI/ai_task_tracker.md`; THIRD-PARTY rows for three.js and pdf.js point to the new repo (both licence files are there); the Spark row stays and says its only copy is in the 1.7.0 archive, not used by 2.1.0. No `04 AI/Supabase/brief.md` pointer existed.
 - [x] 9 Remove from the nursery (Claude): `03 Projects/Drawing on Vellum` and `04 AI/Drawing on Vellum` removed (history stays in git). Re-run of the pointer grep: no live pointer left.
 - [x] 10 Record (Claude): lessons added to `04 AI/lessons_pool.md` and to the repo's `ai/lessons.md`.
+
+## Shimmy Specs → merged into Proposal_Drafter `specs/` (private)   (2026-12-31, asked by Jimmy)
+- [x] Copied, with AI notes and the `pm-check` skill; its tests pass there
+- [x] Home tile, nursery folder, schematics and tracker updated
+- No public page. Database tables are unchanged. History stays in this repo's git.
+- Still to do if wanted: the Shimmy Specs mentions in `02 Refs/` (skills index, deprecated index, refs schematic)
