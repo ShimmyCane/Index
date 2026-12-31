@@ -4,7 +4,7 @@ Track: A (family play), with a grown-up beside the child.
 
 Purpose: a short first guess at where a child is in spoken and written Chinese, so they can start the curriculum (`03 Projects/My Curiosities/planning/chinese_curriculum.md`) in the right place.
 
-Status: MVP 0.2.0 (2026-12-31). Not yet tried by a child or checked on an iPad.
+Status: MVP 0.3.0 (2026-12-31). Not yet tried by a child or checked on an iPad.
 
 ## How it works
 | Part | Child does | Who marks |
@@ -21,10 +21,20 @@ Five open tasks (chat, say it again, picture story, retell, you teach) recorded 
 
 `tools/listen.py` reads saved recordings on a computer and reports length, share of time speaking, pauses and pitch range, with a pitch drawing. It does not turn speech into words and does not judge tones.
 
+## Lesson (0.3)
+📼 records a whole lesson, 30 minutes or more, as one file on the device. Nothing is sent.
+- Running time, recording state, sound level, size so far; warns if nothing is heard for 30 seconds or the microphone is taken.
+- Echo cancelling, noise suppression and auto gain are requested off (H10). The screen is kept on where the browser allows.
+- A piece goes to a backup in the browser every five seconds. After a crash or a closed tab, 📼 offers what was recorded. The backup is cleared only when the grown-up says the file is saved, or throws it away.
+- Leaving while recording or unsaved asks first. Sound is compressed (about 128 kbit/s where the browser agrees, roughly 1 MB a minute).
+
+`tools/lesson.py` turns the file into a transcript with speakers and a report about the child, the adults and the topic. Every line is marked measured, counted or guess. A person confirms who the child is. The analysis runs without models on a typed transcript. Setup and limits: `tools/README.md`. What to do with a report: `03 Projects/My Curiosities/planning/lesson_loop.md`.
+
 ## Files
-`index.html`, `items.js` (all questions), `app.js`, `style.css`, `vendor/` (Hanzi Writer and stroke data).
+`index.html`, `items.js` (all questions), `app.js`, `lesson.js` (the lesson recorder), `tools/`, `style.css`, `vendor/` (Hanzi Writer and stroke data).
 
 ## Limits
+- The lesson recorder has not run on a real iPad or for a full 30 minutes on any device. The report has not been tried on a real child's voice.
 - The items were written by an AI and not validated. A Chinese teacher should review them.
 - The page does not judge pronunciation or tones; the grown-up does.
 - Simplified characters only.
@@ -36,5 +46,6 @@ Five open tasks (chat, say it again, picture story, retell, you teach) recorded 
 - L1, content apart from the engine: `items.js`.
 - L17, family details are never content: results on the device only.
 - P2, errors opt-in at the bottom behind ⚙️.
+- H10, microphone clean-up off for the lesson.
 - H9, sounds made with Web Audio.
 - T3, a browser test with zero errors at three widths.

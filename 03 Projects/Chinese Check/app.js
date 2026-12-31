@@ -63,6 +63,7 @@
   const itemName = (it) => it.say || it.text || it.ch || it.ask;
 
   function home() {
+    if (!window.Lesson.canLeave()) return;
     stopRecording(); run = null;
     const cards = SKILLS.map((s) => {
       const d = save.done[s.id];
@@ -73,6 +74,7 @@
       el('p', { class: 'small' }, 'A grown-up sits beside the child. One part at a time; stop whenever it stops being fun.'),
       el('div', { class: 'skills' }, ...cards),
       btn('🎙️ 说一说 Talk (record)', 'say', () => talk(0)),
+      btn('📼 上课 Lesson (record it all)', 'say', () => window.Lesson.open({ el, btn, show, home, logError })),
       Object.keys(save.done).length ? btn('📋 看结果 Results', 'go', results) : null);
   }
   function begin(skill) {
@@ -218,7 +220,7 @@
 
   // ---- results ----
   function report() {
-    return ['Chinese check v0.2.0'].concat(SKILLS.map((s) => {
+    return ['Chinese check v0.3.0'].concat(SKILLS.map((s) => {
       const d = save.done[s.id];
       return d ? `${s.en}: stage ${d.level} of 5 (started at ${d.start}, ${d.date}). Missed: ${d.missed.join(', ') || 'none'}` : `${s.en}: not done`;
     })).join('\n');

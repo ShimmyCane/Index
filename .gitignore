@@ -5,3 +5,12 @@
 # Python bytecode caches
 __pycache__/
 *.pyc
+
+# Chinese Check: recordings of people, and what tools/lesson.py makes from them.
+03 Projects/Chinese Check/**/*.webm
+03 Projects/Chinese Check/**/*.m4a
+03 Projects/Chinese Check/**/*.mp4
+03 Projects/Chinese Check/**/*.ogg
+03 Projects/Chinese Check/**/*.wav
+03 Projects/Chinese Check/**/transcript*.txt
+03 Projects/Chinese Check/**/report*.md

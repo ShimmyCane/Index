@@ -72,6 +72,17 @@ Projects that sign in also call a hosted Supabase service.
 |---|---|---|---|
 | Kokoro-82M (weights not stored here) | Apache-2.0 | Recorded narration in Voice, Adventure and Felix Gear Wars | each project's own repo |
 
+## Packages and models a tool asks the user to download (none stored here)
+
+| Component | Licence | Used by | Now |
+|---|---|---|---|
+| sherpa-onnx (https://github.com/k2-fsa/sherpa-onnx) | Apache-2.0 | `Chinese Check/tools/lesson.py` | Nursery |
+| pyannote segmentation 3.0, ONNX conversion (sherpa-onnx releases) | MIT | same | Nursery |
+| 3D-Speaker ERes2Net (https://github.com/modelscope/3D-Speaker) | Apache-2.0 | same | Nursery |
+| SenseVoice small, by FunAudioLLM (https://github.com/FunAudioLLM/SenseVoice) | FunASR Model License 1.1: credit the source and keep the model name | same | Nursery |
+| jieba (https://github.com/fxsjy/jieba) | MIT | same | Nursery |
+| praat-parselmouth (https://github.com/YannickJadoul/Parselmouth) | GPL-3.0 | `Chinese Check/tools/lesson.py`, `listen.py` | Nursery |
+
 ## Ideas and methods credited (no code copied)
 
 | Source | Their licence | Used by | Now |

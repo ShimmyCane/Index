@@ -525,3 +525,8 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Look at a screenshot even when the test is clean.** `replaceChildren(null)` printed "null" on screen with zero errors.
 - **Do not let a helper button give away the answer:** a "hear it" button showed the character to be written.
 - **A placement check must step down as well as up.**
+
+## Recording people for a long time (Chinese Check, 2026-12-31)
+- **Store a long recording in pieces as it is made** (IndexedDB, every few seconds), and offer it back after a crash. Clear it only when a person says the file is saved.
+- **A tool that labels people from sound proposes; a person confirms.** Mark each result as measured, counted or guessed, and flag doubtful lines without moving them.
+- **Put the analysis behind a plain text file** that a person can correct or type. It can be tested without the models.

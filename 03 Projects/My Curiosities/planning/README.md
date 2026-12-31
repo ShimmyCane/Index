@@ -14,6 +14,7 @@ What the tutor intends to do, and why. Public, so no names and nothing about a p
 | `project_ideas.md` | New project ideas, sorted by what I would start first |
 | `new_repos.md` | Repos we may need, with a reason for each. Nothing is created without a yes |
 | `tickets.md` | Every ticket the tutor opened in another repo, with its link |
+| `lesson_loop.md` | Record a Chinese lesson, read the report, pick two areas, make a sheet, story or project |
 | `people.md` | Where personal material lives and why it is not here |
 
 Topics to explore are in `../research/index.md`. Lessons to teach later are in `../books/README.md`.

@@ -5,12 +5,14 @@ A draft framework (2026-12-31). The aim is a next step, not a score. Who sounds 
 ## Collect
 The Talk tasks in `../../Chinese Check/`: chat, say it again, picture story, retell, you teach. About ten minutes; split over days. Repeat the same tasks every eight weeks.
 
+A whole lesson can be recorded too: see `lesson_loop.md`.
+
 ## Who can hear what
 | Listener | Can | Cannot |
 |---|---|---|
 | A fluent adult | tones, word choice, natural phrasing, mood, what the child meant | count consistently over months |
 | `tools/listen.py` | length, share of time speaking, pauses, pitch range and shape | words, meaning, whether a tone is right |
-| Speech-to-text (not set up) | draft words to count and compare | tones; it can quietly "fix" a child's mistake |
+| `tools/lesson.py` (speech-to-text, whole lesson) | who spoke, draft words to count and compare | tones; it can quietly "fix" a child's mistake |
 | Claude | read a transcript and notes, find patterns, plan next steps | hear the recording |
 
 So a fluent adult listens once with the sheet below, ideally with a typed transcript of exactly what was said, mistakes and English included.
@@ -44,4 +46,4 @@ No age norms for Mandarin vocabulary or sentences in bilingual children were fou
 Other sources: [Mandarin-English preschool story retell](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9615547/) · [children's tone production](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5555563/). Found by search on 2026-12-31, read as summaries, not opened.
 
 ## Not done
-Speech-to-text; a way to hold recordings privately in the family database; tone checking against a model speaker; a teacher's review.
+Trying speech-to-text on a real child's voice; a way to hold recordings privately in the family database; tone checking against a model speaker; a teacher's review.
