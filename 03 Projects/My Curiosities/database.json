@@ -82,6 +82,12 @@
       "layer": "tutor",
       "intent": "Notes from the tutor to each repo, read and answered by Claude Code sessions. Nothing about a person.",
       "status": "live"
+    },
+    {
+      "name": "mc_reports",
+      "layer": "tutor",
+      "intent": "Dated learner and mentor reports per person, subject and lesson. No browser access.",
+      "status": "live"
     }
   ]
 }
