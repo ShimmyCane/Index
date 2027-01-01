@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Curiosities: convo v0.6 (answer form)</title>
+<style>
+:root{--ink:#2f2d3d;--paper:#fffdf7;--sun:#ffe9a8;--mint:#c9efd9;--line:#2f2d3d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.45 system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:18px 14px 150px}
+h1{font-size:1.45rem;margin:.2em 0}.sub{color:#555;margin:0 0 12px}
+.ctx{border:2.5px solid var(--line);border-radius:16px;background:#fff;padding:8px 14px;margin:12px 0}
+.ctx summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}.ctx li{margin:.3em 0;font-size:.92rem}
+.q{border:2.5px solid var(--line);border-radius:18px;background:#fff;padding:14px;margin:16px 0;box-shadow:0 4px 0 var(--line)}
+.q h2{font-size:1.05rem;margin:0 0 4px}.q p{margin:0 0 8px}
+.opt{display:flex;gap:12px;align-items:flex-start;min-height:52px;padding:10px 12px;border:2.5px solid var(--line);border-radius:14px;margin:8px 0;cursor:pointer;background:var(--paper)}
+.opt:has(input:checked){background:var(--sun)}
+.opt input{width:24px;height:24px;margin-top:2px;flex:none}
+.tag{font-size:.72rem;background:var(--mint);border:2px solid var(--line);border-radius:99px;padding:0 8px;margin-left:6px;white-space:nowrap}
+textarea{width:100%;min-height:60px;margin-top:8px;padding:10px;border:2.5px solid var(--line);border-radius:14px;font:inherit;background:#fff}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2.5px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-weight:700;min-height:52px;padding:0 20px;border:2.5px solid var(--line);border-radius:14px;background:var(--sun);color:var(--ink);box-shadow:0 4px 0 var(--line);cursor:pointer}
+button.alt{background:#fff}#st{font-size:.9rem;min-width:140px}
+</style></head><body><main>
+<h1 id="h"></h1>
+<p class="sub">Answer what you can. Leave the rest. Tap <b>Copy answers</b> at the bottom, then paste into the chat. Your answers are saved on this device as you go.</p>
+<div id="ctx"></div><div id="qs"></div>
+</main>
+<div class="bar"><span id="st"></span><button id="copy" type="button">Copy answers</button><button class="alt" id="clear" type="button">Clear</button></div>
+<script>
+var DATA = {"title": "My Curiosities: convo v0.6", "context": ["All five apps are archived as V1, cleaned up and waiting in draft pull requests. Nothing is merged or live.", "Habits #21, Allowances #7, Family Priorities #1, Better Parenting #4, Compass #1.", "Tests ran with stand-in databases. Nothing was tried on a real phone or with a live sign-in.", "No SQL has been applied."], "questions": [{"n": 1, "title": "Merging", "text": "Which draft pull requests will you merge, and when?", "options": ["Habits and Allowances now, then try them on the family's devices. The others after that.", "All five now.", "Walk me through the changes first."], "multi": false, "suggested": ["Habits and Allowances now, then try them on the family's devices. The others after that."]}, {"n": 2, "title": "Interest fix", "text": "If one child's interest rounds to zero, the live job pays nobody that month. Apply the fix (allowance_interest_skip_zero.sql)?", "options": ["I will paste it into the SQL editor myself.", "You apply it for me.", "Leave it for now."], "multi": false, "suggested": ["I will paste it into the SQL editor myself."]}, {"n": 3, "title": "Old ticks", "text": "Applying the weekly snapshot table (to-do T15) would stop some past ticks counting, because they fall before their task's start week. I count 50, the agent counted 80. What should happen to them?", "options": ["Change the script so every tick keeps counting, then I apply it.", "Apply it as it is. Those old weeks can change.", "Do not apply T15 yet."], "multi": false, "suggested": ["Change the script so every tick keeps counting, then I apply it."]}, {"n": 4, "title": "Password hint", "text": "The public Habits sign-in box still shows a hint about the password.", "options": ["Remove the hint, and I will change the password.", "Remove the hint only.", "Keep it."], "multi": false, "suggested": ["Remove the hint, and I will change the password."]}, {"n": 5, "title": "One login", "text": "Every device uses the same login, so a child's signed-in device can edit allowances and rewards. How should this work?", "options": ["Children get their own login that can tick tasks and look, but not change money.", "Keep one login. The children never use a signed-in device on their own.", "Keep one login. I trust them with it."], "multi": false, "suggested": ["Children get their own login that can tick tasks and look, but not change money."]}, {"n": 6, "title": "Grace period", "text": "The \"Streak Grace Period\" setting in Habits does nothing.", "options": ["Remove it.", "Make it work.", "Leave it."], "multi": false, "suggested": ["Remove it."]}, {"n": 7, "title": "Monthly targets", "text": "A \"so many days a month\" task in Habits is scored as if the number were per week.", "options": ["Score it over the month.", "We do not use monthly tasks, so remove the choice.", "Leave it."], "multi": false, "suggested": ["We do not use monthly tasks, so remove the choice."]}, {"n": 8, "title": "Sunday extra credit", "text": "Weekly rewards lock the first time the app is opened on Sunday, so ticks later that day earn no extra credit.", "options": ["Lock after Sunday has ended.", "Keep it, so rewards can be handed out on Sunday."], "multi": false, "suggested": ["Lock after Sunday has ended."]}, {"n": 9, "title": "Withdrawals", "text": "Allowances can show withdrawal requests, but nothing can create or approve one.", "options": ["Remove the feature. We record withdrawals directly.", "Build it: the child asks, a parent approves.", "Leave it hidden for later."], "multi": false, "suggested": ["Remove the feature. We record withdrawals directly."]}, {"n": 10, "title": "Old allowance project", "text": "The Supabase project that Allowances used before the move is still there, as far as the notes say.", "options": ["Back it up, then pause it.", "It is already done.", "Keep it running."], "multi": false, "suggested": ["Back it up, then pause it."]}, {"n": 11, "title": "Unsent edits", "text": "In Family Priorities, edits that have not been sent now stay on the device after sign-out, until the same person signs in again.", "options": ["That is right.", "Warn me at sign-out and let me discard them."], "multi": false, "suggested": ["That is right."]}, {"n": 12, "title": "Clearing practice", "text": "In Better Parenting, \"Clear\" removes the practice record on this device only, and the next sync brings it back.", "options": ["Clear should remove it everywhere.", "Hide it on all devices, but keep the history in the database.", "Leave it."], "multi": false, "suggested": ["Hide it on all devices, but keep the history in the database."]}, {"n": 13, "title": "Headspace apps", "text": "Better Parenting, Family Priorities and Compass are not fully rolled out. What do you want from them next?", "options": ["Nothing new. I use them for a while and then tell you.", "Help me roll out Family Priorities first.", "Help me roll out Better Parenting first.", "Help me roll out Compass first."], "multi": false, "suggested": ["Nothing new. I use them for a while and then tell you."]}, {"n": 14, "title": "Daily use", "text": "What annoys you or the children in Habits or Allowances? Write anything in the box below.", "options": ["Nothing comes to mind."], "multi": false, "suggested": []}]};
+var KEY = 'convo-answers:' + DATA.title;
+var saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+function $(s) { return document.querySelector(s); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+$('#h').textContent = DATA.title;
+if (DATA.context.length) $('#ctx').innerHTML = '<details class="ctx"><summary>What I found first</summary><ul>' + DATA.context.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></details>';
+$('#qs').innerHTML = DATA.questions.map(function (q) {
+  var t = q.multi ? 'checkbox' : 'radio';
+  var opts = q.options.map(function (o) {
+    var s = q.suggested.indexOf(o) >= 0 ? '<span class="tag">suggested</span>' : '';
+    return '<label class="opt"><input type="' + t + '" name="q' + q.n + '" value="' + esc(o) + '"><span>' + esc(o) + s + '</span></label>';
+  }).join('');
+  return '<section class="q" data-n="' + q.n + '"><h2>' + q.n + '. ' + esc(q.title) + '</h2><p>' + esc(q.text) + '</p>' + opts +
+    '<textarea placeholder="Other, in my own words (optional)"></textarea></section>';
+}).join('');
+function read() {
+  var out = {};
+  document.querySelectorAll('.q').forEach(function (s) {
+    out[s.dataset.n] = { picks: [].map.call(s.querySelectorAll('input:checked'), function (i) { return i.value; }), note: s.querySelector('textarea').value.trim() };
+  });
+  return out;
+}
+document.querySelectorAll('.q').forEach(function (s) {
+  var v = saved[s.dataset.n] || { picks: [], note: '' };
+  s.querySelectorAll('input').forEach(function (i) { i.checked = v.picks.indexOf(i.value) >= 0; });
+  s.querySelector('textarea').value = v.note || '';
+});
+function status() {
+  var r = read(), n = Object.keys(r).filter(function (k) { return r[k].picks.length || r[k].note; }).length;
+  $('#st').textContent = n + ' of ' + DATA.questions.length + ' answered';
+}
+document.addEventListener('input', function () { try { localStorage.setItem(KEY, JSON.stringify(read())); } catch (e) {} status(); });
+function answers() {
+  var r = read();
+  return 'ANSWERS to ' + DATA.title + '\n\n' + DATA.questions.map(function (q) {
+    var v = r[q.n], a = v.picks.length ? v.picks.join('; ') : 'Not sure yet';
+    return q.n + '. ' + q.title + '\n   - Answer: ' + a + (v.note ? '\n   - In my words: ' + v.note : '');
+  }).join('\n\n');
+}
+$('#copy').onclick = function () {
+  var t = answers();
+  function ok() { $('#st').textContent = 'Copied. Paste it into the chat.'; }
+  function fallback() { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { $('#st').textContent = 'Select the text and copy it.'; } }
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, fallback); else fallback();
+};
+$('#clear').onclick = function () { if (confirm('Clear all answers on this page?')) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); } };
+status();
+</script></body></html>
