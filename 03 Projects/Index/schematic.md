@@ -31,6 +31,10 @@
 
 There are no image, font or audio assets. Colours come from the palettes in `js/tile-colors.js`; the `--c` on each tile in `index.html` is only the fallback if that script does not run.
 
+## Archive (2027-01-01)
+
+Each section has a second list, `<ul class="wall archive" id="archive-<slug>" hidden>`, shown by the + beside its heading (`js/archive.js`, loaded after `arrange.js`). Closed on every visit. To archive or restore a tile, move its `<li>` between the two lists. In Polygonal Masonry, which has no headings, the + buttons sit under the wall. Category pages get their own + from the build tool.
+
 ## Category pages (2026-12-23)
 
 Each section heading on the home page links to its own page, so a person can be sent just the games, with no architecture or family tiles. The home page still shows everything.

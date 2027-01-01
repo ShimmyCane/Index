@@ -160,7 +160,9 @@ window.Voronoi = (function () {
         var total = weights.reduce(function (a, b) { return a + b; }, 0);
         // a section grows taller as its projects are used more, so cells keep their size across sections
         var unit = width < 560 ? 8200 : 12500;
-        var height = Math.max(150, Math.round(total * unit / width));
+        // a long section gets at least two rows, so names are not squeezed into slivers
+        var least = tiles.length * 130 > width ? 240 : 150;
+        var height = Math.max(least, Math.round(total * unit / width));
         wall.classList.add('built');
         wall.style.height = height + 'px';
         var found = solve(tiles.map(function (li) { return li.textContent.trim(); }), weights, width, height);

@@ -5,7 +5,10 @@
     var STORE = 'index-order';
     var walls = Array.prototype.slice.call(document.querySelectorAll('.wall'));
 
-    function nameOf(wall) { return wall.closest('section').querySelector('h2').textContent.trim(); }
+    function nameOf(wall) {
+        var name = wall.closest('section').querySelector('h2').textContent.trim();
+        return wall.classList.contains('archive') ? name + ' archive' : name;
+    }
     function keyOf(li) { return li.querySelector('a').getAttribute('href'); }
     function orderOf(wall) { return Array.prototype.map.call(wall.children, keyOf); }
 

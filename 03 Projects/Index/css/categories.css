@@ -215,3 +215,9 @@ body[data-category="architecture"] .wall a { clip-path: none; --poly: none; }
 }
 
 .panel button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+/* Archive: closed until the + under the title is pressed. */
+.archive-toggle { min-width: 48px; min-height: 48px; font: 700 1.5rem/1 system-ui, sans-serif; color: #1f1d3a; background: #fff; border: 2.5px solid #1f1d3a; border-radius: 14px; cursor: pointer; }
+.archive-toggle[aria-expanded="true"] { background: #ffe08a; }
+.wall.archive { margin-top: 24px; }
+.wall[hidden] { display: none; }

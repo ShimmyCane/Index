@@ -22,3 +22,6 @@
 - A category page built from the home page should read the home page's sections, not keep a second list: one source, and the build runs on merge, so the pages cannot drift.
 - Turning a section heading into a link: scripts that read `h2.textContent` still work, because the link is inside the heading; add a negative margin so the bigger tap area does not move the layout.
 - Weighted Voronoi: nudge site weights toward target areas, then fit each name by testing its line boxes against the cell. A saved default (`index-style` written on every load) hides whether someone chose it; store the choice only on a tap.
+
+## 2027-01-01 archive
+- A second `.wall` per section let every style draw the archive with few changes; layouts must skip `.wall[hidden]`, and anything keyed by section name needs a separate name for the archive wall.

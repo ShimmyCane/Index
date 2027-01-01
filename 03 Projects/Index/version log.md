@@ -9,3 +9,4 @@
 | 2026.12.32 | Voronoi `#fff6e8` (was `#fff7ea`) | Chinese Check tile moved from the Nursery to sit beside Chinese Character Strokes; it opens the new page there. |
 | 2026.12.33 | Voronoi `#fff5e6` (was `#fff6e8`) | Shimmy Specs left the nursery; its tile is gone. |
 | 2026.12.34 | Voronoi `#fff4e4` (was `#fff5e6`) | Proposal Drafter tile removed: it has no web page. |
+| 2027.01.1 | Voronoi `#fff3e2` (was `#fff4e4`) | Each section has an archive, closed until its + is pressed; 27 tiles moved into it. Category pages too. |
