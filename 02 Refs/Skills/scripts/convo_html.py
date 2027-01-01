@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build a self-contained answer form (HTML) from a convo file.
 
-Usage: python3 convo_html.py "03 Projects/<Project>/convo/convo v0.1.md"
+Usage: python3 convo_html.py "03 Projects/<Project>/convo/convo v0.1.md" [--force]
 Writes the .html next to the convo file. Used by /convo-applet when a round has
-5 or more questions. The user fills in the form, presses "Copy answers", and
+5 or more questions, or with --force for a complex shorter round. The user fills in the form, presses "Copy answers", and
 pastes the text back into the chat. The convo file is the record; this page
 only collects answers. No network, no libraries, no database.
 
@@ -123,10 +123,10 @@ status();
 </script></body></html>
 """
 
-def main(path):
+def main(path, force=False):
     p = pathlib.Path(path)
     title, ctx, qs = parse(p.read_text())
-    if len(qs) < MIN_QUESTIONS:
+    if not qs or (len(qs) < MIN_QUESTIONS and not force):
         print(f"{len(qs)} questions: fewer than {MIN_QUESTIONS}, ask in chat instead. No page written.")
         return
     data = json.dumps({"title": title, "context": ctx, "questions": qs}, ensure_ascii=False).replace("</", "<\\/")
@@ -135,4 +135,4 @@ def main(path):
     print(f"wrote {out} ({len(qs)} questions)")
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], "--force" in sys.argv[2:])

@@ -126,6 +126,9 @@
 * **Playful pages should be his to arrange:** favourites (a heart, upper right), drag to reorder, and an edit mode that saves.
 * **Less ornament:** he cut inner offset lines, numbers and small ovals; the shapes should do the work.
 
-## 13. Database access (2027-01-01)
+## 13. Answering questions (2027-01-01)
+* **Complex convo questions go on an HTML answer form with copy and paste,** not as a list in the chat. Steps in `02 Refs/Skills/convo_applet.md`.
+
+## 14. Database access (2027-01-01)
 * **SQL needs no prompt.** Claude, the tutor included, has standing permission to read and write the Family and Architecture databases: selects, inserts, updates with a `WHERE`, and new tables with their policies. Do the work, then say what was written. This replaces the once-per-session question in `super_bass_writes` (Step 2).
 * **Still ask before anything is destroyed:** delete, drop, truncate, or an update with no `WHERE` (Step 3 there is unchanged).

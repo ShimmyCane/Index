@@ -134,5 +134,5 @@ Sources: `FISH` Fishes, `PA` Paper Airplanes, `FGW` Felix Gear Wars, `M3D` Make 
     - *Example:* Serve the folder, save, reload, and read the value back.
     - *Source:* Athena's world V3.
 50. **When the owner gives a standing permission, record it in the always-loaded preferences file.** Otherwise each new session asks again.
-    - *Example:* Standing SQL access is recorded as preferences section 13, with what still needs asking.
+    - *Example:* Standing SQL access is recorded as preferences section 14, with what still needs asking.
     - *Source:* Athena's world V3.

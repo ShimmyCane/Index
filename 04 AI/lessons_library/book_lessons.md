@@ -1780,6 +1780,6 @@ status: current
 date: 2027-01-01
 tags: permissions, preferences, sessions
 source: Athena's world V3
-example: Standing SQL access is recorded as preferences section 13, with what still needs asking.
+example: Standing SQL access is recorded as preferences section 14, with what still needs asking.
 
 When the owner gives a standing permission, record it in the always-loaded preferences file. Otherwise each new session asks again.
