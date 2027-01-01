@@ -91,7 +91,7 @@ Companion files: `patterns.md` (reusable patterns and template candidates), `Per
 17. **Check the test order before blaming the page.** A "0 cards" result came from a test that switched tabs in the wrong order. _(What to Cook)_
 18. **One paste file per table, never edit an applied file.** New tables go in their own file, so the applied setup stays as it was. _(What to Cook)_
 20. **Check dark mode before shipping.** White surfaces need their own dark text colour, or dark mode leaves text invisible. Measure contrast in both modes. _(What to Cook)_
-21. **Test pages that load data through a local server.** Opening the file directly blocks the data load. _(What to Cook)_
+21. **Test pages that load data through a local server.** Opening the file directly blocks the data load. Test saved data over http too: headless Chromium on `file://` sometimes returned empty storage after a reload (3 of 16 tries, 0 of 16 over http; cause unknown). _(What to Cook, Athena's world V3)_
 19. **Feedback is marked done, not deleted.** Keep the rows, set status done, and ignore done items in later reviews. Delete only on written confirmation, since it can't be undone. _(What to Cook)_
 14. **Create the shared namespace in every file that uses it** (`NS = NS || {}`). A file that copies a namespace at load time sees `undefined` if it loads first. Browser smoke tests catch it; Node tests do not. _(Shimmy Specs)_
 15. **Store the data version with saved state.** A restored game can hold items no longer in the data; drop the save on a version mismatch. _(Chinese Character Sudoku)_
@@ -174,7 +174,7 @@ Full build rules: `02 Refs/Skills/settings_gear.md` (run as `/settings-gear`).
 
 1. **Validate generated output against what is drawn**, and reject or regrow failures automatically (best of several). Measure the failure rate over hundreds of seeds before trusting it. _(Felix Maze)_
 2. **Store seeds/recipes, fingerprint published ones**, so later code changes can't silently alter something already printed. _(Felix Maze)_
-3. **Check what is drawn, not only the model.** Record each drawn line while rendering and test the answer against those, not against the cell graph. _(Felix Maze)_
+3. **Check what is drawn, not only the model.** Record each drawn line while rendering and test the answer against those, not against the cell graph. For a puzzle set in words, solve it with separate code that reads the sentences the player sees. _(Felix Maze, Athena's world V3)_
 4. **Compare pixels with and without the answer**, to catch layering bugs that geometry checks miss. Layer by what the solver sees: under a bridge, redraw the bridge over the answer. _(Felix Maze)_
 5. **Don't warp a child's drawing to fit the generator.** Turn an effect off where the child's own line sits on top. _(Felix Maze)_
 6. **Calibrate levels from samples, anchored to a named reference.** Boundaries sit halfway between the typical effort of each level. One child's "that's a level 2" moved every boundary, so keep the scale anchored to a named maze. _(Felix Maze)_
@@ -543,3 +543,12 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Clearing in a synced app needs a marker.** Deleting on one device is undone by the next sync from another. Record when it was cleared and drop older rows everywhere. A delete with no delete policy reports success and removes nothing, so check the policy.
 - **Say who acts in each question.** In an answer form, write "Shall I merge now?" rather than "Which will you merge?", so an answer is a clear instruction. Continue the existing convo numbering; do not start a new series at v0.1.
 - **After fixing a scheduled job, check if it already ran.** A job that runs on the 1st may have run hours before the fix on the 1st. Read its run history and the rows it should have written before saying it is safe.
+
+## From Athena's world V3 (2027-01-01)
+- **An old version that shares a save keeps what it does not know.** An archived version that shares a save with the new one keeps the fields and items it does not know. Patch it before freezing it. V2 dropped unknown bag things and placed things, so opening it would have removed V3 rewards. _(Athena's world V3)_
+- **Give parallel agents one short contract.** For parallel agents, write one short contract file, a working stub for each part and a separate file set for each agent, then use an integrator and a separate reviewer. Four builders worked at once with no clashes. _(Athena's world V3)_
+- **Send play-count totals, not steps.** Each device sends its running total per day and area as an upsert, not steps. Stop the clock after two minutes without a touch, keep counts only (never typed words), and show the off switch. A repeated send of a total never counts twice; a repeated step does. _(Athena's world V3)_
+- **Look at the cloud copy before the first upload.** A save made while the first read is on its way has a newer time and can replace a fuller game. Hold uploads until the first read is done, and compare with the time from before the visit. _(Athena's world V3)_
+- **Long play time can mean fun or stuck.** Read play time one person at a time, set no streaks or targets, and ask before concluding. The number alone cannot tell enjoyment from being stuck. _(Athena's world V3)_
+- **Keep a child’s drawing as strokes in a save.** When a drawing lives in a save, keep it as thinned strokes, not as an image. Thinned whole-number points fit in the save and repaint at any size; an image does not belong there. _(Athena's world V3)_
+- **Put a standing permission in the always-loaded preferences.** When the owner gives a standing permission, record it in the always-loaded preferences file. Otherwise each new session asks again. _(Athena's world V3)_

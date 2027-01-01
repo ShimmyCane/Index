@@ -25,3 +25,4 @@ Scripts, headless browsers and sandbox quirks.
 - **A26** Look at a screenshot even when the test passes · testing, playwright
 - **T15** A command’s enable check tests what it will act on · commands, testing
 - **T16** Render each printed sheet to check layout · print, layout, testing
+- **A36** Test saved data over http · testing, storage, headless

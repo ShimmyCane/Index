@@ -34,3 +34,5 @@ How a project is made, from a first idea to a merged change: clarify, verify, me
 - **W25** Compare an old pull request’s files before closing it · pr, merge, git
 - **W26** Say who acts in each question · questions, merge, forms
 - **W27** After fixing a scheduled job, check if it already ran · cron, verification
+- **W28** Give parallel agents one short contract · agents, parallel, handoff
+- **W29** Put a standing permission in the always-loaded preferences · permissions, preferences, sessions

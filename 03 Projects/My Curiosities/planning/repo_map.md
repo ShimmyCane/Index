@@ -57,6 +57,7 @@ The apps ask the device for different Chinese voices (`zh-TW` in Strokes, `zh-CN
 
 | Repo | Real idea inside it | Bridge worth building |
 |---|---|---|
+| Athena-s-world | rooms and plans, jobs, and since V3 carrying, a tune in three takes, friendship stories, a field notebook | the same four questions for a real animal outside; the story walk as a folded book |
 | Felix-Gear-Wars | gears, tactics, eight cultures | a calm gear bench; daily life beside battles |
 | Expansion-Wars | strategy, scale | one line on why a battle was won |
 | Felix-Maze | planning, dead ends | a page for a hand-drawn maze |

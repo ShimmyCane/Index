@@ -94,6 +94,13 @@ Format:
 - Changed: the bibliography lists three more repos with lesson files.
 - Proposed status changes: none. Conflicts: none.
 
+## 2027-01-01: Athena's world V3 lessons
+- Added: A32 (archives keep unknown save data), W28 (one contract for parallel agents), A33 (play-count totals), A34 (reading play time), A35 (drawings as strokes), A36 (test saves over http), W29 (standing permissions); volume 4, rules 44 to 50.
+- Merged: solving generated puzzles from the player's words into L13, volume 4 rule 20 and the pool's generated puzzles rule; the http test into pool section 4, item 21.
+- Changed: the bibliography lists Athena-s-world as having a lesson file.
+- Proposed status changes: none.
+- Conflicts: A32 against pool section 4, item 15 (drop a save on a version mismatch). W29 records standing SQL access, while S15 and the pool still make a manual paste the default route.
+
 ## 2027-01-01: five family apps clean-up
 - Added: A28 to A31 (paged reads, period cutover, lock records last, clear markers), W26 and W27 (who acts, scheduled jobs).
 - Changed: nothing else. Proposed status changes: none.

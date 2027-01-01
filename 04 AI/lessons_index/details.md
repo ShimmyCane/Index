@@ -346,9 +346,9 @@ Random search kept finding the same dozen boards.
 Note: Specific to one puzzle. Keep the idea, not the code.
 
 ### L13 Validate generated output against what is drawn
-Status: Current · Chapter: learn · Date: undated · Source: Felix Maze
+Status: Current · Chapter: learn · Date: undated · Source: Felix Maze; Athena's world V3
 
-Reject or regrow failures automatically, and measure the failure rate over hundreds of seeds.
+Reject or regrow failures automatically, and measure the failure rate over hundreds of seeds. For a puzzle set in words, solve it with separate code that reads the sentences the player sees.
 
 ### L14 Calibrate levels from samples, anchored to a named reference
 Status: Current · Chapter: learn · Date: undated · Source: Felix Maze
@@ -998,3 +998,43 @@ In an answer form, write "Shall I merge now?" rather than "Which will you merge?
 Status: Current · Chapter: proc · Date: 2027-01-01 · Source: five family apps clean-up
 
 A job that runs on the 1st may have run hours before the fix on the 1st. Read its run history and the rows it should have written before saying it is safe.
+
+### A32 An old version that shares a save keeps what it does not know
+Status: Current · Chapter: data · Date: 2027-01-01 · Source: Athena's world V3
+
+An archived version that shares a save with the new one keeps the fields and items it does not know. Patch it before freezing it. V2 dropped unknown bag things and placed things, so opening it would have removed V3 rewards.
+
+### W28 Give parallel agents one short contract
+Status: Current · Chapter: proc · Date: 2027-01-01 · Source: Athena's world V3
+
+For parallel agents, write one short contract file, a working stub for each part and a separate file set for each agent, then use an integrator and a separate reviewer. Four builders worked at once with no clashes.
+
+### A33 Send play-count totals, not steps
+Status: Current · Chapter: data · Date: 2027-01-01 · Source: Athena's world V3
+
+Each device sends its running total per day and area as an upsert, not steps. Stop the clock after two minutes without a touch, keep counts only (never typed words), and show the off switch. A repeated send of a total never counts twice; a repeated step does.
+
+### A34 Long play time can mean fun or stuck
+Status: Current · Chapter: learn · Date: 2027-01-01 · Source: Athena's world V3
+
+Read play time one person at a time, set no streaks or targets, and ask before concluding. The number alone cannot tell enjoyment from being stuck.
+
+### A35 Keep a child’s drawing as strokes in a save
+Status: Current · Chapter: data · Date: 2027-01-01 · Source: Athena's world V3
+
+When a drawing lives in a save, keep it as thinned strokes, not as an image. Thinned whole-number points fit in the save and repaint at any size; an image does not belong there.
+
+### A36 Test saved data over http
+Status: Current · Chapter: tool · Date: 2027-01-01 · Source: Athena's world V3
+
+Test saved data through a local http server, not from `file://`. Headless Chromium on `file://` sometimes returned empty storage after a reload: 3 of 16 tries, against 0 of 16 over http. The cause is unknown.
+
+### A37 Look at the cloud copy before the first upload
+Status: Current · Chapter: data · Date: 2027-01-01 · Source: Athena's world V3
+
+Send nothing for a player until their cloud copy has been read once in this visit, and compare it with the local time from before the visit. If the two games never met, ask. Test with a slow read, a failed read, an empty device and a first sign-in.
+
+### W29 Put a standing permission in the always-loaded preferences
+Status: Current · Chapter: proc · Date: 2027-01-01 · Source: Athena's world V3
+
+When the owner gives a standing permission, record it in the always-loaded preferences file. Otherwise each new session asks again.

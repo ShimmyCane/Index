@@ -26,3 +26,4 @@ Content apart from the engine; every answer traceable to its source.
 - **A20** A choice should change what happens · story, choices
 - **A21** Grow, cut hard, grow again · story, cutting, draft
 - **L18** A placement check steps down as well as up · kids, levels, learning
+- **A34** Long play time can mean fun or stuck · play-time, children, reading-data

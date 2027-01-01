@@ -1,6 +1,6 @@
 # Nursery task tracker
 
-Open work across the nursery. Project to-do lists stay in each project (`03 Projects/<Project>/todo.md`). Updated 2026-12-31. Earlier entries are in git history.
+Open work across the nursery. Project to-do lists stay in each project (`03 Projects/<Project>/todo.md`). Updated 2027-01-01. Earlier entries are in git history.
 
 ## Waiting on Jimmy
 
@@ -40,6 +40,7 @@ Run with `/clean-up-databases`. Report: `01 Planning/clean_up_<date>.md` once ru
 - **Massage Map:** link the family login to Ying and Jimmy in `mm_members` (needs the login id from Jimmy); close check of back, hand and leg dots; foot and ankle muscles and tendons; merge PR #293 once CI is green. Brief: `04 AI/Massage Map/brief.md`.
 - **Critical Chinese Reader:** graduated 2026-12-28 to `ShimmyCane/Critical-Chinese-Reader` (Learning). Open for Jimmy: read the first chapter on the iPad and check the marked words; the next chapters and a PDF open are work in the repo.
 - **My Curiosities (the tutor):** `03 Projects/My Curiosities/planning/todo.md`; database waits for a confirmation; 18 tickets in the learning repos.
+- **Athena's world:** V3 round, 2027-01-01; its lessons are filed in the pool and the lessons book.
 - **Graduated projects:** their to-dos live in their own repos.
 
 ## Recurring (added 2026-11-22)

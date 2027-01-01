@@ -22,9 +22,11 @@ Chapter 2 of the lessons book. Each row is a graduated repo that still has lesso
 
 These have no lesson notes in their repos. Their lessons, where they exist, are in the nursery notes or the pool, so they are not in the advanced volumes:
 
-Increment-Viewer (commit 2026-12-10), Felix-Stickers (2026-12-03), Athena-s-world (2026-11-24), Felix-Continents (2026-11-25), Make-3D-x-Construct (2026-11-25), Mind-Palace (2026-11-25), QC-keynotes (2026-11-25), Bar-Glide (2026-11-21), Chinese-Character-Sudoku (2026-11-12), Chinese-Character-Strokes (2026-11-18), What-to-Cook (2026-11-23), Better-Parenting (2026-11-18), Our-Family-Compass (2026-11-18), Rhythm-Sticks (2026-11-21).
+Increment-Viewer (commit 2026-12-10), Felix-Stickers (2026-12-03), Felix-Continents (2026-11-25), Make-3D-x-Construct (2026-11-25), Mind-Palace (2026-11-25), QC-keynotes (2026-11-25), Bar-Glide (2026-11-21), Chinese-Character-Sudoku (2026-11-12), Chinese-Character-Strokes (2026-11-18), What-to-Cook (2026-11-23), Better-Parenting (2026-11-18), Our-Family-Compass (2026-11-18), Rhythm-Sticks (2026-11-21).
 
 Added 2026-12-31, lesson files found by the checkup (dates not yet recorded): Athena-s-Piano-Companion (`sing/ai/lessons.md`), Drawing-on-Vellum (`ai/lessons.md`), Learning-to-Draw (`04 AI/lessons.md`).
+
+Added 2027-01-01: Athena-s-world (`ai/lessons.md`).
 
 ## How the checkup uses this list
 
