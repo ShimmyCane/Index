@@ -10,3 +10,5 @@
 | 2026.12.33 | Voronoi `#fff5e6` (was `#fff6e8`) | Shimmy Specs left the nursery; its tile is gone. |
 | 2026.12.34 | Voronoi `#fff4e4` (was `#fff5e6`) | Proposal Drafter tile removed: it has no web page. |
 | 2027.01.1 | Voronoi `#fff3e2` (was `#fff4e4`) | Each section has an archive, closed until its + is pressed; 27 tiles moved into it. Category pages too. |
+| 2027.01.2 | Voronoi `#fff2e0` (was `#fff3e2`) | Archive looks: a smaller, quieter map in a dashed tray; round + beside each heading. |
+| 2027.01.3 | Voronoi `#fff1de` (was `#fff2e0`) | A smaller drawn plus beside each heading. |

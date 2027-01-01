@@ -11,7 +11,7 @@ const path = require('path');
 const REPO = path.join(__dirname, '..', '..', '..');     // repo root
 const HOME = path.join(REPO, 'index.html');
 const OUT_DIR = path.join(REPO, 'categories');
-const BUILD = '2027-01-01a';                              // bump when the CSS or JS changes (see 02 Refs/Workflow/before merge checklist.md)
+const BUILD = '2027-01-01c';                              // bump when the CSS or JS changes (see 02 Refs/Workflow/before merge checklist.md)
 
 // Short line under each category title. A category not listed here still builds, with no line.
 const BLURB = {
@@ -87,7 +87,7 @@ function pageHtml(section, tiles, archived) {
   const blurb = BLURB[section.slug] ? `\n      <p class="blurb">${BLURB[section.slug]}</p>` : '';
   const items = tiles.map(tileHtml).join('\n');
   const plus = archived.length
-    ? `\n        <button type="button" class="archive-toggle" aria-expanded="false" aria-controls="archive" aria-label="Show archived ${title}">+</button>`
+    ? `\n        <button type="button" class="archive-toggle" aria-expanded="false" aria-controls="archive" aria-label="Show archived ${title}"></button>`
     : '';
   const old = archived.length
     ? `\n      <ul class="wall archive" id="archive" aria-label="Archived ${title}" hidden>\n${archived.map(tileHtml).join('\n')}\n      </ul>`

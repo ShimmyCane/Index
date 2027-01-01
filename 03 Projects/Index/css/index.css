@@ -705,19 +705,33 @@ body.reordering .wrap { padding-bottom: 180px; }
     [data-style="bauhaus"] .wall a { font-size: 0.74rem; }
 }
 
-/* Archive: a second wall in each section, closed until its + is pressed (js/archive.js). */
-.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.section-head h2 { flex: 1; }
-.archive-toggle, .archive-bar button {
-    min-width: 48px; min-height: 48px; padding: 0 14px; margin-bottom: 12px;
-    font-family: inherit; font-size: 1.6rem; font-weight: 700; line-height: 1; color: #1f1d3a; background: #fff;
-    border: 2.5px solid #1f1d3a; border-radius: 14px; cursor: pointer;
+/* Archive: a second wall in each section, closed until its + is pressed (js/archive.js).
+   It sits in a dashed tray with quieter colours, so it never outshines the projects in use. */
+.section-head { display: flex; align-items: center; gap: 2px; margin-bottom: 4px; }
+.section-head h2 { margin-bottom: 0; }
+/* The plus: a small solid disc with two rounded strokes. The button around it stays 48px for a finger;
+   open, the upright stroke folds flat to leave a minus. */
+.archive-toggle { position: relative; flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; }
+.archive-toggle::before {
+    content: ""; position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; border-radius: 50%;
+    background:
+        linear-gradient(#fff, #fff) center / 12px 2.5px no-repeat,
+        #6a6690;
 }
-.archive-toggle[aria-expanded="true"], .archive-bar button[aria-expanded="true"] { background: #ffe08a; }
-.wall.archive { margin-top: 20px; }
+.archive-toggle::after {
+    content: ""; position: absolute; left: 22.75px; top: 18px; width: 2.5px; height: 12px; background: #fff;
+    transition: transform 0.18s;
+}
+.archive-toggle[aria-expanded="true"]::after { transform: scaleY(0); }
+.archive-toggle:hover::before { background-color: #1f1d3a; }
+.archive-toggle:focus-visible { outline: 2.5px solid #1f1d3a; outline-offset: -4px; border-radius: 50%; }
+.wall.archive { margin-top: 30px; margin-bottom: 12px; outline: 2.5px dashed rgba(31, 29, 58, 0.45); outline-offset: 10px; border-radius: 6px; }
+.wall.archive li { filter: saturate(0.5) brightness(1.08); }
 .wall[hidden] { display: none !important; }
 .archive-bar { display: none; }
 [data-style="polygonal"] main.one-wall .section-head { display: none; }
-[data-style="polygonal"] main.one-wall + .archive-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 0 80px; }
-[data-style="polygonal"] .archive-bar button { font-size: 1rem; }
+[data-style="polygonal"] main.one-wall + .archive-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 20px 0 90px; }
+.archive-bar button { min-height: 48px; padding: 0 16px 0 6px; display: flex; align-items: center; font: 700 0.95rem/1 inherit; color: #1f1d3a; background: none; border: 0; cursor: pointer; }
+.archive-bar button::before { content: "+"; display: grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; color: #fff; background: #6a6690; }
+.archive-bar button[aria-expanded="true"]::before { content: "\2212"; }
 @media print { .archive-toggle, .archive-bar { display: none !important; } }

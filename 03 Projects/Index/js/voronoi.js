@@ -58,7 +58,7 @@ window.Voronoi = (function () {
     }
 
     // place the sites so each cell is round-ish and has its share of the area; same input, same map
-    function solve(names, weights, width, height) {
+    function solve(names, weights, width, height, zigzag) {
         var total = weights.reduce(function (a, b) { return a + b; }, 0);
         var cols = Math.max(1, Math.round(Math.sqrt(names.length * width / height)));
         var rows = Math.ceil(names.length / cols);
@@ -71,6 +71,9 @@ window.Voronoi = (function () {
                 w: 0
             };
         });
+        // a single short row would come out as plain rectangles: hold the cells high and low instead
+        var slant = zigzag && rows === 1;
+        if (slant) sites.forEach(function (s, i) { s.y = height * (i % 2 ? 0.78 : 0.22); });
         var target = weights.map(function (w) { return width * height * w / total; });
         for (var round = 0; round < ROUNDS; round++) {
             var found = cells(sites, width, height);
@@ -80,7 +83,7 @@ window.Voronoi = (function () {
                     // settle toward the middle of the cell, less and less as the areas come right
                     var pull = round < ROUNDS * 0.6 ? 0.5 : 0.1;
                     s.x += (m.x - s.x) * pull;
-                    s.y += (m.y - s.y) * pull;
+                    if (!slant) s.y += (m.y - s.y) * pull;
                 }
                 s.w += (target[i] - m.area) * 0.2;
             });
@@ -163,9 +166,15 @@ window.Voronoi = (function () {
         // a long section gets at least two rows, so names are not squeezed into slivers
         var least = tiles.length * 130 > width ? 240 : 150;
         var height = Math.max(least, Math.round(total * unit / width));
+        var old = wall.classList.contains('archive');
+        if (old) {
+            // the archive is a smaller map than the section it belongs to
+            var across = Math.max(2, Math.floor(width / 130));
+            height = tiles.length > across ? Math.ceil(tiles.length / across) * 82 : 104;
+        }
         wall.classList.add('built');
         wall.style.height = height + 'px';
-        var found = solve(tiles.map(function (li) { return li.textContent.trim(); }), weights, width, height);
+        var found = solve(tiles.map(function (li) { return li.textContent.trim(); }), weights, width, height, old);
 
         found.forEach(function (raw, i) {
             var li = tiles[i], a = li.firstElementChild;

@@ -216,8 +216,23 @@ body[data-category="architecture"] .wall a { clip-path: none; --poly: none; }
 
 .panel button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 
-/* Archive: closed until the + under the title is pressed. */
-.archive-toggle { min-width: 48px; min-height: 48px; font: 700 1.5rem/1 system-ui, sans-serif; color: #1f1d3a; background: #fff; border: 2.5px solid #1f1d3a; border-radius: 14px; cursor: pointer; }
-.archive-toggle[aria-expanded="true"] { background: #ffe08a; }
-.wall.archive { margin-top: 24px; }
+/* Archive: closed until the + under the title is pressed. A dashed tray with quieter colours. */
+/* The plus: a small solid disc with two rounded strokes. The button around it stays 48px for a finger;
+   open, the upright stroke folds flat to leave a minus. */
+.archive-toggle { position: relative; flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; }
+.archive-toggle::before {
+    content: ""; position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; border-radius: 50%;
+    background:
+        linear-gradient(#fff, #fff) center / 12px 2.5px no-repeat,
+        #6a6690;
+}
+.archive-toggle::after {
+    content: ""; position: absolute; left: 22.75px; top: 18px; width: 2.5px; height: 12px; background: #fff;
+    transition: transform 0.18s;
+}
+.archive-toggle[aria-expanded="true"]::after { transform: scaleY(0); }
+.archive-toggle:hover::before { background-color: #1f1d3a; }
+.archive-toggle:focus-visible { outline: 2.5px solid #1f1d3a; outline-offset: -4px; border-radius: 50%; }
+.wall.archive { margin-top: 34px; outline: 2.5px dashed rgba(31, 29, 58, 0.45); outline-offset: 10px; border-radius: 6px; }
+.wall.archive li { filter: saturate(0.5) brightness(1.08); }
 .wall[hidden] { display: none; }

@@ -42,7 +42,6 @@
     button.addEventListener('click', function () {
         var open = wall.hidden;
         wall.hidden = !open;
-        button.textContent = open ? '\u2212' : '+';
         button.setAttribute('aria-expanded', String(open));
         button.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' archived ' + name);
     });
