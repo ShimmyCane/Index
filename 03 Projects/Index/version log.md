@@ -13,3 +13,4 @@
 | 2027.01.2 | Voronoi `#fff2e0` (was `#fff3e2`) | Archive looks: a smaller, quieter map in a dashed tray; round + beside each heading. |
 | 2027.01.3 | Voronoi `#fff1de` (was `#fff2e0`) | A smaller drawn plus beside each heading. |
 | 2027.01.4 | Voronoi `#fff0dc` (was `#fff1de`) | Slanted shapes and a colour family in every section, larger coloured headings, Reorder moved into ⚙️, two layout faults fixed. |
+| 2027.01.5 | Voronoi `#ffefda` (was `#fff0dc`) | Tiles back to their earlier shapes and colours; new title, section headings, archive control, gear and footer. |

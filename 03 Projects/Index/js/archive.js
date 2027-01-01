@@ -12,8 +12,8 @@
         pair.buttons.forEach(function (b) {
             b.setAttribute('aria-expanded', String(open));
             b.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' archived ' + pair.name);
-            // the plus or minus is drawn by the stylesheet; only the row under the wall needs a name
-            b.textContent = b.parentNode === bar ? pair.name : '';
+            // the plus or minus is drawn by the stylesheet
+            b.textContent = (b.parentNode === bar ? pair.name + ' ' : 'Archive ') + pair.wall.children.length;
         });
     }
 

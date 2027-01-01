@@ -65,10 +65,9 @@ window.Voronoi = (function () {
         var sites = names.map(function (name, i) {
             var row = Math.floor(i / cols);
             var inRow = row === rows - 1 ? names.length - row * cols : cols;
-            var high = (i % cols) % 2 ? 0.2 : -0.2;   // one up, one down, so every joint leans
             return {
-                x: (i % cols + 0.5 + (hash(name) - 0.5) * 0.3) * width / inRow,
-                y: (row + 0.5 + high + (hash(name + '!') - 0.5) * 0.16) * height / rows,
+                x: (i % cols + 0.5 + (hash(name) - 0.5) * 0.5) * width / inRow,
+                y: (row + 0.5 + (hash(name + '!') - 0.5) * 0.5) * height / rows,
                 w: 0
             };
         });
@@ -77,8 +76,12 @@ window.Voronoi = (function () {
             var found = cells(sites, width, height);
             found.forEach(function (poly, i) {
                 var s = sites[i], m = measure(poly);
-                // sideways only: settling up and down would straighten the cells into rectangles
-                if (m.area) s.x += (m.x - s.x) * (round < ROUNDS * 0.6 ? 0.25 : 0.08);
+                if (m.area) {
+                    // settle toward the middle of the cell, less and less as the areas come right
+                    var pull = round < ROUNDS * 0.6 ? 0.5 : 0.1;
+                    s.x += (m.x - s.x) * pull;
+                    s.y += (m.y - s.y) * pull;
+                }
                 s.w += (target[i] - m.area) * 0.2;
             });
             // no site may be swallowed by a heavier neighbour
@@ -156,12 +159,11 @@ window.Voronoi = (function () {
         var weights = tiles.map(weight);
         var total = weights.reduce(function (a, b) { return a + b; }, 0);
         // a section grows taller as its projects are used more, so cells keep their size across sections
-        var unit = width < 560 ? 9600 : 12500;
+        var unit = width < 560 ? 8200 : 12500;
         // a long section gets at least two rows, so names are not squeezed into slivers
         var least = tiles.length * 130 > width ? 240 : 150;
         var height = Math.max(least, Math.round(total * unit / width));
-        var old = wall.classList.contains('archive');
-        if (old) {
+        if (wall.classList.contains('archive')) {
             // the archive is a smaller map than the section it belongs to
             var across = Math.max(2, Math.floor(width / 130));
             height = tiles.length > across ? Math.ceil(tiles.length / across) * 82 : 104;

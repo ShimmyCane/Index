@@ -11,7 +11,7 @@ const path = require('path');
 const REPO = path.join(__dirname, '..', '..', '..');     // repo root
 const HOME = path.join(REPO, 'index.html');
 const OUT_DIR = path.join(REPO, 'categories');
-const BUILD = '2027-01-01d';                              // bump when the CSS or JS changes (see 02 Refs/Workflow/before merge checklist.md)
+const BUILD = '2027-01-01e';                              // bump when the CSS or JS changes (see 02 Refs/Workflow/before merge checklist.md)
 
 // Short line under each category title. A category not listed here still builds, with no line.
 const BLURB = {
@@ -22,16 +22,8 @@ const BLURB = {
   nursery: 'Projects still growing. Not finished yet.',
 };
 
-// Fallback colours for a category with no family below.
+// Fallback colours for a tile with no --c (the QC keynotes tile). Neighbouring tiles never share one.
 const PALETTE = ['#ff6b6b', '#ffb02e', '#2ec4a0', '#3d8bff', '#ff4fa3', '#b6e34a', '#8a7cf0', '#4cc9f0'];
-
-const FAMILIES = {
-  games: ['#ff6b6b', '#ff8f5e', '#ff6fb2', '#ffab91', '#f2545b'],
-  learning: ['#5aa2ff', '#a193f7', '#8cc4ff', '#c3b8ff', '#4fc3e8'],
-  family: ['#ffb02e', '#ffd23f', '#ff9f43', '#ffe08a', '#f7c463'],
-  architecture: ['#2ec4a0', '#6fd6c2', '#3fb6c4', '#a8e4d8', '#52c7b0'],
-  nursery: ['#b6e34a', '#7bd389', '#d5ef8a', '#a2d65c', '#b9e8b0'],
-};
 
 const SHAPES = new Set(['tri', 'hex', 'pent', 'para', 'chev', 'dia', 'notch']);
 
@@ -75,10 +67,14 @@ function readSections(html) {
   return sections;
 }
 
-function colourTiles(tiles, family) {
-  const palette = family || PALETTE;
-  // step through the family two at a time, so neighbours differ
-  return tiles.map((t, i) => Object.assign({}, t, { colour: palette[(i * 2) % palette.length] }));
+function colourTiles(tiles) {
+  let prev = '';
+  return tiles.map((t) => {
+    let c = t.colour || PALETTE[0];
+    if (c === prev) c = PALETTE.find((p) => p !== prev);
+    prev = c;
+    return Object.assign({}, t, { colour: c });
+  });
 }
 
 function tileHtml(t) {
@@ -91,7 +87,7 @@ function pageHtml(section, tiles, archived) {
   const blurb = BLURB[section.slug] ? `\n      <p class="blurb">${BLURB[section.slug]}</p>` : '';
   const items = tiles.map(tileHtml).join('\n');
   const plus = archived.length
-    ? `\n        <button type="button" class="archive-toggle" aria-expanded="false" aria-controls="archive" aria-label="Show archived ${title}"></button>`
+    ? `\n        <button type="button" class="archive-toggle" aria-expanded="false" aria-controls="archive" aria-label="Show archived ${title}">Archive ${archived.length}</button>`
     : '';
   const old = archived.length
     ? `\n      <ul class="wall archive" id="archive" aria-label="Archived ${title}" hidden>\n${archived.map(tileHtml).join('\n')}\n      </ul>`
@@ -138,7 +134,7 @@ function main() {
   if (!sections.length) throw new Error('No category sections found in index.html');
   fs.mkdirSync(OUT_DIR, { recursive: true });
   for (const section of sections) {
-    const all = colourTiles(section.tiles.concat(section.archived), FAMILIES[section.slug]);
+    const all = colourTiles(section.tiles.concat(section.archived));
     const tiles = all.slice(0, section.tiles.length);
     const out = path.join(OUT_DIR, section.slug + '.html');
     fs.writeFileSync(out, pageHtml(section, tiles, all.slice(tiles.length)));
