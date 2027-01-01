@@ -535,3 +535,11 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Test sync with two devices and try to lose data**, against a fake database. A re-scan drops only what this device added.
 - **A private repo with no Pages site has no address.** Settle where a moved app will run, and check every home tile answers 200.
 - **A synced cloud folder (Box Drive) is just a folder.** A folder picker reads it in the browser with no API or upload.
+
+## Five family apps, clean-up and week change (2027-01-01)
+- **Page every read of a table that grows.** A database can cap rows per request and say nothing about the rest. Read in pages, and write nothing permanent from a read that did not finish. One family app was silently scoring from the first 1,000 of about 1,200 ticks.
+- **Change a week or period with a cutover date.** When the start of a week changes, keep old weeks as they were and name the date the new rule starts. Ask what this week becomes (it may be short, and targets must shrink with it). Stored period keys, past awards and parent overrides all depend on the old boundary. Regrouping history was tried first and had to be undone.
+- **Set the rule before you lock records.** Settle how a period is defined before creating a table whose rows can never change. Add a constraint that refuses the old shape, because a browser can still be running the old page after the new one is published.
+- **Clearing in a synced app needs a marker.** Deleting on one device is undone by the next sync from another. Record when it was cleared and drop older rows everywhere. A delete with no delete policy reports success and removes nothing, so check the policy.
+- **Say who acts in each question.** In an answer form, write "Shall I merge now?" rather than "Which will you merge?", so an answer is a clear instruction. Continue the existing convo numbering; do not start a new series at v0.1.
+- **After fixing a scheduled job, check if it already ran.** A job that runs on the 1st may have run hours before the fix on the 1st. Read its run history and the rows it should have written before saying it is safe.
