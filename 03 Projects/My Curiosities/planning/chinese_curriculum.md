@@ -43,23 +43,22 @@ Play one theme together. The older one gives instructions and tells the story; t
 ## Not done
 Word lists per theme; a recorded human voice; a teacher's review; traditional characters.
 
-## Five levels of reading comprehension (2027-01-01)
-Jimmy's levels, fleshed out by the tutor. A draft: not yet reviewed by a teacher or compared with published frameworks. This is how deeply a story is understood, separate from the stages above.
+## Six levels of reading comprehension (2027-01-01)
+Jimmy's levels, fleshed out with the tutor. A draft: not yet reviewed by a teacher or compared with published frameworks. This is how deeply a story is understood, separate from the stages above.
 
 Sample story: 小明有一块饼干。朋友忘了带点心，哭了。小明看了看饼干，分了一半给朋友。两个人都笑了。
 
+**Before starting:** check the words and sentences are understood ("分了一半" 是什么意思？).
+
 | Level | The child | Ask |
 |---|---|---|
-| **1a. Find it** | recalls who, where, what | 谁哭了？小明有什么？ |
-| **1b. Retell it** | tells the plot in order, in their own words | 先怎么样？后来呢？ |
-| **2a. Why** | explains a feeling or a choice the text leaves unsaid | 小明为什么分饼干？ |
-| **2b. What must be true** | states the assumptions underneath | 朋友为什么哭？我们怎么知道他饿了？会不会是别的原因？ |
-| **3a. If I were there** | puts themselves in the story and judges | 你会怎么做？为什么？ |
-| **3b. It happened to me** | tells a related experience and what they did | 你有没有过这样的事？你那时候怎么做？ |
-| **4a. Other paths** | changes a character's decision and follows it through | 如果小明不分呢？ |
-| **4b. The author's choice** | asks why the author picked this path | 作者为什么让他分一半？换一个结尾，故事在说什么？ |
-| **5. I am the author** | tells their own story from an idea or a sequence of events in this one | 你来写一个"分享"的故事。谁？发生了什么？结尾呢？ |
+| **1. What happened** | finds who, where and what, then retells it in order | 谁哭了？先怎么样？后来呢？ |
+| **2. Why it happened** | explains unspoken choices and the assumptions underneath | 小明为什么分饼干？会不会是别的原因？ |
+| **3. The big idea** | says what the story is really about, or its lesson | 这个故事想告诉我们什么？ |
+| **4. Me and other stories** | judges, tells a related experience, compares with another story | 你会怎么做？你有没有过这样的事？哪个故事跟这个很像？ |
+| **5. The author's choices and craft** | imagines other paths, asks why the author chose this one, notices how words and order make them feel | 如果小明不分呢？作者为什么这样写？哪一句让你觉得朋友很难过？ |
+| **6. I am the author** | tells their own story from an idea or a sequence of events in this one | 你来写一个"分享"的故事。 |
 
-- Levels are not a locked ladder. A young child may do 3b before 2a.
+- Levels are not a locked ladder. A young child may tell their own experience before explaining why.
 - Speaking counts: any level can be answered aloud, and a mix of English is fine while the idea is the point.
 - In one sitting, start at 1 and go one level above what is easy.
