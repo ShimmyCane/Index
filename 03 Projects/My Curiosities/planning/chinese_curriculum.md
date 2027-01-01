@@ -44,7 +44,7 @@ Play one theme together. The older one gives instructions and tells the story; t
 Word lists per theme; a recorded human voice; a teacher's review; traditional characters.
 
 ## Six levels of reading comprehension (2027-01-01)
-Jimmy's levels, fleshed out with the tutor. A draft: not yet reviewed by a teacher or compared with published frameworks. This is how deeply a story is understood, separate from the stages above.
+Jimmy's levels, fleshed out with the tutor. A draft: not yet reviewed by a teacher or compared with published frameworks. This is how deeply a story is understood, separate from the stages above. Expanded page with subdivisions, age notes and other methods: [`../reading/levels.html`](../reading/levels.html).
 
 Sample story: 小明有一块饼干。朋友忘了带点心，哭了。小明看了看饼干，分了一半给朋友。两个人都笑了。
 

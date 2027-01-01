@@ -15,3 +15,4 @@
 | 2027.01.4 | Voronoi `#fff0dc` (was `#fff1de`) | Slanted shapes and a colour family in every section, larger coloured headings, Reorder moved into ⚙️, two layout faults fixed. |
 | 2027.01.5 | Voronoi `#ffefda` (was `#fff0dc`) | Tiles back to their earlier shapes and colours; new title, section headings, archive control, gear and footer. |
 | 2027.01.6 | Voronoi `#ffeed8` (was `#ffefda`) | The archive control drops its number. |
+| 2027.01.7 | Voronoi `#ffecd4` (was `#ffeed8`) | ⚙️ Planning gains a Reading levels link. |
