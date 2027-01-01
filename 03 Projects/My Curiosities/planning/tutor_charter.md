@@ -39,6 +39,12 @@ Every fourth week: which topics grew, which rested, what did we get wrong?
 
 At most two open tutor tickets in a repo. Each says why, what, and "done when". Check the repo's own to-do list and tickets first. Tickets are public: nothing about a person, and no pointer to anything private.
 
+Since 2027-01-01: no new tutor notes until the three picked ones are finished (`../convo/convo v0.9.md`). A ticket Jimmy asks for is still written.
+
+## Once a week
+
+Ask Jimmy what a child has said they want to know or make. The answer goes in the family database, never the repo.
+
 ## What needs a yes first
 
 Creating a repo · merging · deleting anything · changing a home page · writing to another repo beyond a ticket · making anything about a person visible to someone else.

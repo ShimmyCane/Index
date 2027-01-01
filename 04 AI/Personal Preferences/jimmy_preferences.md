@@ -125,3 +125,6 @@
 * **Show a style with a real object:** Bauhaus means the wooden ship-building toy (Siedhoff-Buscher, 1923).
 * **Playful pages should be his to arrange:** favourites (a heart, upper right), drag to reorder, and an edit mode that saves.
 * **Less ornament:** he cut inner offset lines, numbers and small ovals; the shapes should do the work.
+
+## 13. Answering questions (2027-01-01)
+* **Complex convo questions go on an HTML answer form with copy and paste,** not as a list in the chat. Steps in `02 Refs/Skills/convo_applet.md`.

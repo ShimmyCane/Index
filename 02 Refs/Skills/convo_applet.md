@@ -16,6 +16,9 @@ When a convo round has **5 or more questions**, always hand Jimmy a self-contain
 5. When the pasted answers arrive, copy them into a new `convo vX.Y+1.md` under "Answers", exactly as pasted, and note any that differ from the suggestion. Never edit the question file. Commit the `.html` with the convo (it holds questions only, no personal data).
 The published-page route below (steps 1 to 10) is for rounds that need saved answers on a shared page, for example when a child answers.
 
+Complex rounds (added 2027-01-01)
+Jimmy: "For these complex convo questions, let's always use html and copy and paste method." A round is complex when its questions need context, have options to weigh, or are several at once, even under 5. Use the answer-form file for it (add `--force` under 5), not questions in the chat and not a published page. A single simple question can still be asked in chat.
+
 Command
 `/convo-applet <Project> [vX.Y]`. With no version, use the latest `convo vX.Y.md` in `03 Projects/<Project>/convo/`.
 

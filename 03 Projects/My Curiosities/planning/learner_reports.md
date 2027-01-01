@@ -6,7 +6,8 @@ For the tutor. Reports live in `public.mc_reports` (Family project, tutor layer,
 1. Make the transcript and report (`tools/lesson/lesson.py` in `ShimmyCane/Chinese-Character-Strokes`). Have a person check who is speaking.
 2. Insert one `learner` row and, if an adult taught, one `mentor` row, finding `profile_id` in `mc_profiles` by first name. Do not overwrite an earlier date.
 3. `data` holds: `source`, `ratings` [{area, stars 1 to 5 or null, sure, why}], `words` [[theme, well|work|focus|heard, word, pinyin, meaning, evidence, unsure 0|1]], `notes`, `report`, `learned`, `next`, `ideas`.
-4. Keep the same area names from one date to the next, so the dates compare. No stars for what was not observed.
+4. End the report with one "keep doing" and one "try next", and no longer list (2027-01-01).
+5. Keep the same area names from one date to the next, so the dates compare. No stars for what was not observed.
 
 ## Show a profile ("show me ...'s profile")
 ```sql
