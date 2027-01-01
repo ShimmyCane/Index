@@ -6,6 +6,10 @@ How a decision round gets answered: as a page, not inline. The convo file stays 
 
 A round with several decisions, each with a few sensible options. Use plain inline answers for a single open question.
 
+## Complex rounds
+
+Always use the answer-form file and copy and paste (2027-01-01), even under 5 questions (`--force`). This replaces the published page unless a child answers or Jimmy asks for one.
+
 ## Five or more questions
 
 Always also write a self-contained HTML answer form beside the convo file (`02 Refs/Skills/scripts/convo_html.py`). Jimmy opens it, taps Copy answers and pastes the text into the chat. Details in `02 Refs/Skills/convo_applet.md`.
