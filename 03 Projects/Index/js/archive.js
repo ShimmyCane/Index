@@ -13,7 +13,7 @@
             b.setAttribute('aria-expanded', String(open));
             b.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' archived ' + pair.name);
             // the plus or minus is drawn by the stylesheet
-            b.textContent = (b.parentNode === bar ? pair.name + ' ' : 'Archive ') + pair.wall.children.length;
+            b.textContent = b.parentNode === bar ? pair.name : 'Archive';
         });
     }
 

@@ -33,7 +33,7 @@ There are no image, font or audio assets. Colours come from the palettes in `js/
 
 ## Page furniture (2027-01-01)
 
-Title left and plain; each section heading has a colour square, a hairline and "Archive N +" at the right; a small footer. Tiles and style options are as before. The Reorder button is in the ⚙️ panel. _Superseded: a colour family per section and offset Voronoi rows, dropped the same day._
+Title left and plain; each section heading has a colour square, a hairline and "Archive +" at the right; a small footer. Tiles and style options are as before. The Reorder button is in the ⚙️ panel. _Superseded: a colour family per section and offset Voronoi rows, dropped the same day._
 
 ## Archive (2027-01-01)
 
