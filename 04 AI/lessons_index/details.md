@@ -968,3 +968,33 @@ A text-width checker cannot measure layout. Render every sheet and look at it.
 Status: Current · Chapter: proc · Date: 2026-12-31 · Source: Index 2026-12-31
 
 When the work has moved elsewhere, compare the pull request’s files with the new home, so nothing is left behind.
+
+### A28 Page every read of a table that grows
+Status: Current · Chapter: data · Date: 2027-01-01 · Source: five family apps clean-up
+
+A database can cap rows per request and say nothing about the rest. Read in pages, and write nothing permanent from a read that did not finish. One family app was silently scoring from the first 1,000 of about 1,200 ticks.
+
+### A29 Change a week or period with a cutover date
+Status: Current · Chapter: data · Date: 2027-01-01 · Source: five family apps clean-up
+
+When the start of a week changes, keep old weeks as they were and name the date the new rule starts. Ask what this week becomes (it may be short, and targets must shrink with it). Stored period keys, past awards and parent overrides all depend on the old boundary. Regrouping history was tried first and had to be undone.
+
+### A30 Set the rule before you lock records
+Status: Current · Chapter: data · Date: 2027-01-01 · Source: five family apps clean-up
+
+Settle how a period is defined before creating a table whose rows can never change. Add a constraint that refuses the old shape, because a browser can still be running the old page after the new one is published.
+
+### A31 Clearing in a synced app needs a marker
+Status: Current · Chapter: data · Date: 2027-01-01 · Source: five family apps clean-up
+
+Deleting on one device is undone by the next sync from another. Record when it was cleared and drop older rows everywhere. A delete with no delete policy reports success and removes nothing, so check the policy.
+
+### W26 Say who acts in each question
+Status: Current · Chapter: proc · Date: 2027-01-01 · Source: five family apps clean-up
+
+In an answer form, write "Shall I merge now?" rather than "Which will you merge?", so an answer is a clear instruction. Continue the existing convo numbering; do not start a new series at v0.1.
+
+### W27 After fixing a scheduled job, check if it already ran
+Status: Current · Chapter: proc · Date: 2027-01-01 · Source: five family apps clean-up
+
+A job that runs on the 1st may have run hours before the fix on the 1st. Read its run history and the rows it should have written before saying it is safe.

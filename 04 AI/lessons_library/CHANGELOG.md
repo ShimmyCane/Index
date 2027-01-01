@@ -93,3 +93,7 @@ Format:
 - Merged: the version-on-script-links lesson into the cache-buster rule (new source). "Merged is not on main" was already A14, with the same source.
 - Changed: the bibliography lists three more repos with lesson files.
 - Proposed status changes: none. Conflicts: none.
+
+## 2027-01-01: five family apps clean-up
+- Added: A28 to A31 (paged reads, period cutover, lock records last, clear markers), W26 and W27 (who acts, scheduled jobs).
+- Changed: nothing else. Proposed status changes: none.

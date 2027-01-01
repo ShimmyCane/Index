@@ -40,3 +40,9 @@
 - **Check that a research session can reach its sources before starting it.** The network settings blocked every research site and the session stood still for an hour at a permission prompt. Open two or three of the sites first, then start.
 - **Tell a session which tools it does not need.** Two prompts nobody was there to answer (reading the environment, scheduling a check) stopped it. Name them in the first message.
 - **Check a research note against the paper, not the abstract.** The sampled numbers were right; one group in a study was mislabelled, and one comparison the paper made was left out.
+
+## 2027-01-01, scrubbing five app repos
+- **Keep the daily-use apps apart from the ones still settling.** The first got a deeper review of code and data; ask which is which before judging them.
+- **Archive a working copy with the database disconnected.** A V1 folder that still holds the address and key can write to live data.
+- **Review what the cheaper agents hand back against the live data.** Their fixes held up; one count that differed from mine turned out to be right.
+- **A database approval prompt can time out.** Read the state afterwards and say what was not applied.

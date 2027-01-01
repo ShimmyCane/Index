@@ -24,3 +24,7 @@ Read the live schema first; owner rules; nothing private in a public repo.
 - **A22** Read the constraints before you write a script · supabase, constraints
 - **W24** Test sync with two devices and try to lose data · sync, testing, data
 - **A27** A synced cloud folder needs no API · documents, files, privacy
+- **A28** Page every read of a table that grows · database, paging, data-loss
+- **A29** Change a week or period with a cutover date · dates, migration, history
+- **A30** Set the rule before you lock records · database, migration, cache
+- **A31** Clearing in a synced app needs a marker · sync, delete, devices
