@@ -118,7 +118,10 @@ window.Bauhaus = (function () {
         try { localStorage.setItem(STORE, JSON.stringify(data)); api.saveFailed = false; } catch (e) { api.saveFailed = true; }
     };
     api.sizeName = function (wall) { return wall.clientWidth < 560 ? 'narrow' : 'wide'; };
-    function sectionName(wall) { return wall.closest('section').querySelector('h2').textContent.trim(); }
+    function sectionName(wall) {
+        var name = wall.closest('section').querySelector('h2').textContent.trim();
+        return wall.classList.contains('archive') ? name + ' archive' : name;
+    }
 
     function narrowWall(wall) { return wall.clientWidth < 560; }
     api.tall = function (wall, shape) { return SHAPES[shape].tall[narrowWall(wall) ? 0 : 1]; };
@@ -326,7 +329,7 @@ window.Bauhaus = (function () {
     };
     api.apply = function () {
         if (document.body.getAttribute('data-style') !== 'bauhaus') return;
-        Array.prototype.forEach.call(document.querySelectorAll('.wall'), build);
+        Array.prototype.forEach.call(document.querySelectorAll('.wall:not([hidden])'), build);
     };
     return api;
 })();

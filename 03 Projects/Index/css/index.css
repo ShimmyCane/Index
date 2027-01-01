@@ -704,3 +704,49 @@ body.reordering .wrap { padding-bottom: 180px; }
 @media (max-width: 560px) {
     [data-style="bauhaus"] .wall a { font-size: 0.74rem; }
 }
+
+/* Archive: a second wall in each section, closed until its + is pressed (js/archive.js).
+   It sits in a dashed tray with quieter colours, so it never outshines the projects in use. */
+/* The archive control: quiet words, with + or a minus after them. */
+.archive-toggle { flex: none; min-height: 48px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 0.9rem; color: #5f5f66; cursor: pointer; }
+.archive-toggle::after { content: " +"; }
+.archive-toggle[aria-expanded="true"]::after { content: " \2212"; }
+.archive-toggle:hover { color: #1c1c1e; }
+.wall.archive { margin-top: 30px; margin-bottom: 12px; outline: 2.5px dashed rgba(31, 29, 58, 0.45); outline-offset: 10px; border-radius: 6px; }
+.wall.archive li { filter: saturate(0.6); }
+.wall[hidden] { display: none !important; }
+.archive-bar { display: none; }
+[data-style="polygonal"] main.one-wall .section-head { display: none; }
+[data-style="polygonal"] main.one-wall + .archive-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 20px 0 90px; }
+.archive-bar button { min-height: 48px; padding: 0 12px; font-family: inherit; font-size: 0.95rem; color: #1c1c1e; background: none; border: 0; cursor: pointer; }
+.archive-bar button::after { content: " +"; }
+.archive-bar button[aria-expanded="true"]::after { content: " \2212"; }
+@media print { .archive-toggle, .archive-bar { display: none !important; } }
+
+/* Reorder now lives in the ⚙️ panel; its bar at the bottom has the Done button. */
+.panel .reorder-edit { position: static; min-height: 48px; box-shadow: none; }
+
+/* Page furniture: title, section headings, gear and footer. Tiles and styles are untouched. */
+.wrap { padding-top: 40px; padding-bottom: 24px; }
+main:not(.one-wall) > header { text-align: left; margin-bottom: 36px; }
+main:not(.one-wall) > header h1 {
+    background: none; color: #1c1c1e; -webkit-text-fill-color: #1c1c1e;
+    font-size: clamp(2rem, 5vw, 2.5rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1.1;
+}
+section + section { margin-top: 40px; }
+section:nth-of-type(1) { --sec: #e5484d; }
+section:nth-of-type(2) { --sec: #3b6fd8; }
+section:nth-of-type(3) { --sec: #d98200; }
+section:nth-of-type(4) { --sec: #12907a; }
+section:nth-of-type(5) { --sec: #5a9a1f; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(28, 28, 30, 0.14); }
+.section-head h2 { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1.1rem; font-weight: 650; letter-spacing: -0.01em; text-transform: none; color: #1c1c1e; }
+.section-head h2 a { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; padding: 0; }
+.section-head h2 a::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: var(--sec); }
+.section-head h2 a::after { content: "\203A"; color: #8a8a90; font-weight: 400; }
+.gear { width: 48px; height: 48px; font-size: 22px; box-shadow: none; border: 1px solid rgba(28, 28, 30, 0.16); }
+.site-foot { max-width: 1000px; margin: 40px auto 0; padding: 8px 16px 48px; border-top: 1px solid rgba(28, 28, 30, 0.14); display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 0.9rem; }
+.site-foot a { display: inline-flex; align-items: center; min-height: 48px; color: #5f5f66; }
+@media print { .site-foot { display: none; } }
+body[data-style="bauhaus"] .wrap { padding-top: 86px; }   /* room for Edit blocks above the title */
+body[data-style="geometric"] .site-foot { max-width: 1200px; }

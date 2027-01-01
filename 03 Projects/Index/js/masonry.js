@@ -338,7 +338,7 @@ window.Masonry = (function () {
     var api = { rng: rng, courses: courses, fit: fit, neighbours: null };
 
     function build(page) {
-        var items = Array.prototype.slice.call(page.querySelectorAll('.wall li'));
+        var items = Array.prototype.slice.call(page.querySelectorAll('.wall:not([hidden]) li'));
         var title = page.querySelector('header');
         var style = getComputedStyle(page);
         var x0 = parseFloat(style.paddingLeft);

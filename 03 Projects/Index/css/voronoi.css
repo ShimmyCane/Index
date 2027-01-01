@@ -1,5 +1,5 @@
 /* Voronoi style for the home page: js/voronoi.js places and cuts the cells. */
-body[data-style="voronoi"] { background: #fff4e4; }
+body[data-style="voronoi"] { background: #ffeed8; }
 
 body[data-style="voronoi"] .wrap { max-width: 1100px; }
 
@@ -25,3 +25,6 @@ body[data-style="voronoi"] .wrap { max-width: 1100px; }
 [data-style="voronoi"] .wall.built a:focus-visible { transform: none; filter: brightness(1.12); }
 
 [data-style="voronoi"] .wall.built a:focus-visible { text-decoration: underline; text-decoration-thickness: 3px; }
+
+/* never split a word: js/voronoi.js makes the lettering smaller until the longest word fits */
+[data-style="voronoi"] .wall.built a { overflow-wrap: normal; word-break: keep-all; hyphens: none; }

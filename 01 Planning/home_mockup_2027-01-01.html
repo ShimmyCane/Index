@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShimmyCane (mock-up)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fcfbf8;color:#1c1c1e;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main,footer{max-width:960px;margin:0 auto;padding:0 20px}
+header{padding-top:48px;padding-bottom:8px}
+h1{margin:0;font-size:2rem;font-weight:700;letter-spacing:-.03em}
+header p{margin:4px 0 0;color:#6b6b70}
+section{margin-top:40px}
+.head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e6e3dc;margin-bottom:14px}
+h2{margin:0;font-size:1.05rem;font-weight:650}
+h2 a{display:flex;align-items:center;gap:10px;min-height:48px;color:inherit;text-decoration:none}
+h2 a::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}
+button{min-height:48px;padding:0 4px;border:0;background:none;color:#6b6b70;font:inherit;font-size:.9rem;cursor:pointer}
+button::after{content:" +"}
+button[aria-expanded=true]::after{content:" \2212"}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+ul[hidden]{display:none}
+li a{display:flex;align-items:center;height:100%;min-height:60px;padding:10px 14px;border-radius:12px;color:inherit;text-decoration:none;font-weight:550;
+  background:color-mix(in srgb,var(--c) 9%,#fff);border:1px solid color-mix(in srgb,var(--c) 22%,#fff)}
+li a:hover{border-color:var(--c)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--c,#1c1c1e);outline-offset:2px}
+.old{margin-top:10px}
+.old a{background:none;border-style:dashed;color:#55555a;font-weight:450}
+footer{margin-top:64px;padding-top:16px;padding-bottom:40px;border-top:1px solid #e6e3dc;font-size:.9rem;color:#6b6b70;display:flex;flex-wrap:wrap;gap:0 24px}
+footer a{display:inline-flex;align-items:center;min-height:48px;color:inherit}
+@media(max-width:480px){header{padding-top:28px}ul{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1>ShimmyCane</h1><p>Small things we make and use.</p></header>
+<main>
+<section style="--c:#e5484d">
+<div class="head"><h2><a href="../categories/games.html">Games</a></h2>
+<button aria-expanded="false" aria-controls="a-games">Archive 4</button></div>
+<ul><li><a href="https://shimmycane.github.io/Snake-Cube/">Snake Cube</a></li><li><a href="https://shimmycane.github.io/Felix-Checkers/">Felix Checkers</a></li><li><a href="https://shimmycane.github.io/Expansion-Wars/">Expansion Wars</a></li><li><a href="https://shimmycane.github.io/Fishes/">Fishes</a></li><li><a href="https://shimmycane.github.io/Felix-Maze/">Felix Maze</a></li><li><a href="https://shimmycane.github.io/Athena-s-world/">Athena's World</a></li><li><a href="https://shimmycane.github.io/Felix-Gear-Wars/">Felix Gear Wars</a></li><li><a href="https://shimmycane.github.io/Rhythm-Sticks/">Rhythm Sticks</a></li><li><a href="https://shimmycane.github.io/Athena-s-Piano-Companion/">Athena's Musical Companion</a></li><li><a href="https://shimmycane.github.io/Felix-Stickers/">Felix Stickers</a></li><li><a href="https://shimmycane.github.io/Felix-Continents/">Felix Continents</a></li><li><a href="https://shimmycane.github.io/Felix-skittle-piano/">Felix skittles</a></li></ul>
+<ul id="a-games" class="old" hidden><li><a href="https://shimmycane.github.io/Moment/">Moment</a></li><li><a href="https://shimmycane.github.io/Bar-Glide/">Ole Bar Glide</a></li><li><a href="https://shimmycane.github.io/Adventure/">Adventure</a></li><li><a href="https://shimmycane.github.io/Paper-Airplanes-x-A-10-Warthog/">A-10 Warthog</a></li></ul>
+</section>
+<section style="--c:#3b6fd8">
+<div class="head"><h2><a href="../categories/learning.html">Learning</a></h2>
+<button aria-expanded="false" aria-controls="a-learning">Archive 10</button></div>
+<ul><li><a href="https://shimmycane.github.io/Speech-Therapy/">Speech Therapy</a></li><li><a href="https://shimmycane.github.io/Voice/">Voice</a></li><li><a href="https://shimmycane.github.io/Learning-to-Draw/">Learning to Draw</a></li><li><a href="https://shimmycane.github.io/Learning-Kangaroo/">Learning Kangaroo</a></li><li><a href="https://shimmycane.github.io/Chinese-Character-Strokes/">Chinese Character Strokes</a></li><li><a href="https://shimmycane.github.io/Chinese-Character-Strokes/check.html">中文小测 Chinese Check</a></li><li><a href="https://shimmycane.github.io/Generate-Clouds/">Generate Clouds</a></li><li><a href="https://shimmycane.github.io/Mind-Palace/">Mind Palace</a></li><li><a href="https://shimmycane.github.io/English-Class/">English Class</a></li><li><a href="https://shimmycane.github.io/Critical-Chinese-Reader/">Critical Chinese Reader</a></li></ul>
+<ul id="a-learning" class="old" hidden><li><a href="https://shimmycane.github.io/Test-Bank/">Test Bank</a></li><li><a href="https://shimmycane.github.io/Multiply/">Multiply</a></li><li><a href="https://shimmycane.github.io/Roman-Numerals/">Roman Numerals</a></li><li><a href="https://shimmycane.github.io/Exponents/">Exponents</a></li><li><a href="https://shimmycane.github.io/Primes/">Primes</a></li><li><a href="https://shimmycane.github.io/Coins/">Coins</a></li><li><a href="https://shimmycane.github.io/Row-Boat/">Row Boat</a></li><li><a href="https://shimmycane.github.io/Chinese-Character-Sudoku/">Chinese Character Sudoku</a></li><li><a href="https://shimmycane.github.io/StoryTime/">StoryTime</a></li><li><a href="https://shimmycane.github.io/Growth/">Growth</a></li></ul>
+</section>
+<section style="--c:#d98200">
+<div class="head"><h2><a href="../categories/family.html">Family</a></h2>
+<button aria-expanded="false" aria-controls="a-family">Archive 3</button></div>
+<ul><li><a href="https://shimmycane.github.io/Family-Habits/">Family Habits</a></li><li><a href="https://shimmycane.github.io/Allowances/">Allowances</a></li><li><a href="https://shimmycane.github.io/What-to-Cook/">What to Make</a></li><li><a href="https://shimmycane.github.io/Family-Priorities/">Family Priorities</a></li></ul>
+<ul id="a-family" class="old" hidden><li><a href="https://shimmycane.github.io/How-Far-Is-It/">How Far Is It?</a></li><li><a href="https://shimmycane.github.io/Better-Parenting/">Better Parenting</a></li><li><a href="https://shimmycane.github.io/Our-Family-Compass/">Our Family Compass</a></li></ul>
+</section>
+<section style="--c:#12907a">
+<div class="head"><h2><a href="../categories/architecture.html">Architecture</a></h2>
+<button aria-expanded="false" aria-controls="a-architecture">Archive 7</button></div>
+<ul><li><a href="https://shimmycane.github.io/Map-Photos/">Map Photos</a></li><li><a href="https://shimmycane.github.io/Shimmy-Splat-Scan/">Shimmy Splat Scan</a></li><li><a href="https://shimmycane.github.io/Drawing-on-Vellum/">Drawing on Vellum</a></li><li><a href="https://shimmycane.github.io/Colores-Azules/">Colores Azules</a></li></ul>
+<ul id="a-architecture" class="old" hidden><li><a href="https://shimmycane.github.io/Detail-Library/">Detail Library</a></li><li><a href="https://shimmycane.github.io/Quick-Detail/">Quick Detail</a></li><li><a href="https://shimmycane.github.io/Make-3D/">Make 3D</a></li><li><a href="https://shimmycane.github.io/Increment-Viewer/">Increment Viewer</a></li><li><a href="https://shimmycane.github.io/Critique-Detail/">Critique Detail</a></li><li><a href="https://shimmycane.github.io/Make-3D-x-Construct/">Make 3D x Construct</a></li><li><a href="https://shimmycane.github.io/QC-keynotes/">QC keynotes</a></li></ul>
+</section>
+<section style="--c:#5a9a1f">
+<div class="head"><h2><a href="../categories/nursery.html">Nursery</a></h2>
+<button aria-expanded="false" aria-controls="a-nursery">Archive 3</button></div>
+<ul><li><a href="../03%20Projects/Felix%20dice%20game/">Felix dice game</a></li><li><a href="../03%20Projects/Listen%20to%20Dad/">Listen to Dad</a></li><li><a href="../03%20Projects/My%20Curiosities/">My Curiosities</a></li><li><a href="../03%20Projects/Science%20Pool/">Science Pool</a></li><li><a href="../03%20Projects/ShimmyPDF/">ShimmyPDF</a></li></ul>
+<ul id="a-nursery" class="old" hidden><li><a href="../03%20Projects/Massage%20Map/">Massage Map</a></li><li><a href="../03%20Projects/Cheetah%20Simulator/">Cheetah Simulator</a></li><li><a href="../03%20Projects/Future%20Architect/">Future Architect</a></li></ul>
+</section>
+</main>
+<footer>
+<a href="../02%20Refs/lessons_volume.html">Lessons book</a>
+<a href="https://github.com/ShimmyCane/Index">Source</a>
+<a href="https://github.com/ShimmyCane/Index/blob/main/LICENSE">GPL-3.0, this repository only</a>
+</footer>
+<script>
+document.querySelectorAll('button[aria-controls]').forEach(function(b){b.onclick=function(){
+var u=document.getElementById(b.getAttribute('aria-controls'));u.hidden=!u.hidden;b.setAttribute('aria-expanded',String(!u.hidden))}})
+</script>
+</body>
+</html>

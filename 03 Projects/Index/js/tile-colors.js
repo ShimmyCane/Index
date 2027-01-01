@@ -78,7 +78,7 @@
         walls.forEach(function (wall) { builders.forEach(function (b) { b.reset(wall); }); });
         builders.forEach(function (b) { b.apply(); });
         // the polygonal wall is a single map; the other styles colour each section by itself
-        var maps = style === 'polygonal' ? [document.querySelectorAll('.wall li')] : walls.map(function (w) { return w.children; });
+        var maps = style === 'polygonal' ? [document.querySelectorAll('.wall:not([hidden]) li')] : walls.map(function (w) { return w.children; });
         maps.forEach(function (tiles) {
             colourWall(tiles, PALETTES[style] || BRIGHT, REACH[style] || 18);
         });

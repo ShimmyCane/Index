@@ -32,3 +32,17 @@
     gear.addEventListener('click', function () { openPanel(panel.hidden); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openPanel(false); });
 })();
+
+// The + under the title shows and hides the archived tiles.
+(function () {
+    var button = document.querySelector('.archive-toggle');
+    if (!button) return;
+    var wall = document.getElementById('archive');
+    var name = document.querySelector('h1').textContent.trim();
+    button.addEventListener('click', function () {
+        var open = wall.hidden;
+        wall.hidden = !open;
+        button.setAttribute('aria-expanded', String(open));
+        button.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' archived ' + name);
+    });
+})();
