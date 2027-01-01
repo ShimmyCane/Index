@@ -9,6 +9,7 @@ The family's tutor. It sits above the learning repos: they hold the knowledge, t
 - **Spoken Chinese at home:** `research/chinese-at-home/` (market, evidence, home plan; 2026-12-31). Outside the topic map
 - **Chinese curriculum:** `planning/chinese_curriculum.md`; placement page: `check.html` in `ShimmyCane/Chinese-Character-Strokes` (https://shimmycane.github.io/Chinese-Character-Strokes/check.html); listening to recordings: `planning/chinese_speaking.md`; recording a lesson and using the report: `planning/lesson_loop.md`
 - **Learner reports (private, in the database):** how to add one or show a profile: `planning/learner_reports.md`
+- **Play time in Athena's world:** `planning/play_tracker.md` (table `athena_play`; one person at a time)
 - **Plans, to-do, tickets, ideas:** `planning/README.md`
 - **Convo:** `convo/` (Q&A rounds, never compacted)
 - **Future lessons:** `books/README.md` (to teach; lessons learned live in `04 AI/lessons_library/`)

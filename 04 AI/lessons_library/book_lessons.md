@@ -591,9 +591,9 @@ Random search kept finding the same dozen boards.
 chapter: learn
 status: current
 tags: generation, testing
-source: Felix Maze
+source: Felix Maze; Athena's world V3
 
-Reject or regrow failures automatically, and measure the failure rate over hundreds of seeds.
+Reject or regrow failures automatically, and measure the failure rate over hundreds of seeds. For a puzzle set in words, solve it with separate code that reads the sentences the player sees.
 
 ### L14 Calibrate levels from samples, anchored to a named reference
 chapter: learn
@@ -1703,3 +1703,83 @@ tags: cron, verification
 source: five family apps clean-up
 
 A job that runs on the 1st may have run hours before the fix on the 1st. Read its run history and the rows it should have written before saying it is safe.
+
+### A32 An old version that shares a save keeps what it does not know
+chapter: data
+status: current
+date: 2027-01-01
+tags: save, versions, archive
+source: Athena's world V3
+example: Test old, then new, then old again: open with the new version, open with the archive, open with the new one, and check the new items are still there.
+
+An archived version that shares a save with the new one keeps the fields and items it does not know. Patch it before freezing it. V2 dropped unknown bag things and placed things, so opening it would have removed V3 rewards.
+
+### W28 Give parallel agents one short contract
+chapter: proc
+status: current
+date: 2027-01-01
+tags: agents, parallel, handoff
+source: Athena's world V3
+example: A `CONTRACT.md` names what each part gives and takes; each stub already runs, so a builder replaces only its own files.
+
+For parallel agents, write one short contract file, a working stub for each part and a separate file set for each agent, then use an integrator and a separate reviewer. Four builders worked at once with no clashes.
+
+### A33 Send play-count totals, not steps
+chapter: data
+status: current
+date: 2027-01-01
+tags: play-time, sync, privacy
+source: Athena's world V3
+example: The row is keyed by device, day and area; sending it again overwrites it with the same number.
+
+Each device sends its running total per day and area as an upsert, not steps. Stop the clock after two minutes without a touch, keep counts only (never typed words), and show the off switch. A repeated send of a total never counts twice; a repeated step does.
+
+### A34 Long play time can mean fun or stuck
+chapter: learn
+status: current
+date: 2027-01-01
+tags: play-time, children, reading-data
+source: Athena's world V3
+example: A long visit to one area is a reason to ask "was that fun, or hard?", not a score.
+
+Read play time one person at a time, set no streaks or targets, and ask before concluding. The number alone cannot tell enjoyment from being stuck.
+
+### A35 Keep a child’s drawing as strokes in a save
+chapter: data
+status: current
+date: 2027-01-01
+tags: drawing, save, storage
+source: Athena's world V3
+example: Store each stroke as a short list of rounded points, and repaint from the list.
+
+When a drawing lives in a save, keep it as thinned strokes, not as an image. Thinned whole-number points fit in the save and repaint at any size; an image does not belong there.
+
+### A36 Test saved data over http
+chapter: tool
+status: current
+date: 2027-01-01
+tags: testing, storage, headless
+source: Athena's world V3
+example: Serve the folder, save, reload, and read the value back.
+
+Test saved data through a local http server, not from `file://`. Headless Chromium on `file://` sometimes returned empty storage after a reload: 3 of 16 tries, against 0 of 16 over http. The cause is unknown.
+
+### A37 Look at the cloud copy before the first upload
+chapter: data
+status: current
+date: 2027-01-01
+tags: sync, saves
+source: Athena's world V3
+example: An old phone saved once while the first read was still on its way. Its newer time won, and a full game was replaced by an old one.
+
+Send nothing for a player until their cloud copy has been read once in this visit, and compare it with the local time from before the visit. If the two games never met, ask. Test with a slow read, a failed read, an empty device and a first sign-in.
+
+### W29 Put a standing permission in the always-loaded preferences
+chapter: proc
+status: current
+date: 2027-01-01
+tags: permissions, preferences, sessions
+source: Athena's world V3
+example: Standing SQL access is recorded as preferences section 13, with what still needs asking.
+
+When the owner gives a standing permission, record it in the always-loaded preferences file. Otherwise each new session asks again.

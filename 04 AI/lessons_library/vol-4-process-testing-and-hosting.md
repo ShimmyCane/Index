@@ -55,7 +55,8 @@ Sources: `FISH` Fishes, `PA` Paper Airplanes, `FGW` Felix Gear Wars, `M3D` Make 
 19. **Compare pixels with and without the answer.** A geometry check missed a layering bug that pixels caught; the answer drawn over a bridge it passes under.
     - *Source:* `FMZ` #16, #17.
 20. **Check what is drawn, not only the model.** Record each line as it is drawn and test against those.
-    - *Source:* `FMZ` #12.
+    - For a puzzle set in words, solve it with separate code that reads only what the player sees.
+    - *Source:* `FMZ` #12; Athena's world V3 (breakfast clues, checked by a separate solver).
 21. **Compare a new screenshot with an old one of the same view.** The plane sat off-centre; a side-by-side showed it.
     - *Source:* `PA` round 2 fix.
 22. **A positive control proves the detector works.** Run it on a known-bad input first.
@@ -111,3 +112,27 @@ Sources: `FISH` Fishes, `PA` Paper Airplanes, `FGW` Felix Gear Wars, `M3D` Make 
     - *Source:* `Learning-to-Draw:04 AI/lessons.md`.
 43. **Before closing an old pull request, compare its files with where the work moved.** Anything that never arrived is easy to lose once it is closed.
     - *Source:* `Index` 2026-12-31.
+
+## H. Added 2027-01-01
+
+44. **An archived version that shares a save with the new one keeps the fields and items it does not know. Patch it before freezing it.** V2 dropped unknown bag things and placed things, so opening it would have removed V3 rewards.
+    - *Example:* Test old, then new, then old again: open with the new version, open with the archive, open with the new one, and check the new items are still there.
+    - *Source:* Athena's world V3.
+45. **For parallel agents, write one short contract file, a working stub for each part and a separate file set for each agent, then use an integrator and a separate reviewer.** Four builders worked at once with no clashes.
+    - *Example:* A `CONTRACT.md` names what each part gives and takes; each stub already runs, so a builder replaces only its own files.
+    - *Source:* Athena's world V3.
+46. **Each device sends its running total per day and area as an upsert, not steps. Stop the clock after two minutes without a touch, keep counts only (never typed words), and show the off switch.** A repeated send of a total never counts twice; a repeated step does.
+    - *Example:* The row is keyed by device, day and area; sending it again overwrites it with the same number.
+    - *Source:* Athena's world V3.
+47. **Read play time one person at a time, set no streaks or targets, and ask before concluding.** The number alone cannot tell enjoyment from being stuck.
+    - *Example:* A long visit to one area is a reason to ask "was that fun, or hard?", not a score.
+    - *Source:* Athena's world V3.
+48. **When a drawing lives in a save, keep it as thinned strokes, not as an image.** Thinned whole-number points fit in the save and repaint at any size; an image does not belong there.
+    - *Example:* Store each stroke as a short list of rounded points, and repaint from the list.
+    - *Source:* Athena's world V3.
+49. **Test saved data through a local http server, not from `file://`.** Headless Chromium on `file://` sometimes returned empty storage after a reload: 3 of 16 tries, against 0 of 16 over http. The cause is unknown.
+    - *Example:* Serve the folder, save, reload, and read the value back.
+    - *Source:* Athena's world V3.
+50. **When the owner gives a standing permission, record it in the always-loaded preferences file.** Otherwise each new session asks again.
+    - *Example:* Standing SQL access is recorded as preferences section 13, with what still needs asking.
+    - *Source:* Athena's world V3.

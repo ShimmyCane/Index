@@ -28,3 +28,7 @@ Read the live schema first; owner rules; nothing private in a public repo.
 - **A29** Change a week or period with a cutover date · dates, migration, history
 - **A30** Set the rule before you lock records · database, migration, cache
 - **A31** Clearing in a synced app needs a marker · sync, delete, devices
+- **A32** An old version that shares a save keeps what it does not know · save, versions, archive
+- **A33** Send play-count totals, not steps · play-time, sync, privacy
+- **A35** Keep a child’s drawing as strokes in a save · drawing, save, storage
+- **A37** Look at the cloud copy before the first upload · sync, saves
