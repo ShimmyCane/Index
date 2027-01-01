@@ -61,7 +61,8 @@
         bar.appendChild(b);
         return b;
     }
-    document.body.appendChild(toggle);
+    var panel = document.getElementById('panel');
+    panel.insertBefore(toggle, document.getElementById('reorder-toggle').nextSibling);
     document.body.appendChild(bar);
 
     var on = false;
@@ -84,6 +85,8 @@
         applyAll();
         say();
     });
+
+    button('✓ Done', function () { setOn(false); });
 
     // move one tile to another's place in the same section
     function move(li, target) {
@@ -110,7 +113,10 @@
         history = [];
         say();
     }
-    toggle.addEventListener('click', function () { setOn(!on); });
+    toggle.addEventListener('click', function () {
+        setOn(!on);
+        if (on) document.getElementById('gear').click();   // close the panel so the tiles can be dragged
+    });
 
     function tileAt(node) {
         var a = node && node.closest && node.closest('.wall a');

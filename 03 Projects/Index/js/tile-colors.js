@@ -15,6 +15,16 @@
         polygonal: ['#ff6b6b', '#ffb02e', '#ff4fa3', '#2ec4a0', '#8a7cf0', '#3d8bff', '#b6e34a', '#ff9e8a', '#8fe0bd']
     };
 
+    // each section keeps to its own family, so you can see where you are
+    var FAMILIES = {
+        Games: ['#ff6b6b', '#ff8f5e', '#ff6fb2', '#ffab91', '#f2545b'],
+        Learning: ['#5aa2ff', '#a193f7', '#8cc4ff', '#c3b8ff', '#4fc3e8'],
+        Family: ['#ffb02e', '#ffd23f', '#ff9f43', '#ffe08a', '#f7c463'],
+        Architecture: ['#2ec4a0', '#6fd6c2', '#3fb6c4', '#a8e4d8', '#52c7b0'],
+        Nursery: ['#b6e34a', '#7bd389', '#d5ef8a', '#a2d65c', '#b9e8b0']
+    };
+    function familyOf(wall) { return FAMILIES[wall.closest('section').querySelector('h2').textContent.trim()]; }
+
     function hash(text) {
         var h = 2166136261;
         for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -78,9 +88,11 @@
         walls.forEach(function (wall) { builders.forEach(function (b) { b.reset(wall); }); });
         builders.forEach(function (b) { b.apply(); });
         // the polygonal wall is a single map; the other styles colour each section by itself
-        var maps = style === 'polygonal' ? [document.querySelectorAll('.wall:not([hidden]) li')] : walls.map(function (w) { return w.children; });
-        maps.forEach(function (tiles) {
-            colourWall(tiles, PALETTES[style] || BRIGHT, REACH[style] || 18);
+        if (style === 'polygonal') colourWall(document.querySelectorAll('.wall:not([hidden]) li'), PALETTES[style], REACH[style]);
+        else walls.forEach(function (wall) {
+            // the wooden toy keeps its own five paints
+            var palette = style === 'bauhaus' ? PALETTES.bauhaus : familyOf(wall) || BRIGHT;
+            colourWall(wall.children, palette, REACH[style] || 18);
         });
         // a rearranged ship keeps the colours it was saved with
         walls.forEach(function (wall) {

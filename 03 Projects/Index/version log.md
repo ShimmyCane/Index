@@ -12,3 +12,4 @@
 | 2027.01.1 | Voronoi `#fff3e2` (was `#fff4e4`) | Each section has an archive, closed until its + is pressed; 27 tiles moved into it. Category pages too. |
 | 2027.01.2 | Voronoi `#fff2e0` (was `#fff3e2`) | Archive looks: a smaller, quieter map in a dashed tray; round + beside each heading. |
 | 2027.01.3 | Voronoi `#fff1de` (was `#fff2e0`) | A smaller drawn plus beside each heading. |
+| 2027.01.4 | Voronoi `#fff0dc` (was `#fff1de`) | Slanted shapes and a colour family in every section, larger coloured headings, Reorder moved into ⚙️, two layout faults fixed. |

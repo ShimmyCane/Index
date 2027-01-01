@@ -726,12 +726,25 @@ body.reordering .wrap { padding-bottom: 180px; }
 .archive-toggle:hover::before { background-color: #1f1d3a; }
 .archive-toggle:focus-visible { outline: 2.5px solid #1f1d3a; outline-offset: -4px; border-radius: 50%; }
 .wall.archive { margin-top: 30px; margin-bottom: 12px; outline: 2.5px dashed rgba(31, 29, 58, 0.45); outline-offset: 10px; border-radius: 6px; }
-.wall.archive li { filter: saturate(0.5) brightness(1.08); }
+.wall.archive li { filter: saturate(0.6); }
 .wall[hidden] { display: none !important; }
 .archive-bar { display: none; }
 [data-style="polygonal"] main.one-wall .section-head { display: none; }
 [data-style="polygonal"] main.one-wall + .archive-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 20px 0 90px; }
-.archive-bar button { min-height: 48px; padding: 0 16px 0 6px; display: flex; align-items: center; font: 700 0.95rem/1 inherit; color: #1f1d3a; background: none; border: 0; cursor: pointer; }
+.archive-bar button { min-height: 48px; padding: 0 16px 0 6px; display: flex; align-items: center; font-family: inherit; font-size: 0.95rem; font-weight: 700; color: #1f1d3a; background: none; border: 0; cursor: pointer; }
 .archive-bar button::before { content: "+"; display: grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; color: #fff; background: #6a6690; }
 .archive-bar button[aria-expanded="true"]::before { content: "\2212"; }
 @media print { .archive-toggle, .archive-bar { display: none !important; } }
+
+/* Section headings: large, dark, in the section's own colour. The plus takes the same colour. */
+section:nth-of-type(1) { --sec: #b8323a; }
+section:nth-of-type(2) { --sec: #2a58b8; }
+section:nth-of-type(3) { --sec: #9a5b00; }
+section:nth-of-type(4) { --sec: #10705f; }
+section:nth-of-type(5) { --sec: #3c7317; }
+.section-head h2 { font-size: 1.35rem; letter-spacing: 0.06em; color: var(--sec); }
+[data-style="bauhaus"] .section-head h2 { color: #17171c; }
+.archive-toggle::before { background-color: var(--sec, #6a6690); }
+
+/* Reorder now lives in the ⚙️ panel; its bar at the bottom has the Done button. */
+.panel .reorder-edit { position: static; min-height: 48px; box-shadow: none; }

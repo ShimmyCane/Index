@@ -24,6 +24,7 @@
             buttons: [button]
         };
         var twin = button.cloneNode(true);
+        twin.className = '';
         bar.appendChild(twin);
         pair.buttons.push(twin);
         pairs.push(pair);

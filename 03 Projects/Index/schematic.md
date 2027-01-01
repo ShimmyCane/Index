@@ -31,6 +31,10 @@
 
 There are no image, font or audio assets. Colours come from the palettes in `js/tile-colors.js`; the `--c` on each tile in `index.html` is only the fallback if that script does not run.
 
+## Graphics pass (2027-01-01)
+
+Every Voronoi section has leaning joints (rows and columns are offset). Each section keeps one colour family in every style except Bauhaus and Polygonal (`FAMILIES` in `js/tile-colors.js` and `tools/build_categories.js`), and its heading takes a dark shade of it. The Reorder button is in the ⚙️ panel, with Done on the bar at the bottom. _Superseded: one mixed palette for all sections; a floating Reorder button._
+
 ## Archive (2027-01-01)
 
 Each section has a second list, `<ul class="wall archive" id="archive-<slug>" hidden>`, shown by the + beside its heading (`js/archive.js`, loaded after `arrange.js`). Closed on every visit. To archive or restore a tile, move its `<li>` between the two lists. In Polygonal Masonry, which has no headings, the + buttons sit under the wall. Category pages get their own + from the build tool.

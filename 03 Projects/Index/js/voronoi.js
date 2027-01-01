@@ -58,33 +58,27 @@ window.Voronoi = (function () {
     }
 
     // place the sites so each cell is round-ish and has its share of the area; same input, same map
-    function solve(names, weights, width, height, zigzag) {
+    function solve(names, weights, width, height) {
         var total = weights.reduce(function (a, b) { return a + b; }, 0);
         var cols = Math.max(1, Math.round(Math.sqrt(names.length * width / height)));
         var rows = Math.ceil(names.length / cols);
         var sites = names.map(function (name, i) {
             var row = Math.floor(i / cols);
             var inRow = row === rows - 1 ? names.length - row * cols : cols;
+            var high = (i % cols) % 2 ? 0.2 : -0.2;   // one up, one down, so every joint leans
             return {
-                x: (i % cols + 0.5 + (hash(name) - 0.5) * 0.5) * width / inRow,
-                y: (row + 0.5 + (hash(name + '!') - 0.5) * 0.5) * height / rows,
+                x: (i % cols + 0.5 + (hash(name) - 0.5) * 0.3) * width / inRow,
+                y: (row + 0.5 + high + (hash(name + '!') - 0.5) * 0.16) * height / rows,
                 w: 0
             };
         });
-        // a single short row would come out as plain rectangles: hold the cells high and low instead
-        var slant = zigzag && rows === 1;
-        if (slant) sites.forEach(function (s, i) { s.y = height * (i % 2 ? 0.78 : 0.22); });
         var target = weights.map(function (w) { return width * height * w / total; });
         for (var round = 0; round < ROUNDS; round++) {
             var found = cells(sites, width, height);
             found.forEach(function (poly, i) {
                 var s = sites[i], m = measure(poly);
-                if (m.area) {
-                    // settle toward the middle of the cell, less and less as the areas come right
-                    var pull = round < ROUNDS * 0.6 ? 0.5 : 0.1;
-                    s.x += (m.x - s.x) * pull;
-                    if (!slant) s.y += (m.y - s.y) * pull;
-                }
+                // sideways only: settling up and down would straighten the cells into rectangles
+                if (m.area) s.x += (m.x - s.x) * (round < ROUNDS * 0.6 ? 0.25 : 0.08);
                 s.w += (target[i] - m.area) * 0.2;
             });
             // no site may be swallowed by a heavier neighbour
@@ -133,7 +127,7 @@ window.Voronoi = (function () {
         var centre = measure(poly);
         var start = Math.max(11, Math.min(30, Math.sqrt(area) / 7.5));
         var range = document.createRange();
-        for (var size = start; size >= 9; size -= 1) {
+        for (var size = start; size >= 8; size -= 1) {
             a.style.fontSize = size + 'px';
             var wide = [0.9, 0.75, 0.62, 0.5];
             for (var k = 0; k < wide.length; k++) {
@@ -162,7 +156,7 @@ window.Voronoi = (function () {
         var weights = tiles.map(weight);
         var total = weights.reduce(function (a, b) { return a + b; }, 0);
         // a section grows taller as its projects are used more, so cells keep their size across sections
-        var unit = width < 560 ? 8200 : 12500;
+        var unit = width < 560 ? 9600 : 12500;
         // a long section gets at least two rows, so names are not squeezed into slivers
         var least = tiles.length * 130 > width ? 240 : 150;
         var height = Math.max(least, Math.round(total * unit / width));
@@ -174,7 +168,7 @@ window.Voronoi = (function () {
         }
         wall.classList.add('built');
         wall.style.height = height + 'px';
-        var found = solve(tiles.map(function (li) { return li.textContent.trim(); }), weights, width, height, old);
+        var found = solve(tiles.map(function (li) { return li.textContent.trim(); }), weights, width, height);
 
         found.forEach(function (raw, i) {
             var li = tiles[i], a = li.firstElementChild;
