@@ -92,3 +92,4 @@ Updated 2026-11-29.
 - Open: Jimmy to correct the levels; confirm "C2" and "50% DD". Lessons in `lessons.md`.
 
 - `workflow-flow.html` (2027-01-02): stages, required steps, AI forks, loops; editable, `.xmind` in and out. Full design and feasibility only; repeat wave and renovation are still mind map only. Steps are a draft for Jimmy to correct.
+- Tracks v3 (2027-01-02): multifamily and entitlement, private residential, commercial TI, data center stub. Open: check steps against a real city; where the covenant step falls.

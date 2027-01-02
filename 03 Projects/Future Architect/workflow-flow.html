@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Office workflow map: steps, forks and loops</title>
 <style>
-:root{--ink:#2b2a33;--paper:#fdf6ea;--card:#fffdf7;--sun:#ffcf4a;--mint:#bfe8d2;--coral:#ff9e8a}
+:root{--ink:#2b2a33;--paper:#fcf5ea;--card:#fffdf7;--sun:#ffcf4a;--mint:#bfe8d2;--coral:#ff9e8a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.35 Quicksand,"Avenir Next",system-ui,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:12px 10px 60px}
@@ -56,14 +56,15 @@ input[type=file]{position:absolute;opacity:0;width:1px}
 <ul class="loops" id="loops"></ul>
 <div class="row nav"><button class="btn" type="button" id="prev">← Earlier stage</button><button class="btn" type="button" id="next">Next stage →</button></div>
 </main>
-<script src="workflow-flow-data.js?v=2"></script>
-<script src="mindtools/xmind.js?v=2"></script>
+<script src="workflow-flow-data.js?v=3"></script>
+<script src="mindtools/xmind.js?v=3"></script>
 <script>
 (function(){
 const KEY='fa.flows.draft',ORIGINAL=JSON.stringify(window.FLOWS);
 let F,editing=false,undo=[];
 try{F=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!Array.isArray(F)||!F.length)F=JSON.parse(ORIGINAL);
+else JSON.parse(ORIGINAL).forEach(w=>{if(!F.some(x=>x.name===w.name))F.push(w)});
 const say=t=>document.getElementById('msg').textContent=t;
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(F))}catch(e){say('This device could not keep the changes. Save an .xmind.')}};
 /* one change, one undo step. Loops follow their steps when steps move or go. */
