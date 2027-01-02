@@ -91,3 +91,4 @@ Updated 2026-11-29.
 - `03 Projects/Future Architect/workflow-map.html`: four workflows (feasibility, full design, repeat wave, renovation) against five AI levels, all [A]. Data in `workflow-map-data.js`; `AI workflows.xmind` is a copy.
 - Open: Jimmy to correct the levels; confirm "C2" and "50% DD". Lessons in `lessons.md`.
 
+- `workflow-flow.html` (2027-01-02): stages, required steps, AI forks, loops; editable, `.xmind` in and out. Full design and feasibility only; repeat wave and renovation are still mind map only. Steps are a draft for Jimmy to correct.
