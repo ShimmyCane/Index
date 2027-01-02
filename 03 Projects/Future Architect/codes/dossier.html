@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>California building code dossier</title>
+<link rel="stylesheet" href="codes.css?v=1">
+<style>main{max-width:860px;margin:0 auto;padding:12px}article{border:2px solid var(--ink);border-radius:12px;background:var(--card);padding:10px 12px;margin:8px 0}h2{margin-top:18px}article a{display:inline-flex;min-height:44px;align-items:center;margin-right:14px;color:#1f5f8b;font-weight:700}</style>
+</head>
+<body>
+<main>
+<div class="row"><h1 style="flex:1 1 200px">Code dossier</h1><a class="btn" href="index.html">Code map</a><a class="btn" href="../index.html">Back</a></div>
+<p>Links to copies on archive.org (a public library, not the state). “Borrow” needs a free account. No code text is kept here. For adopted text and amendments, check the <a id="dgs">Building Standards Commission</a> and your city.</p>
+<h2>California editions (every three years)</h2><div id="ca"></div>
+<h2>Uniform Building Code, before and alongside</h2><div id="ubc"></div>
+</main>
+<script src="codes-data.js?v=1"></script>
+<script>
+const D=window.CODES,make=(t,x)=>Object.assign(document.createElement(t),x);
+document.getElementById('dgs').href=D.dgs;
+const card=(box,title,text,links,none)=>{const a=make('article',{});a.append(make('strong',{textContent:title}),make('div',{textContent:text}));links.forEach(l=>a.append(make('a',{textContent:l[0]+' ↗',href:l[1],target:'_blank',rel:'noopener'})));if(!links.length)a.append(make('em',{textContent:none}));document.getElementById(box).append(a)};
+D.editions.slice().reverse().forEach(e=>card('ca',e.year+' California edition','In effect '+e.effective+' · based on '+e.base,e.links,'No free link found. Use your own copy.'));
+D.ubc.slice().reverse().forEach(u=>card('ubc','UBC '+u.year,'',u.url?[[u.how==='borrow'?'Borrow':'Read',u.url]]:[],'No link found.'));
+</script>
+</body>
+</html>
