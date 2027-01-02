@@ -52,3 +52,11 @@ window.FLOWS.push(
   { name: 'Repeat design', steps: [['Adapt the reference design to the site','Generate the site version',3],['Order long-lead equipment','Forecast and track orders',2],['Permit','Draft responses',2]], loops: [[3,1,'if the city or utility asks for changes']] },
   { name: 'Build and commission', steps: [['Build in blocks','Track progress against the model',2],['Staged commissioning tests','Write scripts and log results',2],['Handover','']], loops: [[2,1,'until every test passes']] }
 ]});
+/* Core and shell, added 2027-01-02 from Jimmy's description plus [A] guesses. */
+window.FLOWS.push({ name: 'Core and shell', end: 'Ready for tenants', stages: [
+  { name: 'Envelope brief', steps: [['Agree what the owner builds and what tenants build','Draft the split from past projects',2],['Likely tenant types and loads','List what each would need',2],['Construction type: I, II or IV (heavy timber)','Compare against height, area, cost and schedule',3]], loops: [[3,2,'until the type suits the likely tenants']] },
+  { name: 'Site', steps: [['Site coordination and civil','Find conflicts between civil, utilities and building',2],['Access and fire department access','Check routes and clearances',2],['Landscaping and drainage','Check grading and drainage',2]], loops: [] },
+  { name: 'Core and code', steps: [['Code analysis','Draft with citations',2],['Basic life safety to each floor: exits, stairs, rated shafts','Check every floor',2],['Core layout and broad circulation','Generate core options',3],['Can tenant spaces work? Trial layouts','Test fit typical tenants',2]], loops: [[4,3,'until tenant spaces work']] },
+  { name: 'Structure and systems', steps: [['Structural coordination','Draft framing options and find clashes',3],['Base mechanical, electrical, plumbing, sprinklers','Route and size the base systems',3],['Coordination sign-off','']], loops: [[3,1,'until clashes are closed']] },
+  { name: 'Permit and build', steps: [['Permit set','Draft from office standards',4],['Plan check','Log corrections and draft responses',2],['RFIs, submittals and record set','Draft responses, compare the record set',2]], loops: [[2,1,'until approved']] }
+]});

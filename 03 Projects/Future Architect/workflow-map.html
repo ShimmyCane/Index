@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI in our workflows: mind map</title>
-<link rel="stylesheet" href="mindtools/mind.css?v=3">
+<link rel="stylesheet" href="mindtools/mind.css?v=4">
 <style>
-:root{--ink:#2b2a33;--paper:#fff5e6;--card:#fffdf7}
+:root{--ink:#2b2a33;--paper:#fef4e6;--card:#fffdf7}
 *{box-sizing:border-box}
 body{margin:0;padding:10px;background:var(--paper);color:var(--ink);font:500 15px/1.35 Quicksand,"Avenir Next",system-ui,sans-serif}
 h1{font:400 1.5rem "Patrick Hand",Quicksand,system-ui,sans-serif;margin:0}
 p{margin:6px 0;font-size:13px}
+#only{min-height:52px;flex:1;max-width:420px;padding:0 12px;border:2.5px solid var(--ink);border-radius:14px;background:#ffcf4a;font:700 16px inherit;font-family:inherit;color:inherit}
 input[type=file]{position:absolute;opacity:0;width:1px}
 </style>
 </head>
@@ -24,10 +25,11 @@ input[type=file]{position:absolute;opacity:0;width:1px}
 <a class="btn mint" href="workflow-flow.html">Workflow map</a><a class="btn" href="index.html">Back</a>
 </div>
 <p id="msg" role="status"></p>
+<div class="rowBtns"><label for="only" style="align-self:center;font-weight:700">Show</label><select id="only"></select></div>
 <div id="host"></div>
-<script src="workflow-map-data.js?v=3"></script>
-<script src="mindtools/xmind.js?v=3"></script>
-<script src="mindtools/mindedit.js?v=3"></script>
+<script src="workflow-map-data.js?v=4"></script>
+<script src="mindtools/xmind.js?v=4"></script>
+<script src="mindtools/mindedit.js?v=4"></script>
 <script>
 (function(){
 const MP=window.MP,$=id=>document.getElementById(id),KEY='fa.map.draft';
@@ -36,11 +38,19 @@ const original=()=>{const xm=(t,d)=>({id:t.id,title:t.badge?t.title+' ['+t.badge
 let sheet,map;
 try{sheet=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const say=t=>$('msg').textContent=t;
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(sheet))}catch(e){say('This device could not keep the changes. Save an .xmind.')}};
-function show(){map=MP.MindEdit.view($('host'),sheet,{edit:true,changed:keep})}
+/* "Show" draws one job type alone; its edits go back into the whole map. */
+let only='',part;
+const keep=()=>{if(part&&part.root!==sheet.root.children[part.at]){const i=sheet.root.children.findIndex(c=>c.id===part.root.id);if(i>=0)sheet.root.children[i]=part.root}try{localStorage.setItem(KEY,JSON.stringify(sheet))}catch(e){say('This device could not keep the changes. Save an .xmind.')}};
+function show(){
+ const sel=$('only');sel.textContent='';sel.add(new Option('All job types',''));sheet.root.children.forEach(c=>sel.add(new Option(c.title,c.id)));
+ const one=sheet.root.children.find(c=>c.id===only);only=one?one.id:'';sel.value=only;
+ if(one)one.closed=false;
+ part=one?{title:sheet.title,root:one,links:[]}:null;
+ map=MP.MindEdit.view($('host'),part||sheet,{edit:true,changed:keep})}
 if(!sheet||!sheet.root)sheet=original();
 else if(sheet.root.title==='AI in our workflows')original().root.children.forEach(c=>{if(!sheet.root.children.some(x=>x.title===c.title))sheet.root.children.push(c)});
 show();
+$('only').onchange=e=>{only=e.target.value;show()};
 $('open').onclick=()=>map.openAll(true);
 $('shut').onclick=()=>map.openAll(false);
 let armed=0;

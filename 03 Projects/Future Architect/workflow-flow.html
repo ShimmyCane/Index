@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Office workflow map: steps, forks and loops</title>
 <style>
-:root{--ink:#2b2a33;--paper:#fcf5ea;--card:#fffdf7;--sun:#ffcf4a;--mint:#bfe8d2;--coral:#ff9e8a}
+:root{--ink:#2b2a33;--paper:#fbf4ea;--card:#fffdf7;--sun:#ffcf4a;--mint:#bfe8d2;--coral:#ff9e8a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.35 Quicksand,"Avenir Next",system-ui,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:12px 10px 60px}
@@ -33,6 +33,8 @@ p{margin:6px 0;font-size:13.5px}
 .only{background:#ffe1da}
 .loops{max-width:640px;margin:14px auto;padding:0}.loops li{list-style:none;border-left:5px solid #b4432f;padding:4px 10px;margin:6px 0;background:var(--card)}
 .nav{justify-content:center}
+#flows{min-height:52px;flex:1;max-width:420px;padding:0 12px;border:2.5px solid var(--ink);border-radius:14px;background:var(--sun);font:700 16px inherit;font-family:inherit;color:inherit}
+.tools summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700}
 .ed{border:2px dashed var(--ink);border-radius:12px;padding:8px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
 .ed input,.ed select{min-height:48px;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;font:inherit;flex:1 1 180px;min-width:0}
 .ed .btn{box-shadow:none}
@@ -43,12 +45,14 @@ input[type=file]{position:absolute;opacity:0;width:1px}
 <main>
 <div class="row" style="align-items:center"><h1 style="flex:1 1 220px">Office workflow map</h1><a class="btn" href="workflow-map.html">Mind map</a><a class="btn" href="index.html">Back</a></div>
 <p>Pick a stage on the spine. Its steps run top to bottom and none is skipped. A <b>fork</b> means the step can be done by hand or with AI (L1 to L5 is the level it needs), and a person checks either way. <b style="color:#b4432f">Red arrows</b> loop back. A first draft from your description, for you to correct.</p>
-<div class="row" id="flows"></div>
+<div class="row"><label for="flows" style="align-self:center;font-weight:700">Job type</label><select id="flows"></select></div>
+<details class="tools"><summary>⚙️ Change the map</summary>
 <div class="row">
 <button class="btn" type="button" id="edit" aria-pressed="false">✏️ Edit</button><button class="btn" type="button" id="undo">↶ Undo</button>
 <label class="btn">📂 Open .xmind<input type="file" id="file" aria-label="Open an XMind file"></label>
 <button class="btn" type="button" id="save">⬇ Save .xmind</button><button class="btn" type="button" id="reset">Original</button>
 </div>
+</details>
 <p id="msg" role="status"></p>
 <div id="bone"></div>
 <h2 id="title"></h2>
@@ -56,8 +60,8 @@ input[type=file]{position:absolute;opacity:0;width:1px}
 <ul class="loops" id="loops"></ul>
 <div class="row nav"><button class="btn" type="button" id="prev">← Earlier stage</button><button class="btn" type="button" id="next">Next stage →</button></div>
 </main>
-<script src="workflow-flow-data.js?v=3"></script>
-<script src="mindtools/xmind.js?v=3"></script>
+<script src="workflow-flow-data.js?v=4"></script>
+<script src="mindtools/xmind.js?v=4"></script>
 <script>
 (function(){
 const KEY='fa.flows.draft',ORIGINAL=JSON.stringify(window.FLOWS);
@@ -89,7 +93,7 @@ function bone(){
  const box=$('bone');box.textContent='';
  const stages=F[f].stages,n=stages.length,w=box.clientWidth,wide=2*(w-296)/(n-1)>=154,svg=document.createElementNS(NS,'svg');box.append(svg);
  const node=(st,i)=>{const b=el('button','st',(i+1)+'. '+st.name);b.type='button';b.setAttribute('aria-pressed',i===s);
-  b.append(el('small','',st.steps.length+' steps · '+st.steps.filter(x=>x[1]).length+' AI'+(st.loops.length?' · ↻':'')));b.onclick=()=>{s=i;draw()};box.append(b);return b};
+  b.append(el('small','',st.steps.length+' steps · '+st.steps.filter(x=>x[1]).length+' AI'+(st.loops.length?' · ↻':'')));b.onclick=()=>{s=i;draw();$('title').scrollIntoView({behavior:'smooth'})};box.append(b);return b};
  if(wide){ /* fishbone, left to right */
   const end=96,gap=(w-end-200)/(n-1),H=250,mid=H/2;box.style.height=H+'px';
   path(svg,`M0 ${mid}H${w-end}`);
@@ -132,12 +136,16 @@ function steps(){
   box.append(e);}
 }
 
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'');
 function draw(){
- $('flows').textContent='';
- F.forEach((x,i)=>{const b=el('button','btn',x.name);b.type='button';b.setAttribute('aria-pressed',i===f);b.onclick=()=>{f=i;s=0;draw()};$('flows').append(b)});
+ const sel=$('flows');sel.textContent='';F.forEach((x,i)=>sel.add(new Option(x.name,i)));sel.value=f;
  bone();steps();
  $('prev').disabled=s===0;$('next').disabled=s===F[f].stages.length-1;
+ try{history.replaceState(null,'','#'+slug(F[f].name))}catch(e){}
 }
+const fromHash=()=>{const i=F.findIndex(x=>'#'+slug(x.name)===location.hash);if(i>=0&&i!==f){f=i;s=0;return true}return i>=0};
+$('flows').onchange=e=>{f=+e.target.value;s=0;draw()};
+addEventListener('hashchange',()=>{if(fromHash())draw()});
 const move=d=>{s+=d;draw();$('title').scrollIntoView({behavior:'smooth'})};
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('edit').onclick=()=>{editing=!editing;$('edit').setAttribute('aria-pressed',editing);draw()};
@@ -158,7 +166,7 @@ function fromTree(root){
 $('file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
  try{const sheets=await window.MP.XMind.read(await file.arrayBuffer()),next=fromTree(sheets[0].root);undo.push(JSON.stringify(F));F=next;f=s=0;keep();draw();say('Opened '+file.name)}catch(x){say(x.message)}};
 let last=innerWidth;addEventListener('resize',()=>{if(innerWidth!==last){last=innerWidth;draw()}});
-draw();
+fromHash();draw();
 })();
 </script>
 </body>
