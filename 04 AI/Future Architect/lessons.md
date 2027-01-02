@@ -8,3 +8,4 @@
 - **Speech-to-text words need checking** ("C2", "50% DT"). Say how they were read.
 - **A workflow is not a spider map.** Order, steps that cannot be skipped, loops and forks need their own view (spine, then steps). The mind map is for browsing topics.
 - **Give an editable map to the person who knows the work.** Corrections happen on the page and travel as an `.xmind` file.
+- **Codes: link, never copy.** Archive.org has CBC 2007 to 2025 to read free; 1994 and 1997 UBC are borrow-only. Mark every code claim sourced or from memory.

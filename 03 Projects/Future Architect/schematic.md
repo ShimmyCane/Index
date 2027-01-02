@@ -162,3 +162,7 @@ Public nursery repo. Keep the framework generic. No real client, firm, person or
 - Pages: `index.html` (game page, with the Settings drawer linking to V1), `framework.html` (visual map), `adventure/` (choose-your-adventure).
 - Architectural predictions: `04 Future Worlds/architectural predictions.md`.
 - Evidence tags: [S], [H], [A]. The tags never change into each other silently.
+
+## Code map (2027-01-02)
+
+`codes/index.html` (map), `codes/dossier.html` (links), `codes/codes-data.js` (one source for both). Links only; no code text in this repo. Each claim is marked sourced or from AI memory. Pan and zoom follow Drawing on Vellum; colours and links follow the Mind Palace map.

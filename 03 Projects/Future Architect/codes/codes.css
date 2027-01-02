@@ -1,0 +1,7 @@
+:root{--ink:#2b2a33;--paper:#fbf6ec;--card:#fffdf7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.4 Quicksand,"Avenir Next",system-ui,sans-serif}
+h1,h2{font-family:"Patrick Hand",Quicksand,system-ui,sans-serif;font-weight:400;margin:0}
+.btn{min-height:48px;padding:0 14px;display:inline-flex;align-items:center;border:2.5px solid var(--ink);border-radius:14px 10px 13px 9px;background:var(--card);box-shadow:3px 3px 0 var(--ink);font-family:inherit;font-size:14px;font-weight:700;color:inherit;text-decoration:none;cursor:pointer}
+.btn[aria-pressed=true]{background:#ffcf4a}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

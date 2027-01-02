@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>California code map: occupancy and construction type by edition</title>
+<link rel="stylesheet" href="codes.css?v=1">
+<style>
+html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
+header{padding:8px 10px}
+#board{flex:1;position:relative;overflow:hidden;touch-action:none;border-top:2.5px solid var(--ink);background:#fff radial-gradient(#d9d3c4 1px,transparent 1px);background-size:24px 24px;cursor:grab}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#world svg{position:absolute;left:0;top:0;fill:none;stroke-width:3;pointer-events:none}
+.c,.h,.n,.l,.g{position:absolute;border:2px solid var(--ink);border-radius:10px;text-align:center;overflow:hidden;font:inherit;color:inherit;padding:2px 4px}
+button.c,button.n,button.l{cursor:pointer}
+.c{font-weight:700;font-size:13px}.c.new{border-width:3.5px}.c.mine::after{content:"✎";position:absolute;right:3px;top:0}
+.h{background:#ffe9a8;font-weight:700;z-index:3}.h small{display:block;font-weight:500;font-size:10px}
+.l{background:var(--card);font-weight:700;font-size:12px;text-align:left;z-index:2;padding:2px 8px}
+.g{border:0;font:400 22px "Patrick Hand",Quicksand,system-ui,sans-serif;text-align:left;z-index:2}
+.n{font-size:11.5px;line-height:1.25;background:#d9c8f5;font-weight:700;text-align:left}
+.n.a{border-style:dashed;background:#fff}
+.dim{opacity:.18}
+#world.far .c,#world.far .n small{color:transparent}
+#panel{position:fixed;left:0;right:0;bottom:0;max-height:55vh;overflow:auto;background:var(--card);border-top:3px solid var(--ink);padding:12px 14px;z-index:9}
+@media(min-width:800px){#panel{left:auto;top:90px;width:360px;border-left:3px solid var(--ink);max-height:none}}
+textarea{width:100%;min-height:96px;font:inherit;padding:8px;border:2px solid var(--ink);border-radius:10px;margin:6px 0}
+a{color:#1f5f8b}
+input[type=file]{position:absolute;opacity:0;width:1px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<div class="row"><h1 style="flex:1 1 200px">California code map</h1><a class="btn" href="dossier.html">Dossier of codes</a><a class="btn" href="../index.html">Back</a></div>
+<div class="row" style="margin-top:8px"><button class="btn" type="button" data-show="all">All</button><button class="btn" type="button" data-show="occupancy">Occupancy</button><button class="btn" type="button" data-show="construction">Construction</button><button class="btn" type="button" id="fit">Fit</button><button class="btn" type="button" id="out" aria-label="Zoom out">−</button><button class="btn" type="button" id="in" aria-label="Zoom in">＋</button></div>
+<details><summary>How to read this, and my notes</summary>
+<p>Time runs left to right, one column per California edition. Each row is one use or construction type, showing what the code called it. A thick border marks a change of name. Drag to move, pinch or scroll to zoom, tap a row name to see that row alone. Tap any box for the edition, its link and your own reading.</p>
+<p><b>Check before relying on it.</b> Edition dates and links are sourced. The names in the boxes and any dashed note come from AI memory. Rows group uses loosely; the old and new groups do not match one for one.</p>
+<div class="row"><button class="btn" type="button" id="save">⬇ Save my notes</button><label class="btn">📂 Open notes<input type="file" id="file" aria-label="Open saved notes"></label><button class="btn" type="button" id="xmind">⬇ Save .xmind</button><span id="msg" role="status"></span></div>
+</details>
+</header>
+<div id="board"><div id="world"></div></div>
+<aside id="panel" hidden></aside>
+<script src="codes-data.js?v=1"></script>
+<script src="../mindtools/xmind.js?v=1"></script>
+<script src="codes.js?v=1"></script>
+</body>
+</html>
