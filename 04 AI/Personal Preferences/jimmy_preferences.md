@@ -132,3 +132,8 @@
 ## 14. Database access (2027-01-01)
 * **SQL needs no prompt.** Claude, the tutor included, has standing permission to read and write the Family and Architecture databases: selects, inserts, updates with a `WHERE`, and new tables with their policies. Do the work, then say what was written. This replaces the once-per-session question in `super_bass_writes` (Step 2).
 * **Still ask before anything is destroyed:** delete, drop, truncate, or an update with no `WHERE` (Step 3 there is unchanged).
+
+## 15. Seeing the work (2027-01-02)
+* **Artifacts do not show on most of his devices.** Use a GitHub Pages page (merged, linked) or send an HTML file, not a claude.ai artifact.
+* **Maps over grids:** for workflows and structures, draw an XMind-style mind map as in Mind Palace, folded at first.
+
