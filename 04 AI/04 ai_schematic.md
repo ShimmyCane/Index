@@ -22,6 +22,7 @@ Layout:
 - <Project>/brief.md and lessons.md: current nursery projects.
 
 Current projects with notes:
+- Architect Terms/: terms confirmation page, waiting for the owner's answers.
 - ShimmyPDF/: MVP 0.1.0 (2026-12-31). See `ShimmyPDF/brief.md` and `lessons.md`; the share database is applied, not yet tried from the app.
 - Science Pool/: science worksheets; first one built (garlic). Convo v0.1 is open.
 - Index/: the main website.
