@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reading levels 读懂故事</title>
 <style>
-:root{--ink:#2f2d3d;--paper:#fffaf0}
+:root{--ink:#2f2d3d;--paper:#fff9ed}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 Quicksand,system-ui,sans-serif}
 main{max-width:820px;margin:0 auto;padding:16px 14px 120px}
@@ -37,7 +37,7 @@ body.lang-zh .en{display:none}
 .seg button[aria-pressed="true"]{background:#ffe9a8}
 @media print{#gear,#panel{display:none}}
 </style></head><body><main>
-<p><a href="../../../">← Home</a></p>
+<p><a href="../../../">← Home</a> · <a href="https://shimmycane.github.io/Critical-Chinese-Reader/">Critical Chinese Reader</a> · <a href="https://shimmycane.github.io/English-Class/">English Class</a> · <a href="https://shimmycane.github.io/Chinese-Character-Strokes/">Chinese Character Strokes 中文筆畫</a></p>
 <h1>Six levels of understanding a story</h1>
 <p>Tap a level to open it. Start at 1 and go one level above what is easy. The levels are not a locked ladder.</p>
 <div class="story">
@@ -101,6 +101,7 @@ $('#levels').innerHTML = '<details><summary><span class="n">0</span>Before start
 $('#more').innerHTML = '<p>Read the same text again through one lens at a time.</p>' + MORE.map(function(m){return '<div class="sub"><h3>'+m[0]+'</h3><p>'+m[1]+'</p></div>'}).join('');
 var S={age:'all',lang:'both'};
 try{var v=JSON.parse(localStorage.getItem('reading-levels')||'{}');S.age=v.age||S.age;S.lang=v.lang||S.lang}catch(e){}
+var q=new URLSearchParams(location.search).get('lang');if(['both','en','zh'].indexOf(q)>=0)S.lang=q;
 function apply(){
  document.body.className='age-'+S.age+' lang-'+S.lang;
  document.querySelectorAll('[data-key] button').forEach(function(b){b.setAttribute('aria-pressed',S[b.parentNode.dataset.key]===b.dataset.v)});
