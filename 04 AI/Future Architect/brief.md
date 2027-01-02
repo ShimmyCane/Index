@@ -95,3 +95,5 @@ Updated 2026-11-29.
 - Tracks v3 (2027-01-02): multifamily and entitlement, private residential, commercial TI, data center stub. Open: check steps against a real city; where the covenant step falls.
 - v4 (2027-01-02): core and shell track. Jimmy has worked on all these types; their corrections outrank the drafted steps. Wants each type easy to zoom into with the others out of the way.
 - Code map (2027-01-02): `codes/`. Open: the occupancy and type names are from AI memory and need Jimmy's check (pre-1994 groups most of all); no free links found for CBC 1989, 1992, 1995, 1998, 2001 (Jimmy has most); dgs.ca.gov is blocked from the container. Jimmy may want this as its own project.
+
+**Code map evidence (2027-01-02):** boxes for 1992 and 2007–2025 show their archive.org page on hover or tap; 1989, 1995, 1998, 2001 are placeholders. One page per edition in `codes/editions/`. Rebuild steps in `code_evidence/`.
