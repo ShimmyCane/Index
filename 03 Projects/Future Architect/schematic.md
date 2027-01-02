@@ -134,7 +134,7 @@ Words first. Work the numbers out when a scenario uses them.
 
 The reason for the exercise. Each session can add a line: the thing nobody had thought of. Kept in the convo, not in the schematic.
 
-- **Workflow mind map (2027-01-02):** `workflow-map.html` (data in `workflow-map-data.js`, also `AI workflows.xmind`): four office workflows against five AI levels, all [A]. Reached from the game page ⚙️.
+- **Workflow mind map (2027-01-02):** `workflow-map.html` (data in `workflow-map-data.js`, also `AI workflows.xmind`): four office workflows against five AI levels, all [A]. Reached from the game page ⚙️. `workflow-flow.html` (data `workflow-flow-data.js`) is the step, fork and loop view; both edit and save `.xmind` (`mindtools/`, copied from Mind Palace).
 
 ## 11. Later (not in scope now)
 

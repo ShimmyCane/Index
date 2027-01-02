@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office workflow map: steps, forks and loops</title>
+<style>
+:root{--ink:#2b2a33;--paper:#fdf6ea;--card:#fffdf7;--sun:#ffcf4a;--mint:#bfe8d2;--coral:#ff9e8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.35 Quicksand,"Avenir Next",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:12px 10px 60px}
+h1,h2{font-family:"Patrick Hand",Quicksand,system-ui,sans-serif;font-weight:400;margin:0}
+h1{font-size:1.6rem}h2{font-size:1.35rem;text-align:center;margin:18px 0 8px}
+p{margin:6px 0;font-size:13.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn,.st{min-height:48px;border:2.5px solid var(--ink);border-radius:14px 10px 13px 9px;background:var(--card);font-family:inherit;font-size:14px;font-weight:700;color:inherit;cursor:pointer}
+.btn{padding:0 14px;display:inline-flex;align-items:center;text-decoration:none;box-shadow:3px 4px 0 var(--ink)}
+.btn[aria-pressed=true],.st[aria-pressed=true]{background:var(--sun)}
+#bone{position:relative}#bone svg{position:absolute;inset:0;width:100%;height:100%;stroke:var(--ink);stroke-width:3;fill:none}
+.st{position:absolute;width:150px;padding:6px}.st small{display:block;font-weight:500}
+.head{position:absolute;padding:8px;border:2.5px solid var(--ink);border-radius:999px;background:var(--mint);font-weight:700;text-align:center;font-size:13px}
+#flow{position:relative;max-width:640px;margin:0 auto;padding-left:64px}
+#flow>svg{position:absolute;left:0;top:0;stroke:#b4432f;stroke-width:2.5;fill:none;overflow:visible}
+.step{position:relative}.step+.step{padding-top:26px}
+.step+.step::before{content:"↓";position:absolute;top:2px;left:50%;font-weight:700;font-size:18px}
+.box{border:2px solid var(--ink);border-radius:12px;background:var(--card);padding:10px 12px;font-weight:700;text-align:center}
+.fork{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;padding-top:16px}
+.fork::before{content:"";position:absolute;top:8px;left:25%;right:25%;height:8px;border:2px solid var(--ink);border-bottom:0}
+.fork::after{content:"";position:absolute;top:0;left:50%;height:8px;border-left:2px solid var(--ink)}
+.path{border:2px solid var(--ink);border-radius:12px;padding:7px 9px;font-size:13px;background:var(--card)}
+.path.ai{background:var(--mint)}.path b{display:block}
+.gate{margin:6px auto 0;width:max-content;max-width:100%;font-size:12px;border:2px dashed var(--ink);border-radius:999px;padding:2px 10px}
+.only{background:#ffe1da}
+.loops{max-width:640px;margin:14px auto;padding:0}.loops li{list-style:none;border-left:5px solid #b4432f;padding:4px 10px;margin:6px 0;background:var(--card)}
+.nav{justify-content:center}
+.ed{border:2px dashed var(--ink);border-radius:12px;padding:8px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.ed input,.ed select{min-height:48px;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;font:inherit;flex:1 1 180px;min-width:0}
+.ed .btn{box-shadow:none}
+input[type=file]{position:absolute;opacity:0;width:1px}
+</style>
+</head>
+<body>
+<main>
+<div class="row" style="align-items:center"><h1 style="flex:1 1 220px">Office workflow map</h1><a class="btn" href="workflow-map.html">Mind map</a><a class="btn" href="index.html">Back</a></div>
+<p>Pick a stage on the spine. Its steps run top to bottom and none is skipped. A <b>fork</b> means the step can be done by hand or with AI (L1 to L5 is the level it needs), and a person checks either way. <b style="color:#b4432f">Red arrows</b> loop back. A first draft from your description, for you to correct.</p>
+<div class="row" id="flows"></div>
+<div class="row">
+<button class="btn" type="button" id="edit" aria-pressed="false">✏️ Edit</button><button class="btn" type="button" id="undo">↶ Undo</button>
+<label class="btn">📂 Open .xmind<input type="file" id="file" aria-label="Open an XMind file"></label>
+<button class="btn" type="button" id="save">⬇ Save .xmind</button><button class="btn" type="button" id="reset">Original</button>
+</div>
+<p id="msg" role="status"></p>
+<div id="bone"></div>
+<h2 id="title"></h2>
+<div id="flow"></div>
+<ul class="loops" id="loops"></ul>
+<div class="row nav"><button class="btn" type="button" id="prev">← Earlier stage</button><button class="btn" type="button" id="next">Next stage →</button></div>
+</main>
+<script src="workflow-flow-data.js?v=2"></script>
+<script src="mindtools/xmind.js?v=2"></script>
+<script>
+(function(){
+const KEY='fa.flows.draft',ORIGINAL=JSON.stringify(window.FLOWS);
+let F,editing=false,undo=[];
+try{F=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(F)||!F.length)F=JSON.parse(ORIGINAL);
+const say=t=>document.getElementById('msg').textContent=t;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(F))}catch(e){say('This device could not keep the changes. Save an .xmind.')}};
+/* one change, one undo step. Loops follow their steps when steps move or go. */
+function change(fn){
+ undo.push(JSON.stringify(F));if(undo.length>50)undo.shift();
+ const st=F[f].stages[s];
+ if(st){const held=st.loops.map(l=>[st.steps[l[0]-1],st.steps[l[1]-1],l[2]]);fn(st);
+  st.loops=held.map(l=>[st.steps.indexOf(l[0])+1,st.steps.indexOf(l[1])+1,l[2]]).filter(l=>l[0]&&l[1])}
+ else fn();
+ s=Math.max(0,Math.min(s,F[f].stages.length-1));keep();draw();
+}
+const swap=(a,i,j)=>{if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]};
+const btn=(text,fn,label)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=text;b.onclick=fn;if(label)b.setAttribute('aria-label',label);return b};
+const field=(value,label,fn)=>{const i=document.createElement('input');i.value=value;i.placeholder=label;i.setAttribute('aria-label',label);i.onchange=()=>fn(i.value.trim());return i};
+const pick=(options,value,label,fn)=>{const e=document.createElement('select');e.setAttribute('aria-label',label);options.forEach(([v,t])=>e.add(new Option(t,v)));e.value=value;e.onchange=()=>fn(+e.value);return e};
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+let f=0,s=0;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+const path=(svg,d,extra)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);for(const k in extra)p.setAttribute(k,extra[k]);svg.append(p)};
+
+function bone(){
+ const box=$('bone');box.textContent='';
+ const stages=F[f].stages,n=stages.length,w=box.clientWidth,wide=2*(w-296)/(n-1)>=154,svg=document.createElementNS(NS,'svg');box.append(svg);
+ const node=(st,i)=>{const b=el('button','st',(i+1)+'. '+st.name);b.type='button';b.setAttribute('aria-pressed',i===s);
+  b.append(el('small','',st.steps.length+' steps · '+st.steps.filter(x=>x[1]).length+' AI'+(st.loops.length?' · ↻':'')));b.onclick=()=>{s=i;draw()};box.append(b);return b};
+ if(wide){ /* fishbone, left to right */
+  const end=96,gap=(w-end-200)/(n-1),H=250,mid=H/2;box.style.height=H+'px';
+  path(svg,`M0 ${mid}H${w-end}`);
+  stages.forEach((st,i)=>{const b=node(st,i),x=i*gap,up=i%2===0;b.style.left=x+'px';b.style.top=up?'8px':(H-8-b.offsetHeight)+'px';
+   path(svg,`M${x+75} ${up?8+b.offsetHeight:H-8-b.offsetHeight}L${x+120} ${mid}`)});
+  const h=el('div','head',F[f].end);h.style.cssText=`left:${w-end}px;width:${end}px;top:${mid-26}px`;box.append(h);
+ } else { /* spine down the middle on a phone */
+  const W=Math.min(150,(w-30)/2),row=46;let y=0;
+  stages.forEach((st,i)=>{const b=node(st,i),left=i%2===0;b.style.width=W+'px';b.style.left=(left?0:w-W)+'px';b.style.top=y+'px';
+   path(svg,`M${left?W:w-W} ${y+30}L${w/2} ${y+46}`);y+=Math.max(row,b.offsetHeight/2+12)});
+  y+=50;path(svg,`M${w/2} 0V${y}`);
+  const h=el('div','head',F[f].end);h.style.cssText=`left:${w/2-75}px;width:150px;top:${y}px`;box.append(h);box.style.height=y+48+'px';
+ }
+}
+
+function steps(){
+ const st=F[f].stages[s],box=$('flow'),list=$('loops');box.textContent='';list.textContent='';
+ $('title').textContent=(s+1)+'. '+st.name;
+ const items=st.steps.map((x,i)=>{const d=el('div','step');d.append(el('div','box'+(x[1]?'':' only'),(i+1)+'. '+x[0]+(x[1]?'':' (people only)')));
+  if(x[1]){const fk=el('div','fork'),a=el('div','path'),b=el('div','path ai');a.append(el('b','','By hand'),'Your team does it');b.append(el('b','','With AI · L'+x[2]),x[1]);fk.append(a,b);d.append(fk,el('div','gate','✓ a person checks'))}
+  if(editing){const e=el('div','ed');
+   e.append(field(x[0],'Step',v=>v&&change(()=>x[0]=v)),field(x[1],'What AI could do (empty: people only)',v=>change(()=>{x[1]=v;x[2]=v?x[2]||1:undefined})));
+   if(x[1])e.append(pick([1,2,3,4,5].map(n=>[n,'Level '+n]),x[2],'AI level',v=>change(()=>x[2]=v)));
+   e.append(btn('▲',()=>change(t=>swap(t.steps,i,i-1)),'Move step up'),btn('▼',()=>change(t=>swap(t.steps,i,i+1)),'Move step down'),btn('🗑',()=>change(t=>t.steps.splice(i,1)),'Remove step'));d.append(e)}
+  box.append(d);return d});
+ const svg=document.createElementNS(NS,'svg');box.append(svg);
+ st.loops.forEach((l,k)=>{const top=i=>items[i].querySelector('.box'),from=top(l[0]-1),to=top(l[1]-1);
+  const x=54,gx=30-k*18,same=l[0]===l[1];
+  const y1=items[l[0]-1].offsetTop+from.offsetTop+from.offsetHeight/2+(same?12:0),y2=items[l[1]-1].offsetTop+to.offsetTop+to.offsetHeight/2-(same?12:0)+k*6;
+  path(svg,`M${64} ${y1}H${gx}V${y2}H${x+6}`);path(svg,`M${x} ${y2-6}L${64} ${y2}L${x} ${y2+6}`);
+  const li=el('li','',(same?'↻ Repeat step '+l[0]:'↻ From step '+l[0]+' back to step '+l[1])+': '+l[2]);
+  if(editing)li.append(' ',btn('🗑',()=>change(t=>{t.loops.splice(k,1);}),'Remove loop'));
+  list.append(li)});
+ if(editing){const e=el('div','ed'),opts=st.steps.map((x,i)=>[i+1,'Step '+(i+1)+': '+x[0]]);let a=st.steps.length,b=1,why='';
+  e.append(btn('＋ Step',()=>change(t=>t.steps.push(['New step','']))),field(st.name,'Stage name',v=>v&&change(t=>t.name=v)),
+   btn('◀ Move stage',()=>change(()=>{swap(F[f].stages,s,s-1);s=Math.max(0,s-1)})),btn('Move stage ▶',()=>change(()=>{swap(F[f].stages,s,s+1);s=Math.min(F[f].stages.length-1,s+1)})),
+   btn('＋ Stage',()=>change(()=>{F[f].stages.splice(s+1,0,{name:'New stage',steps:[['New step','']],loops:[]});s++})));
+  if(F[f].stages.length>1)e.append(btn('🗑 Stage',()=>change(()=>F[f].stages.splice(s,1))));
+  if(opts.length){e.append(pick(opts,a,'Loop from step',v=>a=v),pick(opts,b,'Loop back to step',v=>b=v),field('','Loop until…',v=>why=v),btn('＋ Loop',()=>change(t=>t.loops.push([a,b,why||'until it is right']))))}
+  box.append(e);}
+}
+
+function draw(){
+ $('flows').textContent='';
+ F.forEach((x,i)=>{const b=el('button','btn',x.name);b.type='button';b.setAttribute('aria-pressed',i===f);b.onclick=()=>{f=i;s=0;draw()};$('flows').append(b)});
+ bone();steps();
+ $('prev').disabled=s===0;$('next').disabled=s===F[f].stages.length-1;
+}
+const move=d=>{s+=d;draw();$('title').scrollIntoView({behavior:'smooth'})};
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('edit').onclick=()=>{editing=!editing;$('edit').setAttribute('aria-pressed',editing);draw()};
+$('undo').onclick=()=>{if(!undo.length)return say('Nothing to undo.');F=JSON.parse(undo.pop());f=Math.min(f,F.length-1);s=Math.min(s,F[f].stages.length-1);keep();draw()};
+let armed=0;
+$('reset').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();return say('Tap Original again to drop your changes.')}undo.push(JSON.stringify(F));F=JSON.parse(ORIGINAL);f=s=0;try{localStorage.removeItem(KEY)}catch(e){}draw();say('Back to the original. Undo brings your changes back.')};
+/* the same tree as an .xmind: workflow, stage, step, then "AI L2: ..." ; a stage's loops are "Loop 8 to 4: why" */
+let n=0;const T=(title,children=[])=>({id:'w'+(++n),title,href:'',children});
+$('save').onclick=()=>{const root=T('Office workflows',F.map(w=>T(w.name+' => '+w.end,w.stages.map(st=>T(st.name,[...st.steps.map(x=>T(x[0],x[1]?[T('AI L'+x[2]+': '+x[1])]:[])),...st.loops.map(l=>T('Loop '+l[0]+' to '+l[1]+': '+l[2]))])))));
+ const a=document.createElement('a');a.href=URL.createObjectURL(window.MP.XMind.write([{title:'Office workflows',root,links:[]}]));a.download='office workflows.xmind';document.body.append(a);a.click();a.remove()};
+function fromTree(root){
+ const out=root.children.map(w=>{const[name,end]=w.title.split(' => ');return {name,end:end||'Done',stages:w.children.map(st=>{const o={name:st.title,steps:[],loops:[]};
+  st.children.forEach(c=>{const l=/^Loop (\d+) to (\d+): (.*)$/.exec(c.title);if(l)return o.loops.push([+l[1],+l[2],l[3]]);
+   const ai=c.children.map(k=>/^AI L([1-5]): (.*)$/.exec(k.title)).find(Boolean);o.steps.push(ai?[c.title,ai[2],+ai[1]]:[c.title,''])});
+  o.loops=o.loops.filter(l=>o.steps[l[0]-1]&&o.steps[l[1]-1]);return o})}}).filter(w=>w.stages.length);
+ if(!out.length)throw new Error('That map has no workflow, stage and step levels.');return out;
+}
+$('file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{const sheets=await window.MP.XMind.read(await file.arrayBuffer()),next=fromTree(sheets[0].root);undo.push(JSON.stringify(F));F=next;f=s=0;keep();draw();say('Opened '+file.name)}catch(x){say(x.message)}};
+let last=innerWidth;addEventListener('resize',()=>{if(innerWidth!==last){last=innerWidth;draw()}});
+draw();
+})();
+</script>
+</body>
+</html>
