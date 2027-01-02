@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI in our workflows: mind map</title>
-<link rel="stylesheet" href="mindtools/mind.css?v=2">
+<link rel="stylesheet" href="mindtools/mind.css?v=3">
 <style>
-:root{--ink:#2b2a33;--paper:#fff6e6;--card:#fffdf7}
+:root{--ink:#2b2a33;--paper:#fff5e6;--card:#fffdf7}
 *{box-sizing:border-box}
 body{margin:0;padding:10px;background:var(--paper);color:var(--ink);font:500 15px/1.35 Quicksand,"Avenir Next",system-ui,sans-serif}
 h1{font:400 1.5rem "Patrick Hand",Quicksand,system-ui,sans-serif;margin:0}
@@ -25,9 +25,9 @@ input[type=file]{position:absolute;opacity:0;width:1px}
 </div>
 <p id="msg" role="status"></p>
 <div id="host"></div>
-<script src="workflow-map-data.js?v=2"></script>
-<script src="mindtools/xmind.js?v=2"></script>
-<script src="mindtools/mindedit.js?v=2"></script>
+<script src="workflow-map-data.js?v=3"></script>
+<script src="mindtools/xmind.js?v=3"></script>
+<script src="mindtools/mindedit.js?v=3"></script>
 <script>
 (function(){
 const MP=window.MP,$=id=>document.getElementById(id),KEY='fa.map.draft';
@@ -39,6 +39,7 @@ const say=t=>$('msg').textContent=t;
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(sheet))}catch(e){say('This device could not keep the changes. Save an .xmind.')}};
 function show(){map=MP.MindEdit.view($('host'),sheet,{edit:true,changed:keep})}
 if(!sheet||!sheet.root)sheet=original();
+else if(sheet.root.title==='AI in our workflows')original().root.children.forEach(c=>{if(!sheet.root.children.some(x=>x.title===c.title))sheet.root.children.push(c)});
 show();
 $('open').onclick=()=>map.openAll(true);
 $('shut').onclick=()=>map.openAll(false);
