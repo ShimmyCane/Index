@@ -46,7 +46,7 @@ body[data-category="family"] {
 
 /* Architecture: studio work. Toned down, a fine drawing grid, no bright background. */
 body[data-category="architecture"] {
-    --paper: #eef2f5;
+    --paper: #ecf1f5;
     --accent: #1f3b57;
     --pattern: linear-gradient(#d3dde6 1px, transparent 1px),
                linear-gradient(90deg, #d3dde6 1px, transparent 1px);

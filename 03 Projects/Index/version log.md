@@ -16,3 +16,4 @@
 | 2027.01.5 | Voronoi `#ffefda` (was `#fff0dc`) | Tiles back to their earlier shapes and colours; new title, section headings, archive control, gear and footer. |
 | 2027.01.6 | Voronoi `#ffeed8` (was `#ffefda`) | The archive control drops its number. |
 | 2027.01.7 | Voronoi `#ffecd4` (was `#ffeed8`) | ⚙️ Planning gains a Reading levels link. |
+| 2027.01.8 | Voronoi `#ffead0` (was `#ffecd4`); Architecture category `#ecf1f5` (was `#eef2f5`) | ⚙️ gains an Architecture terms link, on the home page (under Planning) and the Architecture page. |

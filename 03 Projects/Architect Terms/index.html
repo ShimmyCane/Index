@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture terms</title>
+<style>
+:root { --ink:#1c2430; --paper:#eef2f5; --card:#fff; --line:#c5d1dc; --accent:#1f3b57; --ok:#d9efe0; --no:#f7ded8; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin:0; color:var(--ink); background:var(--paper) linear-gradient(#d3dde6 1px, transparent 1px) 0 0/24px 24px;
+  font:17px/1.45 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+main { max-width:760px; margin:0 auto; padding:16px 14px 40px; }
+nav a { display:inline-block; min-height:44px; line-height:44px; margin-right:14px; color:var(--accent); font-weight:600; }
+h1 { margin:6px 0 2px; font-size:1.7rem; }
+.sub { margin:0 0 14px; }
+details.group { margin:14px 0; }
+summary { min-height:48px; display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700; font-size:1.1rem; }
+summary::before { content:"\25B8"; }
+details[open] > summary::before { content:"\25BE"; }
+.all { margin:0 0 8px; }
+.item { background:var(--card); border:1.5px solid var(--line); border-radius:10px; padding:12px; margin:10px 0; }
+.item h3 { margin:0; font-size:1.05rem; }
+.item p { margin:4px 0 8px; }
+.row { display:flex; gap:8px; flex-wrap:wrap; }
+button { font:inherit; font-weight:600; min-height:48px; padding:0 18px; border:1.5px solid var(--accent); border-radius:8px; background:#fff; color:var(--ink); cursor:pointer; }
+.choice button[aria-pressed="true"][data-v="yes"] { background:var(--ok); }
+.choice button[aria-pressed="true"][data-v="no"] { background:var(--no); }
+.choice button[aria-pressed="true"]::before { content:"\2713  "; }
+textarea, input[type="text"] { width:100%; font:inherit; color:inherit; background:#fff; border:1.5px solid var(--line); border-radius:8px; padding:10px; margin-top:8px; }
+textarea { min-height:52px; resize:vertical; }
+#out { min-height:180px; font:14px/1.4 ui-monospace, Consolas, monospace; }
+.primary { background:var(--accent); color:#fff; }
+.bar { position:sticky; bottom:0; background:#fff; border-top:1.5px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom)); }
+.bar .row { max-width:760px; margin:0 auto; align-items:center; }
+#status { font-size:.95rem; flex:1 1 180px; }
+@media print { .bar, nav { display:none; } }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="../../categories/architecture.html">&larr; Architecture</a><a href="../../index.html">Home</a></nav>
+  <h1>Architecture terms</h1>
+  <p class="sub">Mark each one <b>Right</b> or <b>Not mine</b>, and type over or expand wherever you like. Then press <b>Copy answers</b> and paste into the chat. Saved on this device as you go.</p>
+  <div id="groups"></div>
+
+  <details class="group" open>
+    <summary>Add your own</summary>
+    <div id="added"></div>
+    <button type="button" id="add">Add a term</button>
+  </details>
+
+  <details class="group" open>
+    <summary>Anything else</summary>
+    <textarea id="else" aria-label="Anything else" placeholder="Notes, other words, what to change"></textarea>
+  </details>
+
+  <details class="group" id="preview">
+    <summary>Text that will be copied</summary>
+    <textarea id="out" readonly aria-label="Text that will be copied"></textarea>
+  </details>
+  <p><button type="button" id="clear">Clear all answers</button></p>
+</main>
+<div class="bar"><div class="row">
+  <span id="status" role="status" aria-live="polite"></span>
+  <button type="button" class="primary" id="copy">Copy answers</button>
+</div></div>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script>
+(function () {
+  'use strict';
+  // [id, term, definition]. Ids are the saved keys: never reuse one for another term.
+  var GROUPS = [
+    { title: 'Your words, your meaning', note: 'Read from your repo notes.', yes: 'Right', no: 'Not mine', items: [
+      ['vellum', 'Vellum', 'A sheet or roll you lay over others; in your app, each sheet on the table.'],
+      ['stack', 'Stack', 'Sheets numbered as a family, like A1, A1.1, A1.2.'],
+      ['lens', 'Lens', 'Zoom into a callout bubble and the linked detail appears.'],
+      ['keynote', 'Keynote', 'Judged by its phrasing, not its number.'],
+      ['density', 'Density', 'More real parts in an object, not more objects.'],
+      ['arch-layer', 'Architectural layer', 'Walls, floors, ceilings and big items, with clutter hidden.'],
+      ['capital-a', 'Capital-A architecture', 'Buildings, as opposed to inventing objects.'],
+      ['slop', 'Slop', 'A drawing to reject before any review: no material tags, unclear geometry.']
+    ] },
+    { title: 'What you said, and the practice term', note: 'The term I would use for your phrase.', yes: 'Right', no: 'Not mine', items: [
+      ['hard-line', 'Hard-line drawing', 'You said "drafted mode, like hard": measured, ruled linework rather than freehand sketch.'],
+      ['lod', 'Level of detail', 'You said "proper scaling in terms of detail": how much shows at each scale.'],
+      ['photo-key', 'Photo key plan', 'Your photos on a site plan with view angles: a plan marking where each was taken and which way it looks.'],
+      ['model-space', 'Model space in a viewport', 'You said "a model file within the layout": the model sits behind a window on the sheet that you pan and scale.']
+    ] },
+    { title: 'Still need your meaning', note: 'These are my guesses. Correct them in the box.', yes: 'Right', no: 'Not mine', items: [
+      ['detail', 'Detail', 'My guess: one large-scale drawing of how parts meet (layers, order, fasteners) that can be tagged and reviewed.'],
+      ['lean-proof', 'Lean proof', 'My guess: a detail is proven when each requirement is shown on the drawing and you can point to the place.']
+    ] },
+    { title: 'Schematic design words', note: 'From my research, not from your notes.', yes: 'Right', no: 'Not mine', items: [
+      ['spine', 'Spine', 'The main line of circulation or structure that the plan is organised along.'],
+      ['hinge', 'Hinge', 'The space or element where the plan turns, or where two parts join and pivot.'],
+      ['anchor', 'Anchor', 'A fixed, heavy element that other spaces are arranged around, such as a hearth or stair.'],
+      ['gradient', 'Gradient', 'A gradual change, such as public to private or bright to dim, instead of a hard line.'],
+      ['compress', 'Compress and release', 'A tight or low space that opens into a larger or taller one.'],
+      ['porosity', 'Porosity', 'How open a wall or mass is to light, air, view and movement.']
+    ] },
+    { title: 'Changes to the instruction lines', note: 'Wording for the CLAUDE.md drafts. Nothing there changes until you ask.', yes: 'Do it', no: 'Keep as is', items: [
+      ['open-question', 'Say "open question", not "RFI"', 'An RFI is a formal contractor question.'],
+      ['issue-set', 'Say "issue the set", not "issue"', '"Issue" clashes with the red ISSUES light in Vellum.'],
+      ['fire-rating', 'Keep "fire rating" apart from "rating"', 'Fire rating is 1 to 4 hours; rating is your stars.'],
+      ['add-words', 'Add your confirmed words', 'Put the terms you mark Right into the instruction lines.']
+    ] }
+  ];
+
+  var KEY = 'architect-terms-v1';
+  var state = { a: {}, added: [], other: '' };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved) { state.a = saved.a || {}; state.added = saved.added || []; state.other = saved.other || ''; }
+  } catch (e) { /* no storage or bad data: start empty */ }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, props, kids) {
+    var n = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      if (k === 'text') n.textContent = props[k]; else n.setAttribute(k, props[k]);
+    });
+    (kids || []).forEach(function (c) { n.appendChild(c); });
+    return n;
+  }
+  function entry(id) { return state.a[id] || (state.a[id] = { v: '', t: '' }); }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+    refresh();
+  }
+
+  function paint(box, v) {
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === v));
+    });
+  }
+
+  GROUPS.forEach(function (g) {
+    var details = el('details', { 'class': 'group', open: '' }, [el('summary', { text: g.title })]);
+    details.appendChild(el('p', { text: g.note }));
+    var all = el('button', { type: 'button', 'class': 'all', text: 'Mark the unmarked "' + g.yes + '"' });
+    details.appendChild(all);
+    var boxes = [];
+    g.items.forEach(function (it) {
+      var id = it[0];
+      var now = state.a[id] || { v: '', t: '' };
+      var choice = el('div', { 'class': 'row choice', role: 'group', 'aria-label': it[1] });
+      [['yes', g.yes], ['no', g.no]].forEach(function (c) {
+        var b = el('button', { type: 'button', 'data-v': c[0], text: c[1] });
+        b.addEventListener('click', function () {
+          var e = entry(id);
+          e.v = e.v === c[0] ? '' : c[0];
+          paint(choice, e.v); save();
+        });
+        choice.appendChild(b);
+      });
+      var box = el('textarea', { 'aria-label': 'Your words for ' + it[1], placeholder: 'Your words (optional)' });
+      box.value = now.t;
+      box.addEventListener('input', function () { entry(id).t = box.value; save(); });
+      paint(choice, now.v);
+      boxes.push({ id: id, choice: choice });
+      details.appendChild(el('div', { 'class': 'item' }, [el('h3', { text: it[1] }), el('p', { text: it[2] }), choice, box]));
+    });
+    all.addEventListener('click', function () {
+      boxes.forEach(function (x) {
+        var e = entry(x.id);
+        if (!e.v && !e.t.trim()) { e.v = 'yes'; paint(x.choice, 'yes'); }
+      });
+      save();
+    });
+    $('groups').appendChild(details);
+  });
+
+  function drawAdded() {
+    $('added').textContent = '';
+    state.added.forEach(function (row, i) {
+      var term = el('input', { type: 'text', 'aria-label': 'New term ' + (i + 1), placeholder: 'Term' });
+      var meaning = el('textarea', { 'aria-label': 'Meaning of new term ' + (i + 1), placeholder: 'What you mean by it' });
+      var remove = el('button', { type: 'button', text: 'Remove' });
+      term.value = row.term; meaning.value = row.meaning;
+      term.addEventListener('input', function () { row.term = term.value; save(); });
+      meaning.addEventListener('input', function () { row.meaning = meaning.value; save(); });
+      remove.addEventListener('click', function () { state.added.splice(i, 1); drawAdded(); save(); });
+      $('added').appendChild(el('div', { 'class': 'item' }, [term, meaning, remove]));
+    });
+  }
+  $('add').addEventListener('click', function () {
+    state.added.push({ term: '', meaning: '' });
+    drawAdded(); save();
+    var inputs = $('added').querySelectorAll('input');
+    inputs[inputs.length - 1].focus();
+  });
+
+  $('else').value = state.other;
+  $('else').addEventListener('input', function () { state.other = $('else').value; save(); });
+
+  function clean(s) { return String(s || '').replace(/\s*\n\s*/g, ' ').trim(); }
+
+  function answers() {
+    var lines = ['ANSWERS to Architecture terms'];
+    GROUPS.forEach(function (g) {
+      var done = [], open = [];
+      g.items.forEach(function (it) {
+        var e = state.a[it[0]] || { v: '', t: '' };
+        var words = clean(e.t);
+        if (!e.v && !words) { open.push(it[1]); return; }
+        var verdict = e.v === 'yes' ? g.yes : e.v === 'no' ? g.no : 'In my words';
+        done.push('- ' + it[1] + ': ' + verdict + (words ? (e.v ? '. In my words: ' : ': ') + words : ''));
+      });
+      lines.push('', g.title.toUpperCase());
+      lines = lines.concat(done);
+      if (open.length) lines.push('- Not answered: ' + open.join('; '));
+    });
+    var added = state.added.filter(function (r) { return clean(r.term) || clean(r.meaning); });
+    if (added.length) {
+      lines.push('', 'MY OWN TERMS');
+      added.forEach(function (r) { lines.push('- ' + (clean(r.term) || '(no term)') + ': ' + clean(r.meaning)); });
+    }
+    if (state.other.trim()) lines.push('', 'ANYTHING ELSE', state.other.trim());
+    return lines.join('\n');
+  }
+
+  function refresh(message) {
+    var total = 0, n = 0;
+    GROUPS.forEach(function (g) {
+      g.items.forEach(function (it) {
+        total++;
+        var e = state.a[it[0]];
+        if (e && (e.v || e.t.trim())) n++;
+      });
+    });
+    $('out').value = answers();
+    $('status').textContent = typeof message === 'string' ? message : n + ' of ' + total + ' answered';
+  }
+
+  function selectText() {
+    $('preview').open = true;
+    $('out').focus();
+    $('out').select();
+    $('out').setSelectionRange(0, $('out').value.length);
+  }
+
+  $('copy').addEventListener('click', function () {
+    refresh();
+    var ok = function () { refresh('Copied. Paste it into the chat.'); };
+    var fallback = function () {
+      selectText();
+      var done = false;
+      try { done = document.execCommand('copy'); } catch (e) { done = false; }
+      if (done) ok(); else refresh('Text selected below: copy it by hand.');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText($('out').value).then(ok, fallback);
+    else fallback();
+  });
+
+  $('clear').addEventListener('click', function () {
+    if (!window.confirm('Clear all answers on this page?')) return;
+    try { localStorage.removeItem(KEY); } catch (e) { /* nothing saved */ }
+    window.location.reload();
+  });
+
+  drawAdded();
+  refresh();
+})();
+</script>
+</body>
+</html>

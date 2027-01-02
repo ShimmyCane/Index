@@ -11,7 +11,7 @@ const path = require('path');
 const REPO = path.join(__dirname, '..', '..', '..');     // repo root
 const HOME = path.join(REPO, 'index.html');
 const OUT_DIR = path.join(REPO, 'categories');
-const BUILD = '2027-01-01f';                              // bump when the CSS or JS changes (see 02 Refs/Workflow/before merge checklist.md)
+const BUILD = '2027-01-02';                              // bump when the CSS or JS changes (see 02 Refs/Workflow/before merge checklist.md)
 
 // Short line under each category title. A category not listed here still builds, with no line.
 const BLURB = {
@@ -20,6 +20,11 @@ const BLURB = {
   family: 'Everyday tools for family life.',
   architecture: 'Studio tools: drawings, models and specifications.',
   nursery: 'Projects still growing. Not finished yet.',
+};
+
+// Extra links in one category's ⚙️ panel, written from categories/.
+const PANEL_LINKS = {
+  architecture: [['../03%20Projects/Architect%20Terms/index.html', 'Architecture terms']],
 };
 
 // Fallback colours for a tile with no --c (the QC keynotes tile). Neighbouring tiles never share one.
@@ -86,6 +91,8 @@ function pageHtml(section, tiles, archived) {
   const title = section.name;
   const blurb = BLURB[section.slug] ? `\n      <p class="blurb">${BLURB[section.slug]}</p>` : '';
   const items = tiles.map(tileHtml).join('\n');
+  const links = (PANEL_LINKS[section.slug] || [])
+    .map(([href, label]) => `\n        <a class="panel-link" href="${href}">${label}</a>`).join('');
   const plus = archived.length
     ? `\n        <button type="button" class="archive-toggle" aria-expanded="false" aria-controls="archive" aria-label="Show archived ${title}">Archive</button>`
     : '';
@@ -109,7 +116,7 @@ function pageHtml(section, tiles, archived) {
         <button type="button" data-bg="pattern" aria-pressed="true">Pattern</button>
         <button type="button" data-bg="plain" aria-pressed="false">Plain</button>
         <h3>Pages</h3>
-        <a class="panel-link" href="../index.html">ShimmyCane home</a>
+        <a class="panel-link" href="../index.html">ShimmyCane home</a>${links}
     </div>
 
     <main class="wrap">
