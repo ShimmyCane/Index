@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading levels 读懂故事</title>
+<style>
+:root{--ink:#2f2d3d;--paper:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 Quicksand,system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:16px 14px 120px}
+a{color:var(--ink)}
+h1{font-size:1.7rem;margin:.3em 0}
+.story,details{border:3px solid var(--ink);border-radius:20px 14px 22px 12px;background:#fff;box-shadow:0 4px 0 var(--ink);margin:16px 0}
+.story{padding:12px 16px;background:#ffe9a8}
+summary{min-height:64px;display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"▸";margin-left:auto}
+details[open]>summary::after{content:"▾"}
+.n{flex:none;width:42px;height:42px;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;background:var(--c,#fff)}
+.body{padding:0 16px 14px}
+.sub{border-top:2px dashed var(--ink);padding:10px 0}
+.sub h3{margin:0 0 4px;font-size:1.05rem}
+.sub p{margin:.25em 0}
+.sub ul{margin:.3em 0;padding-left:1.2em}
+.en{color:#55536a;font-size:.92em}
+.stuck,.age{border-radius:12px;padding:8px 12px;margin:10px 0}
+.stuck{background:#e4f4ea}.age{background:#e5efff}
+.tag{font-size:.72rem;border:2px solid var(--ink);border-radius:99px;padding:0 8px;background:#ffd9c2;margin-left:6px}
+body.age-k .g2,body.age-g2 .k,body.age-grown .age{display:none}
+body.lang-en .zh{display:none}
+body.lang-zh .en{display:none}
+#gear{position:fixed;right:16px;bottom:16px;width:60px;height:60px;border-radius:50%;border:3px solid var(--ink);background:#fff;box-shadow:0 4px 0 var(--ink);font-size:28px;cursor:pointer}
+#panel{position:fixed;right:16px;bottom:90px;width:min(320px,calc(100vw - 32px));max-height:70vh;overflow:auto;border:3px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:12px}
+#panel[hidden]{display:none}
+#panel h2{font-size:1rem;margin:10px 0 6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:48px;padding:0 12px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#ffe9a8}
+@media print{#gear,#panel{display:none}}
+</style></head><body><main>
+<p><a href="../../../">← Home</a></p>
+<h1>Six levels of understanding a story</h1>
+<p>Tap a level to open it. Start at 1 and go one level above what is easy. The levels are not a locked ladder.</p>
+<div class="story">
+<p class="zh"><b>小明有一块饼干。朋友忘了带点心，哭了。小明看了看饼干，分了一半给朋友。两个人都笑了。</b></p>
+<p class="en">Xiaoming has a cookie. A friend forgot a snack and cries. Xiaoming looks at the cookie and gives the friend half. They both smile.</p>
+</div>
+<div id="levels"></div>
+<details><summary><span class="n">↗</span>For developed readers</summary><div class="body" id="more"></div></details>
+<p class="en">A draft. Not reviewed by a teacher or compared with published frameworks. The age notes are estimates for a story read aloud and answered by talking, in the child's stronger language. Expect less in a weaker language.</p>
+</main>
+<button id="gear" type="button" aria-label="Settings" aria-expanded="false" aria-controls="panel">⚙️</button>
+<div id="panel" hidden>
+<h2>Age notes</h2><div class="seg" data-key="age"><button type="button" data-v="all">Both</button><button type="button" data-v="k">Kindergarten</button><button type="button" data-v="g2">Grade 2</button><button type="button" data-v="grown">Hide</button></div>
+<h2>Language</h2><div class="seg" data-key="lang"><button type="button" data-v="both">中文 + English</button><button type="button" data-v="en">English</button><button type="button" data-v="zh">中文 questions</button></div>
+<h2>Panels</h2><div class="seg"><button type="button" id="open">Open all</button><button type="button" id="shut">Close all</button></div>
+</div>
+<script>
+// [title, colour, kindergarten, grade 2, if stuck, parts]; part: [id, name, what, [[zh, en]...], suggested]
+var L = [
+ ['What happened','#ffd9c2','Solid on who and what. Retells beginning, middle and end with prompts.','Retells in order with detail, unprompted.','Look at the pictures together, or act it out with real objects.',[
+  ['1a','Find it','Recalls the facts: who, where, what.',[['故事里有谁？','Who is in the story?'],['谁哭了？','Who cried?'],['小明有什么？','What does Xiaoming have?']]],
+  ['1b','Retell it','Tells the plot in order, in their own words.',[['先怎么样？','What happened first?'],['后来呢？','Then what?'],['最后呢？','How did it end?']]]]],
+ ['Why it happened','#ffe9a8','Explains obvious feelings and reasons.','Uses clues from the story, and can offer a second possibility with a nudge.','Offer two reasons and let the child pick one and say why.',[
+  ['2a','Why','Explains a feeling or choice the story does not spell out.',[['朋友为什么哭？','Why did the friend cry?'],['小明为什么分饼干？','Why did Xiaoming share?']]],
+  ['2b','What must be true','Says the assumptions underneath.',[['我们怎么知道朋友饿了？','How do we know the friend is hungry?'],['会不会是别的原因？','Could there be another reason?']]]]],
+ ['The big idea','#d9f2c4','A simple rule: "we should share".','States a lesson that reaches beyond this story.','Ask what they would tell a friend who heard this story.',[
+  ['3a','The lesson','Says what the story teaches.',[['这个故事想告诉我们什么？','What is the story telling us?']],1],
+  ['3b','What it is about','Names the idea under the events: kindness, friendship, fairness.',[['用一个词说，这个故事是关于什么的？','In one word, what is this story about?']],1]]],
+ ['Me and other stories','#c4ecd9','"I did that too!" The link may be loose.','Explains how it is alike and different, and compares two stories.','Go first: tell a short story of your own.',[
+  ['4a','If I were there','Steps into the story and judges.',[['你会怎么做？为什么？','What would you do, and why?']]],
+  ['4b','It happened to me','Tells a related experience and what they did.',[['你有没有过这样的事？你那时候怎么做？','Has this happened to you? What did you do?']]],
+  ['4c','Another story','Compares with a story they already know.',[['哪个故事跟这个很像？哪里不一样？','Which story is like this one? How is it different?']]]]],
+ ["The author's choices and craft",'#d3e8fb','Enjoys "what if". Notices rhyme and repetition.','Follows a changed choice through, and starts to say why the author did it.','Change one thing yourself and ask what happens now.',[
+  ['5a','Other paths','Changes a character\'s decision and follows it through.',[['如果小明不分呢？','What if Xiaoming did not share?']]],
+  ['5b',"The author's choice",'Sees the story as one of several the author could have told.',[['作者为什么让他分一半？','Why did the author have him share half?'],['换一个结尾，故事在说什么？','With another ending, what would the story say?']]],
+  ['5c','Craft','Notices how words and order make them feel.',[['哪一句让你觉得朋友很难过？','Which line shows the friend is sad?'],['如果从结尾开始讲呢？','What if it started at the end?']]]]],
+ ['I am the author','#e9ddfb','Tells a short story, often close to the original. Drawing helps.','Makes a story with a problem and an ending, and can say what it is about.','Give three cards: who, what goes wrong, how it ends.',[
+  ['6a','Borrow the shape','Keeps the sequence of events and changes the people or things.',[['换成两个小动物，你来讲。','Tell it with two animals instead.']],1],
+  ['6b','Borrow the idea','Makes a new story from the idea behind this one.',[['你来写一个"分享"的故事。','Make your own story about sharing.']],1]]]
+];
+var MORE = [
+ ['Close reading','Why this word and not another? What repeats, and what changes?'],
+ ['Structure','Where does the story turn? What if it began at the end?'],
+ ['Other points of view','How would the friend tell it? Whose voice is missing? An easy one to start with.'],
+ ['Context','Who wrote it, when and for whom? What did readers then take for granted?'],
+ ['Across texts','What do other stories say about the same idea, and where do they disagree?'],
+ ['Genre','What does a fable or a diary promise the reader, and does this one keep it?'],
+ ['Symbols','Is the cookie only a cookie?'],
+ ['Arguing with the text','Do I agree? What does it assume, and what would weaken it?'],
+ ['Translation','What is lost or added between Chinese and English?'],
+ ['知人论世 (Mencius)','Know the writer and their times to understand the work.'],
+ ['以意逆志 (Mencius)','Do not get stuck on single words. Use your own understanding to reach for the writer\'s intent.'],
+ ['熟读精思 (associated with Zhu Xi)','Read until it is familiar, then think it through.']
+];
+function $(s){return document.querySelector(s)}
+$('#levels').innerHTML = '<details><summary><span class="n">0</span>Before starting: the words</summary><div class="body"><p>Check the words and sentences are understood.</p><p class="zh">“分了一半”是什么意思？</p><p class="en">What does "gave half" mean?</p></div></details>' + L.map(function(l,i){
+ return '<details><summary><span class="n" style="--c:'+l[1]+'">'+(i+1)+'</span>'+l[0]+'</summary><div class="body">' + l[5].map(function(p){
+  return '<div class="sub"><h3>'+p[0]+' · '+p[1]+(p[4]?'<span class="tag">suggested split</span>':'')+'</h3><p>'+p[2]+'</p><ul>'+p[3].map(function(q){return '<li><span class="zh">'+q[0]+'</span> <span class="en">'+q[1]+'</span></li>'}).join('')+'</ul></div>';
+ }).join('') + '<div class="stuck"><b>If stuck:</b> '+l[4]+'</div><div class="age k"><b>Kindergarten:</b> '+l[2]+'</div><div class="age g2"><b>Grade 2:</b> '+l[3]+'</div></div></details>';
+}).join('');
+$('#more').innerHTML = '<p>Read the same text again through one lens at a time.</p>' + MORE.map(function(m){return '<div class="sub"><h3>'+m[0]+'</h3><p>'+m[1]+'</p></div>'}).join('');
+var S={age:'all',lang:'both'};
+try{var v=JSON.parse(localStorage.getItem('reading-levels')||'{}');S.age=v.age||S.age;S.lang=v.lang||S.lang}catch(e){}
+function apply(){
+ document.body.className='age-'+S.age+' lang-'+S.lang;
+ document.querySelectorAll('[data-key] button').forEach(function(b){b.setAttribute('aria-pressed',S[b.parentNode.dataset.key]===b.dataset.v)});
+ try{localStorage.setItem('reading-levels',JSON.stringify(S))}catch(e){}
+}
+document.querySelectorAll('[data-key] button').forEach(function(b){b.onclick=function(){S[b.parentNode.dataset.key]=b.dataset.v;apply()}});
+$('#gear').onclick=function(){var p=$('#panel');p.hidden=!p.hidden;this.setAttribute('aria-expanded',!p.hidden)};
+function all(o){document.querySelectorAll('details').forEach(function(d){d.open=o})}
+$('#open').onclick=function(){all(true)};$('#shut').onclick=function(){all(false)};
+apply();
+</script></body></html>

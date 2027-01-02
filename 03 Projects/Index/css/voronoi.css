@@ -1,5 +1,5 @@
 /* Voronoi style for the home page: js/voronoi.js places and cuts the cells. */
-body[data-style="voronoi"] { background: #ffeed8; }
+body[data-style="voronoi"] { background: #ffecd4; }
 
 body[data-style="voronoi"] .wrap { max-width: 1100px; }
 
