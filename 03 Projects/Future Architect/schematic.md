@@ -165,4 +165,4 @@ Public nursery repo. Keep the framework generic. No real client, firm, person or
 
 ## Code map (2027-01-02)
 
-`codes/index.html` (map), `codes/dossier.html` (links), `codes/codes-data.js` (one source for both). Links only; no code text in this repo. Each claim is marked sourced or from AI memory. Pan and zoom follow Drawing on Vellum; colours and links follow the Mind Palace map.
+`codes/index.html` (map), `codes/dossier.html` (links), `codes/editions/<year>.html` (one per edition), `codes/codes-data.js` (the table) and `codes/evidence-data.js` (page number and position behind each box, built from archive.org word positions; one short line quoted per entry, page images load from archive.org). Links only; no code volumes in this repo. Each box shows checked, partly shown or placeholder. Pan and zoom follow Drawing on Vellum; colours and links follow the Mind Palace map.

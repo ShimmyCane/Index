@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>California building code dossier</title>
-<link rel="stylesheet" href="codes.css?v=1">
+<link rel="stylesheet" href="codes.css?v=2">
 <style>main{max-width:860px;margin:0 auto;padding:12px}article{border:2px solid var(--ink);border-radius:12px;background:var(--card);padding:10px 12px;margin:8px 0}h2{margin-top:18px}article a{display:inline-flex;min-height:44px;align-items:center;margin-right:14px;color:#1f5f8b;font-weight:700}</style>
 </head>
 <body>
@@ -14,12 +14,12 @@
 <h2>California editions (every three years)</h2><div id="ca"></div>
 <h2>Uniform Building Code, before and alongside</h2><div id="ubc"></div>
 </main>
-<script src="codes-data.js?v=1"></script>
+<script src="codes-data.js?v=2"></script>
 <script>
 const D=window.CODES,make=(t,x)=>Object.assign(document.createElement(t),x);
 document.getElementById('dgs').href=D.dgs;
-const card=(box,title,text,links,none)=>{const a=make('article',{});a.append(make('strong',{textContent:title}),make('div',{textContent:text}));links.forEach(l=>a.append(make('a',{textContent:l[0]+' ↗',href:l[1],target:'_blank',rel:'noopener'})));if(!links.length)a.append(make('em',{textContent:none}));document.getElementById(box).append(a)};
-D.editions.slice().reverse().forEach(e=>card('ca',e.year+' California edition','In effect '+e.effective+' · based on '+e.base,e.links,'No free link found. Use your own copy.'));
+const card=(box,title,text,links,none,page)=>{const a=make('article',{});a.append(make('strong',{textContent:title}),make('div',{textContent:text}));links.forEach(l=>a.append(make('a',{textContent:l[0]+' ↗',href:l[1],target:'_blank',rel:'noopener'})));if(!links.length)a.append(make('em',{textContent:none}));if(page)a.append(make('a',{textContent:'Links and pages ›',href:page}));document.getElementById(box).append(a)};
+D.editions.slice().reverse().forEach(e=>card('ca',e.year+' California edition','In effect '+e.effective+' · based on '+e.base,e.links,'No free link found. Use your own copy.','editions/'+e.year+'.html'));
 D.ubc.slice().reverse().forEach(u=>card('ubc','UBC '+u.year,'',u.url?[[u.how==='borrow'?'Borrow':'Read',u.url]]:[],'No link found.'));
 </script>
 </body>

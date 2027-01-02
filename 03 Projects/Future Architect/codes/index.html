@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>California code map: occupancy and construction type by edition</title>
-<link rel="stylesheet" href="codes.css?v=1">
+<link rel="stylesheet" href="codes.css?v=2">
 <style>
 html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}
 header{padding:8px 10px}
@@ -13,7 +13,11 @@ header{padding:8px 10px}
 #world svg{position:absolute;left:0;top:0;fill:none;stroke-width:3;pointer-events:none}
 .c,.h,.n,.l,.g{position:absolute;border:2px solid var(--ink);border-radius:10px;text-align:center;overflow:hidden;font:inherit;color:inherit;padding:2px 4px}
 button.c,button.n,button.l{cursor:pointer}
-.c{font-weight:700;font-size:13px}.c.new{border-width:3.5px}.c.mine::after{content:"✎";position:absolute;right:3px;top:0}
+.c{font-weight:700;font-size:13px}.c.new{border-width:3.5px}.c.part::before,.c.full::before{content:"";position:absolute;left:5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.c.part::before{background:#fff;border:1.5px solid var(--ink)}
+.c.none{border-style:dashed}
+#pop{position:fixed;width:min(460px,calc(100vw - 16px));max-height:min(70vh,560px);overflow:auto;background:var(--card);border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:10px 12px;z-index:10}
+.c.mine::after{content:"✎";position:absolute;right:3px;top:0}
 .h{background:#ffe9a8;font-weight:700;z-index:3}.h small{display:block;font-weight:500;font-size:10px}
 .l{background:var(--card);font-weight:700;font-size:12px;text-align:left;z-index:2;padding:2px 8px}
 .g{border:0;font:400 22px "Patrick Hand",Quicksand,system-ui,sans-serif;text-align:left;z-index:2}
@@ -34,15 +38,18 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
 <div class="row"><h1 style="flex:1 1 200px">California code map</h1><a class="btn" href="dossier.html">Dossier of codes</a><a class="btn" href="../index.html">Back</a></div>
 <div class="row" style="margin-top:8px"><button class="btn" type="button" data-show="all">All</button><button class="btn" type="button" data-show="occupancy">Occupancy</button><button class="btn" type="button" data-show="construction">Construction</button><button class="btn" type="button" id="fit">Fit</button><button class="btn" type="button" id="out" aria-label="Zoom out">−</button><button class="btn" type="button" id="in" aria-label="Zoom in">＋</button></div>
 <details><summary>How to read this, and my notes</summary>
-<p>Time runs left to right, one column per California edition. Each row is one use or construction type, showing what the code called it. A thick border marks a change of name. Drag to move, pinch or scroll to zoom, tap a row name to see that row alone. Tap any box for the edition, its link and your own reading.</p>
-<p><b>Check before relying on it.</b> Edition dates and links are sourced. The names in the boxes and any dashed note come from AI memory. Rows group uses loosely; the old and new groups do not match one for one.</p>
+<p>Time runs left to right, one column per California edition. Each row is one use or construction type, showing what the code called it. A thick border marks a change of name. <b>Rest the pointer on a box</b> to see the page it comes from, with the line marked; on iPad, tap it. A filled dot means the definition is marked, a hollow dot means partly, a dashed box is a placeholder. Drag to move, pinch or scroll to zoom, tap a row name to see that row alone. Tap any box for the edition, its link and your own reading.</p>
+<p><b>Check before relying on it.</b> The 1992, 2007–2025 boxes show their page (archive.org scans, matched by word position). 1989, 1995, 1998 and 2001 are placeholders from AI memory. The page proves the code names that group; putting it in this row is my grouping. Old and new groups do not match one for one.</p>
 <div class="row"><button class="btn" type="button" id="save">⬇ Save my notes</button><label class="btn">📂 Open notes<input type="file" id="file" aria-label="Open saved notes"></label><button class="btn" type="button" id="xmind">⬇ Save .xmind</button><span id="msg" role="status"></span></div>
 </details>
 </header>
 <div id="board"><div id="world"></div></div>
 <aside id="panel" hidden></aside>
-<script src="codes-data.js?v=1"></script>
-<script src="../mindtools/xmind.js?v=1"></script>
-<script src="codes.js?v=1"></script>
+<div id="pop" role="dialog" aria-label="Page evidence" hidden></div>
+<script src="codes-data.js?v=2"></script>
+<script src="evidence-data.js?v=2"></script>
+<script src="evidence.js?v=2"></script>
+<script src="../mindtools/xmind.js?v=2"></script>
+<script src="codes.js?v=2"></script>
 </body>
 </html>
