@@ -552,3 +552,7 @@ Full notes: `04 AI/Graduated/Make-3D x Construct/model_iteration_lessons.md`.
 - **Long play time can mean fun or stuck.** Read play time one person at a time, set no streaks or targets, and ask before concluding. The number alone cannot tell enjoyment from being stuck. _(Athena's world V3)_
 - **Keep a child’s drawing as strokes in a save.** When a drawing lives in a save, keep it as thinned strokes, not as an image. Thinned whole-number points fit in the save and repaint at any size; an image does not belong there. _(Athena's world V3)_
 - **Put a standing permission in the always-loaded preferences.** When the owner gives a standing permission, record it in the always-loaded preferences file. Otherwise each new session asks again. _(Athena's world V3)_
+
+## From Future Architect (2027-01-02)
+- **Do not deliver through artifacts.** Jimmy can no longer see artifacts on most devices. Publish pages to the repo's GitHub Pages site, or send an HTML file. This also applies to answer pages (item 19). _(Future Architect)_
+- **A hard-to-read diagram wants folding, not more colour.** A mind map that opens one branch at a time read better than a grid of stages and levels. Reuse the owner's own map style. _(Future Architect)_

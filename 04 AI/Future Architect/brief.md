@@ -85,3 +85,9 @@ Updated 2026-11-29.
 - Research: `03 Projects/Future Architect/01 Research Library/round 5 robots and jobs (2026-12)/` (index plus three entries). Company claims marked; no independent measurement found.
 - Scenario bank: C1 to C3 appended as Part 3 of `06 Scenario Laboratory/architect scenarios (2026-12).md`.
 - Open: productivity series (BLS or Census) for robotised trades; adoption data for hazardous-site robots.
+
+## Workflow mind map (2027-01-02)
+
+- `03 Projects/Future Architect/workflow-map.html`: four workflows (feasibility, full design, repeat wave, renovation) against five AI levels, all [A]. Data in `workflow-map-data.js`; `AI workflows.xmind` is a copy.
+- Open: Jimmy to correct the levels; confirm "C2" and "50% DD". Lessons in `lessons.md`.
+
